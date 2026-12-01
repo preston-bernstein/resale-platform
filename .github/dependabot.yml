@@ -9,8 +9,16 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
+      production-minor-patch:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
       dev-tooling:
         dependency-type: development
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /docker
