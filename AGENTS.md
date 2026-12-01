@@ -43,7 +43,7 @@ Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 5. `knip` (zero dead files, unused exports/subpaths, or ghost deps)
 6. `jscpd` (Prickles `TA2` — `0.00%` code duplication across `.ts` and `.sql`)
 7. `squawk` (`npm run lint:sql` — PostgreSQL migration DDL safety)
-8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`)
+8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`, `dup:docs`, Vale, Lychee)
 9. `vitest run` (real PostgreSQL 17.5 via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
 

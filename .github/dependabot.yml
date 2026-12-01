@@ -29,6 +29,15 @@ updates:
     commit-message:
       prefix: "chore(docker)"
 
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(docker)"
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

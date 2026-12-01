@@ -20,4 +20,4 @@ We aim to acknowledge reports within **72 hours** and provide a remediation time
 - **Multi-tenant DB isolation:** PostgreSQL 16+ `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, and `WITH (security_invoker = true)` views.
 - **Credential protection:** AES-256-GCM envelope encryption with per-credential DEKs, KEK rotation, and `secrets/master_key.hex` kept strictly outside PostgreSQL backups.
 - **Public ingress isolation:** `apps/webhook-ingress` runs read-only with `cap_drop: ALL`, `no-new-privileges`, zero access to `master_key`, and a least-privilege `webhook_ingestor` DB role.
-- **Automated scanning:** Gitleaks, Trivy (`vuln,misconfig`), Hadolint, `npm audit --omit=dev`, and CycloneDX SBOM generation run on every PR.
+- **Automated scanning:** Gitleaks, CodeQL SAST, OpenSSF Scorecard, Trivy (`vuln,misconfig`), Hadolint, `npm audit --omit=dev`, and CycloneDX SBOM generation run on every PR.
