@@ -55,6 +55,39 @@ function mapDiscogsRelease(body: DiscogsApiRelease): DiscogsLookupResult {
   };
 }
 
+function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult | null {
+  if (typeof rawData !== 'object' || rawData === null) return null;
+  const entry = (
+    rawData as Record<
+      string,
+      {
+        title?: string;
+        authors?: Array<{ name?: string }>;
+        publishers?: Array<{ name?: string }>;
+      }
+    >
+  )[`ISBN:${isbn}`];
+  const title = firstTrimmed(entry?.title);
+  if (!title) return null;
+  return {
+    isbn,
+    title,
+    author: firstNamed(entry?.authors) ?? 'Unknown Author',
+    publisher: firstNamed(entry?.publishers),
+  };
+}
+
+function parseDiscogsReleaseBody(body: unknown): DiscogsLookupResult {
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    typeof (body as { id?: unknown }).id !== 'number'
+  ) {
+    throw new UpstreamError('Discogs', 'malformed release payload');
+  }
+  return mapDiscogsRelease(body as DiscogsApiRelease);
+}
+
 /**
  * Decoupled Open Library ISBN lookup helper powered by generic HTTP client + `isbn3`.
  */
@@ -74,24 +107,7 @@ export async function lookupBookByIsbn(
       status: res.status,
     });
   }
-  const data = (await res.json()) as Record<
-    string,
-    {
-      title?: string;
-      authors?: Array<{ name?: string }>;
-      publishers?: Array<{ name?: string }>;
-    }
-  >;
-  const entry = data[`ISBN:${isbn}`];
-  const title = firstTrimmed(entry?.title);
-  if (!title) return null;
-
-  return {
-    isbn,
-    title,
-    author: firstNamed(entry?.authors) ?? 'Unknown Author',
-    publisher: firstNamed(entry?.publishers),
-  };
+  return parseOpenLibraryEntry(await res.json(), isbn);
 }
 
 /**
@@ -103,12 +119,15 @@ export async function lookupDiscogsRelease(
   token?: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<DiscogsLookupResult | null> {
-  if (!Number.isInteger(releaseId) || releaseId <= 0) {
+  if (!Number.isSafeInteger(releaseId) || releaseId <= 0) {
     throw new ValidationError(`Invalid Discogs release ID: ${releaseId}`, { releaseId });
+  }
+  if (!userAgent.trim()) {
+    throw new ValidationError('Discogs User-Agent header must be non-empty');
   }
   const http = createJsonHttpClient({
     defaultHeaders: {
-      'User-Agent': userAgent,
+      'User-Agent': userAgent.trim(),
       Accept: 'application/json',
       ...(token ? { Authorization: `Discogs token=${token}` } : {}),
     },
@@ -122,5 +141,5 @@ export async function lookupDiscogsRelease(
       status: res.status,
     });
   }
-  return mapDiscogsRelease((await res.json()) as DiscogsApiRelease);
+  return parseDiscogsReleaseBody(await res.json());
 }

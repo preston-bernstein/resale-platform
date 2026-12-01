@@ -1,5 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite';
-import type { DbClient } from '#generic/db.js';
+import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
+import { assertUuid, type DbClient } from '#generic/db.js';
 
 const CLOTHING_COLS = [
   'item_id',
@@ -43,13 +43,12 @@ export function sqliteTableExists(sqlite: DatabaseSync, tableName: string): bool
 
 export async function copySqliteTable<TRow>(
   sqlite: DatabaseSync,
-  tableName: string,
-  selectSql: string,
+  source: { tableName: string; selectSql: string; params?: readonly SQLInputValue[] },
   insertRow: (row: TRow) => Promise<number | null>,
 ): Promise<number> {
-  if (!sqliteTableExists(sqlite, tableName)) return 0;
+  if (!sqliteTableExists(sqlite, source.tableName)) return 0;
   let migrated = 0;
-  for (const row of sqlite.prepare(selectSql).all() as TRow[]) {
+  for (const row of sqlite.prepare(source.selectSql).all(...(source.params ?? [])) as TRow[]) {
     if (((await insertRow(row)) ?? 0) > 0) migrated++;
   }
   return migrated;
@@ -58,9 +57,12 @@ export async function copySqliteTable<TRow>(
 function migrateBookSatellites(sqlite: DatabaseSync, tx: DbClient, defaultTenantId: string) {
   return copySqliteTable<Record<string, unknown>>(
     sqlite,
-    'book_details',
-    `SELECT b.item_id, COALESCE(i.tenant_id, '${defaultTenantId}') AS tenant_id, b.isbn, b.author, b.publisher, b.condition
-     FROM book_details b JOIN items i ON i.id = b.item_id`,
+    {
+      tableName: 'book_details',
+      selectSql: `SELECT b.item_id, COALESCE(i.tenant_id, ?) AS tenant_id, b.isbn, b.author, b.publisher, b.condition
+                  FROM book_details b JOIN items i ON i.id = b.item_id`,
+      params: [defaultTenantId],
+    },
     async (b) =>
       (
         await tx.query(
@@ -75,11 +77,14 @@ function migrateBookSatellites(sqlite: DatabaseSync, tx: DbClient, defaultTenant
 function migrateClothingSatellites(sqlite: DatabaseSync, tx: DbClient, defaultTenantId: string) {
   return copySqliteTable<Record<string, unknown>>(
     sqlite,
-    'clothing_details',
-    `SELECT c.item_id, COALESCE(i.tenant_id, '${defaultTenantId}') AS tenant_id,
-            c.brand, c.size_label, c.pit_to_pit_in, c.length_in, c.sleeve_length_in,
-            c.waist_in, c.rise_in, c.inseam_in, c.leg_opening_in, c.hip_in, c.condition
-     FROM clothing_details c JOIN items i ON i.id = c.item_id`,
+    {
+      tableName: 'clothing_details',
+      selectSql: `SELECT c.item_id, COALESCE(i.tenant_id, ?) AS tenant_id,
+                         c.brand, c.size_label, c.pit_to_pit_in, c.length_in, c.sleeve_length_in,
+                         c.waist_in, c.rise_in, c.inseam_in, c.leg_opening_in, c.hip_in, c.condition
+                  FROM clothing_details c JOIN items i ON i.id = c.item_id`,
+      params: [defaultTenantId],
+    },
     async (c) =>
       (
         await tx.query(
@@ -94,11 +99,14 @@ function migrateClothingSatellites(sqlite: DatabaseSync, tx: DbClient, defaultTe
 function migrateElectronicsSatellites(sqlite: DatabaseSync, tx: DbClient, defaultTenantId: string) {
   return copySqliteTable<Record<string, unknown>>(
     sqlite,
-    'electronics_details',
-    `SELECT e.item_id, COALESCE(i.tenant_id, '${defaultTenantId}') AS tenant_id,
-            e.device_type, e.brand, e.model, e.processor, e.ram_gb, e.storage_gb,
-            e.screen_size_in, e.battery_health_pct, e.battery_cycle_count, e.condition
-     FROM electronics_details e JOIN items i ON i.id = e.item_id`,
+    {
+      tableName: 'electronics_details',
+      selectSql: `SELECT e.item_id, COALESCE(i.tenant_id, ?) AS tenant_id,
+                         e.device_type, e.brand, e.model, e.processor, e.ram_gb, e.storage_gb,
+                         e.screen_size_in, e.battery_health_pct, e.battery_cycle_count, e.condition
+                  FROM electronics_details e JOIN items i ON i.id = e.item_id`,
+      params: [defaultTenantId],
+    },
     async (e) =>
       (
         await tx.query(
@@ -118,8 +126,9 @@ export async function migrateLegacySatellites(
   tx: DbClient,
   defaultTenantId: string,
 ) {
-  const booksMigrated = await migrateBookSatellites(sqlite, tx, defaultTenantId);
-  const clothingMigrated = await migrateClothingSatellites(sqlite, tx, defaultTenantId);
-  const electronicsMigrated = await migrateElectronicsSatellites(sqlite, tx, defaultTenantId);
+  const safeTenantId = assertUuid(defaultTenantId, 'defaultTenantId');
+  const booksMigrated = await migrateBookSatellites(sqlite, tx, safeTenantId);
+  const clothingMigrated = await migrateClothingSatellites(sqlite, tx, safeTenantId);
+  const electronicsMigrated = await migrateElectronicsSatellites(sqlite, tx, safeTenantId);
   return { booksMigrated, clothingMigrated, electronicsMigrated };
 }

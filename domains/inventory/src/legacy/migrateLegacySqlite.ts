@@ -24,14 +24,12 @@ function migrateTenants(sqlite: DatabaseSync, tx: DbClient) {
   const usedSlugs = new Set<string>(['default']);
   return copySqliteTable<{ id: string; email: string }>(
     sqlite,
-    'tenants',
-    `SELECT id, email FROM tenants`,
+    { tableName: 'tenants', selectSql: `SELECT id, email FROM tenants` },
     async (t) => {
       const idPrefix = t.id.slice(0, FALLBACK_SLUG_ID_LEN).toLowerCase();
-      const baseSlug = slugify(t.email.split('@')[0] ?? '', { separator: '_' }).slice(
-        0,
-        MAX_TENANT_SLUG_LEN,
-      );
+      const baseSlug = slugify(t.email.split('@')[0] ?? '', { separator: '_' })
+        .replace(/^[^a-z0-9]+/, '')
+        .slice(0, MAX_TENANT_SLUG_LEN);
       const rawSlug = baseSlug || `tenant_${idPrefix}`;
       const uniqueSlug = usedSlugs.has(rawSlug) ? `${rawSlug}_${idPrefix}` : rawSlug;
       usedSlugs.add(uniqueSlug);
@@ -48,10 +46,13 @@ function migrateTenants(sqlite: DatabaseSync, tx: DbClient) {
 function migratePriceHistory(sqlite: DatabaseSync, tx: DbClient) {
   return copySqliteTable<Record<string, unknown>>(
     sqlite,
-    'price_history',
-    `SELECT p.id, p.item_id, COALESCE(i.tenant_id, '${DEFAULT_TENANT_ID}') AS tenant_id,
-            p.previous_price, p.new_price, p.changed_at
-     FROM price_history p JOIN items i ON i.id = p.item_id`,
+    {
+      tableName: 'price_history',
+      selectSql: `SELECT p.id, p.item_id, COALESCE(i.tenant_id, ?) AS tenant_id,
+                         p.previous_price, p.new_price, p.changed_at
+                  FROM price_history p JOIN items i ON i.id = p.item_id`,
+      params: [DEFAULT_TENANT_ID],
+    },
     async (p) =>
       (
         await tx.query(

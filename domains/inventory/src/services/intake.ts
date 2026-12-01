@@ -52,7 +52,17 @@ export async function createPhonePairingToken(
 
 /**
  * Renders an inline SVG QR code for phone photo pairing handoff via `qrcode` (MIT).
+ * Restricts URLs strictly to `http:` / `https:` to prevent unsafe URI schemes in rendered QR codes.
  */
 export async function renderPairingQrSvg(pairingUrl: string): Promise<string> {
-  return QRCode.toString(pairingUrl, { type: 'svg', margin: 1 });
+  let parsed: URL;
+  try {
+    parsed = new URL(pairingUrl);
+  } catch {
+    throw new ValidationError('Invalid pairing URL');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new ValidationError(`Unsupported pairing URL protocol: ${parsed.protocol}`);
+  }
+  return QRCode.toString(parsed.toString(), { type: 'svg', margin: 1 });
 }

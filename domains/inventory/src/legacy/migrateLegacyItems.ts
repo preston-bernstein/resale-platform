@@ -76,8 +76,7 @@ export function migrateLegacyItems(
        FROM items`;
   return copySqliteTable<Record<string, unknown>>(
     sqlite,
-    'items',
-    selectSql,
+    { tableName: 'items', selectSql },
     async (it) =>
       (
         await tx.query(

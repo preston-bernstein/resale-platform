@@ -26,9 +26,22 @@ export function parseInventoryCsv(csvText: string): Array<Record<string, string>
   });
 }
 
+const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+
+function sanitizeCsvCell(value: unknown): unknown {
+  if (typeof value === 'string' && CSV_FORMULA_PREFIX_RE.test(value)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
 /**
- * Exports canonical inventory rows to RFC 4180 CSV using `csv-stringify` (MIT).
+ * Exports canonical inventory rows to RFC 4180 CSV using `csv-stringify` (MIT),
+ * neutralizing leading spreadsheet formula triggers (`=`, `+`, `-`, `@`, tab, CR).
  */
 export function exportInventoryCsv(rows: ReadonlyArray<Record<string, unknown>>): string {
-  return stringifyCsv([...rows], { header: true });
+  const safeRows = rows.map((row) =>
+    Object.fromEntries(Object.entries(row).map(([k, v]) => [k, sanitizeCsvCell(v)])),
+  );
+  return stringifyCsv(safeRows, { header: true });
 }

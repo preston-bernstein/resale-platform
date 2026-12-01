@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DbClient } from '#generic/db.js';
-import { InvalidTransitionError, PreconditionError } from '#generic/errors.js';
+import { InvalidTransitionError, PreconditionError, ValidationError } from '#generic/errors.js';
 import { assertTransitionAllowed, transitionItemStatus } from './transitions.js';
 
 describe('domains/inventory/transitions', () => {
@@ -43,5 +43,21 @@ describe('domains/inventory/transitions', () => {
         to: 'Sold',
       }),
     ).rejects.toThrow(PreconditionError);
+    await expect(
+      transitionItemStatus(mockTx('Sale Pending'), {
+        itemId: 'item-1',
+        from: ['Sale Pending'],
+        to: 'Sold',
+        sale: { salePriceCents: -100, salePlatform: 'ebay', saleDate: '2026-12-01' },
+      }),
+    ).rejects.toThrow(ValidationError);
+    await expect(
+      transitionItemStatus(mockTx('Sale Pending'), {
+        itemId: 'item-1',
+        from: ['Sale Pending'],
+        to: 'Sold',
+        sale: { salePriceCents: 1000, salePlatform: 'ebay', saleDate: '2026-99-99' },
+      }),
+    ).rejects.toThrow(ValidationError);
   });
 });
