@@ -1,4 +1,5 @@
 import { type DbClient, type DbPool, withRoleTx, withTenantTx } from '#generic/db.js';
+import { DomainError } from '#generic/errors.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import {
   claimNextSyncJob,
@@ -29,41 +30,41 @@ export interface WorkerPools {
 type DispatcherRunner = <T>(fn: (tx: DbClient) => Promise<T>) => Promise<T>;
 type TickErrorLogger = (err: unknown, context: string) => void;
 
-async function reconcileManualTaskBatch(
-  pools: WorkerPools,
-  runAsDispatcher: DispatcherRunner,
-  appRoleOpt: { role: string } | undefined,
-  onError?: TickErrorLogger,
-): Promise<number> {
-  const completedTasks = await runAsDispatcher((tx) =>
+interface TickContext {
+  pools: WorkerPools;
+  runAsDispatcher: DispatcherRunner;
+  appRoleOpt?: { role: string };
+  onError?: TickErrorLogger;
+}
+
+async function reconcileManualTaskBatch(ctx: TickContext): Promise<number> {
+  const completedTasks = await ctx.runAsDispatcher((tx) =>
     listUnreconciledCompletedManualTasks(tx, TICK_BATCH_LIMIT),
   );
   let reconciled = 0;
   for (const task of completedTasks) {
     try {
       await withTenantTx(
-        pools.appPool,
+        ctx.pools.appPool,
         task.tenant_id,
         async (tx) => {
           const res = await reconcileCompletedManualTask(tx, task.id);
           if (res.reconciled) reconciled++;
         },
-        appRoleOpt,
+        ctx.appRoleOpt,
       );
     } catch (err) {
-      onError?.(err, `manual_task:${task.id}`);
+      ctx.onError?.(err, `manual_task:${task.id}`);
     }
   }
   return reconciled;
 }
 
 async function sweepExpiredReservationBatch(
-  pools: WorkerPools,
-  runAsDispatcher: DispatcherRunner,
+  ctx: TickContext,
   alertSink: AlertSink,
-  options: { appRoleOpt?: { role: string }; onError?: TickErrorLogger },
 ): Promise<number> {
-  const expired = await runAsDispatcher((tx) =>
+  const expired = await ctx.runAsDispatcher((tx) =>
     listExpiredActiveReservations(tx, TICK_BATCH_LIMIT),
   );
   let alerted = 0;
@@ -71,10 +72,10 @@ async function sweepExpiredReservationBatch(
     try {
       // WHY: Stamp expiry_alerted_at inside DB tx, then send ntfy HTTP alert outside tx so alerts never hold DB locks.
       const outcome = await withTenantTx(
-        pools.appPool,
+        ctx.pools.appPool,
         reservation.tenant_id,
         (tx) => handleExpiredReservation(tx, reservation),
-        options.appRoleOpt,
+        ctx.appRoleOpt,
       );
       if (outcome === 'alerted') {
         alerted++;
@@ -86,39 +87,47 @@ async function sweepExpiredReservationBatch(
         });
       }
     } catch (err) {
-      options.onError?.(err, `reservation:${reservation.id}`);
+      ctx.onError?.(err, `reservation:${reservation.id}`);
     }
   }
   return alerted;
 }
 
-async function drainSyncJobBatch(
-  pools: WorkerPools,
-  runAsDispatcher: DispatcherRunner,
-  appRoleOpt: { role: string } | undefined,
-  onError?: TickErrorLogger,
-): Promise<number> {
+async function safeRescheduleFailedJob(
+  ctx: TickContext,
+  claimed: { id: number; tenant_id: string },
+  err: unknown,
+): Promise<void> {
+  const retryable = !(err instanceof DomainError) || err.retryable;
+  const msg = err instanceof Error ? err.message : String(err);
+  try {
+    await withTenantTx(
+      ctx.pools.appPool,
+      claimed.tenant_id,
+      (tx) => failOrRescheduleSyncJob(tx, claimed.id, msg, { retryable }),
+      ctx.appRoleOpt,
+    );
+  } catch (rescheduleErr) {
+    ctx.onError?.(rescheduleErr, `sync_job_reschedule:${claimed.id}`);
+  }
+}
+
+async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
   let processed = 0;
   for (let i = 0; i < TICK_BATCH_LIMIT; i++) {
-    const claimed = await runAsDispatcher((tx) => claimNextSyncJob(tx, SYNC_JOB_LEASE_SECONDS));
+    const claimed = await ctx.runAsDispatcher((tx) => claimNextSyncJob(tx, SYNC_JOB_LEASE_SECONDS));
     if (!claimed) break;
     try {
       await withTenantTx(
-        pools.appPool,
+        ctx.pools.appPool,
         claimed.tenant_id,
         (tx) => processClaimedSyncJob(tx, claimed.id, claimed.channel_listing_id),
-        appRoleOpt,
+        ctx.appRoleOpt,
       );
       processed++;
     } catch (err) {
-      onError?.(err, `sync_job:${claimed.id}`);
-      await withTenantTx(
-        pools.appPool,
-        claimed.tenant_id,
-        (tx) =>
-          failOrRescheduleSyncJob(tx, claimed.id, err instanceof Error ? err.message : String(err)),
-        appRoleOpt,
-      );
+      ctx.onError?.(err, `sync_job:${claimed.id}`);
+      await safeRescheduleFailedJob(ctx, claimed, err);
     }
   }
   return processed;
@@ -139,25 +148,18 @@ export async function runWorkerTick(
     'appPool' in poolOrPools
       ? poolOrPools
       : { appPool: poolOrPools, dispatcherPool: poolOrPools, useSetLocalRole: true };
-  const appRoleOpt = pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined;
-  const runAsDispatcher: DispatcherRunner = (fn) =>
-    pools.useSetLocalRole
-      ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
-      : pools.dispatcherPool.transaction(fn);
-
-  const manualTasksReconciled = await reconcileManualTaskBatch(
+  const ctx: TickContext = {
     pools,
-    runAsDispatcher,
-    appRoleOpt,
+    appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
     onError,
-  );
-  const expiredReservationsAlerted = await sweepExpiredReservationBatch(
-    pools,
-    runAsDispatcher,
-    alertSink,
-    { appRoleOpt, onError },
-  );
-  const syncJobsProcessed = await drainSyncJobBatch(pools, runAsDispatcher, appRoleOpt, onError);
+    runAsDispatcher: (fn) =>
+      pools.useSetLocalRole
+        ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
+        : pools.dispatcherPool.transaction(fn),
+  };
 
+  const manualTasksReconciled = await reconcileManualTaskBatch(ctx);
+  const expiredReservationsAlerted = await sweepExpiredReservationBatch(ctx, alertSink);
+  const syncJobsProcessed = await drainSyncJobBatch(ctx);
   return { manualTasksReconciled, expiredReservationsAlerted, syncJobsProcessed };
 }

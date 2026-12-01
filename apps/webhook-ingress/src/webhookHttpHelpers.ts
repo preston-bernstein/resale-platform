@@ -22,9 +22,9 @@ export const webhookParamsSchema = z.object({
 });
 
 export const webhookEnvSchema = z.object({
-  WEBHOOK_INGESTOR_DATABASE_URL: z.string().min(1),
+  WEBHOOK_INGESTOR_DATABASE_URL: z.string().trim().min(1),
   EBAY_NOTIFICATION_API_BASE: z.string().url().optional(),
-  EBAY_NOTIFICATION_ACCESS_TOKEN: z.string().min(1).optional(),
+  EBAY_NOTIFICATION_ACCESS_TOKEN: z.string().trim().min(1).optional(),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().positive().default(DEFAULT_WEBHOOK_PORT),
   LOG_LEVEL: z.string().default('info'),
@@ -32,7 +32,7 @@ export const webhookEnvSchema = z.object({
 });
 
 export function redactWebhookPathToken(url: string): string {
-  return url.replace(/^(\/webhooks\/[^/]+\/)[^/?]+/, '$1[REDACTED]');
+  return url.replace(/^(\/webhooks\/[^/]+\/)[^/?#]+/, '$1[REDACTED]');
 }
 
 export function readSingleHeader(

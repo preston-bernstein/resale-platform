@@ -19,12 +19,12 @@ const APP_POOL_MAX = 10;
 const DISPATCHER_POOL_MAX = 4;
 
 const workerEnvSchema = z.object({
-  DATABASE_URL: z.string().min(1),
-  DISPATCHER_DATABASE_URL: z.string().min(1),
+  DATABASE_URL: z.string().trim().min(1),
+  DISPATCHER_DATABASE_URL: z.string().trim().min(1),
   NTFY_URL: z.string().url().default('http://ntfy:80'),
-  NTFY_TOPIC: z.string().min(1).default('resale-alerts'),
+  NTFY_TOPIC: z.string().trim().min(1).default('resale-alerts'),
   NTFY_TOKEN: z.string().optional(),
-  OPERATOR_API_SECRET: z.string().min(1).optional(),
+  OPERATOR_API_SECRET: z.string().trim().min(1).optional(),
   HOST: z.string().default('127.0.0.1'),
   OPERATOR_PORT: z.coerce.number().int().positive().default(DEFAULT_OPERATOR_PORT),
   WORKER_POLL_MS: z.coerce.number().int().positive().default(DEFAULT_WORKER_POLL_MS),

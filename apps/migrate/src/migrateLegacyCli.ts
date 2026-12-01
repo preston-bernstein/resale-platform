@@ -15,7 +15,7 @@ const legacyMigrateEnvSchema = z.object({
 const env = parseEnv(legacyMigrateEnvSchema);
 const runId = newRunId();
 const startedAt = Date.now();
-const sqlitePath = process.argv[2] ?? env.LEGACY_SQLITE_PATH;
+const sqlitePath = (process.argv[2] ?? env.LEGACY_SQLITE_PATH ?? '').trim();
 const log = createLogger('migrate-legacy', { level: env.LOG_LEVEL });
 
 if (!sqlitePath) {
