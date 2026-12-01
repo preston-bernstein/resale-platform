@@ -1,7 +1,7 @@
 import { configure } from 'safe-stable-stringify';
 import { sha256Hex } from '#generic/crypto.js';
 import { PreconditionError, ValidationError } from '#generic/errors.js';
-import { computeNetParityGrossCents } from '#generic/money.js';
+import { assertNonNegativeCents, computeNetParityGrossCents } from '#generic/money.js';
 import type { CanonicalItem, ItemPhoto, SatelliteDetails } from '#inventory';
 import { CHANNEL_CATALOG, isCategoryEligibleForChannel } from '#product/channelCatalog.js';
 import type { ChannelId, ItemCategory } from '#product/coreTypes.js';
@@ -20,6 +20,9 @@ const graphemeSegmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 const WORD_BOUNDARY_MIN_RATIO = 0.5;
 
 export function truncateOnWordBoundary(text: string, maxLen: number): string {
+  if (!Number.isSafeInteger(maxLen) || maxLen < 1) {
+    throw new ValidationError(`maxLen must be a positive integer, got ${maxLen}`, { maxLen });
+  }
   const clean = text.trim().replaceAll(/\s+/g, ' ');
   const graphemes = Array.from(graphemeSegmenter.segment(clean), (s) => s.segment);
   if (graphemes.length <= maxLen) return clean;
@@ -49,6 +52,7 @@ export function computeChannelAskPriceCents(
       'MISSING_LISTING_PRICE',
     );
   }
+  assertNonNegativeCents(item.listing_price_cents, 'listing_price_cents');
   return profile.pricingStrategy === 'canonical_gross'
     ? item.listing_price_cents
     : computeNetParityGrossCents(item.listing_price_cents, profile);
@@ -85,7 +89,7 @@ export function translateForChannel(params: TranslateChannelInput): ChannelDraft
   }
   const entry = CHANNEL_CATALOG[channel];
   const profile = params.feeProfile ?? DEFAULT_FEE_PROFILES[channel];
-  const title = truncateOnWordBoundary(titleOverride || item.title, entry.titleLimit);
+  const title = truncateOnWordBoundary(titleOverride?.trim() || item.title, entry.titleLimit);
   const detailBlock = buildCategoryDetailsBlock(item.category, details);
   const description = [item.description?.trim(), detailBlock].filter(Boolean).join('\n\n');
   const conditionLabel = mapConditionForChannel(item.category, details.condition, channel);

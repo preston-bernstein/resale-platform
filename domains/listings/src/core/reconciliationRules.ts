@@ -25,6 +25,11 @@ const DELISTABLE_LISTING_STATUSES: ReadonlySet<ChannelListingStatus> = new Set([
   'delist_pending',
 ]);
 
+const LIVE_REMOTE_STATUSES: ReadonlySet<RemoteListingState['status']> = new Set([
+  'active',
+  'paused',
+]);
+
 function isPriceDrifted(
   localItemStatus: ItemStatus,
   desiredPriceCents: number | null,
@@ -52,7 +57,7 @@ export function classifyDrift(params: {
   if (
     NON_ACTIVE_ITEM_STATUSES.has(localItemStatus) &&
     remote.exists &&
-    remote.status === 'active'
+    LIVE_REMOTE_STATUSES.has(remote.status)
   ) {
     return 'enqueued_delist';
   }

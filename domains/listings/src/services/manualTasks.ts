@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
 import { insertUrgentManualDelistTask } from '../repo/listingRepo.js';
 import {
@@ -14,12 +13,14 @@ import type { ManualTaskType } from '../types.js';
 
 export { listUnreconciledCompletedManualTasks };
 
-const httpUrlSchema = z
-  .string()
-  .url()
-  .refine((u) => u.startsWith('https://') || u.startsWith('http://'), {
-    message: 'submitted_external_url must use http(s)',
-  });
+function isValidHttpUrl(candidate: string): boolean {
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 const TASK_TARGET_STATUS: Readonly<Record<ManualTaskType, string>> = {
   publish: 'active',
@@ -39,18 +40,22 @@ const TERMINAL_LISTING_STATUSES: ReadonlySet<string> = new Set([
 async function handleStaleTaskReconciliation(
   tx: DbClient,
   task: { id: string; channel_listing_id: string; task_type: ManualTaskType },
-  itemStatus: string,
+  current: { listing_status: string; item_status: string },
   trimmedUrl: string | null,
 ): Promise<{ reconciled: boolean; newListingStatus: string }> {
-  if (task.task_type === 'publish' && itemStatus === 'Sold') {
+  const needsUrgentDelist = task.task_type === 'publish' && current.listing_status !== 'sold_here';
+  if (needsUrgentDelist) {
     await markListingDelistPendingWithUrl(tx, task.channel_listing_id, trimmedUrl);
     await insertUrgentManualDelistTask(tx, task.channel_listing_id, {
-      reason: 'Published after item already Sold',
+      reason: `Published after item status became ${current.item_status}`,
       actionUrl: trimmedUrl,
     });
   }
   await markManualTaskReconciled(tx, task.id);
-  return { reconciled: true, newListingStatus: 'delist_pending' };
+  return {
+    reconciled: true,
+    newListingStatus: needsUrgentDelist ? 'delist_pending' : current.listing_status,
+  };
 }
 
 async function resolveSubmittedPublishUrl(
@@ -58,7 +63,7 @@ async function resolveSubmittedPublishUrl(
   task: { id: string; task_type: ManualTaskType; submitted_external_url: string | null },
 ): Promise<{ valid: boolean; url: string | null }> {
   const url = task.task_type === 'publish' ? task.submitted_external_url?.trim() || null : null;
-  if (url && !httpUrlSchema.safeParse(url).success) {
+  if (url && !isValidHttpUrl(url)) {
     await reopenManualTask(tx, task.id);
     return { valid: false, url: null };
   }
@@ -86,7 +91,7 @@ export async function reconcileCompletedManualTask(
     task.task_type !== 'delist' &&
     (current.item_status !== 'Listed' || TERMINAL_LISTING_STATUSES.has(current.listing_status));
   if (isStale) {
-    return handleStaleTaskReconciliation(tx, task, current.item_status, submitted.url);
+    return handleStaleTaskReconciliation(tx, task, current, submitted.url);
   }
 
   const newListingStatus = TASK_TARGET_STATUS[task.task_type];

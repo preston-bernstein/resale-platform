@@ -22,4 +22,4 @@
 
 ### outcome
 
-> **outcome**: `"sold_and_fanned_out"` \| `"conflict_double_sale"` \| `"ignored_already_same_channel"`
+> **outcome**: `"conflict_double_sale"` \| `"sold_and_fanned_out"` \| `"ignored_already_same_channel"`

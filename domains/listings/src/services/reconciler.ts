@@ -49,6 +49,23 @@ async function applyListingDriftUpdate(
   }
 }
 
+function resolveHealedSalePriceCents(
+  remotePriceCents: number | null,
+  desiredPriceCents: number | null,
+): number {
+  if (remotePriceCents != null && Number.isSafeInteger(remotePriceCents) && remotePriceCents >= 0) {
+    return remotePriceCents;
+  }
+  if (
+    desiredPriceCents != null &&
+    Number.isSafeInteger(desiredPriceCents) &&
+    desiredPriceCents >= 0
+  ) {
+    return desiredPriceCents;
+  }
+  return 0;
+}
+
 /**
  * Level-Triggered Anti-Entropy Reconciler (Feature Spec 03):
  * Compares desired local state against `actualRemoteState` returned by `ListingPort.getRemoteState()`.
@@ -73,7 +90,10 @@ export async function reconcileListingAgainstRemote(
       {
         itemId: params.itemId,
         winningChannel: params.channel,
-        salePriceCents: params.remote.priceCents ?? params.desiredPriceCents ?? 0,
+        salePriceCents: resolveHealedSalePriceCents(
+          params.remote.priceCents,
+          params.desiredPriceCents,
+        ),
         saleDate: formatISO(new Date(), { representation: 'date' }),
         externalOrderRef: `reconcile:${params.channelListingId}`,
       },

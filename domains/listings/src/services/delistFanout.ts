@@ -1,18 +1,21 @@
 import type { DbClient } from '#generic/db.js';
-import { NotFoundError } from '#generic/errors.js';
+import { NotFoundError, ValidationError } from '#generic/errors.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import { transitionItemStatus } from '#inventory';
 import type { ChannelId, ItemStatus } from '#product/coreTypes.js';
 import {
   cancelSupersededPendingWork,
   findActiveSiblingListings,
-  insertSaleConflict,
   insertUrgentManualDelistTask,
   lockItemForSale,
   markListingSoldHere,
   setListingStatus,
 } from '../repo/listingRepo.js';
-import { notifyAssistedDelists, notifyDoubleSaleConflict } from './delistAlerts.js';
+import {
+  buildSaleConflictRecord,
+  notifyAssistedDelists,
+  recordSaleConflictOutcome,
+} from './delistAlerts.js';
 import { enqueueSyncJob } from './syncQueue.js';
 
 export interface ExternalSaleInput {
@@ -31,34 +34,24 @@ export interface SaleFanoutResult {
   alertDeliveryError?: string;
 }
 
-async function handleAlreadySoldCollision(
+function handleAlreadySoldCollision(
   tx: DbClient,
   item: { title: string; sale_platform: ChannelId | null },
   input: ExternalSaleInput,
   alertSink: AlertSink,
 ): Promise<SaleFanoutResult> {
   if (item.sale_platform === input.winningChannel) {
-    return { outcome: 'ignored_already_same_channel', apiDelistQueued: 0, assistedDelistTasks: 0 };
+    return Promise.resolve({
+      outcome: 'ignored_already_same_channel',
+      apiDelistQueued: 0,
+      assistedDelistTasks: 0,
+    });
   }
-  await insertSaleConflict(tx, {
-    itemId: input.itemId,
-    winningChannel: item.sale_platform ?? 'other',
-    conflictingChannel: input.winningChannel,
-    conflictingOrderRef: input.externalOrderRef,
-    details: { salePriceCents: input.salePriceCents, saleDate: input.saleDate },
-  });
-  const alertDeliveryError = await notifyDoubleSaleConflict(alertSink, {
-    itemTitle: item.title,
-    existingPlatform: item.sale_platform,
-    conflictingChannel: input.winningChannel,
-    externalOrderRef: input.externalOrderRef,
-  });
-  return {
-    outcome: 'conflict_double_sale',
-    apiDelistQueued: 0,
-    assistedDelistTasks: 0,
-    ...(alertDeliveryError ? { alertDeliveryError } : {}),
-  };
+  return recordSaleConflictOutcome(
+    tx,
+    buildSaleConflictRecord(item.title, item.sale_platform, input),
+    alertSink,
+  );
 }
 
 async function fanoutSiblingDelists(tx: DbClient, itemTitle: string, input: ExternalSaleInput) {
@@ -114,18 +107,21 @@ async function transitionToSoldAndMarkWinning(
 
 async function handleWithdrawnItemSale(
   tx: DbClient,
-  itemTitle: string,
+  item: { title: string; status: ItemStatus },
   input: ExternalSaleInput,
   alertSink: AlertSink,
 ): Promise<SaleFanoutResult> {
-  const conflict = await handleAlreadySoldCollision(
+  const conflict = await recordSaleConflictOutcome(
     tx,
-    { title: itemTitle, sale_platform: 'other' },
-    input,
+    buildSaleConflictRecord(item.title, 'other', input, { itemStatus: item.status }),
     alertSink,
   );
-  const { apiDelistQueued, assistedDelistTasks } = await fanoutSiblingDelists(tx, itemTitle, input);
-  return { ...conflict, apiDelistQueued, assistedDelistTasks };
+  const fanout = await fanoutSiblingDelists(tx, item.title, input);
+  return {
+    ...conflict,
+    apiDelistQueued: fanout.apiDelistQueued,
+    assistedDelistTasks: fanout.assistedDelistTasks,
+  };
 }
 
 /**
@@ -138,11 +134,14 @@ export async function recordExternalSaleAndFanout(
   input: ExternalSaleInput,
   alertSink: AlertSink,
 ): Promise<SaleFanoutResult> {
+  if (input.externalOrderRef.trim().length === 0) {
+    throw new ValidationError('externalOrderRef must be a non-empty string');
+  }
   const item = await lockItemForSale(tx, input.itemId);
   if (!item) throw new NotFoundError('Item', input.itemId);
   if (item.status === 'Sold') return handleAlreadySoldCollision(tx, item, input, alertSink);
   if (item.status !== 'Listed' && item.status !== 'Sale Pending') {
-    return handleWithdrawnItemSale(tx, item.title, input, alertSink);
+    return handleWithdrawnItemSale(tx, item, input, alertSink);
   }
   await transitionToSoldAndMarkWinning(tx, item.status, input);
   const fanout = await fanoutSiblingDelists(tx, item.title, input);
