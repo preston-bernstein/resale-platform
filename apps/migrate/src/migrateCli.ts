@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { createPgPool } from '#generic/db.js';
 import { parseEnv } from '#generic/env.js';
-import { createLogger } from '#generic/logger.js';
+import { createLogger, newRunId } from '#generic/logger.js';
 import { discoverDomainMigrationDirs, runGooseMigrations } from '#generic/migrate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,20 +19,35 @@ const migrateEnvSchema = z.object({
 });
 
 const env = parseEnv(migrateEnvSchema);
+const runId = newRunId();
+const startedAt = Date.now();
 const log = createLogger('migrate', { level: env.LOG_LEVEL });
 const pool = createPgPool({
   connectionString: env.MIGRATOR_DATABASE_URL,
   applicationName: 'resale-migrate',
   max: 2,
-  onError: (err) => log.error({ err }, 'idle migrator pool client error'),
+  onError: (err) =>
+    log.error({ event: 'db.pool.error', run_id: runId, err }, 'idle migrator pool client error'),
 });
 
 try {
   const dirs = await discoverDomainMigrationDirs(env.REPO_ROOT);
   const applied = await runGooseMigrations(pool, dirs);
-  log.info({ appliedCount: applied.length, applied }, 'migrations complete');
+  log.info(
+    {
+      event: 'migration.completed',
+      run_id: runId,
+      applied_count: applied.length,
+      applied,
+      duration_ms: Date.now() - startedAt,
+    },
+    'migrations complete',
+  );
 } catch (err) {
-  log.error({ err }, 'migrations failed');
+  log.error(
+    { event: 'migration.failed', run_id: runId, duration_ms: Date.now() - startedAt, err },
+    'migrations failed',
+  );
   process.exitCode = 1;
 } finally {
   await pool.close();

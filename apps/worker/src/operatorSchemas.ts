@@ -2,6 +2,14 @@ import { z } from 'zod';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
+export const MAX_OPERATOR_BODY_BYTES = 65_536;
+export const PUBLIC_OPERATOR_PATHS: ReadonlySet<string> = new Set([
+  '/healthz',
+  '/readyz',
+  '/metrics',
+  '/openapi.json',
+]);
+
 const MAX_BUYER_LABEL_LEN = 200;
 const MAX_HOLD_MINUTES = 10_080;
 

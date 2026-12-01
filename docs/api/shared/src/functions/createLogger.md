@@ -2,8 +2,8 @@
 
 > **createLogger**(`service`, `options?`): `Logger`
 
-Creates a Pino structured JSON logger with automatic secret redaction
-(and optional `pino-pretty` transport during local development).
+Creates a canonical structured JSON logger with automatic secret redaction,
+compatible with Loki/Alloy, OpenTelemetry, Datadog, Vector, and local `pino-pretty`.
 
 ## Parameters
 
@@ -13,17 +13,7 @@ Creates a Pino structured JSON logger with automatic secret redaction
 
 ### options?
 
-#### enabled?
-
-`boolean`
-
-#### level?
-
-`string`
-
-#### pretty?
-
-`boolean`
+[`CreateLoggerOptions`](../interfaces/CreateLoggerOptions.md)
 
 ## Returns
 

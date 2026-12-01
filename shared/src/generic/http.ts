@@ -2,16 +2,19 @@ import helmet from '@fastify/helmet';
 import rateLimit, { type RateLimitPluginOptions } from '@fastify/rate-limit';
 import sensible from '@fastify/sensible';
 import swagger from '@fastify/swagger';
+import type { Registry } from '@prometheus-io/client';
 import closeWithGrace from 'close-with-grace';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import {
   jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import type { DestinationStream } from 'pino';
 import { HTTP_STATUS } from './errors.js';
 import {
+  attachCanonicalRequestLogging,
   attachErrorHandler,
   attachProbeEndpoints,
   attachPrometheusMetrics,
@@ -28,14 +31,18 @@ export interface ServiceAppOptions {
   logLevel?: string;
   loggerEnabled?: boolean;
   prettyLogs?: boolean;
+  /** Optional custom Pino destination stream for logs (e.g., OTel/file/test sink). */
+  logDestination?: DestinationStream;
   trustProxy?: boolean | string | string[];
-  /** Optional URL redactor for Pino request logs (e.g., masking secret webhook path tokens). */
+  /** Optional URL redactor for canonical request logs (e.g., masking secret webhook path tokens). */
   redactRequestUrl?: (url: string) => string;
   rateLimit?: RateLimitPluginOptions;
   /** Exposes Prometheus `/metrics` (via `@prometheus-io/client`). Defaults to `false` for public ingress safety. */
   enableMetrics?: boolean;
   /** Metric name prefix (defaults to `'service'`). */
   metricsPrefix?: string;
+  /** Optional callback to register domain-specific Prometheus collectors on the shared `/metrics` registry. */
+  registerMetrics?: (registry: Registry) => void;
   /** Exposes auto-generated OpenAPI 3.1 JSON at `/openapi.json` (via `@fastify/swagger` + Zod). */
   enableOpenApi?: boolean;
   /** OpenAPI document title (defaults to `options.service`). */
@@ -72,29 +79,35 @@ async function registerOpenApiDocs(
 }
 
 /**
- * Builds a standardized Fastify HTTP service with Pino logging, Helmet, Sensible,
- * Zod type-provider validation, DomainError auto-mapping, request-id tracing, `/healthz`, & `/readyz`.
+ * Builds a standardized Fastify HTTP service with canonical JSON Pino logging, W3C `traceparent`
+ * & `x-request-id` tracing, Helmet, Sensible, Zod validation, DomainError mapping, `/healthz`, & `/readyz`.
  */
 export async function createServiceApp(options: ServiceAppOptions) {
   const app = Fastify({
     bodyLimit: options.bodyLimitBytes,
     trustProxy: options.trustProxy ?? false,
     requestIdHeader: 'x-request-id',
+    logController: new LogController({
+      requestIdLogLabel: 'request_id',
+      disableRequestLogging: true,
+    }),
     logger: buildPinoConfig(options),
   });
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
-  app.addHook('onSend', async (req, reply, payload) => {
-    reply.header('x-request-id', req.id);
-    return payload;
-  });
+  attachCanonicalRequestLogging(app, options.redactRequestUrl);
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(sensible);
   if (options.rateLimit) await app.register(rateLimit, options.rateLimit);
   if (options.enableOpenApi) await registerOpenApiDocs(app, options);
   if (options.enableMetrics) {
-    attachPrometheusMetrics(app, options.service, options.metricsPrefix ?? 'service');
+    attachPrometheusMetrics(
+      app,
+      options.service,
+      options.metricsPrefix ?? 'service',
+      options.registerMetrics,
+    );
   }
 
   attachErrorHandler(app);

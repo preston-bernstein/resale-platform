@@ -1,3 +1,5 @@
+import type { Registry } from '@prometheus-io/client';
+import type { DestinationStream } from 'pino';
 import { timingSafeEqualStr } from '#generic/crypto.js';
 import { type DbPool, isPgErrorCode, PG_ERROR_CODES, withTenantTx } from '#generic/db.js';
 import { ConflictError } from '#generic/errors.js';
@@ -6,18 +8,12 @@ import { releaseLocalPickupReservation, startLocalPickupReservation } from '#neg
 import { DB_ROLES } from '#product/coreTypes.js';
 import {
   LOCAL_PICKUP_ROUTE_SCHEMA,
+  MAX_OPERATOR_BODY_BYTES,
   OPERATOR_OPENAPI_META,
+  PUBLIC_OPERATOR_PATHS,
   RELEASE_RESERVATION_ROUTE_SCHEMA,
   tenantUuidSchema,
 } from './operatorSchemas.js';
-
-const MAX_OPERATOR_BODY_BYTES = 65_536;
-const PUBLIC_OPERATOR_PATHS: ReadonlySet<string> = new Set([
-  '/healthz',
-  '/readyz',
-  '/metrics',
-  '/openapi.json',
-]);
 
 function checkProxySecret(
   headers: Record<string, string | string[] | undefined>,
@@ -48,6 +44,27 @@ function attachTenantHeaderGuard(
   });
 }
 
+async function createLocalPickupInTx(
+  pool: DbPool,
+  tenantId: string,
+  body: Parameters<typeof startLocalPickupReservation>[1],
+  appRoleOpt?: { role: string },
+) {
+  try {
+    return await withTenantTx(
+      pool,
+      tenantId,
+      (tx) => startLocalPickupReservation(tx, body),
+      appRoleOpt,
+    );
+  } catch (err) {
+    if (isPgErrorCode(err, PG_ERROR_CODES.UNIQUE_VIOLATION)) {
+      throw new ConflictError('Item already has an active reservation', 'RESERVATION_CONFLICT');
+    }
+    throw err;
+  }
+}
+
 function registerLocalPickupRoute(
   app: Awaited<ReturnType<typeof createServiceApp>>,
   pool: DbPool,
@@ -58,20 +75,17 @@ function registerLocalPickupRoute(
     { schema: LOCAL_PICKUP_ROUTE_SCHEMA },
     async (req, reply) => {
       const tenantId = String(req.headers['x-tenant-id']);
-      try {
-        const result = await withTenantTx(
-          pool,
-          tenantId,
-          (tx) => startLocalPickupReservation(tx, req.body),
-          appRoleOpt,
-        );
-        return await reply.code(HTTP_STATUS.CREATED).send(result);
-      } catch (err) {
-        if (isPgErrorCode(err, PG_ERROR_CODES.UNIQUE_VIOLATION)) {
-          throw new ConflictError('Item already has an active reservation', 'RESERVATION_CONFLICT');
-        }
-        throw err;
-      }
+      const result = await createLocalPickupInTx(pool, tenantId, req.body, appRoleOpt);
+      req.log.info(
+        {
+          event: 'operator.reservation.created',
+          tenant_id: tenantId,
+          item_id: req.body.itemId,
+          reservation_id: result.reservationId,
+        },
+        'local pickup reservation created',
+      );
+      return reply.code(HTTP_STATUS.CREATED).send(result);
     },
   );
 }
@@ -92,6 +106,14 @@ function registerReleaseReservationRoute(
         (tx) => releaseLocalPickupReservation(tx, req.params.reservationId, 'released'),
         appRoleOpt,
       );
+      req.log.info(
+        {
+          event: 'operator.reservation.released',
+          tenant_id: tenantId,
+          reservation_id: req.params.reservationId,
+        },
+        'local pickup reservation released',
+      );
       return reply.code(HTTP_STATUS.OK).send(result);
     },
   );
@@ -107,7 +129,10 @@ export async function createOperatorApiApp(
     useSetLocalRole?: boolean;
     loggerEnabled?: boolean;
     logLevel?: string;
+    prettyLogs?: boolean;
+    logDestination?: DestinationStream;
     internalProxySecret?: string;
+    registerMetrics?: (registry: Registry) => void;
   },
 ) {
   const appRoleOpt = options?.useSetLocalRole !== false ? { role: DB_ROLES.APP } : undefined;
@@ -116,8 +141,11 @@ export async function createOperatorApiApp(
     bodyLimitBytes: MAX_OPERATOR_BODY_BYTES,
     loggerEnabled: options?.loggerEnabled,
     logLevel: options?.logLevel,
+    prettyLogs: options?.prettyLogs,
+    logDestination: options?.logDestination,
     enableMetrics: true,
     metricsPrefix: 'resale',
+    registerMetrics: options?.registerMetrics,
     enableOpenApi: true,
     ...OPERATOR_OPENAPI_META,
     readinessCheck: () => pool.query('SELECT 1').then(() => {}),

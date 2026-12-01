@@ -1,0 +1,39 @@
+# Observability — Structured Logging, Metrics & Tracing
+
+Resale Platform emits **vendor-neutral stdout JSON logs**, **Prometheus `/metrics`**, and **W3C `traceparent` + `x-request-id` correlation headers** so it plugs straight into Grafana Alloy + Loki + Prometheus, Datadog, Vector, Fluent Bit, CloudWatch, or OpenTelemetry with zero vendor lock-in.
+
+## Canonical JSON Log Contract
+
+Every log line written to `stdout` is a single JSON object (schema version `1`):
+
+| Field | Type | Purpose |
+| :--- | :--- | :--- |
+| `schema_version` | integer | Always `1` (bumped only on breaking shape changes) |
+| `ts` | string | UTC ISO-8601 timestamp (`2026-12-01T16:00:00.000Z`) |
+| `level` | string | `debug`, `info`, `warn`, `error`, or `fatal` |
+| `service` | string | Service name (`resale-worker`, `webhook-ingress`, `migrate`, `migrate-legacy`) |
+| `event` | string | Stable dot-separated event name for dashboards and alerts (e.g. `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
+| `msg` | string | Human-readable summary (never alert on free text) |
+| `request_id` | string | Optional HTTP correlation ID (`x-request-id` header) |
+| `run_id` | string | Optional background tick or CLI run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
+| `trace_id` | string | Optional 32-hex W3C trace ID extracted from incoming `traceparent` |
+| `err_type` | string | Error class name when `err` is logged (secrets and URL query strings scrubbed) |
+
+- Set `LOG_LEVEL=debug` for verbose idle worker tick telemetry, or `LOG_PRETTY=true` for colorized local development logs.
+- Secret fields (`authorization`, `api_key`, `access_token`, `refresh_token`, `password`, `secret`, `token`, `cookie`, `session`, `x-internal-proxy-secret`) and URL query strings are redacted before serialization.
+
+## Prometheus Metrics
+
+`apps/worker` exposes `/metrics` on `127.0.0.1:8081` (kept off public `webhook-ingress` by default):
+
+- `resale_http_requests_total{service,method,route,status_code}`
+- `resale_http_request_duration_seconds{service,method,route}`
+- `resale_worker_ticks_total{outcome}` (`ok` | `degraded` | `failed`)
+- `resale_worker_tick_duration_seconds`
+- `resale_worker_items_processed_total{kind}` (`manual_task` | `expired_reservation` | `sync_job`)
+
+## Plugging into Your Stack
+
+- **Grafana Alloy + Loki + Prometheus (e.g. `observability-commons`):** Every service in [docker-compose.yml](../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
+- **OpenTelemetry (OTLP / Jaeger / Tempo / Grafana Cloud):** Services propagate W3C `traceparent` headers automatically. To export full spans with zero code changes, mount `@opentelemetry/auto-instrumentations-node` via `NODE_OPTIONS=--import @opentelemetry/auto-instrumentations-node/register` and standard `OTEL_EXPORTER_OTLP_ENDPOINT` environment variables.
+- **Datadog / Vector / Fluent Bit / CloudWatch:** Point your container log collector at Docker JSON `stdout` — every line parses cleanly without custom regex grok rules.

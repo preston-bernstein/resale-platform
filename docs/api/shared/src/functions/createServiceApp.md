@@ -2,8 +2,8 @@
 
 > **createServiceApp**(`options`): `Promise`\<`FastifyInstance`\<`Server`\<*typeof* `IncomingMessage`, *typeof* `ServerResponse`\>, `IncomingMessage`, `ServerResponse`\<`IncomingMessage`\>, `FastifyBaseLogger`, `ZodTypeProvider`\>\>
 
-Builds a standardized Fastify HTTP service with Pino logging, Helmet, Sensible,
-Zod type-provider validation, DomainError auto-mapping, request-id tracing, `/healthz`, & `/readyz`.
+Builds a standardized Fastify HTTP service with canonical JSON Pino logging, W3C `traceparent`
+& `x-request-id` tracing, Helmet, Sensible, Zod validation, DomainError mapping, `/healthz`, & `/readyz`.
 
 ## Parameters
 
