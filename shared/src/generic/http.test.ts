@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { assertPgRole } from './db.js';
 import { parseEnv } from './env.js';
-import { ConflictError } from './errors.js';
-import { createServiceApp } from './http.js';
+import { ConflictError, DomainError, HTTP_STATUS } from './errors.js';
+import { createServiceApp, registerGracefulShutdown } from './http.js';
 import { createLogger, LOGGER_REDACT_PATHS } from './logger.js';
 
 describe('shared/generic/http + logger + env + db guards', () => {
@@ -94,9 +94,24 @@ describe('shared/generic/http + logger + env + db guards', () => {
       service: 'obs-svc',
       bodyLimitBytes: 1024,
       logDestination: sink,
+      enableOpenApi: true,
+      openApiTitle: 'Obs API',
+      openApiDescription: 'Test OpenAPI',
+      openApiContact: { name: 'Ops' },
+      openApiTags: [{ name: 'test', description: 'Test tag' }],
       redactRequestUrl: (url) => url.replace('/secret-tok', '/[REDACTED]'),
     });
     app.get('/items/:tok', async () => ({ ok: true }));
+    app.get('/zod-fail', async () => {
+      z.object({ count: z.number() }).parse({ count: 'nope' });
+      return { ok: true };
+    });
+    app.get('/dep-fail', async () => {
+      throw new DomainError('Upstream timeout', {
+        code: 'UPSTREAM_TIMEOUT',
+        httpStatus: HTTP_STATUS.BAD_GATEWAY,
+      });
+    });
     app.get('/boom', async () => {
       throw new Error('boom');
     });
@@ -112,12 +127,23 @@ describe('shared/generic/http + logger + env + db guards', () => {
       expect(okRes.statusCode).toBe(200);
       expect(okRes.headers['traceparent']).toBe(traceparent);
 
+      const zodRes = await app.inject({ method: 'GET', url: '/zod-fail' });
+      expect(zodRes.statusCode).toBe(400);
+      expect(zodRes.json().code).toBe('VALIDATION_ERROR');
+
+      const depRes = await app.inject({ method: 'GET', url: '/dep-fail' });
+      expect(depRes.statusCode).toBe(502);
+      expect(depRes.json().code).toBe('UPSTREAM_TIMEOUT');
+
       const errRes = await app.inject({
         method: 'GET',
         url: '/boom',
         headers: { 'x-request-id': 'req-obs-2' },
       });
       expect(errRes.statusCode).toBe(500);
+
+      const closeHandle = registerGracefulShutdown(async () => {}, 50);
+      closeHandle.uninstall();
 
       // Healthy /healthz produces zero access log lines
       expect(entries.some((e) => e['route'] === '/healthz')).toBe(false);
@@ -136,6 +162,9 @@ describe('shared/generic/http + logger + env + db guards', () => {
         url: '/items/[REDACTED]',
         status_code: 200,
       });
+
+      const depLog = entries.find((e) => e['event'] === 'http.error.domain');
+      expect(depLog).toMatchObject({ level: 'error', code: 'UPSTREAM_TIMEOUT' });
 
       const unhandledLog = entries.find((e) => e['event'] === 'http.error.unhandled');
       expect(unhandledLog).toMatchObject({

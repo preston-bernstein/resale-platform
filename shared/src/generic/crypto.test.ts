@@ -34,5 +34,17 @@ describe('shared/generic/crypto', () => {
     expect(pkce.codeVerifier.length).toBeGreaterThanOrEqual(43);
     expect(pkce.codeChallenge).not.toBe(pkce.codeVerifier);
     expect(generateOpaqueToken(24).length).toBeGreaterThanOrEqual(32);
+
+    expect(() => createKeyRing({ 1: 'short' }, 1)).toThrow(/64-character hex/);
+    expect(() => createKeyRing({ 0: k1 }, 0)).toThrow(/Invalid key version/);
+    expect(() => createKeyRing({ 1: k1 }, 2)).toThrow(/not present in KeyRing/);
+    expect(() => decryptEnvelope(ring2Only, 'tenant-a:webhook-secret', env)).toThrow();
+    expect(() =>
+      decryptEnvelope(ring1, 'tenant-a:webhook-secret', {
+        ...env,
+        encryptedPayload: Buffer.from('x'),
+      }),
+    ).toThrow(/too short/i);
+    expect(() => rewrapEnvelopeDek(ring2Only, 'tenant-a:webhook-secret', env)).toThrow();
   });
 });
