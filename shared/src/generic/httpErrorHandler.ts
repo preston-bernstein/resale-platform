@@ -47,7 +47,7 @@ function handleFallbackHttpError(
   const statusCode = typeof rawStatus === 'number' ? rawStatus : HTTP_STATUS.INTERNAL_SERVER_ERROR;
   const code = STATUS_ERROR_CODES[statusCode] ?? 'HTTP_ERROR';
   if (statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-    req.log.error({ err }, 'unhandled server error');
+    req.log.error({ event: 'http.error.unhandled', err, code }, 'unhandled server error');
     return reply.code(statusCode).send({ error: 'Internal server error', code, requestId: req.id });
   }
   const message = err instanceof Error ? err.message : String(err);
@@ -72,7 +72,10 @@ export function attachErrorHandler(app: FastifyInstance): void {
     }
     if (err instanceof DomainError) {
       if (err.httpStatus >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-        req.log.error({ err, code: err.code }, 'domain error mapped to 5xx');
+        req.log.error(
+          { event: 'http.error.domain', err, code: err.code },
+          'domain error mapped to 5xx',
+        );
       }
       return reply.code(err.httpStatus).send(formatDomainErrorReply(err, req.id));
     }

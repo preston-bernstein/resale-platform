@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 - **4 Vertical Domains (`domains/*`):** [inventory](domains/inventory/SPEC.md) · [listings](domains/listings/SPEC.md) · [negotiation](domains/negotiation/SPEC.md) · [channels](domains/channels/SPEC.md)
-- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](ARCHITECTURE.md) · [ADRs](docs/adr/README.md)
+- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](ARCHITECTURE.md) · [Observability](docs/observability.md) · [ADRs](docs/adr/README.md)
 
 ## Supported Marketplaces
 

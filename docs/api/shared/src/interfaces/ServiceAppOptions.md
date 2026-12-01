@@ -24,6 +24,14 @@ Exposes auto-generated OpenAPI 3.1 JSON at `/openapi.json` (via `@fastify/swagge
 
 ***
 
+### logDestination?
+
+> `optional` **logDestination?**: `DestinationStream`
+
+Optional custom Pino destination stream for logs (e.g., OTel/file/test sink).
+
+***
+
 ### loggerEnabled?
 
 > `optional` **loggerEnabled?**: `boolean`
@@ -124,7 +132,7 @@ Optional dependency readiness probe powering `GET /readyz` (`200` healthy / `503
 
 > `optional` **redactRequestUrl?**: (`url`) => `string`
 
-Optional URL redactor for Pino request logs (e.g., masking secret webhook path tokens).
+Optional URL redactor for canonical request logs (e.g., masking secret webhook path tokens).
 
 #### Parameters
 
@@ -135,6 +143,24 @@ Optional URL redactor for Pino request logs (e.g., masking secret webhook path t
 #### Returns
 
 `string`
+
+***
+
+### registerMetrics?
+
+> `optional` **registerMetrics?**: (`registry`) => `void`
+
+Optional callback to register domain-specific Prometheus collectors on the shared `/metrics` registry.
+
+#### Parameters
+
+##### registry
+
+`Registry`
+
+#### Returns
+
+`void`
 
 ***
 

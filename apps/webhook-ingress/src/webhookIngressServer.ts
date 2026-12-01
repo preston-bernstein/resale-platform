@@ -1,58 +1,26 @@
-import { z } from 'zod';
+import type { DestinationStream } from 'pino';
 import {
   ingestVerifiedWebhook,
   MAX_WEBHOOK_BODY_BYTES,
   type PublicKeyResolver,
-  SUPPORTED_WEBHOOK_CHANNELS,
-  type WebhookChannel,
 } from '#channels/webhookIngress';
 import { createPgPool, type DbPool } from '#generic/db.js';
 import { isMainModule, parseEnv } from '#generic/env.js';
 import { createServiceApp, HTTP_STATUS, registerGracefulShutdown } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { buildCachedEbayPublicKeyResolver } from './ebayKeyCache.js';
+import {
+  CHANNEL_SIGNATURE_HEADER,
+  logWebhookOutcome,
+  readSingleHeader,
+  redactWebhookPathToken,
+  WEBHOOK_POOL_MAX,
+  WEBHOOK_RATE_LIMIT_MAX,
+  webhookEnvSchema,
+  webhookParamsSchema,
+} from './webhookHttpHelpers.js';
 
-export { buildCachedEbayPublicKeyResolver };
-
-const DEFAULT_WEBHOOK_PORT = 8082;
-const WEBHOOK_POOL_MAX = 5;
-const WEBHOOK_RATE_LIMIT_MAX = 60;
-const CHANNEL_SIGNATURE_HEADER: Readonly<Record<WebhookChannel, string>> = {
-  ebay: 'x-ebay-signature',
-  reverb: 'x-reverb-signature',
-  etsy: 'x-webhook-signature',
-};
-
-const webhookParamsSchema = z.object({
-  channel: z
-    .string()
-    .refine((c): c is WebhookChannel => SUPPORTED_WEBHOOK_CHANNELS.has(c as WebhookChannel), {
-      message: 'Unsupported webhook channel',
-    }),
-  pathToken: z.string().regex(/^[A-Za-z0-9_-]{24,128}$/, 'Invalid webhook path token'),
-});
-
-const webhookEnvSchema = z.object({
-  WEBHOOK_INGESTOR_DATABASE_URL: z.string().min(1),
-  EBAY_NOTIFICATION_API_BASE: z.string().url().optional(),
-  EBAY_NOTIFICATION_ACCESS_TOKEN: z.string().min(1).optional(),
-  HOST: z.string().default('127.0.0.1'),
-  PORT: z.coerce.number().int().positive().default(DEFAULT_WEBHOOK_PORT),
-  LOG_LEVEL: z.string().default('info'),
-});
-
-export function redactWebhookPathToken(url: string): string {
-  return url.replace(/^(\/webhooks\/[^/]+\/)[^/?]+/, '$1[REDACTED]');
-}
-
-function readSingleHeader(
-  headers: Record<string, string | string[] | undefined>,
-  name: string,
-): { ok: true; value: string | undefined } | { ok: false } {
-  const val = headers[name];
-  if (Array.isArray(val)) return { ok: false };
-  return { ok: true, value: val };
-}
+export { buildCachedEbayPublicKeyResolver, redactWebhookPathToken };
 
 function registerWebhookRoute(
   app: Awaited<ReturnType<typeof createServiceApp>>,
@@ -79,6 +47,7 @@ function registerWebhookRoute(
         timestampHeader: ts.value,
         resolveEbayPublicKey,
       });
+      logWebhookOutcome(req.log, parsed.data.channel, result);
       const payload =
         result.httpStatus === HTTP_STATUS.ACCEPTED
           ? { accepted: true, deduplicated: result.deduplicated ?? false }
@@ -97,6 +66,8 @@ export async function createWebhookIngressApp(params: {
   resolveEbayPublicKey?: PublicKeyResolver;
   loggerEnabled?: boolean;
   logLevel?: string;
+  prettyLogs?: boolean;
+  logDestination?: DestinationStream;
 }) {
   const app = await createServiceApp({
     service: 'webhook-ingress',
@@ -105,29 +76,28 @@ export async function createWebhookIngressApp(params: {
     redactRequestUrl: redactWebhookPathToken,
     loggerEnabled: params.loggerEnabled,
     logLevel: params.logLevel,
+    prettyLogs: params.prettyLogs,
+    logDestination: params.logDestination,
     rateLimit: { max: WEBHOOK_RATE_LIMIT_MAX, timeWindow: '1 minute' },
     readinessCheck: async () => {
       await params.pool.query('SELECT 1');
     },
   });
-
   app.removeAllContentTypeParsers();
-  app.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => {
-    done(null, body);
-  });
-
+  app.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
   registerWebhookRoute(app, params.pool, params.resolveEbayPublicKey);
   return app;
 }
 
 if (isMainModule(import.meta.url)) {
   const env = parseEnv(webhookEnvSchema);
-  const bootLog = createLogger('webhook-ingress', { level: env.LOG_LEVEL });
+  const prettyLogs = env.LOG_PRETTY === 'true';
+  const bootLog = createLogger('webhook-ingress', { level: env.LOG_LEVEL, pretty: prettyLogs });
   const pool = createPgPool({
     connectionString: env.WEBHOOK_INGESTOR_DATABASE_URL,
     applicationName: 'resale-webhook-ingress',
     max: WEBHOOK_POOL_MAX,
-    onError: (err) => bootLog.error({ err }, 'idle webhook pool client error'),
+    onError: (err) => bootLog.error({ event: 'db.pool.error', err }, 'idle webhook pool error'),
   });
   const resolveEbayPublicKey =
     env.EBAY_NOTIFICATION_API_BASE && env.EBAY_NOTIFICATION_ACCESS_TOKEN
@@ -140,10 +110,12 @@ if (isMainModule(import.meta.url)) {
     pool,
     resolveEbayPublicKey,
     logLevel: env.LOG_LEVEL,
+    prettyLogs,
   });
   await app.listen({ host: env.HOST, port: env.PORT });
+  app.log.info({ event: 'webhook.started', host: env.HOST, port: env.PORT }, 'webhook-ingress up');
   registerGracefulShutdown(async (signal) => {
-    app.log.info({ signal }, 'shutting down webhook-ingress');
+    app.log.info({ event: 'webhook.shutdown', signal }, 'shutting down webhook-ingress');
     await app.close();
     await pool.close();
   });

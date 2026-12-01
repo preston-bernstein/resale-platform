@@ -1,3 +1,4 @@
+import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { assertPgRole } from './db.js';
@@ -77,5 +78,73 @@ describe('shared/generic/http + logger + env + db guards', () => {
 
     expect(assertPgRole('resale_app')).toBe('resale_app');
     expect(() => assertPgRole('resale_app; DROP TABLE items')).toThrow(/Invalid PostgreSQL role/);
+  });
+
+  it('emits canonical wide-event JSON logs with request_id, W3C traceparent, and silent healthy probes', async () => {
+    const entries: Record<string, unknown>[] = [];
+    const sink = new Writable({
+      write(chunk: Buffer | string, _enc, cb) {
+        const line = chunk.toString().trim();
+        if (line) entries.push(JSON.parse(line) as Record<string, unknown>);
+        cb();
+      },
+    });
+
+    const app = await createServiceApp({
+      service: 'obs-svc',
+      bodyLimitBytes: 1024,
+      logDestination: sink,
+      redactRequestUrl: (url) => url.replace('/secret-tok', '/[REDACTED]'),
+    });
+    app.get('/items/:tok', async () => ({ ok: true }));
+    app.get('/boom', async () => {
+      throw new Error('boom');
+    });
+
+    try {
+      const traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
+      await app.inject({ method: 'GET', url: '/healthz' });
+      const okRes = await app.inject({
+        method: 'GET',
+        url: '/items/secret-tok?apikey=leaked',
+        headers: { 'x-request-id': 'req-obs-1', traceparent },
+      });
+      expect(okRes.statusCode).toBe(200);
+      expect(okRes.headers['traceparent']).toBe(traceparent);
+
+      const errRes = await app.inject({
+        method: 'GET',
+        url: '/boom',
+        headers: { 'x-request-id': 'req-obs-2' },
+      });
+      expect(errRes.statusCode).toBe(500);
+
+      // Healthy /healthz produces zero access log lines
+      expect(entries.some((e) => e['route'] === '/healthz')).toBe(false);
+
+      const okLog = entries.find(
+        (e) => e['event'] === 'http.request.completed' && e['request_id'] === 'req-obs-1',
+      );
+      expect(okLog).toMatchObject({
+        schema_version: 1,
+        level: 'info',
+        service: 'obs-svc',
+        event: 'http.request.completed',
+        request_id: 'req-obs-1',
+        trace_id: '4bf92f3577b34da6a3ce929d0e0e4736',
+        route: '/items/:tok',
+        url: '/items/[REDACTED]',
+        status_code: 200,
+      });
+
+      const unhandledLog = entries.find((e) => e['event'] === 'http.error.unhandled');
+      expect(unhandledLog).toMatchObject({
+        level: 'error',
+        request_id: 'req-obs-2',
+        err_type: 'Error',
+      });
+    } finally {
+      await app.close();
+    }
   });
 });
