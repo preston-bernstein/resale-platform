@@ -44,6 +44,26 @@ Path-traversal-safe local filesystem image storage enforcing EXIF/GPS stripping 
 
 ***
 
+### get()
+
+> **get**(`storageKey`): `Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+#### Parameters
+
+##### storageKey
+
+`string`
+
+#### Returns
+
+`Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+#### Implementation of
+
+[`ImageStoragePort`](../interfaces/ImageStoragePort.md).[`get`](../interfaces/ImageStoragePort.md#get)
+
+***
+
 ### put()
 
 > **put**(`storageKey`, `data`, `mimeType`): `Promise`\<\{ `sizeBytes`: `number`; \}\>

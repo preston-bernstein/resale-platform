@@ -8,13 +8,19 @@
 - [DiscogsLookupResult](interfaces/DiscogsLookupResult.md)
 - [ElectronicsDetails](interfaces/ElectronicsDetails.md)
 - [GeneralDetails](interfaces/GeneralDetails.md)
+- [InsertItemInput](interfaces/InsertItemInput.md)
+- [InventoryItemRow](interfaces/InventoryItemRow.md)
 - [IsbnLookupResult](interfaces/IsbnLookupResult.md)
 - [ItemPhoto](interfaces/ItemPhoto.md)
+- [ItemPhotoRow](interfaces/ItemPhotoRow.md)
 - [ItemStatusTransition](interfaces/ItemStatusTransition.md)
 - [LegacyMigrationSummary](interfaces/LegacyMigrationSummary.md)
+- [LocationRow](interfaces/LocationRow.md)
 - [MusicGearDetails](interfaces/MusicGearDetails.md)
 - [MusicMediaDetails](interfaces/MusicMediaDetails.md)
+- [OutboxEventRow](interfaces/OutboxEventRow.md)
 - [SaleFinalization](interfaces/SaleFinalization.md)
+- [UpdateItemPatch](interfaces/UpdateItemPatch.md)
 
 ## Type Aliases
 
@@ -28,17 +34,26 @@
 
 ## Functions
 
+- [advanceOutboxCursor](functions/advanceOutboxCursor.md)
 - [assertTransitionAllowed](functions/assertTransitionAllowed.md)
 - [buildStorageKey](functions/buildStorageKey.md)
+- [createInventoryItem](functions/createInventoryItem.md)
 - [createPhonePairingToken](functions/createPhonePairingToken.md)
 - [exportInventoryCsv](functions/exportInventoryCsv.md)
+- [getInventoryItemDetail](functions/getInventoryItemDetail.md)
+- [listInventoryItems](functions/listInventoryItems.md)
+- [listLocations](functions/listLocations.md)
+- [loadItemPhotoBytes](functions/loadItemPhotoBytes.md)
 - [lookupBookByIsbn](functions/lookupBookByIsbn.md)
 - [lookupDiscogsRelease](functions/lookupDiscogsRelease.md)
 - [migrateLegacySqliteToPostgres](functions/migrateLegacySqliteToPostgres.md)
 - [normalizeIsbn](functions/normalizeIsbn.md)
 - [parseInventoryCsv](functions/parseInventoryCsv.md)
+- [readUnprocessedOutboxBatch](functions/readUnprocessedOutboxBatch.md)
 - [renderPairingQrSvg](functions/renderPairingQrSvg.md)
 - [transitionItemStatus](functions/transitionItemStatus.md)
+- [updateInventoryItem](functions/updateInventoryItem.md)
+- [uploadItemPhoto](functions/uploadItemPhoto.md)
 
 ## References
 

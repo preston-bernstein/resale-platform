@@ -2,7 +2,34 @@ import type { DbClient } from '#generic/db.js';
 import { formatUsd } from '#generic/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';
+import type { ChannelId } from '#product/coreTypes.js';
 import { listOpenItemThreads } from '../repo/threadRepo.js';
+
+export function notifyOfferAwaitingReview(
+  alertSink: AlertSink | undefined,
+  params: {
+    threadId: string;
+    itemTitle: string;
+    channel: ChannelId;
+    buyerOfferCents: number;
+    estimatedNetCents: number;
+  },
+  alertLinks?: AlertLinkBuilder,
+): Promise<string | undefined> {
+  const offerUrl = alertLinks?.offerUrl?.(params.threadId);
+  return trySendAlert(alertSink, {
+    title: `Offer on ${params.channel}: ${formatUsd(params.buyerOfferCents)} (${params.itemTitle})`,
+    body: `Estimated net payout after fees: ${formatUsd(params.estimatedNetCents)}. Tap to review decision card.`,
+    priority: 'high',
+    tags: ['envelope'],
+    ...(offerUrl
+      ? {
+          clickUrl: offerUrl,
+          actions: [{ action: 'view', label: 'Review Offer Card', url: offerUrl }],
+        }
+      : {}),
+  });
+}
 
 export async function countAndNotifyCompetingChannels(
   tx: DbClient,

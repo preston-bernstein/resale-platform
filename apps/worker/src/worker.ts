@@ -4,6 +4,7 @@ import { isMainModule, optionalEnv, parseEnv } from '#generic/env.js';
 import { registerGracefulShutdown } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
+import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import { createOperatorApiApp } from './operatorApi.js';
 import { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
@@ -29,6 +30,7 @@ const workerEnvSchema = z.object({
   NTFY_TOKEN: optionalEnv(z.string().trim().min(1)),
   NTFY_ACTION_SECRET: optionalEnv(z.string().trim().min(MIN_ACTION_SECRET_LEN)),
   APP_PUBLIC_URL: optionalEnv(z.string().url()),
+  MEDIA_ROOT: z.string().trim().min(1).default('/data/media'),
   MASTER_KEY_FILE: optionalEnv(z.string().trim().min(1)),
   OPERATOR_API_SECRET: optionalEnv(z.string().trim().min(1)),
   HOST: z.string().default('127.0.0.1'),
@@ -69,6 +71,7 @@ if (isMainModule(import.meta.url)) {
   const linkConfig: AlertLinkConfig = { appPublicUrl: env.APP_PUBLIC_URL, actionTokenSecret };
 
   let workerMetrics: WorkerMetrics | undefined;
+  const mediaStorage = new LocalFilesystemMediaStorage(env.MEDIA_ROOT);
   const app = await createOperatorApiApp(appPool, {
     useSetLocalRole: false,
     logLevel: env.LOG_LEVEL,
@@ -78,6 +81,7 @@ if (isMainModule(import.meta.url)) {
     alertSink,
     ntfyTopic: env.NTFY_TOPIC,
     appPublicUrl: env.APP_PUBLIC_URL,
+    mediaStorage,
     registerMetrics: (registry) => {
       workerMetrics = createWorkerMetrics(registry);
     },

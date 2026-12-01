@@ -4,6 +4,7 @@ import { timingSafeEqualStr } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
 import { createServiceApp } from '#generic/http.js';
 import type { AlertSink } from '#generic/ntfy.js';
+import type { MediaStoragePort } from '#inventory';
 import { DB_ROLES } from '#product/coreTypes.js';
 import { registerNotificationTestRoute, registerSignedActionRoute } from './actionRoutes.js';
 import {
@@ -13,6 +14,10 @@ import {
   tenantUuidSchema,
 } from './operatorSchemas.js';
 import { registerReservationRoutes } from './reservationRoutes.js';
+import { registerChannelsAndDashboardRoutes } from './routes/channelsRoutes.js';
+import { registerInventoryRoutes } from './routes/inventoryRoutes.js';
+import { registerListingsRoutes } from './routes/listingsRoutes.js';
+import { registerNegotiationRoutes } from './routes/negotiationRoutes.js';
 
 export interface OperatorApiOptions {
   useSetLocalRole?: boolean;
@@ -25,6 +30,7 @@ export interface OperatorApiOptions {
   alertSink?: AlertSink;
   ntfyTopic?: string;
   appPublicUrl?: string;
+  mediaStorage?: MediaStoragePort;
   registerMetrics?: (registry: Registry) => void;
 }
 
@@ -63,8 +69,13 @@ function registerAllOperatorRoutes(
   opts: OperatorApiOptions,
 ): void {
   const appRoleOpt = opts.useSetLocalRole !== false ? { role: DB_ROLES.APP } : undefined;
+  const linkConfig = { appPublicUrl: opts.appPublicUrl, actionTokenSecret: opts.actionTokenSecret };
   attachTenantHeaderGuard(app, opts.internalProxySecret);
   registerReservationRoutes(app, pool, appRoleOpt);
+  registerInventoryRoutes(app, { pool, appRoleOpt, mediaStorage: opts.mediaStorage });
+  registerListingsRoutes(app, { pool, appRoleOpt, alertSink: opts.alertSink, linkConfig });
+  registerNegotiationRoutes(app, { pool, appRoleOpt });
+  registerChannelsAndDashboardRoutes(app, { pool, appRoleOpt, appPublicUrl: opts.appPublicUrl });
   const actionCtx = {
     pool,
     appRoleOpt,

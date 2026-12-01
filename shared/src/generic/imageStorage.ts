@@ -1,8 +1,8 @@
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import {
   assertSafeStorageKey,
+  type ImageStoragePort,
   type SupportedImageMime,
   stripImageMetadata,
 } from './imageSanitizer.js';
@@ -11,20 +11,13 @@ export {
   assertSafeStorageKey,
   detectSupportedImageMime,
   IMAGE_MIME_TO_EXT,
+  type ImageStoragePort,
   inferImageMimeFromPath,
   MAX_IMAGE_INPUT_BYTES,
   type SupportedImageMime,
   stripImageMetadata,
 } from './imageSanitizer.js';
-
-export interface ImageStoragePort {
-  put(
-    storageKey: string,
-    data: Buffer,
-    mimeType: SupportedImageMime,
-  ): Promise<{ sizeBytes: number }>;
-  delete(storageKey: string): Promise<void>;
-}
+export { S3ImageStorage } from './s3ImageStorage.js';
 
 /**
  * Path-traversal-safe local filesystem image storage enforcing EXIF/GPS stripping on write.
@@ -58,62 +51,21 @@ export class LocalFilesystemImageStorage implements ImageStoragePort {
     return { sizeBytes: cleaned.length };
   }
 
+  async get(storageKey: string): Promise<Buffer | null> {
+    try {
+      return await readFile(this.resolveSafePath(storageKey));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
   async delete(storageKey: string): Promise<void> {
     try {
       await unlink(this.resolveSafePath(storageKey));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
     }
-  }
-}
-
-/**
- * S3-compatible image storage (MinIO, Garage, R2, AWS S3) enforcing EXIF/GPS stripping on write.
- */
-export class S3ImageStorage implements ImageStoragePort {
-  private readonly client: S3Client;
-  private readonly bucket: string;
-
-  constructor(options: {
-    bucket: string;
-    region?: string;
-    endpoint?: string;
-    credentials?: { accessKeyId: string; secretAccessKey: string };
-    forcePathStyle?: boolean;
-    client?: S3Client;
-  }) {
-    this.bucket = options.bucket;
-    this.client =
-      options.client ??
-      new S3Client({
-        region: options.region ?? 'us-east-1',
-        endpoint: options.endpoint,
-        credentials: options.credentials,
-        forcePathStyle: options.forcePathStyle ?? Boolean(options.endpoint),
-      });
-  }
-
-  async put(
-    storageKey: string,
-    data: Buffer,
-    mimeType: SupportedImageMime,
-  ): Promise<{ sizeBytes: number }> {
-    const safeKey = assertSafeStorageKey(storageKey);
-    const cleaned = await stripImageMetadata(data, mimeType);
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: safeKey,
-        Body: cleaned,
-        ContentType: mimeType,
-      }),
-    );
-    return { sizeBytes: cleaned.length };
-  }
-
-  async delete(storageKey: string): Promise<void> {
-    const safeKey = assertSafeStorageKey(storageKey);
-    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: safeKey }));
   }
 }
 
@@ -132,6 +84,10 @@ export class InMemoryImageStorage implements ImageStoragePort {
     const cleaned = await stripImageMetadata(data, mimeType);
     this.objects.set(safeKey, { data: cleaned, mimeType });
     return { sizeBytes: cleaned.length };
+  }
+
+  async get(storageKey: string): Promise<Buffer | null> {
+    return this.objects.get(assertSafeStorageKey(storageKey))?.data ?? null;
   }
 
   async delete(storageKey: string): Promise<void> {

@@ -7,6 +7,7 @@ export * from './adapters/reverb.js';
 export { checkProviderRateLimitHeaders } from './core/rateLimits.js';
 export * from './services/circuitBreaker.js';
 export * from './services/oauthManager.js';
+export * from './services/operatorChannels.js';
 export * from './services/pacing.js';
 export * from './services/registry.js';
 export * from './services/webhookIngress.js';

@@ -4,6 +4,16 @@ import sharp from 'sharp';
 
 export type SupportedImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
 
+export interface ImageStoragePort {
+  put(
+    storageKey: string,
+    data: Buffer,
+    mimeType: SupportedImageMime,
+  ): Promise<{ sizeBytes: number }>;
+  get(storageKey: string): Promise<Buffer | null>;
+  delete(storageKey: string): Promise<void>;
+}
+
 export const IMAGE_MIME_TO_EXT: Readonly<Record<SupportedImageMime, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',

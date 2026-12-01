@@ -1,6 +1,6 @@
 # Function: processClaimedSyncJob()
 
-> **processClaimedSyncJob**(`tx`, `jobId`, `channelListingId`, `executor?`): `Promise`\<`"completed"` \| `"awaiting_manual"` \| `"dead_letter"`\>
+> **processClaimedSyncJob**(`tx`, `jobId`, `channelListingId`, `executor?`): `Promise`\<`"dead_letter"` \| `"completed"` \| `"awaiting_manual"`\>
 
 Processes a claimed sync job inside a tenant-pinned transaction: marks `assisted`
 listings `awaiting_manual`, fails orphaned jobs non-retryably, or executes/completes API jobs.
@@ -25,4 +25,4 @@ listings `awaiting_manual`, fails orphaned jobs non-retryably, or executes/compl
 
 ## Returns
 
-`Promise`\<`"completed"` \| `"awaiting_manual"` \| `"dead_letter"`\>
+`Promise`\<`"dead_letter"` \| `"completed"` \| `"awaiting_manual"`\>

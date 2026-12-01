@@ -74,6 +74,26 @@ S3-compatible image storage (MinIO, Garage, R2, AWS S3) enforcing EXIF/GPS strip
 
 ***
 
+### get()
+
+> **get**(`storageKey`): `Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+#### Parameters
+
+##### storageKey
+
+`string`
+
+#### Returns
+
+`Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+#### Implementation of
+
+[`ImageStoragePort`](../interfaces/ImageStoragePort.md).[`get`](../interfaces/ImageStoragePort.md#get)
+
+***
+
 ### put()
 
 > **put**(`storageKey`, `data`, `mimeType`): `Promise`\<\{ `sizeBytes`: `number`; \}\>
