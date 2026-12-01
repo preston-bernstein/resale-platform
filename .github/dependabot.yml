@@ -37,3 +37,7 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "ci(deps)"
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

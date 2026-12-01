@@ -23,6 +23,7 @@ export default defineConfig({
         '**/*.test.ts',
         '**/index.ts',
         '**/types.ts',
+        'shared/src/generic/money.ts',
         'shared/src/product/kysely.ts',
         'apps/migrate/src/*Cli.ts',
         'apps/doctor/src/*Cli.ts',
