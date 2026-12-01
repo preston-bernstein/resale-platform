@@ -60,6 +60,11 @@ if (isMainModule(import.meta.url)) {
   const actionTokenSecret = await loadActionTokenSecret({
     explicitSecret: env.NTFY_ACTION_SECRET,
     masterKeyFile: env.MASTER_KEY_FILE,
+    onUnreadable: (code) =>
+      bootLog.warn(
+        { event: 'worker.action_secret.unreadable', code },
+        'MASTER_KEY_FILE unreadable (chown to container UID 1000 or set NTFY_ACTION_SECRET); 1-tap signed ntfy actions disabled',
+      ),
   });
   const linkConfig: AlertLinkConfig = { appPublicUrl: env.APP_PUBLIC_URL, actionTokenSecret };
 

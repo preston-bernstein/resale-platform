@@ -43,6 +43,7 @@ NOCODB_META_PASSWORD=$(gen_pw)
 NOCODB_TENANT_DEFAULT_PASSWORD=$(gen_pw)
 NOCODB_JWT_SECRET=$(gen_pw)
 NTFY_TOPIC=resale-smoke-alerts
+NTFY_ACTION_SECRET=$(openssl rand -hex 24)
 EOF
 
 if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then

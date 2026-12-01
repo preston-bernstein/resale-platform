@@ -10,6 +10,7 @@ import { parseHexKey } from '#generic/crypto.js';
 export async function loadActionTokenSecret(params: {
   explicitSecret?: string;
   masterKeyFile?: string;
+  onUnreadable?: (reason: string) => void;
 }): Promise<Buffer | undefined> {
   if (params.explicitSecret) return Buffer.from(params.explicitSecret, 'utf8');
   if (!params.masterKeyFile) return undefined;
@@ -18,7 +19,11 @@ export async function loadActionTokenSecret(params: {
   try {
     handle = await open(params.masterKeyFile, 'r');
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'EACCES') {
+      params.onUnreadable?.(code);
+      return undefined;
+    }
     throw err;
   }
   try {
