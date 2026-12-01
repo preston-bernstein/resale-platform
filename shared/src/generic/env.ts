@@ -1,5 +1,16 @@
 import { pathToFileURL } from 'node:url';
-import type { z } from 'zod';
+import { z } from 'zod';
+
+/**
+ * Normalizes blank/whitespace-only optional environment variables (e.g. Docker Compose `${VAR:-}`)
+ * to `undefined` before applying the inner schema.
+ */
+export function optionalEnv<TSchema extends z.ZodTypeAny>(schema: TSchema) {
+  return z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    schema.optional(),
+  );
+}
 
 /**
  * Validates environment variables declaratively using a Zod schema.

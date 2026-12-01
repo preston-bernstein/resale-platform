@@ -22,6 +22,9 @@ describe('shared/generic/scrub', () => {
     expect(redactSecrets('{"accessToken":"tok_abc"} Cookie: sid=1; a=2')).not.toContain('tok_abc');
     expect(redactSecrets('Cookie: sid=1; a=2')).toBe('Cookie: [REDACTED]');
     expect(redactSecrets('Authorization: CustomScheme secret99')).toBe('Authorization: [REDACTED]');
+    expect(redactSecrets('postgres://resale_app:super_pw_99@postgres:5432/resale')).toBe(
+      'postgres://resale_app:[REDACTED]@postgres:5432/resale',
+    );
   });
 
   it('strips arbitrary Bearer and JSON refresh_token secrets (fast-check)', () => {

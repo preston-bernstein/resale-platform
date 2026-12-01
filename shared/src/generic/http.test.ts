@@ -2,7 +2,7 @@ import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { assertPgRole } from './db.js';
-import { parseEnv } from './env.js';
+import { optionalEnv, parseEnv } from './env.js';
 import { ConflictError, DomainError, HTTP_STATUS } from './errors.js';
 import { createServiceApp, registerGracefulShutdown } from './http.js';
 import { createLogger, LOGGER_REDACT_PATHS } from './logger.js';
@@ -69,10 +69,21 @@ describe('shared/generic/http + logger + env + db guards', () => {
     const schema = z.object({
       DATABASE_URL: z.string().min(1),
       PORT: z.coerce.number().int().positive().default(8080),
+      OPT_SECRET: optionalEnv(z.string().trim().min(1)),
     });
-    expect(parseEnv(schema, { DATABASE_URL: 'postgres://localhost/resale' })).toEqual({
+    expect(
+      parseEnv(schema, { DATABASE_URL: 'postgres://localhost/resale', OPT_SECRET: '   ' }),
+    ).toEqual({
       DATABASE_URL: 'postgres://localhost/resale',
       PORT: 8080,
+      OPT_SECRET: undefined,
+    });
+    expect(
+      parseEnv(schema, { DATABASE_URL: 'postgres://localhost/resale', OPT_SECRET: '  tok  ' }),
+    ).toEqual({
+      DATABASE_URL: 'postgres://localhost/resale',
+      PORT: 8080,
+      OPT_SECRET: 'tok',
     });
     expect(() => parseEnv(schema, { PORT: 'abc' })).toThrow(/Invalid environment configuration/);
 
@@ -126,6 +137,17 @@ describe('shared/generic/http + logger + env + db guards', () => {
       });
       expect(okRes.statusCode).toBe(200);
       expect(okRes.headers['traceparent']).toBe(traceparent);
+
+      // All-zero W3C traceparent must be rejected (never echoed or logged as trace_id)
+      const zeroTraceRes = await app.inject({
+        method: 'GET',
+        url: '/items/ok',
+        headers: {
+          'x-request-id': 'req-zero-trace',
+          traceparent: '00-00000000000000000000000000000000-00f067aa0ba902b7-01',
+        },
+      });
+      expect(zeroTraceRes.headers['traceparent']).toBeUndefined();
 
       const zodRes = await app.inject({ method: 'GET', url: '/zod-fail' });
       expect(zodRes.statusCode).toBe(400);

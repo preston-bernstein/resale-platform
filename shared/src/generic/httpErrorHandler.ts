@@ -2,6 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 import { ZodError } from 'zod';
 import { DomainError, HTTP_STATUS } from './errors.js';
+import { redactSecrets } from './scrub.js';
+
+const MAX_HTTP_ERROR_STATUS = 599;
 
 const STATUS_ERROR_CODES: Readonly<Record<number, string>> = {
   [HTTP_STATUS.BAD_REQUEST]: 'BAD_REQUEST',
@@ -38,19 +41,29 @@ function formatDomainErrorReply(err: DomainError, requestId: string) {
   };
 }
 
+function resolveHttpErrorStatus(err: unknown): number {
+  const rawStatus =
+    err && typeof err === 'object' ? (err as { statusCode?: unknown }).statusCode : undefined;
+  return typeof rawStatus === 'number' &&
+    Number.isInteger(rawStatus) &&
+    rawStatus >= HTTP_STATUS.BAD_REQUEST &&
+    rawStatus <= MAX_HTTP_ERROR_STATUS
+    ? rawStatus
+    : HTTP_STATUS.INTERNAL_SERVER_ERROR;
+}
+
 function handleFallbackHttpError(
   err: unknown,
   req: { id: string; log: { error: (o: object, msg: string) => void } },
   reply: { code: (s: number) => { send: (body: unknown) => unknown } },
 ) {
-  const rawStatus = (err as { statusCode?: unknown }).statusCode;
-  const statusCode = typeof rawStatus === 'number' ? rawStatus : HTTP_STATUS.INTERNAL_SERVER_ERROR;
+  const statusCode = resolveHttpErrorStatus(err);
   const code = STATUS_ERROR_CODES[statusCode] ?? 'HTTP_ERROR';
   if (statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
     req.log.error({ event: 'http.error.unhandled', err, code }, 'unhandled server error');
     return reply.code(statusCode).send({ error: 'Internal server error', code, requestId: req.id });
   }
-  const message = err instanceof Error ? err.message : String(err);
+  const message = redactSecrets(err instanceof Error ? err.message : String(err));
   return reply.code(statusCode).send({ error: message, code, requestId: req.id });
 }
 

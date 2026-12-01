@@ -5,6 +5,10 @@ export interface SecretPattern {
 
 const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[] = [
   {
+    pattern: /([a-z][a-z0-9+.-]*:\/\/[^:\s/@]+:)[^@\s/]+@/gi,
+    replacement: '$1[REDACTED]@',
+  },
+  {
     pattern: /\b(Bearer|Basic|OAuth)\s+[A-Za-z0-9._~+/-]+=*/gi,
     replacement: '$1 [REDACTED]',
   },

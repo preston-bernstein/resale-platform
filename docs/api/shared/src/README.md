@@ -124,6 +124,7 @@
 - [isMainModule](functions/isMainModule.md)
 - [isPgErrorCode](functions/isPgErrorCode.md)
 - [newRunId](functions/newRunId.md)
+- [optionalEnv](functions/optionalEnv.md)
 - [parseEnv](functions/parseEnv.md)
 - [parseHexKey](functions/parseHexKey.md)
 - [parseRetryAfterMs](functions/parseRetryAfterMs.md)
