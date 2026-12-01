@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -8,7 +8,7 @@ COPY domains ./domains
 COPY apps ./apps
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:25-alpine
 LABEL org.opencontainers.image.title="Resale Platform Worker" \
       org.opencontainers.image.description="Multi-tenant FOSS resale inventory, cross-marketplace sync worker, and operator API" \
       org.opencontainers.image.source="https://github.com/preston-bernstein/resale-platform" \
