@@ -135,7 +135,7 @@
     "@biomejs/biome": "^2.6.9",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@electric-sql/pglite": "^0.3.14",
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^9.30.0",
     "@stoplight/spectral-cli": "^6.17.1",
     "@stryker-mutator/core": "^10.1.1",
