@@ -1,4 +1,4 @@
-name: Dependabot Auto-Merge (Non-Major)
+name: Dependabot Auto-Merge
 
 on:
   pull_request_target:
@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   dependabot-auto-merge:
-    name: Auto-merge minor & patch Dependabot PRs
+    name: Auto-merge Dependabot PRs when checks pass
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: github.actor == 'dependabot[bot]'
@@ -16,15 +16,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Fetch Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Enable squash auto-merge for minor and patch updates
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-patch'
+      - name: Enable squash auto-merge (gated by main ruleset)
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
