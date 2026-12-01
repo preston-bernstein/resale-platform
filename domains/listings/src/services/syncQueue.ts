@@ -1,4 +1,5 @@
 import { type DbClient, PG_ERROR_CODES } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
 import { scrubSecrets } from '#product/scrub.js';
 import {
   backoffOrDeadLetterJob,
@@ -20,6 +21,20 @@ const SYNC_PRIORITY_DEFAULT = 10;
 const DEFAULT_LEASE_SECONDS = 120;
 const MAX_CLAIM_RETRIES = 3;
 
+function assertPositiveSafeInt(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new ValidationError(`${label} must be a positive safe integer, got ${value}`, {
+      [label]: value,
+    });
+  }
+}
+
+function assertValidDate(date: Date, label: string): void {
+  if (Number.isNaN(date.getTime())) {
+    throw new ValidationError(`${label} must be a valid Date`);
+  }
+}
+
 function resolveDefaultSyncPriority(jobType: SyncJobType): number {
   if (jobType === 'delist' || jobType === 'pause') return SYNC_PRIORITY_DELIST;
   if (jobType === 'reconcile') return SYNC_PRIORITY_RECONCILE;
@@ -36,12 +51,20 @@ export function enqueueSyncJob(
     runAfter?: Date;
   },
 ): Promise<{ inserted: boolean; id?: number }> {
+  const idempotencyKey = params.idempotencyKey.trim();
+  if (idempotencyKey.length === 0) {
+    throw new ValidationError('idempotencyKey must be a non-empty string');
+  }
+  const priority = params.priority ?? resolveDefaultSyncPriority(params.jobType);
+  assertPositiveSafeInt(priority, 'priority');
+  const runAfter = params.runAfter ?? new Date();
+  assertValidDate(runAfter, 'runAfter');
   return insertSyncJobRow(tx, {
     channelListingId: params.channelListingId,
     jobType: params.jobType,
-    priority: params.priority ?? resolveDefaultSyncPriority(params.jobType),
-    idempotencyKey: params.idempotencyKey,
-    runAfterIso: (params.runAfter ?? new Date()).toISOString(),
+    priority,
+    idempotencyKey,
+    runAfterIso: runAfter.toISOString(),
   });
 }
 
@@ -53,6 +76,7 @@ export async function claimNextSyncJob(
   tx: DbClient,
   leaseSeconds = DEFAULT_LEASE_SECONDS,
 ): Promise<ClaimedSyncJob | null> {
+  assertPositiveSafeInt(leaseSeconds, 'leaseSeconds');
   await reapExpiredLeases(tx);
 
   for (let retry = 0; retry < MAX_CLAIM_RETRIES; retry++) {
@@ -83,6 +107,7 @@ export async function failOrRescheduleSyncJob(
 ): Promise<'pending' | 'dead_letter'> {
   const scrubbed = scrubSecrets(rawError);
   if (options?.cooldownUntil) {
+    assertValidDate(options.cooldownUntil, 'cooldownUntil');
     await rescheduleJobForCooldown(tx, jobId, options.cooldownUntil.toISOString(), scrubbed);
     return 'pending';
   }

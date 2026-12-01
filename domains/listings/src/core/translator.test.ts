@@ -378,5 +378,53 @@ describe('listings translator deterministic unit coverage', () => {
       channel: 'reverb',
     });
     expect(noCaseGear.description).not.toContain('Includes Case');
+
+    // Edge cases: invalid maxLen, negative listing price, blank titleOverride, and deterministic attributes_json
+    expect(() => truncateOnWordBoundary('Valid Title', 0)).toThrow(/positive integer/);
+    expect(() => truncateOnWordBoundary('Valid Title', -5)).toThrow(/positive integer/);
+    expect(() =>
+      computeChannelAskPriceCents(
+        { listing_price_cents: -100, target_net_floor_cents: null },
+        DEFAULT_FEE_PROFILES.ebay,
+      ),
+    ).toThrow(/non-negative integer/);
+
+    const blankOverrideDraft = translateForChannel({
+      item: makeItem({ category: 'book', title: 'Fallback Title' }),
+      details: cases[0]!.details,
+      photos: [],
+      channel: 'ebay',
+      titleOverride: '   ',
+    });
+    expect(blankOverrideDraft.title).toBe('Fallback Title');
+
+    const genA = translateForChannel({
+      item: makeItem({ category: 'general' }),
+      details: {
+        condition: 'Good',
+        attributes_json: {
+          Zebra: 'Last',
+          Alpha: 'First',
+          Ignored: null,
+          Empty: '  ',
+          Nested: { a: 1 },
+        },
+      } as unknown as SatelliteDetails,
+      photos: [],
+      channel: 'ebay',
+    });
+    const genB = translateForChannel({
+      item: makeItem({ category: 'general' }),
+      details: {
+        condition: 'Good',
+        attributes_json: { Alpha: 'First', Nested: { a: 1 }, Zebra: 'Last' },
+      } as unknown as SatelliteDetails,
+      photos: [],
+      channel: 'ebay',
+    });
+    expect(genA.inventoryHash).toBe(genB.inventoryHash);
+    expect(genA.description).toContain('Nested: {"a":1}');
+    expect(genA.description).not.toContain('Ignored:');
+    expect(genA.description).not.toContain('Empty:');
   });
 });

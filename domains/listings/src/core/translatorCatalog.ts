@@ -121,6 +121,15 @@ function formatDetailValue(value: unknown, unit = ''): string | null {
   return `${JSON.stringify(value)}${unit}`;
 }
 
+function appendExtraAttributes(extra: unknown, lines: string[]): void {
+  if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return;
+  const extraRecord = extra as Record<string, unknown>;
+  for (const key of Object.keys(extraRecord).sort()) {
+    const formatted = formatDetailValue(extraRecord[key]);
+    if (formatted !== null) lines.push(`${key}: ${formatted}`);
+  }
+}
+
 export function buildCategoryDetailsBlock(
   category: ItemCategory,
   details: SatelliteDetails,
@@ -131,11 +140,6 @@ export function buildCategoryDetailsBlock(
     const formatted = formatDetailValue(rec[key], unit);
     if (formatted !== null) lines.push(`${label}: ${formatted}`);
   }
-  const extra = rec['attributes_json'] as Record<string, unknown> | null | undefined;
-  if (extra) {
-    for (const [k, v] of Object.entries(extra)) {
-      lines.push(`${k}: ${String(v)}`);
-    }
-  }
+  appendExtraAttributes(rec['attributes_json'], lines);
   return lines.join('\n');
 }
