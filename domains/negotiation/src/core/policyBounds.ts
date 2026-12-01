@@ -1,4 +1,8 @@
-import { computeNetParityGrossCents, type FeeSchedule } from '#generic/money.js';
+import {
+  assertNonNegativeCents,
+  computeNetParityGrossCents,
+  type FeeSchedule,
+} from '#generic/money.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { ChannelNegotiationProfile, NegotiationPolicy } from '../types.js';
@@ -38,6 +42,10 @@ export interface EvaluateOfferInput {
 
 const FIXED_STEP_KEEP_PCT = 95;
 
+function assertOptionalNonNegativeCents(value: number | null, label: string): void {
+  if (value != null) assertNonNegativeCents(value, label);
+}
+
 /**
  * Derives fee-adjusted channel floor & auto-accept thresholds from canonical
  * inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees!
@@ -50,6 +58,11 @@ export function resolveChannelBounds(params: {
   targetNetFloorCents: number | null;
   feeProfile?: FeeSchedule;
 }): ChannelPriceBounds {
+  assertNonNegativeCents(params.channelAskCents, 'channelAskCents');
+  assertOptionalNonNegativeCents(params.canonicalFloorCents, 'canonicalFloorCents');
+  assertOptionalNonNegativeCents(params.canonicalAutoAcceptCents, 'canonicalAutoAcceptCents');
+  assertOptionalNonNegativeCents(params.targetNetFloorCents, 'targetNetFloorCents');
+
   const fee = params.feeProfile ?? CHANNEL_CATALOG[params.channel].defaultFee;
   const netDerivedFloor =
     params.targetNetFloorCents != null
@@ -89,6 +102,6 @@ export function computeCounterCents(
     candidate = Math.ceil((offerCents + anchor) / 2 / 100) * 100;
   }
 
-  // WHY: Hard floor invariant guarantees counter-offers never breach channel floor.
-  return Math.min(bounds.askCents, Math.max(bounds.floorCents, candidate));
+  // WHY: Outer Math.max enforces the hard floor invariant even if fee-parity pushes floorCents > askCents.
+  return Math.max(bounds.floorCents, Math.min(bounds.askCents, candidate));
 }

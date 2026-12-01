@@ -418,4 +418,65 @@ describe('negotiation policyEngine deterministic branch & rationale coverage', (
     expect(floorAboveAsk.floorCents).toBeGreaterThan(10_000);
     expect(floorAboveAsk.autoAcceptCents).toBeNull();
   });
+
+  it('enforces hard floor invariant when floorCents > askCents and rejects invalid inputs', () => {
+    const highFloorDecision = evaluateOffer({
+      channel: 'ebay',
+      buyerOfferCents: 9_500,
+      buyerMessage: 'Quick question',
+      roundCount: 1,
+      bounds: { askCents: 10_000, floorCents: 10_700, autoAcceptCents: null },
+      policy: basePolicy,
+    });
+    expect(highFloorDecision.action).toBe('manual_review');
+    if (highFloorDecision.action === 'manual_review') {
+      expect(highFloorDecision.suggestedCounterCents).toBe(10_700);
+    }
+
+    expect(() =>
+      evaluateOffer({
+        channel: 'ebay',
+        buyerOfferCents: 8_000,
+        roundCount: 0,
+        bounds: baseBounds,
+        policy: basePolicy,
+      }),
+    ).toThrow(/roundCount/);
+    expect(() =>
+      resolveChannelBounds({
+        channel: 'ebay',
+        channelAskCents: -1,
+        canonicalFloorCents: null,
+        canonicalAutoAcceptCents: null,
+        targetNetFloorCents: null,
+      }),
+    ).toThrow(/channelAskCents/);
+    expect(() =>
+      resolveChannelBounds({
+        channel: 'ebay',
+        channelAskCents: 1000,
+        canonicalFloorCents: -1,
+        canonicalAutoAcceptCents: null,
+        targetNetFloorCents: null,
+      }),
+    ).toThrow(/canonicalFloorCents/);
+    expect(() =>
+      resolveChannelBounds({
+        channel: 'ebay',
+        channelAskCents: 1000,
+        canonicalFloorCents: null,
+        canonicalAutoAcceptCents: -1,
+        targetNetFloorCents: null,
+      }),
+    ).toThrow(/canonicalAutoAcceptCents/);
+    expect(() =>
+      resolveChannelBounds({
+        channel: 'ebay',
+        channelAskCents: 1000,
+        canonicalFloorCents: null,
+        canonicalAutoAcceptCents: null,
+        targetNetFloorCents: -1,
+      }),
+    ).toThrow(/targetNetFloorCents/);
+  });
 });

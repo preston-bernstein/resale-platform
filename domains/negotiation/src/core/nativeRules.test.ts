@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { DbClient } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
+import { ingestInboundOffer } from '../services/offerEngine.js';
+import { recordOutboundOffer } from '../services/proactiveOffers.js';
+import {
+  acquireItemReservation,
+  startLocalPickupReservation,
+  upgradeReservationToPaymentPending,
+} from '../services/reservations.js';
 import { buildAssistedDecisionCard } from './assistedCards.js';
 import { areRulesInSync, computeDesiredNativeRules, resolveRuleSyncStatus } from './nativeRules.js';
+import { evaluateEbayWatcherOffer, evaluatePoshmarkOtl } from './proactiveRules.js';
 
 const BOUNDS = {
   askCents: 10_000,
@@ -74,5 +84,77 @@ describe('domains/negotiation/core — nativeRules & assistedCards', () => {
     });
     expect(declineCard.recommendedAction).toBe('DECLINE');
     expect(declineCard.cannedLocalReply).toContain("can't go below $75.00");
+  });
+
+  it('guards proactive rules, reservations, and offer ingestion against invalid inputs', async () => {
+    expect(
+      evaluateEbayWatcherOffer({
+        hasActiveOffer: false,
+        currentAskCents: 0,
+        channelFloorCents: 0,
+      }).eligible,
+    ).toBe(false);
+    expect(() =>
+      evaluateEbayWatcherOffer({
+        hasActiveOffer: false,
+        currentAskCents: 10_000,
+        channelFloorCents: 5_000,
+        targetDiscountBps: Number.NaN,
+      }),
+    ).toThrow(ValidationError);
+    expect(() =>
+      evaluatePoshmarkOtl({
+        historicalMinOfferedCents: -1,
+        currentAskCents: 10_000,
+        channelFloorCents: 5_000,
+      }),
+    ).toThrow(/non-negative integer/);
+
+    const noopTx: DbClient = {
+      async query() {
+        return { rows: [], rowCount: 0 };
+      },
+    };
+    await expect(
+      acquireItemReservation(noopTx, {
+        itemId: 'i1',
+        channel: 'ebay',
+        kind: 'local_pickup',
+        agreedPriceCents: 5000,
+        expiresAt: new Date('invalid'),
+      }),
+    ).rejects.toThrow(ValidationError);
+    expect(() => upgradeReservationToPaymentPending(noopTx, 'r1', 0)).toThrow(ValidationError);
+    await expect(
+      startLocalPickupReservation(noopTx, {
+        itemId: 'i1',
+        channel: 'local_cash',
+        agreedPriceCents: 5000,
+        buyerLabel: '   ',
+      }),
+    ).rejects.toThrow(ValidationError);
+    expect(() =>
+      recordOutboundOffer(noopTx, {
+        channelListingId: 'cl1',
+        channel: 'ebay',
+        offeredPriceCents: 4000,
+        currentAskCents: 5000,
+        status: 'suggested',
+        ttlHours: -2,
+      }),
+    ).toThrow(ValidationError);
+    await expect(
+      ingestInboundOffer(noopTx, {
+        itemId: 'i1',
+        channelListingId: 'cl1',
+        channel: 'ebay',
+        externalThreadId: '   ',
+        buyerHandle: 'buyer1',
+        bindingMode: 'binding_instant',
+        buyerOfferCents: 5000,
+        estimatedNetCents: 4200,
+        idempotencyKey: 'k1',
+      }),
+    ).rejects.toThrow(ValidationError);
   });
 });

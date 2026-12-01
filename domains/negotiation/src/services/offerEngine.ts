@@ -1,5 +1,6 @@
 import type { DbClient } from '#generic/db.js';
-import { formatUsd } from '#generic/money.js';
+import { ValidationError } from '#generic/errors.js';
+import { assertNonNegativeCents, formatUsd } from '#generic/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
@@ -70,6 +71,16 @@ async function countAndNotifyCompetingChannels(
   return distinct;
 }
 
+function validateInboundOfferInput(input: IngestOfferInput): void {
+  if (input.idempotencyKey.trim().length === 0 || input.externalThreadId.trim().length === 0) {
+    throw new ValidationError('idempotencyKey and externalThreadId must be non-empty');
+  }
+  assertNonNegativeCents(input.buyerOfferCents, 'buyerOfferCents');
+  if (input.expiresAt && Number.isNaN(input.expiresAt.getTime())) {
+    throw new ValidationError('expiresAt must be a valid Date');
+  }
+}
+
 /**
  * Idempotently ingests an inbound offer into `negotiation.threads` (bumping OCC `version`)
  * and appends an immutable row to `negotiation.offer_events`.
@@ -79,6 +90,7 @@ export async function ingestInboundOffer(
   input: IngestOfferInput,
   alertSink?: AlertSink,
 ): Promise<IngestedOfferResult> {
+  validateInboundOfferInput(input);
   const existingThreadId = await findOfferEventThreadId(tx, input.idempotencyKey);
   if (existingThreadId) {
     return toDuplicateResult(await findThreadSummaryById(tx, existingThreadId));

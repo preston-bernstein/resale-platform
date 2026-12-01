@@ -1,6 +1,7 @@
 import { addHours, addMinutes } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
-import { ConflictError } from '#generic/errors.js';
+import { ConflictError, ValidationError } from '#generic/errors.js';
+import { assertNonNegativeCents } from '#generic/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import { transitionItemStatus } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';
@@ -28,6 +29,14 @@ export interface AcquireReservationInput {
   buyerLabel?: string | null;
 }
 
+function assertPositiveDuration(value: number, label: string): void {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new ValidationError(`${label} must be a positive finite number, got ${value}`, {
+      [label]: value,
+    });
+  }
+}
+
 /**
  * Atomically acquires the sole `active` 1-of-1 reservation on `item_id`
  * and transitions `inventory.items` `Listed` → `Sale Pending` in the same transaction.
@@ -36,6 +45,10 @@ export async function acquireItemReservation(
   tx: DbClient,
   input: AcquireReservationInput,
 ): Promise<{ reservationId: string }> {
+  assertNonNegativeCents(input.agreedPriceCents, 'agreedPriceCents');
+  if (Number.isNaN(input.expiresAt.getTime())) {
+    throw new ValidationError('expiresAt must be a valid Date');
+  }
   const reservationId = await insertActiveReservationRow(tx, input);
   const tr = await transitionItemStatus(tx, {
     itemId: input.itemId,
@@ -71,6 +84,7 @@ export function upgradeReservationToPaymentPending(
   reservationId: string,
   ttlHours = DEFAULT_PAYMENT_PENDING_HOURS,
 ): Promise<boolean> {
+  assertPositiveDuration(ttlHours, 'ttlHours');
   return upgradeReservationRow(tx, reservationId, addHours(new Date(), ttlHours));
 }
 
@@ -84,13 +98,19 @@ export async function startLocalPickupReservation(
     holdMinutes?: number;
   },
 ): Promise<{ reservationId: string; expiresAt: Date }> {
-  const expiresAt = addMinutes(new Date(), params.holdMinutes ?? DEFAULT_LOCAL_HOLD_MINUTES);
+  const buyerLabel = params.buyerLabel.trim();
+  if (buyerLabel.length === 0) {
+    throw new ValidationError('buyerLabel must be a non-empty string');
+  }
+  const holdMinutes = params.holdMinutes ?? DEFAULT_LOCAL_HOLD_MINUTES;
+  assertPositiveDuration(holdMinutes, 'holdMinutes');
+  const expiresAt = addMinutes(new Date(), holdMinutes);
   const { reservationId } = await acquireItemReservation(tx, {
     itemId: params.itemId,
     channel: params.channel,
     kind: 'local_pickup',
     agreedPriceCents: params.agreedPriceCents,
-    buyerLabel: params.buyerLabel,
+    buyerLabel,
     expiresAt,
   });
   return { reservationId, expiresAt };
