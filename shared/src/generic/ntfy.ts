@@ -83,7 +83,10 @@ export class NtfyClient implements AlertSink {
   ) {}
 
   async send(message: NtfyMessage): Promise<void> {
-    const url = this.baseUrl.replace(/\/$/, '');
+    if (!this.topic.trim()) {
+      throw new Error('ntfy topic must be non-empty');
+    }
+    const url = this.baseUrl.replace(/\/+$/, '');
     const headers: Record<string, string> = this.token
       ? { Authorization: `Bearer ${this.token}` }
       : {};

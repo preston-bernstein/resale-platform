@@ -46,5 +46,7 @@ describe('shared/generic/crypto', () => {
       }),
     ).toThrow(/too short/i);
     expect(() => rewrapEnvelopeDek(ring2Only, 'tenant-a:webhook-secret', env)).toThrow();
+    expect(() => encryptEnvelope(ring1, '   ', { a: 1 })).toThrow(/AAD scope/);
+    expect(() => encryptEnvelope(ring1, 'tenant-a:x', Symbol('raw'))).toThrow(/JSON-serializable/);
   });
 });

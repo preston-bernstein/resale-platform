@@ -146,7 +146,11 @@ export async function runGooseMigrations(
       }
       return appliedNow;
     } finally {
-      await client.query(`SELECT pg_advisory_unlock($1)`, [MIGRATION_ADVISORY_LOCK_KEY]);
+      try {
+        await client.query(`SELECT pg_advisory_unlock($1)`, [MIGRATION_ADVISORY_LOCK_KEY]);
+      } catch {
+        // WHY: Preserve original migration error; withDedicatedClient destroys the session so Postgres releases the lock.
+      }
     }
   };
 

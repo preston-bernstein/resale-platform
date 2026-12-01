@@ -56,6 +56,9 @@ export async function stripImageMetadata(
   buf: Buffer,
   mimeType: SupportedImageMime,
 ): Promise<Buffer> {
+  if (buf.length === 0) {
+    throw new Error('Image payload must not be empty');
+  }
   if (buf.length > MAX_IMAGE_INPUT_BYTES) {
     throw new Error(`Image payload exceeds ${MAX_IMAGE_INPUT_BYTES} byte limit`);
   }

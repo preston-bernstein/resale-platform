@@ -50,7 +50,7 @@ function mergeRequestHeaders(
  * then unwraps `HTTPError` responses so callers receive every HTTP `Response` cleanly.
  */
 export function createJsonHttpClient(options: JsonHttpClientOptions = {}): JsonHttpFetch {
-  const base = options.baseUrl ? options.baseUrl.replace(/\/$/, '') : '';
+  const base = options.baseUrl ? options.baseUrl.replace(/\/+$/, '') : '';
   const client = ky.create({
     timeout: options.timeoutMs ?? DEFAULT_HTTP_TIMEOUT_MS,
     throwHttpErrors: true,
