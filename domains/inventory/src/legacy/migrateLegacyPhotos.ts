@@ -34,7 +34,8 @@ async function readSafeLegacyPhoto(rootDir: string, relativePhotoPath: string): 
   const realRoot = await realpath(rootDir);
   const candidate = path.resolve(realRoot, relativePhotoPath);
   const realTarget = await realpath(candidate);
-  if (!realTarget.startsWith(`${realRoot}${path.sep}`)) {
+  const rel = path.relative(realRoot, realTarget);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new ValidationError(`Legacy photo path escapes source directory: ${relativePhotoPath}`);
   }
   const info = await stat(realTarget);

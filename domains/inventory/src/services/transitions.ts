@@ -1,5 +1,5 @@
 import type { DbClient } from '#generic/db.js';
-import { PreconditionError } from '#generic/errors.js';
+import { PreconditionError, ValidationError } from '#generic/errors.js';
 import { ALLOWED_TRANSITIONS, assertTransitionAllowed } from '../core/transitionRules.js';
 import {
   lockItemStatus,
@@ -10,6 +10,21 @@ import {
 import type { ItemStatus } from '../types.js';
 
 export { ALLOWED_TRANSITIONS, assertTransitionAllowed, type SaleFinalization };
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function assertValidSaleFinalization(sale: SaleFinalization): void {
+  if (!Number.isSafeInteger(sale.salePriceCents) || sale.salePriceCents < 0) {
+    throw new ValidationError(`salePriceCents must be a non-negative integer`, {
+      salePriceCents: sale.salePriceCents,
+    });
+  }
+  if (!ISO_DATE_RE.test(sale.saleDate) || Number.isNaN(Date.parse(`${sale.saleDate}T00:00:00Z`))) {
+    throw new ValidationError(`saleDate must be a valid YYYY-MM-DD date`, {
+      saleDate: sale.saleDate,
+    });
+  }
+}
 
 export interface ItemStatusTransition {
   itemId: string;
@@ -40,6 +55,7 @@ export async function transitionItemStatus(
         'SALE_FINALIZATION_REQUIRED',
       );
     }
+    assertValidSaleFinalization(sale);
     await updateItemSold(tx, itemId, sale);
     return { updated: true };
   }
