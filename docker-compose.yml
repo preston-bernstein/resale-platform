@@ -186,7 +186,7 @@ services:
   # Automated rotated PostgreSQL backups (daily/weekly/monthly).
   # Explicitly does NOT mount `master_key` so DB backups alone can never decrypt OAuth DEKs.
   postgres-backup:
-    image: prodrigestivill/postgres-backup-local:16
+    image: prodrigestivill/postgres-backup-local:18
     restart: unless-stopped
     logging: *default-logging
     labels: *observability-labels
