@@ -19,6 +19,9 @@ const noopPool = {
 const app = await createOperatorApiApp(noopPool, { loggerEnabled: false });
 try {
   const res = await app.inject({ method: 'GET', url: '/openapi.json' });
+  if (res.statusCode !== 200) {
+    throw new Error(`Failed to generate OpenAPI contract: HTTP ${res.statusCode}`);
+  }
   const formatted = `${JSON.stringify(res.json(), null, 2)}\n`;
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await writeFile(OUTPUT_PATH, formatted, 'utf8');

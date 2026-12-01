@@ -19,5 +19,5 @@ jobs:
           persist-credentials: false
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
-          args: --config .lychee.toml README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md docs/adr domains
+          args: --config .lychee.toml README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md docs/adr docs/observability.md domains
           fail: true
