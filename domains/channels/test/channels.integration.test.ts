@@ -360,7 +360,9 @@ describe('Domain 4: Channels — Envelope Crypto, OAuth Storm, Verified Webhooks
     expect(ebRules.applied).toBe(true);
     const ebProactive = await ebay.offerApiPort!.sendProactiveOffer!('tok', 'LI-1', 45000);
     expect(ebProactive.externalOfferId).toBe('WO-1');
-    expect(ebayCalls.some((c) => c.includes('api.sandbox.ebay.com'))).toBe(true);
+    expect(
+      ebayCalls.some((c) => new URL(c.split(' ')[1] ?? '').hostname === 'api.sandbox.ebay.com'),
+    ).toBe(true);
 
     // 2. Reverb Offers API + HAL+JSON headers
     let sawHalHeader = false;

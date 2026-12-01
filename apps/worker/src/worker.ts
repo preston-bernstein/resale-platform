@@ -1,7 +1,7 @@
 import { AsyncTask, SimpleIntervalJob, ToadScheduler } from 'toad-scheduler';
 import { z } from 'zod';
 import { createPgPool } from '#generic/db.js';
-import { isMainModule, parseEnv } from '#generic/env.js';
+import { isMainModule, optionalEnv, parseEnv } from '#generic/env.js';
 import { registerGracefulShutdown } from '#generic/http.js';
 import { createLogger, newRunId } from '#generic/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
@@ -23,8 +23,8 @@ const workerEnvSchema = z.object({
   DISPATCHER_DATABASE_URL: z.string().trim().min(1),
   NTFY_URL: z.string().url().default('http://ntfy:80'),
   NTFY_TOPIC: z.string().trim().min(1).default('resale-alerts'),
-  NTFY_TOKEN: z.string().optional(),
-  OPERATOR_API_SECRET: z.string().trim().min(1).optional(),
+  NTFY_TOKEN: optionalEnv(z.string().trim().min(1)),
+  OPERATOR_API_SECRET: optionalEnv(z.string().trim().min(1)),
   HOST: z.string().default('127.0.0.1'),
   OPERATOR_PORT: z.coerce.number().int().positive().default(DEFAULT_OPERATOR_PORT),
   WORKER_POLL_MS: z.coerce.number().int().positive().default(DEFAULT_WORKER_POLL_MS),

@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import { createTestDb } from './pgTestDb.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +110,25 @@ describe('Architecture, Security, Naming, Env & Docs Fitness Functions', () => {
       const byCol = new Map(tenantCols.rows.map((r) => [r.column_name, r.is_nullable]));
       expect(byCol.get('display_name')).toBe('NO');
       expect(byCol.get('updated_at')).toBe('NO');
+
+      // SQL core.channels <-> TypeScript CHANNEL_CATALOG parity check
+      const dbChannels = await ctx.pool.query<{
+        id: string;
+        tier: number;
+        default_mode: string;
+        binding_mode: string;
+      }>(`SELECT id, tier, default_mode, binding_mode FROM core.channels ORDER BY id`);
+      const catalogEntries = Object.values(CHANNEL_CATALOG).sort((a, b) =>
+        a.channel.localeCompare(b.channel),
+      );
+      expect(dbChannels.rows).toEqual(
+        catalogEntries.map((c) => ({
+          id: c.channel,
+          tier: c.tier,
+          default_mode: c.defaultMode,
+          binding_mode: c.bindingMode,
+        })),
+      );
     } finally {
       await ctx.pool.close();
     }

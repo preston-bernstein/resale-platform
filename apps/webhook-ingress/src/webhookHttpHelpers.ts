@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_WEBHOOK_CHANNELS, type WebhookChannel } from '#channels/webhookIngress';
+import { optionalEnv } from '#generic/env.js';
 import { HTTP_STATUS } from '#generic/http.js';
 
 const DEFAULT_WEBHOOK_PORT = 8082;
@@ -23,8 +24,8 @@ export const webhookParamsSchema = z.object({
 
 export const webhookEnvSchema = z.object({
   WEBHOOK_INGESTOR_DATABASE_URL: z.string().trim().min(1),
-  EBAY_NOTIFICATION_API_BASE: z.string().url().optional(),
-  EBAY_NOTIFICATION_ACCESS_TOKEN: z.string().trim().min(1).optional(),
+  EBAY_NOTIFICATION_API_BASE: optionalEnv(z.string().url()),
+  EBAY_NOTIFICATION_ACCESS_TOKEN: optionalEnv(z.string().trim().min(1)),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().positive().default(DEFAULT_WEBHOOK_PORT),
   LOG_LEVEL: z.string().default('info'),

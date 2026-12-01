@@ -7,12 +7,20 @@ import { buildPinoOptions } from './logger.js';
 export { attachErrorHandler } from './httpErrorHandler.js';
 
 const MS_PER_SECOND = 1000;
-const TRACEPARENT_RE = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
+const W3C_TRACE_ID_HEX_LEN = 32;
+const W3C_PARENT_ID_HEX_LEN = 16;
+const TRACEPARENT_RE = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
+const ZERO_TRACE_ID = '0'.repeat(W3C_TRACE_ID_HEX_LEN);
+const ZERO_PARENT_ID = '0'.repeat(W3C_PARENT_ID_HEX_LEN);
 const SILENT_PROBE_ROUTES: ReadonlySet<string> = new Set(['/healthz', '/readyz']);
 
 function extractW3cTraceId(header: unknown): string | undefined {
   if (typeof header !== 'string') return undefined;
-  return TRACEPARENT_RE.exec(header.trim())?.[1];
+  const match = TRACEPARENT_RE.exec(header.trim());
+  if (!match) return undefined;
+  const [, traceId, parentId] = match;
+  if (!traceId || traceId === ZERO_TRACE_ID || parentId === ZERO_PARENT_ID) return undefined;
+  return traceId;
 }
 
 export function buildPinoConfig(options: {

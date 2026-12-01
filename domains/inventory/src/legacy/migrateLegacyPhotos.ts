@@ -1,4 +1,4 @@
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import pLimit from 'p-limit';
@@ -38,13 +38,18 @@ async function readSafeLegacyPhoto(rootDir: string, relativePhotoPath: string): 
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new ValidationError(`Legacy photo path escapes source directory: ${relativePhotoPath}`);
   }
-  const info = await stat(realTarget);
-  if (!info.isFile() || info.size > MAX_IMAGE_INPUT_BYTES) {
-    throw new ValidationError(
-      `Legacy photo exceeds allowed file constraints: ${relativePhotoPath}`,
-    );
+  const handle = await open(realTarget, 'r');
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || info.size > MAX_IMAGE_INPUT_BYTES) {
+      throw new ValidationError(
+        `Legacy photo exceeds allowed file constraints: ${relativePhotoPath}`,
+      );
+    }
+    return await handle.readFile();
+  } finally {
+    await handle.close();
   }
-  return readFile(realTarget);
 }
 
 async function prepareLegacyPhotos(

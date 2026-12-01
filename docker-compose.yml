@@ -120,6 +120,8 @@ services:
       DISPATCHER_DATABASE_URL: postgres://resale_worker_dispatcher:${RESALE_DISPATCHER_PASSWORD}@postgres:5432/resale
       NTFY_URL: http://ntfy:80
       NTFY_TOPIC: ${NTFY_TOPIC:-resale-alerts}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
+      OPERATOR_API_SECRET: ${OPERATOR_API_SECRET:-}
       MEDIA_ROOT: /data/media
       HOST: 0.0.0.0
       OPERATOR_PORT: 8081
