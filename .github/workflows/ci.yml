@@ -59,7 +59,16 @@ jobs:
           cache: 'npm'
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
         with:
-          tool: vale,lychee
+          tool: lychee
+      - name: Install Vale (SHA-256 verified release)
+        run: |
+          VALE_VERSION="3.29.0"
+          BASE_URL="https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}"
+          curl -fsSLO "${BASE_URL}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          curl -fsSLO "${BASE_URL}/vale_${VALE_VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "vale_${VALE_VERSION}_checksums.txt"
+          tar -xzf "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" -C /usr/local/bin vale
+          rm -f "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" "vale_${VALE_VERSION}_checksums.txt"
       - run: npm ci
       - run: npm run doctor -- --ci
       - run: npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check
