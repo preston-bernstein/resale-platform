@@ -1,6 +1,6 @@
 # Function: ingestInboundOffer()
 
-> **ingestInboundOffer**(`tx`, `input`, `alertSink?`): `Promise`\<[`IngestedOfferResult`](../interfaces/IngestedOfferResult.md)\>
+> **ingestInboundOffer**(`tx`, `input`, `alertSink?`, `alertLinks?`): `Promise`\<[`IngestedOfferResult`](../interfaces/IngestedOfferResult.md)\>
 
 Idempotently ingests an inbound offer into `negotiation.threads` (bumping OCC `version`)
 and appends an immutable row to `negotiation.offer_events`.
@@ -18,6 +18,10 @@ and appends an immutable row to `negotiation.offer_events`.
 ### alertSink?
 
 [`AlertSink`](../../../../shared/src/interfaces/AlertSink.md)
+
+### alertLinks?
+
+[`AlertLinkBuilder`](../../../../shared/src/interfaces/AlertLinkBuilder.md)
 
 ## Returns
 

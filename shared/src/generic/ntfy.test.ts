@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryAlertSink, NtfyClient, trySendAlert } from './ntfy.js';
+import { checkNtfyHealth, InMemoryAlertSink, NtfyClient, trySendAlert } from './ntfy.js';
 
 describe('shared/generic/ntfy', () => {
   it('publishes ntfy JSON notifications with Unicode titles, auth, priority, tags, actions, and retries', async () => {
@@ -23,7 +23,14 @@ describe('shared/generic/ntfy', () => {
       clickUrl: 'https://homelab.local/items/1',
       actions: [
         { action: 'view', label: 'Open, now; please', url: 'https://homelab.local/items/1' },
-        { action: 'http', label: 'Ack', url: 'https://homelab.local/ack' },
+        {
+          action: 'http',
+          label: 'Ack',
+          url: 'https://homelab.local/ack',
+          headers: { 'X-Custom': '1' },
+          body: '{"ok":true}',
+          clear: true,
+        },
         { action: 'http', label: 'Poll', url: 'https://homelab.local/poll', method: 'GET' },
       ],
     });
@@ -40,7 +47,15 @@ describe('shared/generic/ntfy', () => {
       click: 'https://homelab.local/items/1',
       actions: [
         { action: 'view', label: 'Open, now; please', url: 'https://homelab.local/items/1' },
-        { action: 'http', label: 'Ack', url: 'https://homelab.local/ack', method: 'POST' },
+        {
+          action: 'http',
+          label: 'Ack',
+          url: 'https://homelab.local/ack',
+          method: 'POST',
+          headers: { 'X-Custom': '1' },
+          body: '{"ok":true}',
+          clear: true,
+        },
         { action: 'http', label: 'Poll', url: 'https://homelab.local/poll', method: 'GET' },
       ],
     });
@@ -77,5 +92,27 @@ describe('shared/generic/ntfy', () => {
       },
     };
     expect(await trySendAlert(nonErrFailing, { title: 't', body: 'b' })).toBe('string_err');
+  });
+
+  it('checks ntfy /v1/health endpoint cleanly for healthy, HTTP error, and network failure', async () => {
+    const okFetch: typeof fetch = async () => new Response('{"healthy":true}', { status: 200 });
+    expect(await checkNtfyHealth('https://ntfy.homelab/', 'tk_1', okFetch)).toMatchObject({
+      ok: true,
+      status: 200,
+    });
+
+    const failFetch: typeof fetch = async () => new Response('unauth', { status: 401 });
+    expect(await checkNtfyHealth('https://ntfy.homelab', undefined, failFetch)).toMatchObject({
+      ok: false,
+      status: 401,
+    });
+
+    const netErrFetch: typeof fetch = async () => {
+      throw new Error('ECONNREFUSED');
+    };
+    expect(await checkNtfyHealth('https://ntfy.homelab', undefined, netErrFetch)).toMatchObject({
+      ok: false,
+      detail: 'ECONNREFUSED',
+    });
   });
 });

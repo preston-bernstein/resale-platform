@@ -10,45 +10,7 @@
 
 ### params
 
-#### actor
-
-`"seller_auto"` \| `"seller_manual"` \| `"system"`
-
-#### amountCents?
-
-`number`
-
-#### eventType
-
-`"accepted"` \| `"declined"` \| `"counter_sent"` \| `"superseded"`
-
-#### expectedVersion
-
-`number`
-
-#### idempotencyKey
-
-`string`
-
-#### newStatus
-
-`"open"` \| `"awaiting_review"` \| `"accepted"` \| `"declined"` \| `"expired"` \| `"superseded_by_sale"`
-
-#### newTurn
-
-`"terminal"` \| `"seller"` \| `"buyer"`
-
-#### rationale
-
-`string`
-
-#### sellerCounterCents?
-
-`number`
-
-#### threadId
-
-`string`
+[`UpdateThreadOccInput`](../interfaces/UpdateThreadOccInput.md)
 
 ## Returns
 

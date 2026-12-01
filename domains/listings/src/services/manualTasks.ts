@@ -1,4 +1,5 @@
 import type { DbClient } from '#generic/db.js';
+import { NotFoundError } from '#generic/errors.js';
 import { insertUrgentManualDelistTask } from '../repo/listingRepo.js';
 import {
   applyManualTaskToListing,
@@ -6,6 +7,7 @@ import {
   lockListingAndItemStatus,
   lockManualTask,
   markListingDelistPendingWithUrl,
+  markManualTaskCompleted,
   markManualTaskReconciled,
   reopenManualTask,
 } from '../repo/manualTaskRepo.js';
@@ -98,4 +100,30 @@ export async function reconcileCompletedManualTask(
   await applyManualTaskToListing(tx, task.channel_listing_id, newListingStatus, submitted.url);
   await markManualTaskReconciled(tx, taskId);
   return { reconciled: true, newListingStatus };
+}
+
+/**
+ * Atomically marks an open manual task completed (from the PWA or a signed ntfy 1-tap action)
+ * and immediately reconciles the parent `channel_listings` row in the same transaction.
+ */
+export async function completeAndReconcileManualTask(
+  tx: DbClient,
+  taskId: string,
+  submittedExternalUrl?: string | null,
+): Promise<{
+  taskId: string;
+  reconciled: boolean;
+  alreadyCompleted: boolean;
+  newListingStatus?: string;
+}> {
+  const locked = await lockManualTask(tx, taskId);
+  if (!locked) throw new NotFoundError('ManualTask', taskId, 'MANUAL_TASK_NOT_FOUND');
+  if (locked.status === 'completed' && locked.reconciled_at !== null) {
+    return { taskId, reconciled: false, alreadyCompleted: true };
+  }
+  if (locked.status === 'open') {
+    await markManualTaskCompleted(tx, taskId, submittedExternalUrl);
+  }
+  const result = await reconcileCompletedManualTask(tx, taskId);
+  return { taskId, alreadyCompleted: false, ...result };
 }

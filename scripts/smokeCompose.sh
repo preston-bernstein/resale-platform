@@ -19,7 +19,7 @@ CREATED_SECRETS_DIR=0
 
 cleanup() {
   local exit_code=$?
-  docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" down -v --remove-orphans >/dev/null 2>&1 || true
+  docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" down -v --remove-orphans >/dev/null 2>&1 || true
   rm -f "$ENV_FILE"
   if [[ "$CREATED_SECRET" -eq 1 ]]; then
     rm -f "$REPO_ROOT/secrets/master_key.hex"
@@ -43,6 +43,7 @@ NOCODB_META_PASSWORD=$(gen_pw)
 NOCODB_TENANT_DEFAULT_PASSWORD=$(gen_pw)
 NOCODB_JWT_SECRET=$(gen_pw)
 NTFY_TOPIC=resale-smoke-alerts
+NTFY_ACTION_SECRET=$(openssl rand -hex 24)
 EOF
 
 if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
@@ -55,8 +56,8 @@ if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
   CREATED_SECRET=1
 fi
 
-echo "==> Booting PostgreSQL 16, migrations, ntfy, worker, and webhook-ingress..."
-docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker webhook-ingress
+echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, and webhook-ingress..."
+docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker webhook-ingress
 
 wait_http() {
   local url="$1"
@@ -79,6 +80,12 @@ wait_http "http://127.0.0.1:8081/openapi.json" "worker /openapi.json"
 wait_http "http://127.0.0.1:8081/metrics" "worker /metrics"
 wait_http "http://127.0.0.1:8082/healthz" "webhook-ingress /healthz"
 wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 16 + webhook_ingestor)"
+wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
+
+echo "==> Verifying worker -> ntfy live push notification delivery..."
+curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
+  -H "X-Tenant-Id: 00000000-0000-4000-8000-000000000000" | grep -q '"sent":true'
+echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
 echo "==> Verifying PostgreSQL 16 domain schemas and FORCE RLS invariants..."
 SCHEMA_COUNT="$(docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" exec -T postgres \

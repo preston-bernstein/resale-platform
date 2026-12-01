@@ -1,7 +1,8 @@
 import type { DbClient } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
-import { assertNonNegativeCents, formatUsd } from '#generic/money.js';
-import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
+import { assertNonNegativeCents } from '#generic/money.js';
+import type { AlertSink } from '#generic/ntfy.js';
+import type { AlertLinkBuilder } from '#product/actionTokens.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   findOfferEventThreadId,
@@ -9,12 +10,12 @@ import {
   findThreadSummaryById,
   insertBuyerOfferEventRow,
   insertSellerOfferEventRow,
-  listOpenItemThreads,
   type ThreadSummaryRow,
   updateThreadOccRow,
   upsertOpenThreadRow,
 } from '../repo/threadRepo.js';
 import type { BindingMode } from '../types.js';
+import { countAndNotifyCompetingChannels } from './offerAlerts.js';
 
 export interface IngestOfferInput {
   itemId: string;
@@ -48,29 +49,6 @@ function toDuplicateResult(thread: ThreadSummaryRow): IngestedOfferResult {
   };
 }
 
-async function countAndNotifyCompetingChannels(
-  tx: DbClient,
-  itemId: string,
-  alertSink?: AlertSink,
-): Promise<number> {
-  const open = await listOpenItemThreads(tx, itemId);
-  const distinct = new Set(open.map((r) => r.channel)).size;
-  if (distinct >= 2) {
-    await trySendAlert(alertSink, {
-      title: `Competing offers on ${distinct} channels!`,
-      body: open
-        .map(
-          (r) =>
-            `- ${r.channel}: ${r.latest_buyer_offer_cents != null ? formatUsd(r.latest_buyer_offer_cents) : 'N/A'}`,
-        )
-        .join('\n'),
-      priority: 'high',
-      tags: ['moneybag'],
-    });
-  }
-  return distinct;
-}
-
 function validateInboundOfferInput(input: IngestOfferInput): void {
   if (input.idempotencyKey.trim().length === 0 || input.externalThreadId.trim().length === 0) {
     throw new ValidationError('idempotencyKey and externalThreadId must be non-empty');
@@ -81,6 +59,22 @@ function validateInboundOfferInput(input: IngestOfferInput): void {
   }
 }
 
+async function insertNewOfferRow(
+  tx: DbClient,
+  input: IngestOfferInput,
+): Promise<ThreadSummaryRow | null> {
+  const row = await upsertOpenThreadRow(tx, input);
+  if (!row) return null;
+  const inserted = await insertBuyerOfferEventRow(tx, {
+    threadId: row.id,
+    idempotencyKey: input.idempotencyKey,
+    buyerOfferCents: input.buyerOfferCents,
+    estimatedNetCents: input.estimatedNetCents,
+    buyerMessage: input.buyerMessage,
+  });
+  return inserted ? row : null;
+}
+
 /**
  * Idempotently ingests an inbound offer into `negotiation.threads` (bumping OCC `version`)
  * and appends an immutable row to `negotiation.offer_events`.
@@ -89,30 +83,24 @@ export async function ingestInboundOffer(
   tx: DbClient,
   input: IngestOfferInput,
   alertSink?: AlertSink,
+  alertLinks?: AlertLinkBuilder,
 ): Promise<IngestedOfferResult> {
   validateInboundOfferInput(input);
   const existingThreadId = await findOfferEventThreadId(tx, input.idempotencyKey);
-  if (existingThreadId) {
-    return toDuplicateResult(await findThreadSummaryById(tx, existingThreadId));
-  }
+  if (existingThreadId) return toDuplicateResult(await findThreadSummaryById(tx, existingThreadId));
 
-  const row = await upsertOpenThreadRow(tx, input);
+  const row = await insertNewOfferRow(tx, input);
   if (!row) {
     return toDuplicateResult(
       await findThreadSummaryByExternal(tx, input.channel, input.externalThreadId),
     );
   }
-
-  const inserted = await insertBuyerOfferEventRow(tx, {
-    threadId: row.id,
-    idempotencyKey: input.idempotencyKey,
-    buyerOfferCents: input.buyerOfferCents,
-    estimatedNetCents: input.estimatedNetCents,
-    buyerMessage: input.buyerMessage,
-  });
-  if (!inserted) return toDuplicateResult(row);
-
-  const competingOpenChannels = await countAndNotifyCompetingChannels(tx, input.itemId, alertSink);
+  const competingOpenChannels = await countAndNotifyCompetingChannels(
+    tx,
+    input.itemId,
+    alertSink,
+    alertLinks,
+  );
   return {
     threadId: row.id,
     version: row.version,
@@ -122,26 +110,28 @@ export async function ingestInboundOffer(
   };
 }
 
+export interface UpdateThreadOccInput {
+  threadId: string;
+  expectedVersion: number;
+  newStatus:
+    | 'open'
+    | 'awaiting_review'
+    | 'accepted'
+    | 'declined'
+    | 'expired'
+    | 'superseded_by_sale';
+  newTurn: 'seller' | 'buyer' | 'terminal';
+  sellerCounterCents?: number;
+  eventType: 'counter_sent' | 'accepted' | 'declined' | 'superseded';
+  actor: 'seller_auto' | 'seller_manual' | 'system';
+  amountCents?: number;
+  rationale: string;
+  idempotencyKey: string;
+}
+
 export async function updateThreadWithOcc(
   tx: DbClient,
-  params: {
-    threadId: string;
-    expectedVersion: number;
-    newStatus:
-      | 'open'
-      | 'awaiting_review'
-      | 'accepted'
-      | 'declined'
-      | 'expired'
-      | 'superseded_by_sale';
-    newTurn: 'seller' | 'buyer' | 'terminal';
-    sellerCounterCents?: number;
-    eventType: 'counter_sent' | 'accepted' | 'declined' | 'superseded';
-    actor: 'seller_auto' | 'seller_manual' | 'system';
-    amountCents?: number;
-    rationale: string;
-    idempotencyKey: string;
-  },
+  params: UpdateThreadOccInput,
 ): Promise<boolean> {
   const updated = await updateThreadOccRow(tx, params);
   if (!updated) return false;

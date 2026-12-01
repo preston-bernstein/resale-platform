@@ -1,6 +1,8 @@
 import ky, { HTTPError } from 'ky';
 import { HTTP_STATUS } from './http.js';
 
+export { checkNtfyHealth } from './ntfyHealth.js';
+
 const NTFY_HTTP_TIMEOUT_MS = 10_000;
 const NTFY_RETRY_LIMIT = 2;
 const NTFY_TOO_MANY_REQUESTS = 429;
@@ -34,6 +36,9 @@ export interface NtfyAction {
   label: string;
   url: string;
   method?: 'POST' | 'GET';
+  headers?: Record<string, string>;
+  body?: string;
+  clear?: boolean;
 }
 
 export interface NtfyMessage {
@@ -49,6 +54,21 @@ export interface AlertSink {
   send(message: NtfyMessage): Promise<void>;
 }
 
+function serializeAction(a: NtfyAction): Record<string, unknown> {
+  const entry: Record<string, unknown> = {
+    action: a.action,
+    label: a.label,
+    url: a.url,
+  };
+  if (a.action === 'http') {
+    entry['method'] = a.method ?? 'POST';
+    if (a.headers && Object.keys(a.headers).length > 0) entry['headers'] = a.headers;
+    if (a.body !== undefined) entry['body'] = a.body;
+  }
+  if (a.clear !== undefined) entry['clear'] = a.clear;
+  return entry;
+}
+
 function buildNtfyPayload(topic: string, message: NtfyMessage): Record<string, unknown> {
   const payload: Record<string, unknown> = {
     topic,
@@ -59,12 +79,7 @@ function buildNtfyPayload(topic: string, message: NtfyMessage): Record<string, u
   if (message.tags && message.tags.length > 0) payload['tags'] = message.tags;
   if (message.clickUrl) payload['click'] = message.clickUrl;
   if (message.actions && message.actions.length > 0) {
-    payload['actions'] = message.actions.map((a) => ({
-      action: a.action,
-      label: a.label,
-      url: a.url,
-      ...(a.action === 'http' ? { method: a.method ?? 'POST' } : {}),
-    }));
+    payload['actions'] = message.actions.map(serializeAction);
   }
   return payload;
 }
