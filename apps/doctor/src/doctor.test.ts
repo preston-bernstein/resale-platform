@@ -71,4 +71,22 @@ describe('apps/doctor — Environment Preflight Checks', () => {
       expect(fresh.find((r) => r.name === 'master-key')?.status).toBe('warn');
     });
   });
+
+  it('handles missing/invalid .node-version, quoted placeholders, missing .env.example, and non-file master_key', async () => {
+    await withTempDir('doctor-edges-', async (dir) => {
+      await writeFile(path.join(dir, '.env'), 'A_PASS="change-me-quoted"\n');
+      await mkdir(path.join(dir, 'secrets/master_key.hex'), { recursive: true });
+
+      const missingRes = await runDoctorChecks({ repoRoot: dir, nodeVersion: 'v24.0.0' });
+      expect(missingRes.find((r) => r.name === 'node-version')?.status).toBe('fail');
+      expect(missingRes.find((r) => r.name === 'env-file')?.status).toBe('fail');
+      expect(missingRes.find((r) => r.name === 'master-key')?.status).toBe('fail');
+
+      await writeFile(path.join(dir, '.node-version'), 'invalid\n');
+      await writeFile(path.join(dir, '.env.example'), 'A_PASS=change-me-a\n');
+      const invalidRes = await runDoctorChecks({ repoRoot: dir, nodeVersion: 'v24.0.0' });
+      expect(invalidRes.find((r) => r.name === 'node-version')?.status).toBe('fail');
+      expect(invalidRes.find((r) => r.name === 'env-file')?.detail).toContain('A_PASS');
+    });
+  });
 });

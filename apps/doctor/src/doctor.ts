@@ -17,13 +17,35 @@ export interface DoctorOptions {
   hasCommand?: (cmd: string) => boolean;
 }
 
+function parseMajorVersion(raw: string): number {
+  return Number(raw.trim().replace(/^v/i, '').split('.')[0]);
+}
+
+function failNodeVersion(detail: string, fix: string): DoctorCheckResult {
+  return { name: 'node-version', status: 'fail', detail, fix };
+}
+
 async function checkNodeVersion(
   repoRoot: string,
   currentVersion: string,
 ): Promise<DoctorCheckResult> {
-  const nodeVersionPath = path.join(repoRoot, '.node-version');
-  const requiredMajor = Number((await readFile(nodeVersionPath, 'utf8')).trim());
-  const actualMajor = Number(currentVersion.replace(/^v/, '').split('.')[0]);
+  let rawRequired: string;
+  try {
+    rawRequired = await readFile(path.join(repoRoot, '.node-version'), 'utf8');
+  } catch {
+    return failNodeVersion(
+      '.node-version file missing or unreadable',
+      'Restore .node-version at repository root (e.g. 24)',
+    );
+  }
+  const requiredMajor = parseMajorVersion(rawRequired);
+  const actualMajor = parseMajorVersion(currentVersion);
+  if (!Number.isFinite(requiredMajor) || requiredMajor <= 0) {
+    return failNodeVersion(
+      `.node-version contains invalid major version: "${rawRequired.trim()}"`,
+      'Set .node-version to a valid major version number (e.g. 24)',
+    );
+  }
   if (Number.isFinite(actualMajor) && actualMajor >= requiredMajor) {
     return {
       name: 'node-version',
@@ -31,12 +53,10 @@ async function checkNodeVersion(
       detail: `Node ${currentVersion} (>= ${requiredMajor})`,
     };
   }
-  return {
-    name: 'node-version',
-    status: 'fail',
-    detail: `Node ${currentVersion} is below required major ${requiredMajor}`,
-    fix: `Install Node ${requiredMajor}+ (e.g. fnm use ${requiredMajor} or nvm use ${requiredMajor})`,
-  };
+  return failNodeVersion(
+    `Node ${currentVersion} is below required major ${requiredMajor}`,
+    `Install Node ${requiredMajor}+ (e.g. fnm use ${requiredMajor} or nvm use ${requiredMajor})`,
+  );
 }
 
 function checkGitHooks(repoRoot: string): DoctorCheckResult {
