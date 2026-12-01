@@ -1,0 +1,23 @@
+extends: substitution
+message: "Prefer '%s' over wordy phrase '%s'."
+level: error
+ignorecase: true
+swap:
+  in order to: to
+  due to the fact that: because
+  in the event that: if
+  for the purpose of: for
+  at this point in time: now
+  prior to: before
+  subsequent to: after
+  utilize: use
+  utilization: use
+  leverage: use
+  functionality: behavior
+  a large number of: many
+  a small number of: few
+  with regard to: about
+  with respect to: about
+  make use of: use
+  has the ability to: can
+  is able to: can

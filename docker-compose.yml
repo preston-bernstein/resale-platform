@@ -1,0 +1,200 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 1g
+    pids_limit: 256
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      POSTGRES_DB: resale
+      RESALE_MIGRATOR_PASSWORD: ${RESALE_MIGRATOR_PASSWORD:?set in .env}
+      RESALE_APP_PASSWORD: ${RESALE_APP_PASSWORD:?set in .env}
+      RESALE_DISPATCHER_PASSWORD: ${RESALE_DISPATCHER_PASSWORD:?set in .env}
+      WEBHOOK_INGESTOR_PASSWORD: ${WEBHOOK_INGESTOR_PASSWORD:?set in .env}
+      NOCODB_META_PASSWORD: ${NOCODB_META_PASSWORD:?set in .env}
+      NOCODB_TENANT_DEFAULT_PASSWORD: ${NOCODB_TENANT_DEFAULT_PASSWORD:?set in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d resale"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MIGRATOR_DATABASE_URL: postgres://resale_migrator:${RESALE_MIGRATOR_PASSWORD}@postgres:5432/resale
+      REPO_ROOT: /app
+    command: ["node", "dist/apps/migrate/src/migrateCli.js"]
+    restart: "no"
+
+  # Replaceable FOSS UI skin over the `inventory` schema.
+  # Stores its own UI metadata strictly in `nocodb_meta` (zero vendor columns in `resale`).
+  nocodb:
+    image: nocodb/nocodb:0.262.5
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NC_DB: pg://postgres:5432?u=nocodb_meta_user&p=${NOCODB_META_PASSWORD}&d=nocodb_meta
+      NC_AUTH_JWT_SECRET: ${NOCODB_JWT_SECRET:?set in .env}
+      NC_DISABLE_TELE: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - nocodb_data:/usr/app/data
+
+  # Self-hosted push alerts for urgent Tier 2 delists, offer decision cards, & local pickup holds.
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 128m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    command: ["serve"]
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ntfy_cache:/var/cache/ntfy
+
+  # Private modular-monolith worker + LAN/Tailscale-only Operator Action API.
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    restart: unless-stopped
+    logging: *default-logging
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      ntfy:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://resale_app:${RESALE_APP_PASSWORD}@postgres:5432/resale
+      DISPATCHER_DATABASE_URL: postgres://resale_worker_dispatcher:${RESALE_DISPATCHER_PASSWORD}@postgres:5432/resale
+      NTFY_URL: http://ntfy:80
+      NTFY_TOPIC: ${NTFY_TOPIC:-resale-alerts}
+      MEDIA_ROOT: /data/media
+      HOST: 0.0.0.0
+      OPERATOR_PORT: 8081
+      MASTER_KEY_FILE: /run/secrets/master_key
+    secrets:
+      - master_key
+    volumes:
+      - media_data:/data/media
+    ports:
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Isolated internet-facing webhook ingress container (Cloudflare Tunnel / Tailscale Funnel).
+  # Uses `webhook_ingestor` role ONLY: zero access to credentials, inventory, or negotiation!
+  webhook-ingress:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.webhook-ingress
+    restart: unless-stopped
+    logging: *default-logging
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      WEBHOOK_INGESTOR_DATABASE_URL: postgres://webhook_ingestor:${WEBHOOK_INGESTOR_PASSWORD}@postgres:5432/resale
+      HOST: 0.0.0.0
+      PORT: 8082
+    ports:
+      - "127.0.0.1:8082:8082"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8082/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Automated rotated PostgreSQL backups (daily/weekly/monthly).
+  # Explicitly does NOT mount `master_key` so DB backups alone can never decrypt OAuth DEKs.
+  postgres-backup:
+    image: prodrigestivill/postgres-backup-local:16
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 256m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: resale
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      SCHEDULE: "@daily"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+      HEALTHCHECK_PORT: 8080
+    volumes:
+      - ./backups:/backups
+
+secrets:
+  # Master Key (KEK) stored strictly OUTSIDE PostgreSQL backups and .env!
+  master_key:
+    file: ./secrets/master_key.hex
+
+volumes:
+  pg_data:
+  nocodb_data:
+  ntfy_cache:
+  media_data:

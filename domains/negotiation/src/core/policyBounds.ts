@@ -1,0 +1,94 @@
+import { computeNetParityGrossCents, type FeeSchedule } from '#generic/money.js';
+import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
+import type { ChannelId } from '#product/coreTypes.js';
+import type { ChannelNegotiationProfile, NegotiationPolicy } from '../types.js';
+
+export const CHANNEL_NEGOTIATION_PROFILES: Readonly<Record<ChannelId, ChannelNegotiationProfile>> =
+  Object.fromEntries(
+    (Object.keys(CHANNEL_CATALOG) as ChannelId[]).map((channel) => {
+      const c = CHANNEL_CATALOG[channel];
+      return [
+        channel,
+        {
+          channel,
+          level: c.negotiationLevel,
+          supportsCounter: c.supportsCounter,
+          bindingMode: c.bindingMode,
+        },
+      ];
+    }),
+  ) as Record<ChannelId, ChannelNegotiationProfile>;
+
+export interface ChannelPriceBounds {
+  askCents: number;
+  floorCents: number;
+  autoAcceptCents: number | null;
+}
+
+export interface EvaluateOfferInput {
+  channel: ChannelId;
+  buyerOfferCents: number;
+  buyerMessage?: string | null;
+  roundCount: number;
+  bounds: ChannelPriceBounds;
+  policy: NegotiationPolicy;
+  feeProfile?: FeeSchedule;
+  itemHasActiveReservation?: boolean;
+}
+
+const FIXED_STEP_KEEP_PCT = 95;
+
+/**
+ * Derives fee-adjusted channel floor & auto-accept thresholds from canonical
+ * inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees!
+ */
+export function resolveChannelBounds(params: {
+  channel: ChannelId;
+  channelAskCents: number;
+  canonicalFloorCents: number | null;
+  canonicalAutoAcceptCents: number | null;
+  targetNetFloorCents: number | null;
+  feeProfile?: FeeSchedule;
+}): ChannelPriceBounds {
+  const fee = params.feeProfile ?? CHANNEL_CATALOG[params.channel].defaultFee;
+  const netDerivedFloor =
+    params.targetNetFloorCents != null
+      ? computeNetParityGrossCents(params.targetNetFloorCents, fee)
+      : null;
+
+  const floorCents = Math.max(params.canonicalFloorCents ?? 0, netDerivedFloor ?? 0);
+
+  let autoAcceptCents: number | null = params.canonicalAutoAcceptCents;
+  if (autoAcceptCents != null) {
+    autoAcceptCents =
+      floorCents > params.channelAskCents
+        ? null
+        : Math.min(params.channelAskCents, Math.max(autoAcceptCents, floorCents));
+  }
+
+  return {
+    askCents: params.channelAskCents,
+    floorCents,
+    autoAcceptCents,
+  };
+}
+
+export function computeCounterCents(
+  offerCents: number,
+  bounds: ChannelPriceBounds,
+  strategy: NegotiationPolicy['counterStrategy'],
+): number {
+  const anchor = bounds.autoAcceptCents ?? bounds.askCents;
+  let candidate: number;
+
+  if (strategy === 'firm_at_auto_accept') {
+    candidate = anchor;
+  } else if (strategy === 'fixed_step_pct') {
+    candidate = Math.round((bounds.askCents * FIXED_STEP_KEEP_PCT) / 100);
+  } else {
+    candidate = Math.ceil((offerCents + anchor) / 2 / 100) * 100;
+  }
+
+  // WHY: Hard floor invariant guarantees counter-offers never breach channel floor.
+  return Math.min(bounds.askCents, Math.max(bounds.floorCents, candidate));
+}

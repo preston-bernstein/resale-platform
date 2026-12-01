@@ -1,0 +1,3 @@
+# Variable: DEFAULT\_MAX\_DISCOUNT\_BPS
+
+> `const` **DEFAULT\_MAX\_DISCOUNT\_BPS**: `9500` = `9500`

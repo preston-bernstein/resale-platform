@@ -1,0 +1,54 @@
+import type { ChannelId } from '#product/coreTypes.js';
+import { ConnectorRateLimitedError } from './errors.js';
+
+const DISCOGS_LOW_BUDGET_BACKOFF_MS = 10_000;
+const MS_PER_SECOND = 1000;
+
+function parseRetryAfterHeaderMs(headers: Headers): number | null {
+  const retryAfter = headers.get('retry-after')?.trim();
+  if (!retryAfter) return null;
+  const seconds = Number(retryAfter);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.round(seconds * MS_PER_SECOND);
+  }
+  const parsedDateMs = Date.parse(retryAfter);
+  if (Number.isFinite(parsedDateMs)) {
+    return Math.max(0, parsedDateMs - Date.now());
+  }
+  return null;
+}
+
+/**
+ * Inspects standard `Retry-After` (both delta-seconds and RFC 7231 HTTP-date)
+ * or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
+ * `ConnectorRateLimitedError` before triggering upstream bans.
+ */
+export function checkProviderRateLimitHeaders(channel: ChannelId, headers: Headers): void {
+  const retryAfterMs = parseRetryAfterHeaderMs(headers);
+  if (retryAfterMs != null) {
+    throw new ConnectorRateLimitedError(channel, retryAfterMs);
+  }
+  const discogsRem = headers.get('x-discogs-ratelimit-remaining')?.trim();
+  if (channel === 'discogs' && discogsRem) {
+    const remaining = Number(discogsRem);
+    if (Number.isFinite(remaining) && remaining <= 2) {
+      throw new ConnectorRateLimitedError('discogs', DISCOGS_LOW_BUDGET_BACKOFF_MS);
+    }
+  }
+}
+
+export function buildAadScope(tenantId: string, connectionId: string): string {
+  return `${tenantId.toLowerCase()}:${connectionId.toLowerCase()}`;
+}
+
+export function isInvalidGrantError(err: unknown): boolean {
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    'error' in err &&
+    (err as { error?: unknown }).error === 'invalid_grant'
+  ) {
+    return true;
+  }
+  return /invalid_grant/i.test(String(err));
+}

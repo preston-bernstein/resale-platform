@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { createJsonHttpClient, parseRetryAfterMs } from './httpClient.js';
+
+describe('shared/generic/httpClient', () => {
+  it('merges baseUrl, default headers, and per-call headers without throwing on HTTP errors', async () => {
+    let capturedUrl = '';
+    let capturedAuth = '';
+    let capturedAccept = '';
+    const stubFetch: typeof fetch = async (input) => {
+      const req = input as Request;
+      capturedUrl = req.url;
+      capturedAuth = req.headers.get('authorization') ?? '';
+      capturedAccept = req.headers.get('accept') ?? '';
+      return new Response(JSON.stringify({ ok: true }), { status: 404 });
+    };
+
+    const http = createJsonHttpClient({
+      baseUrl: 'https://api.example.com/',
+      defaultHeaders: { Accept: 'application/json' },
+      fetchImpl: stubFetch,
+    });
+    const res = await http('/v1/items', { headers: { Authorization: 'Bearer tok' } });
+    expect(res.status).toBe(404);
+    expect(capturedUrl).toBe('https://api.example.com/v1/items');
+    expect(capturedAccept).toBe('application/json');
+    expect(capturedAuth).toBe('Bearer tok');
+  });
+
+  it('parses RFC 7231 Retry-After delta-seconds, HTTP-date, invalid strings, and absent headers', () => {
+    expect(parseRetryAfterMs(new Headers())).toBeNull();
+    expect(parseRetryAfterMs(new Headers({ 'retry-after': '0' }))).toBe(1000);
+    expect(parseRetryAfterMs(new Headers({ 'retry-after': '5' }))).toBe(5000);
+
+    const futureDate = new Date(Date.now() + 15_000).toUTCString();
+    const futureMs = parseRetryAfterMs(new Headers({ 'retry-after': futureDate }));
+    expect(futureMs).toBeGreaterThanOrEqual(10_000);
+    expect(futureMs).toBeLessThanOrEqual(20_000);
+
+    expect(parseRetryAfterMs(new Headers({ 'retry-after': 'not-a-date' }))).toBe(60_000);
+  });
+});

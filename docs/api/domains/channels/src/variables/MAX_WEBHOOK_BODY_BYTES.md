@@ -1,0 +1,3 @@
+# Variable: MAX\_WEBHOOK\_BODY\_BYTES
+
+> `const` **MAX\_WEBHOOK\_BODY\_BYTES**: `1048576` = `1_048_576`

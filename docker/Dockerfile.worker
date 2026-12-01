@@ -1,0 +1,31 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json tsconfig.build.json ./
+COPY shared ./shared
+COPY domains ./domains
+COPY apps ./apps
+RUN npm run build
+
+FROM node:24-alpine
+LABEL org.opencontainers.image.title="Resale Platform Worker" \
+      org.opencontainers.image.description="Multi-tenant FOSS resale inventory, cross-marketplace sync worker, and operator API" \
+      org.opencontainers.image.source="https://github.com/preston-bernstein/resale-platform" \
+      org.opencontainers.image.licenses="MIT"
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force \
+    && mkdir -p /data/media && chown node:node /data/media
+COPY --from=build /app/dist ./dist
+COPY shared/migrations ./shared/migrations
+COPY domains/inventory/migrations ./domains/inventory/migrations
+COPY domains/listings/migrations ./domains/listings/migrations
+COPY domains/negotiation/migrations ./domains/negotiation/migrations
+COPY domains/channels/migrations ./domains/channels/migrations
+USER node
+EXPOSE 8081
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:8081/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+CMD ["node", "dist/apps/worker/src/worker.js"]

@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { Singleflight } from './singleflight.js';
+
+describe('shared/generic/singleflight', () => {
+  it('coalesces concurrent calls per key and cleans up after both resolve and reject', async () => {
+    const sf = new Singleflight<string>();
+    let runs = 0;
+
+    const [a, b, c] = await Promise.all([
+      sf.run('k1', async () => {
+        runs++;
+        await new Promise((r) => setTimeout(r, 15));
+        return 'ok';
+      }),
+      sf.run('k1', async () => {
+        runs++;
+        return 'duplicate';
+      }),
+      sf.run('k1', async () => {
+        runs++;
+        return 'duplicate2';
+      }),
+    ]);
+    expect([a, b, c]).toEqual(['ok', 'ok', 'ok']);
+    expect(runs).toBe(1);
+    expect(sf.activeCount).toBe(0);
+
+    expect(
+      await sf.run('k1', async () => {
+        runs++;
+        return 'fresh';
+      }),
+    ).toBe('fresh');
+    expect(runs).toBe(2);
+
+    await expect(
+      sf.run('k2', async () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(sf.activeCount).toBe(0);
+    expect(await sf.run('k2', async () => 'recovered')).toBe('recovered');
+  });
+});

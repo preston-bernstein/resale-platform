@@ -1,0 +1,16 @@
+{
+  "threshold": 0,
+  "minLines": 6,
+  "minTokens": 50,
+  "reporters": ["console"],
+  "format": ["typescript", "sql"],
+  "ignore": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "reports/**",
+    ".stryker-tmp/**",
+    "**/*.test.ts",
+    "shared/test/**"
+  ]
+}

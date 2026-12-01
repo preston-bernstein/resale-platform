@@ -1,0 +1,13 @@
+extends: existence
+message: "Avoid hedging or weak qualifier '%s' — state behavior directly."
+level: error
+ignorecase: true
+tokens:
+  - "might want to"
+  - "could potentially"
+  - "somewhat"
+  - "fairly"
+  - "pretty much"
+  - "kind of"
+  - "sort of"
+  - "in general"

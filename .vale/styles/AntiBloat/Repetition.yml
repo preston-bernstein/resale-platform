@@ -1,0 +1,6 @@
+extends: repetition
+message: "Remove repeated word '%s'."
+level: error
+alpha: true
+tokens:
+  - '[^\s]+'

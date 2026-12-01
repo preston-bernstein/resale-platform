@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a defect, invariant violation, or unexpected behavior
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Affected Area
+      options:
+        - domains/inventory
+        - domains/listings
+        - domains/negotiation
+        - domains/channels
+        - shared
+        - apps/worker
+        - apps/webhook-ingress
+        - docker / ops
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps / Test Case
+      description: Minimal steps, SQL, or Vitest snippet to reproduce.
+    validations:
+      required: true

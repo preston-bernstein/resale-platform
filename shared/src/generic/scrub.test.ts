@@ -1,0 +1,37 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { redactSecrets } from './scrub.js';
+
+describe('shared/generic/scrub', () => {
+  it('redacts standard HTTP, OAuth, JSON, and key=value secrets and enforces maxLength', () => {
+    const out = redactSecrets(
+      'Authorization: Bearer super_secret_token_12345 Discogs token=xyz9876543210 "refresh_token":"rt_secret" api_key=my_key_99',
+    );
+    expect(out).toContain('Bearer [REDACTED]');
+    expect(out).toContain('"refresh_token":"[REDACTED]"');
+    expect(out).toContain('api_key=[REDACTED]');
+    expect(out).not.toContain('super_secret_token_12345');
+    expect(out).not.toContain('xyz9876543210');
+    expect(out).not.toContain('rt_secret');
+    expect(out).not.toContain('my_key_99');
+
+    expect(redactSecrets('abcdefghij', { maxLength: 10 })).toBe('abcdefghij');
+    expect(redactSecrets('abcdefghijk', { maxLength: 10 })).toBe('abcdefg...');
+    expect(redactSecrets('abcdef', { maxLength: 3 })).toBe('abc');
+    expect(redactSecrets('abcdef', { maxLength: 2 })).toBe('ab');
+    expect(redactSecrets('{"accessToken":"tok_abc"} Cookie: sid=1; a=2')).not.toContain('tok_abc');
+    expect(redactSecrets('Cookie: sid=1; a=2')).toBe('Cookie: [REDACTED]');
+    expect(redactSecrets('Authorization: CustomScheme secret99')).toBe('Authorization: [REDACTED]');
+  });
+
+  it('strips arbitrary Bearer and JSON refresh_token secrets (fast-check)', () => {
+    const tokenArb = fc.stringMatching(/^[A-Za-z0-9._~+-]{12,40}$/);
+    fc.assert(
+      fc.property(tokenArb, (tok) => {
+        expect(redactSecrets(`Authorization: Bearer ${tok}`)).not.toContain(tok);
+        expect(redactSecrets(`{"refresh_token":"${tok}"}`)).not.toContain(tok);
+      }),
+      { numRuns: 200 },
+    );
+  });
+});

@@ -1,0 +1,104 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Resale Platform — operator-api",
+    "version": "1.0.0",
+    "description": "Private LAN/Tailscale Operator Action API protected by Authentik forward-auth and optional shared proxy secret.",
+    "contact": {
+      "name": "Resale Platform Maintainers"
+    }
+  },
+  "components": {
+    "schemas": {}
+  },
+  "paths": {
+    "/api/reservations/local-pickup": {
+      "post": {
+        "operationId": "startLocalPickupReservation",
+        "tags": [
+          "Reservations"
+        ],
+        "description": "Atomically acquires a 1-of-1 local pickup reservation and moves the item from Listed to Sale Pending.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "channel": {
+                    "type": "string"
+                  },
+                  "agreedPriceCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "buyerLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "holdMinutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10080
+                  }
+                },
+                "required": [
+                  "itemId",
+                  "channel",
+                  "agreedPriceCents",
+                  "buyerLabel"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/reservations/{reservationId}/release": {
+      "post": {
+        "operationId": "releaseLocalPickupReservation",
+        "tags": [
+          "Reservations"
+        ],
+        "description": "Releases an active local pickup reservation and reverts the item from Sale Pending back to Listed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "reservationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Atomic 1-of-1 local pickup and payment hold reservations"
+    }
+  ]
+}

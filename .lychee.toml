@@ -1,0 +1,25 @@
+# Lychee external + internal link checker configuration
+# Used by `npm run lint:links` and scheduled CI (.github/workflows/link-check.yml)
+
+exclude_path = [
+  "node_modules",
+  "dist",
+  "coverage",
+  "reports",
+  ".stryker-tmp",
+  "docs/api",
+]
+
+exclude = [
+  "^https?://127\\.0\\.0\\.1",
+  "^https?://localhost",
+  "^https?://example\\.com",
+  "^https?://postgres:",
+  "^postgres://",
+]
+
+max_retries = 2
+retry_wait_time = 2
+timeout = 20
+accept = [200, 204, 206, 429]
+no_progress = true

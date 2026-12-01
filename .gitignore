@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+reports/
+.stryker-tmp/
+.env
+secrets/
+backups/
+*.log
+.DS_Store

@@ -1,0 +1,145 @@
+import { addSeconds } from 'date-fns';
+import {
+  decryptEnvelope,
+  type EnvelopeCiphertext,
+  encryptEnvelope,
+  type KeyRing,
+} from '#generic/crypto.js';
+import { type DbPool, withTenantTx } from '#generic/db.js';
+import { NotFoundError } from '#generic/errors.js';
+import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
+import type { RefreshTokenFn } from '#generic/oauth.js';
+import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
+import { ConnectorAuthRevokedError } from '../core/errors.js';
+import { buildAadScope, isInvalidGrantError } from '../core/rateLimits.js';
+import {
+  type CredentialEnvelopeRow,
+  casUpdateEncryptedCredentials,
+  findCredentialEnvelopeRow,
+  markConnectionActionRequired,
+} from '../repo/credentialRepo.js';
+
+export const APP_TX_OPTIONS = { role: DB_ROLES.APP } as const;
+
+export interface OAuthTokenPayload {
+  accessToken: string;
+  refreshToken?: string;
+  expiresInSeconds?: number;
+  scopes?: string[];
+}
+
+export interface CasRefreshParams {
+  pool: DbPool;
+  keyRing: KeyRing;
+  alertSink?: AlertSink;
+  tenantId: string;
+  connectionId: string;
+  channel: ChannelId;
+  expectedVersion: number;
+  refreshToken: string;
+  scopes?: string[];
+  refreshFn: RefreshTokenFn;
+}
+
+export function toEnvelope(row: CredentialEnvelopeRow): EnvelopeCiphertext {
+  return {
+    encryptedPayload: Buffer.from(row.encrypted_payload),
+    wrappedDek: Buffer.from(row.wrapped_dek),
+    keyVersion: row.key_version,
+  };
+}
+
+export async function loadDecryptedCredentialRow(
+  pool: DbPool,
+  keyRing: KeyRing,
+  tenantId: string,
+  connectionId: string,
+) {
+  return withTenantTx(
+    pool,
+    tenantId,
+    async (tx) => {
+      const row = await findCredentialEnvelopeRow(tx, connectionId);
+      if (!row) throw new NotFoundError('Credentials', connectionId, 'CREDENTIALS_NOT_FOUND');
+      return {
+        payload: decryptEnvelope<OAuthTokenPayload>(
+          keyRing,
+          buildAadScope(tenantId, connectionId),
+          toEnvelope(row),
+        ),
+        accessExpiresAt: row.access_expires_at ? new Date(row.access_expires_at) : null,
+        tokenVersion: row.token_version,
+      };
+    },
+    APP_TX_OPTIONS,
+  );
+}
+
+async function handleInvalidGrant(params: CasRefreshParams): Promise<string> {
+  const latest = await loadDecryptedCredentialRow(
+    params.pool,
+    params.keyRing,
+    params.tenantId,
+    params.connectionId,
+  );
+  if (latest.tokenVersion > params.expectedVersion) return latest.payload.accessToken;
+  await withTenantTx(
+    params.pool,
+    params.tenantId,
+    (tx) => markConnectionActionRequired(tx, params.connectionId),
+    APP_TX_OPTIONS,
+  );
+  await trySendAlert(params.alertSink, {
+    title: `Reconnect ${params.channel}: OAuth token revoked`,
+    body: `Connection ${params.connectionId} returned invalid_grant. Re-authorize in your homelab settings.`,
+    priority: 'high',
+    tags: ['key'],
+  });
+  throw new ConnectorAuthRevokedError(params.channel, params.connectionId);
+}
+
+async function persistCasRefresh(
+  params: CasRefreshParams,
+  refreshed: { accessToken: string; refreshToken?: string; expiresInSeconds: number },
+): Promise<string> {
+  const envelope = encryptEnvelope(
+    params.keyRing,
+    buildAadScope(params.tenantId, params.connectionId),
+    {
+      accessToken: refreshed.accessToken,
+      refreshToken: refreshed.refreshToken ?? params.refreshToken,
+      expiresInSeconds: refreshed.expiresInSeconds,
+      ...(params.scopes ? { scopes: params.scopes } : {}),
+    },
+  );
+  const casWon = await withTenantTx(
+    params.pool,
+    params.tenantId,
+    (tx) =>
+      casUpdateEncryptedCredentials(tx, {
+        connectionId: params.connectionId,
+        envelope,
+        expiresAtIso: addSeconds(new Date(), refreshed.expiresInSeconds).toISOString(),
+        expectedVersion: params.expectedVersion,
+      }),
+    APP_TX_OPTIONS,
+  );
+  if (casWon) return refreshed.accessToken;
+  const winner = await loadDecryptedCredentialRow(
+    params.pool,
+    params.keyRing,
+    params.tenantId,
+    params.connectionId,
+  );
+  return winner.payload.accessToken;
+}
+
+export async function performCasTokenRefresh(params: CasRefreshParams): Promise<string> {
+  try {
+    const refreshed = await params.refreshFn(params.refreshToken);
+    return await persistCasRefresh(params, refreshed);
+  } catch (err) {
+    if (isInvalidGrantError(err)) return handleInvalidGrant(params);
+    throw err;
+  }
+}

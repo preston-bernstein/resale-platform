@@ -1,0 +1,26 @@
+# Squawk PostgreSQL migration linter configuration
+# Enforces safe zero-downtime DDL rules (ban-char-field, prefer-text-field,
+# prefer-timestamptz, adding-not-nullable-field, changing-column-type,
+# renaming-column/table, ban-drop-column/table, constraint-missing-not-valid, etc.)
+# while excluding baseline-schema and Goose-transaction noise.
+
+pg_version = "16.0"
+
+excluded_rules = [
+  # Goose runs each migration inside an explicit transaction block, where
+  # CONCURRENTLY is illegal in PostgreSQL, and baseline tables are empty.
+  "require-concurrent-index-creation",
+  # Goose tracks applied versions in `core.schema_migrations`; omitting
+  # IF NOT EXISTS prevents silently masking duplicate DDL.
+  "prefer-robust-stmts",
+  # Single-host homelab migrator runs before workers attach; timeouts are
+  # applied at the connection/session level by apps/migrate when needed.
+  "require-lock-timeout",
+  "require-statement-timeout",
+  # Small bounded columns (tier, bps, sort_order, integer cents < $21M)
+  # intentionally use INTEGER / BIGSERIAL in baseline migrations.
+  "prefer-bigint-over-int",
+  "prefer-identity",
+  # Required in `-- +goose Down` rollback sections for isolated test teardowns.
+  "ban-drop-schema",
+]

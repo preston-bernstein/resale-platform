@@ -1,0 +1,67 @@
+# Prickles "One Gate" + Thoughtworks Trunk-Based Development Git Hooks (Lefthook)
+# Installed automatically via `npm install` (`prepare` script) or `npx lefthook install`.
+
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: '*.{ts,js,mjs,cjs,json}'
+      run: npx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    eslint:
+      glob: '{shared,domains,apps}/**/*.ts'
+      run: npx eslint {staged_files}
+    typecheck:
+      glob: '**/*.ts'
+      run: npm run typecheck
+    gitleaks:
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks protect --staged --redact --config .gitleaks.toml
+        else
+          echo "[lefthook] gitleaks not installed locally (enforced strictly in CI). Install via: brew install gitleaks"
+        fi
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+
+pre-push:
+  parallel: false
+  commands:
+    branch-policy:
+      run: |
+        branch=$(git rev-parse --abbrev-ref HEAD)
+        case "$branch" in
+          feat/*|fix/*|refactor/*|chore/*|docs/*|test/*|ci/*)
+            exit 0
+            ;;
+          main)
+            if [ "${ALLOW_INITIAL_MAIN_PUSH:-0}" = "1" ]; then
+              exit 0
+            fi
+            echo "Direct pushes to 'main' are blocked (PR-only Trunk-Based Development)."
+            echo "Create a short-lived branch (feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*) and squash-merge via PR."
+            echo "For the very first repository bootstrap push only, run: ALLOW_INITIAL_MAIN_PUSH=1 git push -u origin main"
+            exit 1
+            ;;
+          *)
+            echo "Branch '$branch' violates Trunk-Based Development naming."
+            echo "Use a short-lived branch: feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*."
+            echo "Long-lived branches (develop, staging, release/*) are forbidden."
+            exit 1
+            ;;
+        esac
+    linear-history:
+      run: |
+        if git rev-parse --verify '@{u}' >/dev/null 2>&1; then
+          merges=$(git rev-list --merges '@{u}..HEAD')
+        else
+          merges=$(git rev-list --merges HEAD)
+        fi
+        if [ -n "$merges" ]; then
+          echo "Merge commits are forbidden (linear history required). Rebase onto main instead."
+          exit 1
+        fi
+    full-gate:
+      run: npm run check

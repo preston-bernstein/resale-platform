@@ -1,0 +1,8 @@
+{
+  "threshold": 0,
+  "minLines": 4,
+  "minTokens": 40,
+  "reporters": ["console"],
+  "format": ["markdown"],
+  "ignore": ["node_modules/**", "dist/**", "docs/api/**"]
+}

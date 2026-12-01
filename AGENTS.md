@@ -1,0 +1,56 @@
+# AGENTS.md — Persistent Engineering Brief (Prickles `AI2`)
+
+Authoritative rules for every human developer and AI coding agent working in this repository.
+
+## Architecture (Domain-First Modular Monolith + Functional Core / Imperative Shell)
+- Every domain owns its `SPEC.md`, `features/`, `migrations/`, `src/`, and `test/` under `domains/<domain>/`.
+- Every `domains/<domain>/src/` uses strict internal layering (enforced by `dependency-cruiser` and Law 6 in `shared/test/architecture.fitness.test.ts`):
+  - `index.ts` (public barrel — ONLY cross-domain/app entry point) & `types.ts` (domain DTOs/types)
+  - `core/` — **100% pure** functional core (zero DB, HTTP, fs, ntfy, repo, adapters, or services)
+  - `repo/` — PostgreSQL persistence queries only (zero HTTP, ntfy, adapters, or orchestration)
+  - `adapters/` — optional external HTTP/API gateways (never import `repo/` or `services/`)
+  - `services/` — thin orchestration workflows connecting `core/` + `repo/` + `adapters/` + alerts
+- **Typed Domain Errors:** Never throw raw `new Error(...)` inside `domains/*/src/**` (banned by ESLint). Always throw a typed `DomainError` subclass (`ValidationError`, `NotFoundError`, `ConflictError`, `InvalidTransitionError`, `PreconditionError`, `UpstreamError`, or `domains/channels` `Connector*Error`) so Fastify auto-maps it to `{ error, code, requestId, details? }`.
+- Strict Three-Tier Hoisting & dependency DAG (enforced by type-aware ESLint, `dependency-cruiser`, and `shared/test/architecture.fitness.test.ts`):
+  - Use Node subpath imports (`#generic/*`, `#product/*`, `#inventory`, `#listings`, `#negotiation`, `#channels/webhookIngress`, `#test/*`); deep relative imports (`../../../*`) are forbidden by ESLint.
+  - `shared/src/generic/` → 100% product-agnostic infrastructure (`brand`, `crypto`, `db`, `env`, `errors`, `http`, `httpClient`, `imageStorage`, `logger`, `migrate`, `money`, `ntfy`, `oauth`, `scrub`, `singleflight`); zero dependencies on `product/`, `domains/`, or `apps/`
+  - `shared/src/product/` → resale-specific shared vocabulary (`coreTypes`, `channelCatalog`, `kysely`, `scrub`); may import `generic/`, never `domains/` or `apps/`
+  - `domains/inventory/` → `shared/` only (never `pg`, never `#generic/env.js`)
+  - `domains/channels/` → `shared/` only (pure edge ACL; never `pg`, never `#generic/env.js`)
+  - `domains/listings/` → `shared/` + `#inventory` barrel only
+  - `domains/negotiation/` → `shared/` + `#inventory` barrel only
+  - `apps/worker/`, `apps/migrate/`, `apps/doctor/` → thin SQL-free handlers importing domain public barrels only
+  - `apps/webhook-ingress/` → `shared/` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
+
+## Non-Negotiable Security & Data Invariants
+- Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
+- Never use raw binary floats for money — always use `shared/src/generic/money.ts` (`decimal.js`, integer cents) and branded domain types from `shared/src/product/coreTypes.ts`.
+- Never roll custom HTTP servers, loggers, rate limiters, date math, EXIF parsers, or CSV/ISBN parsers — reuse the wired FOSS primitives (`fastify`, `pino`, `zod`, `ky`, `decimal.js`, `date-fns`, `sharp`, `oauth4webapi`, `isbn3`, `file-type`).
+- Never log secrets or use `console.log`/`console.error` (`no-console` is a hard error; use Pino).
+- **Comments & Docs Hygiene (Prickles `F5`/`TS1`/`AI2` + Thoughtworks Radar):**
+  - Inline `//` comments in production `src/` MUST explain **WHY** (`// WHY: ...`) or be removed (`prickles/why-only-comments` is a hard ESLint error).
+  - Public API docblocks must be valid TSDoc (`tsdoc/syntax`) with zero duplicate JSDoc types (`jsdoc/no-types`) and zero `TODO`/`FIXME`/`HACK` comments (`no-warning-comments`).
+  - Never hand-edit generated artifacts under `docs/architecture/`, `docs/api/`, or `docs/openapi/`; regenerate with `npm run docs:generate` and verify with `npm run docs:check`.
+  - Keep `AGENTS.md <= 150` lines and `README.md <= 120` lines (enforced by Law 7).
+- Document irreversible architectural decisions as MADRs under `docs/adr/`.
+
+## Single Quality Gate ("One Gate" — Prickles `TA1`/`TA2` + Thoughtworks Harness)
+Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
+1. `biome check` (formatting & fast lint)
+2. `eslint` (type-aware `recommendedTypeChecked`, `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `tsdoc/syntax`, `prickles/why-only-comments`, zero `!` assertions, zero raw `throw new Error` in domains, domain DAG)
+3. `tsc --noEmit` (strict TypeScript)
+4. `dependency-cruiser` (zero circular deps, orphans, cross-domain bypasses, or internal layer leaks)
+5. `knip` (zero dead files, unused exports/subpaths, or ghost deps)
+6. `jscpd` (Prickles `TA2` — `0.00%` code duplication across `.ts` and `.sql`)
+7. `squawk` (`npm run lint:sql` — PostgreSQL migration DDL safety)
+8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`)
+9. `vitest run` (real PostgreSQL 17.5 via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
+10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
+
+For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
+
+## Git, Branching & Commit Rules (Trunk-Based Development + *Tidy First?*)
+- **Trunk:** `main` is always green and deployable. No long-lived `develop`, `staging`, or `release/*` branches.
+- **Short-lived branches:** `feat/*`, `fix/*`, `refactor/*`, `docs/*`, `test/*`, `chore/*`, `ci/*` (merge within 1–2 days via squash/rebase).
+- **Tidy First?:** Keep structural refactoring (`refactor(<scope>): ...`) in **separate commits** from behavior changes (`feat(<scope>): ...` / `fix(<scope>): ...`).
+- **Conventional Commits (enforced by Lefthook + Commitlint):** `<type>(<scope>): <lowercase imperative subject>` where `<scope>` is one of: `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `repo`.

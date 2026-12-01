@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.unit.config.ts"
+  },
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "checkers": [],
+  "mutate": [
+    "shared/src/generic/brand.ts",
+    "shared/src/generic/moneyFormat.ts",
+    "shared/src/generic/moneyFees.ts",
+    "shared/src/generic/scrub.ts",
+    "shared/src/generic/singleflight.ts",
+    "shared/src/product/scrub.ts",
+    "domains/negotiation/src/core/policyBounds.ts",
+    "domains/negotiation/src/core/policyEngine.ts",
+    "domains/listings/src/core/translator.ts",
+    "domains/listings/src/core/translatorCatalog.ts"
+  ],
+  "reporters": ["clear-text", "progress"],
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  },
+  "tempDirName": ".stryker-tmp"
+}

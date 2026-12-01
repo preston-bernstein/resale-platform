@@ -1,0 +1,23 @@
+extends: existence
+message: "Avoid filler or condescending word '%s' — cut it for tighter technical prose."
+level: error
+ignorecase: true
+tokens:
+  - basically
+  - clearly
+  - easily
+  - essentially
+  - literally
+  - obviously
+  - simply
+  - trivially
+  - very
+  - really
+  - actually
+  - "it is worth noting"
+  - "worth noting"
+  - "please note"
+  - "as you can see"
+  - "at the end of the day"
+  - "in terms of"
+  - "needless to say"

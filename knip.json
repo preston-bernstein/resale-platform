@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "apps/worker/src/worker.ts!",
+    "apps/webhook-ingress/src/webhookIngressServer.ts!",
+    "apps/migrate/src/migrateCli.ts!",
+    "apps/migrate/src/migrateLegacyCli.ts!",
+    "apps/doctor/src/doctorCli.ts!",
+    "domains/inventory/src/index.ts!",
+    "domains/listings/src/index.ts!",
+    "domains/negotiation/src/index.ts!",
+    "domains/channels/src/index.ts!",
+    "shared/src/index.ts!"
+  ],
+  "project": [
+    "shared/src/**/*.ts!",
+    "domains/*/src/**/*.ts!",
+    "apps/*/src/**/*.ts!",
+    "shared/test/**/*.ts",
+    "domains/*/test/**/*.ts",
+    "apps/*/test/**/*.ts",
+    "!**/*.test.ts!"
+  ],
+  "ignoreDependencies": ["pino-pretty"],
+  "ignoreBinaries": ["vale", "lychee"]
+}

@@ -1,0 +1,167 @@
+{
+  "name": "resale-platform",
+  "version": "1.0.0",
+  "license": "MIT",
+  "author": "Preston Bernstein",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/preston-bernstein/resale-platform.git"
+  },
+  "homepage": "https://github.com/preston-bernstein/resale-platform#readme",
+  "bugs": {
+    "url": "https://github.com/preston-bernstein/resale-platform/issues"
+  },
+  "keywords": [
+    "resale",
+    "inventory",
+    "marketplace",
+    "postgresql",
+    "row-level-security",
+    "nocodb",
+    "homelab",
+    "self-hosted",
+    "fastify",
+    "typescript"
+  ],
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#generic/*.js": {
+      "types": "./shared/src/generic/*.ts",
+      "development": "./shared/src/generic/*.ts",
+      "default": "./dist/shared/src/generic/*.js"
+    },
+    "#product/*.js": {
+      "types": "./shared/src/product/*.ts",
+      "development": "./shared/src/product/*.ts",
+      "default": "./dist/shared/src/product/*.js"
+    },
+    "#test/*.js": {
+      "types": "./shared/test/*.ts",
+      "development": "./shared/test/*.ts",
+      "default": "./dist/shared/test/*.js"
+    },
+    "#inventory": {
+      "types": "./domains/inventory/src/index.ts",
+      "development": "./domains/inventory/src/index.ts",
+      "default": "./dist/domains/inventory/src/index.js"
+    },
+    "#listings": {
+      "types": "./domains/listings/src/index.ts",
+      "development": "./domains/listings/src/index.ts",
+      "default": "./dist/domains/listings/src/index.js"
+    },
+    "#negotiation": {
+      "types": "./domains/negotiation/src/index.ts",
+      "development": "./domains/negotiation/src/index.ts",
+      "default": "./dist/domains/negotiation/src/index.js"
+    },
+    "#channels/webhookIngress": {
+      "types": "./domains/channels/src/services/webhookIngress.ts",
+      "development": "./domains/channels/src/services/webhookIngress.ts",
+      "default": "./dist/domains/channels/src/services/webhookIngress.js"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "description": "Domain-first, multi-tenant, FOSS-first, service-native resale inventory, cross-listing, and negotiation platform",
+  "scripts": {
+    "prepare": "test -d .git && command -v lefthook >/dev/null 2>&1 && lefthook install || true",
+    "format": "biome format --write shared domains apps",
+    "format:check": "biome check shared domains apps",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint shared domains apps",
+    "arch": "depcruise --config .dependency-cruiser.cjs shared/src domains apps",
+    "dead-code": "knip --no-config-hints && knip --production --no-config-hints",
+    "dup": "jscpd shared/src domains apps",
+    "dup:docs": "jscpd --config .jscpd.docs.json README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md",
+    "lint:sql": "squawk -c .squawk.toml shared/migrations/*.sql domains/*/migrations/*.sql",
+    "lint:md": "markdownlint-cli2",
+    "lint:prose": "vale README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md docs/adr domains shared/src apps",
+    "lint:links": "lychee --config .lychee.toml README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md docs/adr domains",
+    "lint:links:offline": "lychee --offline --config .lychee.toml README.md ARCHITECTURE.md CONTRIBUTING.md AGENTS.md SECURITY.md docs/adr domains",
+    "lint:openapi": "spectral lint docs/openapi/operator-api.json --fail-severity warn",
+    "docs:arch": "node scripts/generateArchDiagram.mjs",
+    "docs:api": "typedoc --options typedoc.json",
+    "docs:openapi": "tsx --conditions=development scripts/generateOpenApi.mjs",
+    "docs:generate": "npm run docs:arch && npm run docs:api && npm run docs:openapi",
+    "docs:check": "node scripts/generateArchDiagram.mjs --check && node scripts/checkApiDocsFreshness.mjs && npm run lint:openapi && npm run lint:md && npm run dup:docs && npm run lint:prose && npm run lint:links:offline",
+    "test": "vitest run",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:integration": "vitest run domains/*/test apps/*/test",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "mutate": "stryker run",
+    "build": "tsc -p tsconfig.build.json",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check && npm test && npm run build",
+    "start:worker": "tsx --conditions=development apps/worker/src/worker.ts",
+    "start:webhook-ingress": "tsx --conditions=development apps/webhook-ingress/src/webhookIngressServer.ts",
+    "migrate": "tsx --conditions=development apps/migrate/src/migrateCli.ts",
+    "migrate:legacy": "tsx --conditions=development apps/migrate/src/migrateLegacyCli.ts",
+    "doctor": "tsx --conditions=development apps/doctor/src/doctorCli.ts",
+    "smoke:compose": "bash scripts/smokeCompose.sh"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/sensible": "^6.0.8",
+    "@fastify/swagger": "^9.9.5",
+    "@prometheus-io/client": "^0.16.1",
+    "@sindresorhus/slugify": "^4.0.1",
+    "close-with-grace": "^2.5.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "date-fns": "^4.4.0",
+    "decimal.js": "^10.6.0",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
+    "file-type": "^22.3.0",
+    "isbn3": "^2.0.13",
+    "ky": "^2.2.0",
+    "kysely": "^0.29.9",
+    "oauth4webapi": "^3.8.9",
+    "p-limit": "^7.3.3",
+    "pg": "^8.16.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
+    "safe-stable-stringify": "^3.0.1",
+    "sharp": "^0.35.6",
+    "toad-scheduler": "^4.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@electric-sql/pglite": "^0.3.14",
+    "@eslint/js": "^9.30.0",
+    "@stoplight/spectral-cli": "^6.17.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/qrcode": "^1.5.6",
+    "@vitest/coverage-v8": "^3.2.7",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^9.30.0",
+    "eslint-plugin-jsdoc": "^65.6.2",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-tsdoc": "^0.5.4",
+    "eslint-plugin-unicorn": "^65.0.1",
+    "fast-check": "^4.11.0",
+    "jscpd": "^5.4.3",
+    "knip": "^6.49.0",
+    "lefthook": "^2.2.4",
+    "markdownlint-cli2": "^0.24.2",
+    "pino-pretty": "^13.2.0",
+    "squawk-cli": "^2.74.0",
+    "tsx": "^4.20.0",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.35.0",
+    "vitest": "^3.2.4"
+  }
+}

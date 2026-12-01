@@ -1,0 +1,27 @@
+title = "Resale Platform Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "ebay-oauth-token"
+description = "eBay v^1.1# OAuth Token"
+regex = '''v\^1\.1#[A-Za-z0-9+/=_-]{16,}'''
+tags = ["secret", "ebay"]
+
+[[rules]]
+id = "resale-master-key-hex"
+description = "Committed 32-byte Master Key hex file"
+path = '''secrets/master_key\.hex'''
+regex = '''[0-9a-fA-F]{64}'''
+tags = ["secret", "crypto"]
+
+[allowlist]
+description = "Allow deterministic test fixtures and .env.example template"
+paths = [
+  '''^\.env\.example$''',
+  '''^shared/src/(generic|product)/scrub\.test\.ts$''',
+  '''^shared/test/''',
+  '''^domains/.+/test/''',
+  '''^apps/.+/test/''',
+]

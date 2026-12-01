@@ -1,0 +1,26 @@
+# Dependencies & build artifacts
+node_modules
+dist
+coverage
+reports
+.stryker-tmp
+
+# Git, secrets, local env & backups (NEVER enter Docker build context)
+.git
+.github
+.env
+.env.*
+secrets
+backups
+*.log
+.DS_Store
+
+# Tests, docs & editor configs
+**/*.test.ts
+shared/test
+domains/*/test
+apps/*/test
+docs
+*.md
+.vscode
+.idea
