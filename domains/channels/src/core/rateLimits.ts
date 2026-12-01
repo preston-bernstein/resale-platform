@@ -1,3 +1,4 @@
+import { ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorRateLimitedError } from './errors.js';
 
@@ -38,7 +39,12 @@ export function checkProviderRateLimitHeaders(channel: ChannelId, headers: Heade
 }
 
 export function buildAadScope(tenantId: string, connectionId: string): string {
-  return `${tenantId.toLowerCase()}:${connectionId.toLowerCase()}`;
+  const cleanTenant = tenantId.trim();
+  const cleanConn = connectionId.trim();
+  if (cleanTenant.length === 0 || cleanConn.length === 0) {
+    throw new ValidationError('tenantId and connectionId must be non-empty for AAD scoping');
+  }
+  return `${cleanTenant.toLowerCase()}:${cleanConn.toLowerCase()}`;
 }
 
 export function isInvalidGrantError(err: unknown): boolean {

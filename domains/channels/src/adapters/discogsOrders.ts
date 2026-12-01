@@ -1,10 +1,16 @@
 import { dollarsToCents } from '#generic/money.js';
 import type { NormalizedOrder, OrderSyncPort } from '../types.js';
-import { type ChannelHttpClient, parseValidDate, toIsoDateOnly } from './httpClient.js';
+import {
+  assertValidSinceDate,
+  type ChannelHttpClient,
+  parseValidDate,
+  toIsoDateOnly,
+} from './httpClient.js';
 
 export function buildDiscogsOrderSyncPort(discogs: ChannelHttpClient): OrderSyncPort {
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
+      assertValidSinceDate(since);
       const data = await discogs.jsonOrNull<{
         orders?: Array<{
           id: string;

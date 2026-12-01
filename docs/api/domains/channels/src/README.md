@@ -72,6 +72,7 @@
 - [assertPoshmarkRelistAllowed](functions/assertPoshmarkRelistAllowed.md)
 - [assertPoshmarkShareAllowed](functions/assertPoshmarkShareAllowed.md)
 - [assertSlidingWindowCap](functions/assertSlidingWindowCap.md)
+- [assertValidSinceDate](functions/assertValidSinceDate.md)
 - [checkProviderRateLimitHeaders](functions/checkProviderRateLimitHeaders.md)
 - [createCatalogOnlyAdapter](functions/createCatalogOnlyAdapter.md)
 - [createChannelHttpClient](functions/createChannelHttpClient.md)

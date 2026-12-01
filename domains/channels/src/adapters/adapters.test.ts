@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { AdapterListingPayload } from '../types.js';
+import type { DbClient } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
+import { buildAadScope } from '../core/rateLimits.js';
+import {
+  validateWebhookRequestEnvelope,
+  verifyEbayEcdsaSignature,
+  verifyHmacSha256Signature,
+} from '../core/webhookVerify.js';
+import { assertActionCooldown, assertSlidingWindowCap } from '../services/pacing.js';
+import { type AdapterListingPayload, ConnectorPlatformError } from '../types.js';
 import { createDiscogsAdapter } from './discogs.js';
 import { createEbayAdapter } from './ebay.js';
 import { createEtsyAdapter } from './etsy.js';
@@ -397,5 +406,107 @@ describe('domains/channels Tier 1 adapters unit coverage', () => {
     );
     expect(etsyOrders).toHaveLength(1);
     expect(etsyOrders[0]!.salePriceCents).toBe(4995);
+  });
+
+  it('hardens malformed upstream JSON, NaN offers, invalid dates/taxonomy, webhook edges, AAD scope, and pacing guards', async () => {
+    const htmlFetch: typeof fetch = async () => new Response('<html>502</html>', { status: 200 });
+    const badJsonEbay = createEbayAdapter({ fetchImpl: htmlFetch });
+    await expect(badJsonEbay.listingPort!.getRemoteState('tok', 'off-1')).rejects.toThrow(
+      ConnectorPlatformError,
+    );
+    await expect(
+      badJsonEbay.orderSyncPort!.fetchRecentOrders('tok', new Date('invalid')),
+    ).rejects.toThrow(ValidationError);
+
+    const nanReverb = createReverbAdapter({
+      fetchImpl: makeStubFetch((_m, url) =>
+        url.includes('/my/offers')
+          ? jsonRes({
+              offers: [
+                { id: 1, listing_id: 2, price: { amount_cents: Number.NaN } },
+                { id: 2, listing_id: 2, price: { amount_cents: 12.5 } },
+                { id: 3, listing_id: 2, price: { amount_cents: 5000 } },
+              ],
+            })
+          : jsonRes({
+              orders: [
+                {
+                  order_number: 'RV-2',
+                  product_id: 2,
+                  status: 'paid',
+                  created_at: '2026-11-30T10:00:00Z',
+                  amount_product: { amount_cents: -5 },
+                },
+              ],
+            }),
+      ),
+    });
+    const offers = await nanReverb.offerApiPort!.listOpenOffers('tok');
+    expect(offers).toHaveLength(1);
+    expect(offers[0]!.externalOfferId).toBe('3');
+    const revOrders = await nanReverb.orderSyncPort!.fetchRecentOrders('tok', new Date());
+    expect(revOrders[0]!.salePriceCents).toBe(0);
+
+    const etsyBadTax = createEtsyAdapter({
+      apiKey: 'k:s',
+      shopId: '1',
+      fetchImpl: async () =>
+        jsonRes({
+          results: [
+            {
+              receipt_id: 1,
+              is_paid: true,
+              create_timestamp: Number.NaN,
+              transactions: [{ listing_id: 9 }],
+            },
+          ],
+        }),
+    });
+    await expect(
+      etsyBadTax.listingPort!.createListing('tok', {
+        ...SAMPLE_PAYLOAD,
+        categorySpecific: { taxonomy_id: 'not-a-num' },
+      }),
+    ).rejects.toThrow(/INVALID_TAXONOMY_ID/);
+    const etsyRes = await etsyBadTax.orderSyncPort!.fetchRecentOrders('tok', new Date());
+    expect(etsyRes[0]!.saleDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    expect(
+      validateWebhookRequestEnvelope({ rawBody: Buffer.from('{}'), signatureHeader: '   ' })
+        ?.httpStatus,
+    ).toBe(401);
+    expect(
+      validateWebhookRequestEnvelope({
+        rawBody: Buffer.from('{}'),
+        signatureHeader: 'sig',
+        timestampHeader: '   ',
+      })?.httpStatus,
+    ).toBe(400);
+    expect(verifyHmacSha256Signature(Buffer.from('{}'), 'deadbeef', '')).toBe(false);
+    expect(await verifyEbayEcdsaSignature(Buffer.from('{}'), '   ', async () => '')).toBe(false);
+    expect(() => buildAadScope('  ', 'conn-1')).toThrow(ValidationError);
+
+    const noopTx: DbClient = {
+      async query() {
+        return { rows: [], rowCount: 0 };
+      },
+    };
+    await expect(
+      assertActionCooldown(noopTx, {
+        channel: 'poshmark',
+        connectionId: 'c1',
+        actionKind: 'poshmark_delist',
+        cooldownDays: 0,
+      }),
+    ).rejects.toThrow(ValidationError);
+    await expect(
+      assertSlidingWindowCap(noopTx, {
+        channel: 'poshmark',
+        connectionId: 'c1',
+        actionKind: 'poshmark_share',
+        windowHours: 24,
+        cap: 0,
+      }),
+    ).rejects.toThrow(ValidationError);
   });
 });

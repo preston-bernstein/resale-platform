@@ -1,6 +1,7 @@
 import { differenceInSeconds } from 'date-fns';
 import { encryptEnvelope, type KeyRing, rewrapEnvelopeDek } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import { createOAuth2RefreshFn, type RefreshTokenFn } from '#generic/oauth.js';
 import { Singleflight } from '#generic/singleflight.js';
@@ -24,6 +25,16 @@ export { createOAuth2RefreshFn, type OAuthTokenPayload, type RefreshTokenFn };
 // WHY: Refresh at 80% of 1h OAuth access-token TTL (12 min ahead) to avoid mid-request expiry races.
 const DEFAULT_REFRESH_AHEAD_SECONDS = 720;
 
+function resolveRefreshAheadSec(raw?: number): number {
+  const value = raw ?? DEFAULT_REFRESH_AHEAD_SECONDS;
+  if (!Number.isFinite(value) || value < 0) {
+    throw new ValidationError(
+      `refreshAheadSeconds must be a non-negative finite number, got ${value}`,
+    );
+  }
+  return value;
+}
+
 /**
  * 4-Tier Multi-Tenant OAuth2 Token Manager (singleflight + 80% refresh-ahead + CAS + AEAD envelope).
  */
@@ -43,6 +54,9 @@ export class OAuthCredentialManager {
     payload: OAuthTokenPayload;
     accessExpiresAt?: Date | null;
   }): Promise<void> {
+    if (params.accessExpiresAt && Number.isNaN(params.accessExpiresAt.getTime())) {
+      throw new ValidationError('accessExpiresAt must be a valid Date');
+    }
     const envelope = encryptEnvelope(
       this.keyRing,
       buildAadScope(params.tenantId, params.connectionId),
@@ -69,7 +83,7 @@ export class OAuthCredentialManager {
     refreshFn?: RefreshTokenFn;
     refreshAheadSeconds?: number;
   }): Promise<string> {
-    const refreshAheadSec = params.refreshAheadSeconds ?? DEFAULT_REFRESH_AHEAD_SECONDS;
+    const refreshAheadSec = resolveRefreshAheadSec(params.refreshAheadSeconds);
     const flightKey = buildAadScope(params.tenantId, params.connectionId);
     return this.singleflight.run(flightKey, async () => {
       const loaded = await loadDecryptedCredentialRow(
