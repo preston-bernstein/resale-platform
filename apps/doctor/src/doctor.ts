@@ -7,6 +7,7 @@ import {
   type DoctorCheckResult,
   type DoctorStatus,
 } from './doctorEnvChecks.js';
+import { checkNtfyEnv } from './doctorNtfyCheck.js';
 
 export type { DoctorCheckResult };
 
@@ -110,7 +111,11 @@ export async function runDoctorChecks(options: DoctorOptions): Promise<DoctorChe
   ];
 
   if (!options.ciMode) {
-    checks.push(await checkEnvFile(options.repoRoot), await checkMasterKey(options.repoRoot));
+    checks.push(
+      await checkEnvFile(options.repoRoot),
+      await checkMasterKey(options.repoRoot),
+      await checkNtfyEnv(options.repoRoot),
+    );
   }
   return checks;
 }

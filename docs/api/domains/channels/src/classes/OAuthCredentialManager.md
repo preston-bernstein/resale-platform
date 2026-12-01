@@ -6,7 +6,7 @@
 
 ### Constructor
 
-> **new OAuthCredentialManager**(`pool`, `keyRing`, `alertSink?`): `OAuthCredentialManager`
+> **new OAuthCredentialManager**(`pool`, `keyRing`, `alertSink?`, `channelUrlBuilder?`): `OAuthCredentialManager`
 
 #### Parameters
 
@@ -21,6 +21,10 @@
 ##### alertSink?
 
 [`AlertSink`](../../../../shared/src/interfaces/AlertSink.md)
+
+##### channelUrlBuilder?
+
+(`channel`) => `string`
 
 #### Returns
 

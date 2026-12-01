@@ -26,7 +26,7 @@ function stripSurroundingQuotes(raw: string): string {
   return trimmed;
 }
 
-function parseEnvKeys(raw: string): Map<string, string> {
+export function parseEnvKeys(raw: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();

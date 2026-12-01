@@ -26,6 +26,7 @@
 ## Functions
 
 - [claimNextSyncJob](functions/claimNextSyncJob.md)
+- [completeAndReconcileManualTask](functions/completeAndReconcileManualTask.md)
 - [completeSyncJob](functions/completeSyncJob.md)
 - [computeChannelAskPriceCents](functions/computeChannelAskPriceCents.md)
 - [enqueueSyncJob](functions/enqueueSyncJob.md)

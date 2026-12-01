@@ -45,6 +45,7 @@ export class OAuthCredentialManager {
     private readonly pool: DbPool,
     private readonly keyRing: KeyRing,
     private readonly alertSink?: AlertSink,
+    private readonly channelUrlBuilder?: (channel: ChannelId) => string,
   ) {}
 
   async storeCredentials(params: {
@@ -103,6 +104,7 @@ export class OAuthCredentialManager {
         pool: this.pool,
         keyRing: this.keyRing,
         alertSink: this.alertSink,
+        reconnectUrl: this.channelUrlBuilder?.(params.channel),
         expectedVersion: loaded.tokenVersion,
         refreshToken: loaded.payload.refreshToken,
         scopes: loaded.payload.scopes,

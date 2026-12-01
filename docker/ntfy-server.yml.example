@@ -1,0 +1,10 @@
+# Hardened ntfy server configuration template (for optional `--profile local-ntfy` usage).
+# Copy to `docker/ntfy-server.yml` and mount at `/etc/ntfy/server.yml:ro` if self-hosting ntfy here.
+base-url: "https://ntfy.your-tailnet.example"
+behind-proxy: true
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "24h"
+auth-file: "/var/cache/ntfy/user.db"
+auth-default-access: "deny-all"
+# Uncomment to enable iOS instant push via ntfy.sh relay (no secrets are ever placed in action headers):
+# upstream-base-url: "https://ntfy.sh"

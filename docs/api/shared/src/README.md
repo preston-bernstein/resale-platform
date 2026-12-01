@@ -18,6 +18,8 @@
 
 ## Interfaces
 
+- [AlertLinkBuilder](interfaces/AlertLinkBuilder.md)
+- [AlertLinkConfig](interfaces/AlertLinkConfig.md)
 - [AlertSink](interfaces/AlertSink.md)
 - [ChannelCatalogEntry](interfaces/ChannelCatalogEntry.md)
 - [CreateLoggerOptions](interfaces/CreateLoggerOptions.md)
@@ -38,9 +40,13 @@
 - [ResaleDatabase](interfaces/ResaleDatabase.md)
 - [SecretPattern](interfaces/SecretPattern.md)
 - [ServiceAppOptions](interfaces/ServiceAppOptions.md)
+- [SignActionTokenInput](interfaces/SignActionTokenInput.md)
+- [SignedActionPayload](interfaces/SignedActionPayload.md)
+- [VerifiedActionToken](interfaces/VerifiedActionToken.md)
 
 ## Type Aliases
 
+- [ActionTokenKind](type-aliases/ActionTokenKind.md)
 - [BasisPoints](type-aliases/BasisPoints.md)
 - [BindingMode](type-aliases/BindingMode.md)
 - [Brand](type-aliases/Brand.md)
@@ -64,6 +70,7 @@
 
 ## Variables
 
+- [ACTION\_TOKEN\_KINDS](variables/ACTION_TOKEN_KINDS.md)
 - [ALL\_ITEM\_CATEGORIES](variables/ALL_ITEM_CATEGORIES.md)
 - [CHANNEL\_CATALOG](variables/CHANNEL_CATALOG.md)
 - [DB\_ROLES](variables/DB_ROLES.md)
@@ -94,12 +101,16 @@
 - [brandIntRange](functions/brandIntRange.md)
 - [brandNonNegativeInt](functions/brandNonNegativeInt.md)
 - [brandUuid](functions/brandUuid.md)
+- [buildAppDeepLink](functions/buildAppDeepLink.md)
 - [buildPinoOptions](functions/buildPinoOptions.md)
+- [buildSignedAction](functions/buildSignedAction.md)
 - [centsToDollarsNumber](functions/centsToDollarsNumber.md)
+- [checkNtfyHealth](functions/checkNtfyHealth.md)
 - [computeChannelFeeCents](functions/computeChannelFeeCents.md)
 - [computeDiscountBps](functions/computeDiscountBps.md)
 - [computeNetAfterFeesCents](functions/computeNetAfterFeesCents.md)
 - [computeNetParityGrossCents](functions/computeNetParityGrossCents.md)
+- [consumeActionToken](functions/consumeActionToken.md)
 - [createJsonHttpClient](functions/createJsonHttpClient.md)
 - [createKeyRing](functions/createKeyRing.md)
 - [createKysely](functions/createKysely.md)
@@ -108,7 +119,9 @@
 - [createPgPool](functions/createPgPool.md)
 - [createPkcePair](functions/createPkcePair.md)
 - [createServiceApp](functions/createServiceApp.md)
+- [createTenantAlertLinks](functions/createTenantAlertLinks.md)
 - [decryptEnvelope](functions/decryptEnvelope.md)
+- [deriveActionTokenSecret](functions/deriveActionTokenSecret.md)
 - [detectSupportedImageMime](functions/detectSupportedImageMime.md)
 - [discoverDomainMigrationDirs](functions/discoverDomainMigrationDirs.md)
 - [dollarsToCents](functions/dollarsToCents.md)
@@ -120,6 +133,7 @@
 - [fractionToCents](functions/fractionToCents.md)
 - [generateOpaqueToken](functions/generateOpaqueToken.md)
 - [inferImageMimeFromPath](functions/inferImageMimeFromPath.md)
+- [isActionTokenKind](functions/isActionTokenKind.md)
 - [isCategoryEligibleForChannel](functions/isCategoryEligibleForChannel.md)
 - [isMainModule](functions/isMainModule.md)
 - [isPgErrorCode](functions/isPgErrorCode.md)
@@ -128,6 +142,7 @@
 - [parseEnv](functions/parseEnv.md)
 - [parseHexKey](functions/parseHexKey.md)
 - [parseRetryAfterMs](functions/parseRetryAfterMs.md)
+- [pruneExpiredActionTokens](functions/pruneExpiredActionTokens.md)
 - [redactSecrets](functions/redactSecrets.md)
 - [registerGracefulShutdown](functions/registerGracefulShutdown.md)
 - [requireFirstRow](functions/requireFirstRow.md)
@@ -135,10 +150,12 @@
 - [runGooseMigrations](functions/runGooseMigrations.md)
 - [scrubSecrets](functions/scrubSecrets.md)
 - [sha256Hex](functions/sha256Hex.md)
+- [signActionToken](functions/signActionToken.md)
 - [stripImageMetadata](functions/stripImageMetadata.md)
 - [stripUrlQueryStrings](functions/stripUrlQueryStrings.md)
 - [timingSafeEqualStr](functions/timingSafeEqualStr.md)
 - [trySendAlert](functions/trySendAlert.md)
+- [verifyActionToken](functions/verifyActionToken.md)
 - [withRoleTx](functions/withRoleTx.md)
 - [withTenantTx](functions/withTenantTx.md)
 - [wrapPgPool](functions/wrapPgPool.md)

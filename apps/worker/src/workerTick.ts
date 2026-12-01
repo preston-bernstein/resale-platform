@@ -9,7 +9,9 @@ import {
   reconcileCompletedManualTask,
 } from '#listings';
 import { handleExpiredReservation, listExpiredActiveReservations } from '#negotiation';
+import { type AlertLinkConfig, pruneExpiredActionTokens } from '#product/actionTokens.js';
 import { DB_ROLES } from '#product/coreTypes.js';
+import { buildExpiredReservationAlert } from './workerAlerts.js';
 
 const TICK_BATCH_LIMIT = 20;
 const SYNC_JOB_LEASE_SECONDS = 120;
@@ -34,6 +36,7 @@ interface TickContext {
   pools: WorkerPools;
   runAsDispatcher: DispatcherRunner;
   appRoleOpt?: { role: string };
+  linkConfig?: AlertLinkConfig;
   onError?: TickErrorLogger;
 }
 
@@ -79,12 +82,7 @@ async function sweepExpiredReservationBatch(
       );
       if (outcome === 'alerted') {
         alerted++;
-        await trySendAlert(alertSink, {
-          title: 'Local pickup / payment reservation expired',
-          body: `Reservation ${reservation.id} (${reservation.kind}) passed its hold window. Confirm sale or release to resume online listings.`,
-          priority: 'high',
-          tags: ['hourglass'],
-        });
+        await trySendAlert(alertSink, buildExpiredReservationAlert(reservation, ctx.linkConfig));
       }
     } catch (err) {
       ctx.onError?.(err, `reservation:${reservation.id}`);
@@ -143,6 +141,7 @@ export async function runWorkerTick(
   poolOrPools: DbPool | WorkerPools,
   alertSink: AlertSink,
   onError?: TickErrorLogger,
+  linkConfig?: AlertLinkConfig,
 ): Promise<WorkerTickSummary> {
   const pools: WorkerPools =
     'appPool' in poolOrPools
@@ -151,6 +150,7 @@ export async function runWorkerTick(
   const ctx: TickContext = {
     pools,
     appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
+    linkConfig,
     onError,
     runAsDispatcher: (fn) =>
       pools.useSetLocalRole
@@ -161,5 +161,6 @@ export async function runWorkerTick(
   const manualTasksReconciled = await reconcileManualTaskBatch(ctx);
   const expiredReservationsAlerted = await sweepExpiredReservationBatch(ctx, alertSink);
   const syncJobsProcessed = await drainSyncJobBatch(ctx);
+  await ctx.runAsDispatcher((tx) => pruneExpiredActionTokens(tx));
   return { manualTasksReconciled, expiredReservationsAlerted, syncJobsProcessed };
 }

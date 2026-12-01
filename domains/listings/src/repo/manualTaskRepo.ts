@@ -45,6 +45,22 @@ export async function reopenManualTask(tx: DbClient, taskId: string): Promise<vo
   );
 }
 
+export async function markManualTaskCompleted(
+  tx: DbClient,
+  taskId: string,
+  submittedExternalUrl?: string | null,
+): Promise<boolean> {
+  const res = await tx.query(
+    `UPDATE listings.manual_tasks
+     SET status = 'completed',
+         submitted_external_url = COALESCE($2, submitted_external_url),
+         completed_at = COALESCE(completed_at, now())
+     WHERE id = $1 AND status = 'open'`,
+    [taskId, submittedExternalUrl ?? null],
+  );
+  return (res.rowCount ?? 0) > 0;
+}
+
 export async function markManualTaskReconciled(tx: DbClient, taskId: string): Promise<void> {
   await tx.query(`UPDATE listings.manual_tasks SET reconciled_at = now() WHERE id = $1`, [taskId]);
 }

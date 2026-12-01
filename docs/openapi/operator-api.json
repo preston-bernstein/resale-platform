@@ -93,12 +93,68 @@
           }
         }
       }
+    },
+    "/api/actions": {
+      "post": {
+        "operationId": "executeSignedQuickAction",
+        "tags": [
+          "Actions"
+        ],
+        "description": "Executes a short-lived, replay-protected HMAC-SHA256 signed quick-action triggered from an ntfy 1-tap notification button.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/notifications/test": {
+      "post": {
+        "operationId": "sendTestNotification",
+        "tags": [
+          "Notifications"
+        ],
+        "description": "Publishes a test push notification to the configured external ntfy server to verify end-to-end delivery.",
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
     }
   },
   "tags": [
     {
       "name": "Reservations",
       "description": "Atomic 1-of-1 local pickup and payment hold reservations"
+    },
+    {
+      "name": "Actions",
+      "description": "Cryptographically signed 1-tap ntfy quick-actions"
+    },
+    {
+      "name": "Notifications",
+      "description": "External ntfy push notification verification and management"
     }
   ]
 }

@@ -32,6 +32,7 @@ export interface CasRefreshParams {
   pool: DbPool;
   keyRing: KeyRing;
   alertSink?: AlertSink;
+  reconnectUrl?: string;
   tenantId: string;
   connectionId: string;
   channel: ChannelId;
@@ -76,33 +77,32 @@ export async function loadDecryptedCredentialRow(
 }
 
 async function handleInvalidGrant(params: CasRefreshParams): Promise<string> {
-  const latest = await loadDecryptedCredentialRow(
-    params.pool,
-    params.keyRing,
-    params.tenantId,
-    params.connectionId,
-  );
+  const { pool, keyRing, tenantId, connectionId, channel, reconnectUrl } = params;
+  const latest = await loadDecryptedCredentialRow(pool, keyRing, tenantId, connectionId);
   if (latest.tokenVersion > params.expectedVersion) return latest.payload.accessToken;
   await withTenantTx(
-    params.pool,
-    params.tenantId,
-    (tx) => markConnectionActionRequired(tx, params.connectionId),
+    pool,
+    tenantId,
+    (tx) => markConnectionActionRequired(tx, connectionId),
     APP_TX_OPTIONS,
   );
+  const viewActions = reconnectUrl
+    ? [{ action: 'view' as const, label: 'Reconnect Channel', url: reconnectUrl }]
+    : undefined;
   await trySendAlert(params.alertSink, {
-    title: `Reconnect ${params.channel}: OAuth token revoked`,
-    body: `Connection ${params.connectionId} returned invalid_grant. Re-authorize in your homelab settings.`,
+    title: `Reconnect ${channel}: OAuth token revoked`,
+    body: `Connection ${connectionId} returned invalid_grant. Re-authorize in your homelab settings.`,
     priority: 'high',
-    tags: ['key'],
+    tags: ['key', 'warning'],
+    clickUrl: reconnectUrl,
+    actions: viewActions,
   });
-  throw new ConnectorAuthRevokedError(params.channel, params.connectionId);
+  throw new ConnectorAuthRevokedError(channel, connectionId);
 }
 
 function assertPositiveExpiresInSeconds(seconds: number): void {
   if (!Number.isFinite(seconds) || seconds <= 0) {
-    throw new ValidationError(
-      `OAuth refresh expiresInSeconds must be a positive finite number, got ${seconds}`,
-    );
+    throw new ValidationError(`OAuth refresh expiresInSeconds must be positive, got ${seconds}`);
   }
 }
 

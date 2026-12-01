@@ -8,10 +8,12 @@ export const PUBLIC_OPERATOR_PATHS: ReadonlySet<string> = new Set([
   '/readyz',
   '/metrics',
   '/openapi.json',
+  '/api/actions',
 ]);
 
 const MAX_BUYER_LABEL_LEN = 200;
 const MAX_HOLD_MINUTES = 10_080;
+const MAX_ACTION_TOKEN_LEN = 1024;
 
 export const tenantUuidSchema = z.string().uuid();
 
@@ -27,6 +29,10 @@ const localPickupBodySchema = z.object({
 
 const releaseParamsSchema = z.object({
   reservationId: z.string().uuid(),
+});
+
+const signedActionBodySchema = z.object({
+  token: z.string().min(1).max(MAX_ACTION_TOKEN_LEN),
 });
 
 export const LOCAL_PICKUP_ROUTE_SCHEMA = {
@@ -45,6 +51,21 @@ export const RELEASE_RESERVATION_ROUTE_SCHEMA = {
   params: releaseParamsSchema,
 };
 
+export const SIGNED_ACTION_ROUTE_SCHEMA = {
+  operationId: 'executeSignedQuickAction',
+  tags: ['Actions'],
+  description:
+    'Executes a short-lived, replay-protected HMAC-SHA256 signed quick-action triggered from an ntfy 1-tap notification button.',
+  body: signedActionBodySchema,
+};
+
+export const NOTIFICATION_TEST_ROUTE_SCHEMA = {
+  operationId: 'sendTestNotification',
+  tags: ['Notifications'],
+  description:
+    'Publishes a test push notification to the configured external ntfy server to verify end-to-end delivery.',
+};
+
 export const OPERATOR_OPENAPI_META = {
   openApiTitle: 'Resale Platform — operator-api',
   openApiDescription:
@@ -54,6 +75,14 @@ export const OPERATOR_OPENAPI_META = {
     {
       name: 'Reservations',
       description: 'Atomic 1-of-1 local pickup and payment hold reservations',
+    },
+    {
+      name: 'Actions',
+      description: 'Cryptographically signed 1-tap ntfy quick-actions',
+    },
+    {
+      name: 'Notifications',
+      description: 'External ntfy push notification verification and management',
     },
   ],
 };

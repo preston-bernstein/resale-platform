@@ -35,10 +35,11 @@ export async function insertSaleConflict(
     conflictingOrderRef: string;
     details: Record<string, unknown>;
   },
-): Promise<void> {
-  await tx.query(
+): Promise<string> {
+  const res = await tx.query<{ id: string }>(
     `INSERT INTO listings.sale_conflicts (item_id, winning_channel, conflicting_channel, conflicting_order_ref, details)
-     VALUES ($1, $2, $3, $4, $5)`,
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id`,
     [
       params.itemId,
       params.winningChannel,
@@ -47,6 +48,7 @@ export async function insertSaleConflict(
       JSON.stringify(params.details),
     ],
   );
+  return res.rows[0]?.id ?? '';
 }
 
 export async function cancelSupersededPendingWork(tx: DbClient, itemId: string): Promise<void> {
@@ -128,10 +130,12 @@ export async function insertUrgentManualDelistTask(
   tx: DbClient,
   channelListingId: string,
   payloadSnapshot: Record<string, unknown>,
-): Promise<void> {
-  await tx.query(
+): Promise<string> {
+  const res = await tx.query<{ id: string }>(
     `INSERT INTO listings.manual_tasks (channel_listing_id, task_type, urgency, payload_snapshot)
-     VALUES ($1, 'delist', 'urgent', $2)`,
+     VALUES ($1, 'delist', 'urgent', $2)
+     RETURNING id`,
     [channelListingId, JSON.stringify(payloadSnapshot)],
   );
+  return res.rows[0]?.id ?? '';
 }
