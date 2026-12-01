@@ -53,7 +53,7 @@ services:
   # Replaceable FOSS UI skin over the `inventory` schema.
   # Stores its own UI metadata strictly in `nocodb_meta` (zero vendor columns in `resale`).
   nocodb:
-    image: nocodb/nocodb:0.262.5
+    image: nocodb/nocodb:0.301.5
     restart: unless-stopped
     logging: *default-logging
     labels: *observability-labels
