@@ -22,8 +22,8 @@ export function brandIntRange<B extends string>(
   max: number,
   label: B,
 ): Brand<number, B> {
-  if (!Number.isInteger(value) || value < min || value > max) {
-    throw new Error(`${label} must be an integer in [${min}, ${max}], got ${value}`);
+  if (min > max || !Number.isSafeInteger(value) || value < min || value > max) {
+    throw new Error(`${label} must be a safe integer in [${min}, ${max}], got ${value}`);
   }
   return value as Brand<number, B>;
 }

@@ -40,5 +40,13 @@ describe('shared/generic/singleflight', () => {
     ).rejects.toThrow('boom');
     expect(sf.activeCount).toBe(0);
     expect(await sf.run('k2', async () => 'recovered')).toBe('recovered');
+
+    // Synchronous throw inside fn converts to rejected Promise and cleans up map
+    await expect(
+      sf.run('k3', () => {
+        throw new Error('sync-boom');
+      }),
+    ).rejects.toThrow('sync-boom');
+    expect(sf.activeCount).toBe(0);
   });
 });

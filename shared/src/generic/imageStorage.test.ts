@@ -26,6 +26,9 @@ describe('shared/generic/imageStorage', () => {
 
     expect(await detectSupportedImageMime(rawJpeg)).toBe('image/jpeg');
     expect(await detectSupportedImageMime(Buffer.from('not-an-image'))).toBeNull();
+    await expect(stripImageMetadata(Buffer.alloc(0), 'image/jpeg')).rejects.toThrow(
+      /must not be empty/,
+    );
     await expect(stripImageMetadata(Buffer.from('plain text'), 'image/jpeg')).rejects.toThrow(
       /Unsupported or unrecognized/,
     );

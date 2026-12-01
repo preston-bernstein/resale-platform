@@ -20,6 +20,9 @@ export interface EnvelopeCiphertext {
 }
 
 function buildScopedAad(aadScope: string, purpose: string): Buffer {
+  if (!aadScope.trim()) {
+    throw new Error('Envelope AAD scope must be non-empty');
+  }
   return Buffer.from(`${purpose}:${aadScope}`, 'utf8');
 }
 
@@ -36,9 +39,13 @@ export function encryptEnvelope(
   if (!kek) {
     throw new Error(`Missing KEK for version ${keyRing.currentVersion}`);
   }
+  const serialized: string | undefined = JSON.stringify(payload);
+  if (typeof serialized !== 'string') {
+    throw new Error('Envelope payload must be JSON-serializable');
+  }
   const dek = crypto.randomBytes(KEY_BYTES);
   try {
-    const plaintext = Buffer.from(JSON.stringify(payload), 'utf8');
+    const plaintext = Buffer.from(serialized, 'utf8');
     const encryptedPayload = aesGcmEncrypt(dek, plaintext, buildScopedAad(aadScope, 'payload'));
     const wrappedDek = aesGcmEncrypt(
       kek,

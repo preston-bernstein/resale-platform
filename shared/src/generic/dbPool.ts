@@ -68,10 +68,15 @@ export function wrapPgPool(pgPool: Pool): DbPool {
     transaction: <T>(fn: (tx: DbClient) => Promise<T>) => runPgTransaction(pgPool, fn),
     async withDedicatedClient<T>(fn: (client: DbDedicatedClient) => Promise<T>): Promise<T> {
       const client: PoolClient = await pgPool.connect();
+      let hadError = false;
       try {
         return await fn(wrapPoolClient(client));
+      } catch (err) {
+        hadError = true;
+        throw err;
       } finally {
-        client.release();
+        // WHY: Destroy the session on error so any leaked session-level advisory locks release immediately.
+        client.release(hadError);
       }
     },
     async close(): Promise<void> {

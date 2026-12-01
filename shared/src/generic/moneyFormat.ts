@@ -7,7 +7,7 @@ const MIN_DOT_99_CENTS = 99;
 const HUNDRED = new Decimal(CENTS_PER_DOLLAR);
 
 export function assertNonNegativeCents(value: number, label = 'cents'): number {
-  if (!Number.isInteger(value) || value < 0) {
+  if (!Number.isSafeInteger(value) || value < 0) {
     throw new Error(`${label} must be a non-negative integer in cents, got ${value}`);
   }
   return value;
@@ -36,11 +36,13 @@ export function centsToDollarsNumber(cents: number): number {
  */
 export function dollarsToCents(value: string | number | null | undefined): number | null {
   if (value == null) return null;
-  if (typeof value === 'string' && value.trim() === '') return null;
+  const normalized = typeof value === 'string' ? value.trim() : value;
+  if (normalized === '') return null;
   try {
-    const dec = new Decimal(value);
+    const dec = new Decimal(normalized);
     if (!dec.isFinite()) return null;
-    return dec.mul(HUNDRED).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
+    const cents = dec.mul(HUNDRED).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
+    return Number.isSafeInteger(cents) ? cents : null;
   } catch {
     return null;
   }
@@ -56,11 +58,12 @@ export function fractionToCents(
   if (!Number.isFinite(amount) || !divisor || !Number.isFinite(divisor)) {
     return null;
   }
-  return new Decimal(amount as number)
+  const cents = new Decimal(amount as number)
     .mul(HUNDRED)
     .div(divisor)
     .toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
     .toNumber();
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
 export function applyRounding(cents: number, mode: RoundingMode): number {

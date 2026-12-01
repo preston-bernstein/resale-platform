@@ -102,8 +102,9 @@ export function computeNetParityGrossCents(targetNetCents: number, fee: FeeSched
 
   const rawGross = computeRawNetParityGross(targetNetCents, fee);
   let candidate = applyRounding(rawGross, fee.roundingMode);
+  const step = fee.roundingMode === 'exact' ? 1 : CENTS_PER_DOLLAR;
   while (computeNetAfterFeesCents(candidate, fee) < targetNetCents) {
-    candidate = applyRounding(candidate + CENTS_PER_DOLLAR, fee.roundingMode);
+    candidate = applyRounding(candidate + step, fee.roundingMode);
   }
   return candidate;
 }

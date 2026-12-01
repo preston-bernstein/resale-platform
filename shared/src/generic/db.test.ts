@@ -65,6 +65,13 @@ describe('shared/generic/db — PostgreSQL Pool, Guards & Rollback Resilience', 
       await dedicated.exec('SELECT pg_advisory_lock(1)');
       await dedicated.query('SELECT pg_advisory_unlock(1)');
     });
+    expect(release).toHaveBeenLastCalledWith(false);
+    await expect(
+      db.withDedicatedClient!(async () => {
+        throw new Error('advisory failure');
+      }),
+    ).rejects.toThrow('advisory failure');
+    expect(release).toHaveBeenLastCalledWith(true);
 
     // Successful transaction with tenant + role
     const res = await withTenantTx(

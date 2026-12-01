@@ -51,6 +51,10 @@ describe('shared/generic/ntfy', () => {
     await expect(errClient.send({ title: 'Hi', body: 'Body' })).rejects.toThrow(
       /ntfy publish failed with status 400/,
     );
+    const blankTopicClient = new NtfyClient('http://ntfy.local///', '   ', undefined, errFetch);
+    await expect(blankTopicClient.send({ title: 'Hi', body: 'Body' })).rejects.toThrow(
+      /topic must be non-empty/,
+    );
   });
 
   it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAlert', async () => {

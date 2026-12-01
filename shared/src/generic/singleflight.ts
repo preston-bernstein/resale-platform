@@ -11,9 +11,11 @@ export class Singleflight<T = unknown> {
     if (existing) {
       return existing;
     }
-    const promise = fn().finally(() => {
-      this.inflight.delete(key);
-    });
+    const promise = Promise.resolve()
+      .then(fn)
+      .finally(() => {
+        this.inflight.delete(key);
+      });
     this.inflight.set(key, promise);
     return promise;
   }

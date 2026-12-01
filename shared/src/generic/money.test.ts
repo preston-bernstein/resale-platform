@@ -106,6 +106,8 @@ describe('shared/generic/money', () => {
     // Exact base-10 Decimal.js parsing & formatting
     expect(centsToDollarsNumber(4995)).toBe(49.95);
     expect(dollarsToCents('49.95')).toBe(4995);
+    expect(dollarsToCents('  49.95  ')).toBe(4995);
+    expect(dollarsToCents('1e25')).toBeNull();
     expect(dollarsToCents(19.99)).toBe(1999);
     expect(dollarsToCents('1.005')).toBe(101);
     expect(dollarsToCents('35.855')).toBe(3586);
@@ -122,6 +124,15 @@ describe('shared/generic/money', () => {
     expect(fractionToCents(null, 100)).toBeNull();
     expect(fractionToCents(Number.NaN, 100)).toBeNull();
     expect(fractionToCents(100, Number.POSITIVE_INFINITY)).toBeNull();
+    expect(fractionToCents(1e25, 1)).toBeNull();
+    // Exact rounding mode steps by 1 cent (never overshooting by $1)
+    expect(
+      computeNetParityGrossCents(1000, {
+        feePercentBps: 1325,
+        fixedFeeCents: 40,
+        roundingMode: 'exact',
+      }),
+    ).toBe(1199);
     expect(formatUsd(-1250)).toBe('-$12.50');
     expect(formatCurrency(1999, 'EUR', 'en-US')).toBe('€19.99');
 

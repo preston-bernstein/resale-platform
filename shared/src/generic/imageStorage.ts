@@ -39,7 +39,8 @@ export class LocalFilesystemImageStorage implements ImageStoragePort {
   private resolveSafePath(storageKey: string): string {
     const safeKey = assertSafeStorageKey(storageKey);
     const target = path.resolve(this.rootDir, safeKey);
-    if (!target.startsWith(`${this.rootDir}${path.sep}`)) {
+    const rel = path.relative(this.rootDir, target);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
       throw new Error(`Storage key escapes root directory: ${storageKey}`);
     }
     return target;

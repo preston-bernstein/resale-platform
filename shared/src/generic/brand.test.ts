@@ -18,8 +18,12 @@ describe('shared/generic/brand', () => {
 
     expect(brandIntRange(0, 0, 10_000, 'Bps')).toBe(0);
     expect(brandIntRange(10_000, 0, 10_000, 'Bps')).toBe(10_000);
-    expect(() => brandIntRange(-1, 0, 10_000, 'Bps')).toThrow(/Bps must be an integer in/);
-    expect(() => brandIntRange(10_001, 0, 10_000, 'Bps')).toThrow(/Bps must be an integer in/);
-    expect(() => brandIntRange(5.5, 0, 10_000, 'Bps')).toThrow(/Bps must be an integer in/);
+    expect(() => brandIntRange(-1, 0, 10_000, 'Bps')).toThrow(/Bps must be a safe integer in/);
+    expect(() => brandIntRange(10_001, 0, 10_000, 'Bps')).toThrow(/Bps must be a safe integer in/);
+    expect(() => brandIntRange(5.5, 0, 10_000, 'Bps')).toThrow(/Bps must be a safe integer in/);
+    expect(() => brandIntRange(5, 10, 0, 'Bps')).toThrow(/Bps must be a safe integer in/);
+    expect(() => brandIntRange(Number.MAX_SAFE_INTEGER + 10, 0, Infinity, 'Bps')).toThrow(
+      /Bps must be a safe integer in/,
+    );
   });
 });
