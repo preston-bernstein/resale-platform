@@ -1,6 +1,11 @@
 import { addHours } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
-import { computeDiscountBps, DEFAULT_MAX_DISCOUNT_BPS } from '#generic/money.js';
+import { ValidationError } from '#generic/errors.js';
+import {
+  assertNonNegativeCents,
+  computeDiscountBps,
+  DEFAULT_MAX_DISCOUNT_BPS,
+} from '#generic/money.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   evaluateEbayWatcherOffer,
@@ -57,19 +62,33 @@ export async function computeEbayWatcherOffer(
   });
 }
 
+export interface RecordOutboundOfferInput {
+  channelListingId: string;
+  channel: ChannelId;
+  offeredPriceCents: number;
+  shippingDiscountCents?: number;
+  currentAskCents: number;
+  status: 'suggested' | 'sent' | 'skipped_floor';
+  externalOfferId?: string | null;
+  ttlHours?: number;
+}
+
+function validateOutboundOfferInput(params: RecordOutboundOfferInput): number {
+  assertNonNegativeCents(params.offeredPriceCents, 'offeredPriceCents');
+  assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
+  const shippingDiscountCents = params.shippingDiscountCents ?? 0;
+  assertNonNegativeCents(shippingDiscountCents, 'shippingDiscountCents');
+  if (params.ttlHours != null && (!Number.isFinite(params.ttlHours) || params.ttlHours <= 0)) {
+    throw new ValidationError(`ttlHours must be a positive finite number, got ${params.ttlHours}`);
+  }
+  return shippingDiscountCents;
+}
+
 export function recordOutboundOffer(
   tx: DbClient,
-  params: {
-    channelListingId: string;
-    channel: ChannelId;
-    offeredPriceCents: number;
-    shippingDiscountCents?: number;
-    currentAskCents: number;
-    status: 'suggested' | 'sent' | 'skipped_floor';
-    externalOfferId?: string | null;
-    ttlHours?: number;
-  },
+  params: RecordOutboundOfferInput,
 ): Promise<string> {
+  const shippingDiscountCents = validateOutboundOfferInput(params);
   const discountBps = computeDiscountBps(
     params.currentAskCents,
     params.offeredPriceCents,
@@ -83,7 +102,7 @@ export function recordOutboundOffer(
     channelListingId: params.channelListingId,
     channel: params.channel,
     offeredPriceCents: params.offeredPriceCents,
-    shippingDiscountCents: params.shippingDiscountCents ?? 0,
+    shippingDiscountCents,
     discountBps,
     externalOfferId: params.externalOfferId ?? null,
     status: params.status,

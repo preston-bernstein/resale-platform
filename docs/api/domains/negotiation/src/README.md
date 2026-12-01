@@ -13,6 +13,7 @@
 - [IngestOfferInput](interfaces/IngestOfferInput.md)
 - [NegotiationPolicy](interfaces/NegotiationPolicy.md)
 - [ProactiveOfferCalculation](interfaces/ProactiveOfferCalculation.md)
+- [RecordOutboundOfferInput](interfaces/RecordOutboundOfferInput.md)
 - [SagaAcceptParams](interfaces/SagaAcceptParams.md)
 - [SagaAcceptResult](interfaces/SagaAcceptResult.md)
 

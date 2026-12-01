@@ -1,4 +1,9 @@
-import { DEFAULT_MAX_DISCOUNT_BPS, MAX_BASIS_POINTS } from '#generic/money.js';
+import { ValidationError } from '#generic/errors.js';
+import {
+  assertNonNegativeCents,
+  DEFAULT_MAX_DISCOUNT_BPS,
+  MAX_BASIS_POINTS,
+} from '#generic/money.js';
 
 const DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS = 212;
 const POSHMARK_OTL_KEEP_NUMERATOR = 9;
@@ -14,18 +19,31 @@ export interface ProactiveOfferCalculation {
   reason: string;
 }
 
-/**
- * Pure Poshmark OTL calculation: at least 10% below 90-day min reference, whole dollars,
- * and `offeredPriceCents - shippingDiscountCents >= channelFloorCents`.
- */
-export function evaluatePoshmarkOtl(params: {
+interface PoshmarkOtlInput {
   historicalMinOfferedCents: number | null;
   currentAskCents: number;
   channelFloorCents: number;
   shippingDiscountCents?: number;
-}): ProactiveOfferCalculation {
+}
+
+function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
+  assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
+  assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
+  if (params.historicalMinOfferedCents != null) {
+    assertNonNegativeCents(params.historicalMinOfferedCents, 'historicalMinOfferedCents');
+  }
   const shippingDiscountCents =
     params.shippingDiscountCents ?? DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS;
+  assertNonNegativeCents(shippingDiscountCents, 'shippingDiscountCents');
+  return shippingDiscountCents;
+}
+
+/**
+ * Pure Poshmark OTL calculation: at least 10% below 90-day min reference, whole dollars,
+ * and `offeredPriceCents - shippingDiscountCents >= channelFloorCents`.
+ */
+export function evaluatePoshmarkOtl(params: PoshmarkOtlInput): ProactiveOfferCalculation {
+  const shippingDiscountCents = resolveValidatedShippingDiscount(params);
   const referenceCents =
     params.historicalMinOfferedCents != null
       ? Math.min(params.historicalMinOfferedCents, params.currentAskCents)
@@ -55,6 +73,15 @@ function computeWatcherOfferCents(
   channelFloorCents: number,
   targetDiscountBps?: number,
 ): number {
+  if (
+    targetDiscountBps !== undefined &&
+    (!Number.isSafeInteger(targetDiscountBps) || targetDiscountBps < 0)
+  ) {
+    throw new ValidationError(
+      `targetDiscountBps must be a non-negative integer, got ${targetDiscountBps}`,
+      { targetDiscountBps },
+    );
+  }
   const discountBps = Math.min(
     DEFAULT_MAX_DISCOUNT_BPS,
     Math.max(EBAY_MIN_WATCHER_DISCOUNT_BPS, targetDiscountBps ?? EBAY_DEFAULT_WATCHER_DISCOUNT_BPS),
@@ -76,6 +103,8 @@ interface EbayWatcherInput {
  * Pure eBay Sell Negotiation watcher-offer calculation (min 5% discount, clamped to floor).
  */
 export function evaluateEbayWatcherOffer(params: EbayWatcherInput): ProactiveOfferCalculation {
+  assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
+  assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
   if (params.hasActiveOffer) {
     return {
       eligible: false,
@@ -92,7 +121,7 @@ export function evaluateEbayWatcherOffer(params: EbayWatcherInput): ProactiveOff
   const maxAllowedForMin5Pct = Math.floor(
     (params.currentAskCents * EBAY_MIN_WATCHER_KEEP_PCT) / 100,
   );
-  if (clamped > maxAllowedForMin5Pct) {
+  if (clamped <= 0 || clamped > maxAllowedForMin5Pct) {
     return {
       eligible: false,
       offeredPriceCents: null,

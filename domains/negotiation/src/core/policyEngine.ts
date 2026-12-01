@@ -1,3 +1,4 @@
+import { ValidationError } from '#generic/errors.js';
 import { computeNetAfterFeesCents, formatUsd } from '#generic/money.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
@@ -136,6 +137,11 @@ function evaluateBelowFloorBand(ctx: BandContext): OfferDecision | null {
  */
 export function evaluateOffer(params: EvaluateOfferInput): OfferDecision {
   const { channel, buyerOfferCents, buyerMessage, roundCount, bounds, policy } = params;
+  if (!Number.isSafeInteger(roundCount) || roundCount < 1) {
+    throw new ValidationError(`roundCount must be a positive integer, got ${roundCount}`, {
+      roundCount,
+    });
+  }
   const fee = params.feeProfile ?? CHANNEL_CATALOG[channel].defaultFee;
   const { supportsCounter } = CHANNEL_NEGOTIATION_PROFILES[channel];
   const estimatedNetCents = computeNetAfterFeesCents(buyerOfferCents, fee);

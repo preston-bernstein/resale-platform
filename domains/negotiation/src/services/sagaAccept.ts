@@ -7,7 +7,9 @@ import {
   withTenantTx,
 } from '#generic/db.js';
 import { ConflictError, DomainError, PreconditionError } from '#generic/errors.js';
+import { assertNonNegativeCents } from '#generic/money.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
+import { scrubSecrets } from '#product/scrub.js';
 import { lockThreadForSaga } from '../repo/threadRepo.js';
 import type { BindingMode } from '../types.js';
 import { acquireItemReservation, releaseItemReservation } from './reservations.js';
@@ -90,7 +92,7 @@ async function runExternalAcceptOrCompensate(
     return {
       outcome: 'compensated_external_failure',
       reservationId,
-      error: err instanceof Error ? err.message : String(err),
+      error: scrubSecrets(err instanceof Error ? err.message : String(err)),
     };
   }
 }
@@ -99,6 +101,7 @@ async function runExternalAcceptOrCompensate(
  * Executes the 3-step Saga Pivot protocol for accepting a binding Level 1 API offer on a 1-of-1 item.
  */
 export async function executeSagaAcceptOffer(params: SagaAcceptParams): Promise<SagaAcceptResult> {
+  assertNonNegativeCents(params.agreedPriceCents, 'agreedPriceCents');
   if (params.bindingMode === 'non_binding') {
     throw new PreconditionError(
       `Cannot execute binding Saga accept reservation on non_binding channel ${params.channel}`,
