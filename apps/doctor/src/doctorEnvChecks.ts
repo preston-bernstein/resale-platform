@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { open, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export type DoctorStatus = 'pass' | 'warn' | 'fail';
@@ -93,9 +93,8 @@ function failMasterKey(detail: string, fix: string): DoctorCheckResult {
 const REGEN_MASTER_KEY_FIX =
   'Run: openssl rand -hex 32 > secrets/master_key.hex && chmod 600 secrets/master_key.hex';
 
-export async function checkMasterKey(repoRoot: string): Promise<DoctorCheckResult> {
-  const keyPath = path.join(repoRoot, 'secrets', 'master_key.hex');
-  if (!existsSync(keyPath)) {
+function masterKeyOpenErrorResult(err: unknown): DoctorCheckResult {
+  if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
     return {
       name: 'master-key',
       status: 'warn',
@@ -103,18 +102,45 @@ export async function checkMasterKey(repoRoot: string): Promise<DoctorCheckResul
       fix: 'Run: mkdir -p secrets && openssl rand -hex 32 > secrets/master_key.hex && chmod 600 secrets/master_key.hex',
     };
   }
-  const info = await stat(keyPath);
-  if (!info.isFile()) {
-    return failMasterKey('secrets/master_key.hex is not a regular file', REGEN_MASTER_KEY_FIX);
+  return failMasterKey(
+    'secrets/master_key.hex is not a readable regular file',
+    REGEN_MASTER_KEY_FIX,
+  );
+}
+
+async function readMasterKeyDescriptor(
+  keyPath: string,
+): Promise<{ ok: true; mode: number; content: string } | { ok: false; result: DoctorCheckResult }> {
+  let handle: Awaited<ReturnType<typeof open>>;
+  try {
+    handle = await open(keyPath, 'r');
+  } catch (err) {
+    return { ok: false, result: masterKeyOpenErrorResult(err) };
   }
-  const content = (await readFile(keyPath, 'utf8')).trim();
-  if (!HEX_MASTER_KEY_RE.test(content)) {
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) {
+      return {
+        ok: false,
+        result: failMasterKey('secrets/master_key.hex is not a regular file', REGEN_MASTER_KEY_FIX),
+      };
+    }
+    return { ok: true, mode: info.mode, content: (await handle.readFile('utf8')).trim() };
+  } finally {
+    await handle.close();
+  }
+}
+
+export async function checkMasterKey(repoRoot: string): Promise<DoctorCheckResult> {
+  const loaded = await readMasterKeyDescriptor(path.join(repoRoot, 'secrets', 'master_key.hex'));
+  if (!loaded.ok) return loaded.result;
+  if (!HEX_MASTER_KEY_RE.test(loaded.content)) {
     return failMasterKey(
       'secrets/master_key.hex is not a valid 64-character hex KEK',
       REGEN_MASTER_KEY_FIX,
     );
   }
-  if ((info.mode & GROUP_OTHER_PERM_MASK) !== 0) {
+  if ((loaded.mode & GROUP_OTHER_PERM_MASK) !== 0) {
     return failMasterKey(
       'secrets/master_key.hex has overly permissive file mode',
       'Run: chmod 600 secrets/master_key.hex',
