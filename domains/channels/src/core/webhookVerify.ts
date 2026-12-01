@@ -27,6 +27,7 @@ export async function verifyEbayEcdsaSignature(
   xEbaySignatureBase64: string,
   resolvePublicKeyPem: PublicKeyResolver,
 ): Promise<boolean> {
+  if (!xEbaySignatureBase64.trim()) return false;
   let rawJson: unknown;
   try {
     rawJson = JSON.parse(Buffer.from(xEbaySignatureBase64, 'base64').toString('utf8'));
@@ -54,8 +55,10 @@ export function verifyHmacSha256Signature(
   signatureHex: string,
   secret: string,
 ): boolean {
+  const cleanedSig = signatureHex.trim().toLowerCase();
+  if (!secret || cleanedSig.length === 0) return false;
   const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-  return timingSafeEqualStr(signatureHex.trim().toLowerCase(), expected.toLowerCase());
+  return timingSafeEqualStr(cleanedSig, expected.toLowerCase());
 }
 
 export async function verifyEndpointSignature(params: {

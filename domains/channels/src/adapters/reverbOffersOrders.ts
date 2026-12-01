@@ -5,7 +5,12 @@ import type {
   OfferApiPort,
   OrderSyncPort,
 } from '../types.js';
-import { type ChannelHttpClient, parseValidDate, toIsoDateOnly } from './httpClient.js';
+import {
+  assertValidSinceDate,
+  type ChannelHttpClient,
+  parseValidDate,
+  toIsoDateOnly,
+} from './httpClient.js';
 
 export const reverbPrice = (cents: number) => ({
   amount: formatDollarsPlain(cents),
@@ -29,12 +34,12 @@ async function listOpenReverbOffers(
   const normalized: NormalizedInboundOffer[] = [];
   for (const o of data?.offers ?? []) {
     const amountCents = o.price?.amount_cents;
-    if (typeof amountCents !== 'number' || amountCents < 0) continue;
+    if (!Number.isSafeInteger(amountCents) || (amountCents as number) < 0) continue;
     normalized.push({
       externalOfferId: String(o.id),
       externalListingId: String(o.listing_id),
       buyerHandle: o.buyer_name ?? 'reverb_buyer',
-      buyerOfferCents: amountCents,
+      buyerOfferCents: amountCents as number,
       buyerMessage: o.message ?? null,
       expiresAt: parseValidDate(o.expires_at),
     });
@@ -62,6 +67,7 @@ export function buildReverbOfferPort(reverb: ChannelHttpClient): OfferApiPort {
 export function buildReverbOrderSyncPort(reverb: ChannelHttpClient): OrderSyncPort {
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
+      assertValidSinceDate(since);
       const data = await reverb.jsonOrNull<{
         orders?: Array<{
           order_number: string;
@@ -74,13 +80,17 @@ export function buildReverbOrderSyncPort(reverb: ChannelHttpClient): OrderSyncPo
         token,
         `/my/orders/selling/all?updated_start_date=${encodeURIComponent(since.toISOString())}`,
       );
-      return (data?.orders ?? []).map((o) => ({
-        externalOrderId: o.order_number,
-        externalListingId: String(o.product_id),
-        salePriceCents: o.amount_product?.amount_cents ?? 0,
-        saleDate: toIsoDateOnly(o.created_at),
-        paid: ['paid', 'shipped', 'picked_up', 'received'].includes(o.status),
-      }));
+      return (data?.orders ?? []).map((o) => {
+        const rawCents = o.amount_product?.amount_cents;
+        return {
+          externalOrderId: o.order_number,
+          externalListingId: String(o.product_id),
+          salePriceCents:
+            Number.isSafeInteger(rawCents) && (rawCents as number) >= 0 ? (rawCents as number) : 0,
+          saleDate: toIsoDateOnly(o.created_at),
+          paid: ['paid', 'shipped', 'picked_up', 'received'].includes(o.status),
+        };
+      });
     },
   };
 }

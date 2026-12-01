@@ -6,7 +6,7 @@ import {
   type KeyRing,
 } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { NotFoundError } from '#generic/errors.js';
+import { NotFoundError, ValidationError } from '#generic/errors.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import type { RefreshTokenFn } from '#generic/oauth.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
@@ -98,6 +98,14 @@ async function handleInvalidGrant(params: CasRefreshParams): Promise<string> {
   throw new ConnectorAuthRevokedError(params.channel, params.connectionId);
 }
 
+function assertPositiveExpiresInSeconds(seconds: number): void {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    throw new ValidationError(
+      `OAuth refresh expiresInSeconds must be a positive finite number, got ${seconds}`,
+    );
+  }
+}
+
 async function persistCasRefresh(
   params: CasRefreshParams,
   refreshed: { accessToken: string; refreshToken?: string; expiresInSeconds: number },
@@ -137,6 +145,7 @@ async function persistCasRefresh(
 export async function performCasTokenRefresh(params: CasRefreshParams): Promise<string> {
   try {
     const refreshed = await params.refreshFn(params.refreshToken);
+    assertPositiveExpiresInSeconds(refreshed.expiresInSeconds);
     return await persistCasRefresh(params, refreshed);
   } catch (err) {
     if (isInvalidGrantError(err)) return handleInvalidGrant(params);

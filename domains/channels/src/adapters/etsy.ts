@@ -33,6 +33,18 @@ const ETSY_STATUS_MAP: Readonly<Record<string, AdapterRemoteState['status']>> = 
 };
 const ETSY_API_BASE_URL = 'https://openapi.etsy.com/v3/application';
 
+function resolveEtsyTaxonomyId(raw: unknown): number {
+  const taxonomyId = Number(raw ?? 1);
+  if (!Number.isSafeInteger(taxonomyId) || taxonomyId <= 0) {
+    throw new ConnectorPlatformError(
+      'etsy',
+      'INVALID_TAXONOMY_ID',
+      'Etsy taxonomy_id must be a positive integer',
+    );
+  }
+  return taxonomyId;
+}
+
 async function createEtsyListing(
   etsy: ChannelHttpClient,
   shopBase: string,
@@ -40,6 +52,7 @@ async function createEtsyListing(
   params: { payload: AdapterListingPayload; forceDraft: boolean },
 ) {
   const { payload, forceDraft } = params;
+  const taxonomyId = resolveEtsyTaxonomyId(payload.categorySpecific?.['taxonomy_id']);
   const data = await etsy.json<{ listing_id?: number; url?: string }>(
     token,
     'POST',
@@ -51,7 +64,7 @@ async function createEtsyListing(
       price: centsToDollarsNumber(payload.priceCents),
       who_made: 'someone_else',
       when_made: 'before_2005',
-      taxonomy_id: Number(payload.categorySpecific?.['taxonomy_id'] ?? 1),
+      taxonomy_id: taxonomyId,
       state: forceDraft ? 'draft' : 'active',
     },
   );

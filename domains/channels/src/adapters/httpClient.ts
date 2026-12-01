@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from '#generic/errors.js';
+import { HTTP_STATUS, ValidationError } from '#generic/errors.js';
 import { createJsonHttpClient, parseRetryAfterMs } from '#generic/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorPlatformError, ConnectorRateLimitedError } from '../core/errors.js';
@@ -7,6 +7,12 @@ import type { AdapterRemoteState, ListingMutationResult } from '../types.js';
 
 const DEFAULT_429_RETRY_AFTER_MS = 60_000;
 const ISO_DATE_LEN = 10;
+
+export function assertValidSinceDate(since: Date): void {
+  if (Number.isNaN(since.getTime())) {
+    throw new ValidationError('since must be a valid Date');
+  }
+}
 
 export function parseValidDate(raw: string | undefined): Date | null {
   if (!raw) return null;
@@ -101,6 +107,18 @@ function buildChannelRequester(options: ChannelHttpClientOptions) {
   };
 }
 
+async function parseChannelJson<T>(channel: ChannelId, res: Response): Promise<T> {
+  try {
+    return (await res.json()) as T;
+  } catch (err) {
+    throw new ConnectorPlatformError(
+      channel,
+      'INVALID_JSON',
+      err instanceof Error ? err.message : 'Malformed JSON response',
+    );
+  }
+}
+
 /**
  * Marketplace-aware wrapper over generic `createJsonHttpClient` adding per-call auth headers,
  * HTTP 429 & rate-limit header handling, opt-in 404 passthrough (`jsonOrNull`/`mutate` only),
@@ -114,7 +132,7 @@ export function createChannelHttpClient(options: ChannelHttpClientOptions): Chan
       request(credential, path, buildJsonInit(method, body, false)),
     async json<T>(credential: string, method: string, path: string, body?: unknown): Promise<T> {
       const res = await request(credential, path, buildJsonInit(method, body, false));
-      return (await res.json()) as T;
+      return parseChannelJson<T>(options.channel, res);
     },
     async jsonOrNull<T>(
       credential: string,
@@ -122,7 +140,9 @@ export function createChannelHttpClient(options: ChannelHttpClientOptions): Chan
       init: RequestInit = { method: 'GET' },
     ): Promise<T | null> {
       const res = await request(credential, path, { ...init, allowNotFound: true });
-      return res.status === HTTP_STATUS.NOT_FOUND ? null : ((await res.json()) as T);
+      return res.status === HTTP_STATUS.NOT_FOUND
+        ? null
+        : parseChannelJson<T>(options.channel, res);
     },
     async mutate(
       credential: string,

@@ -88,12 +88,13 @@ export function validateWebhookRequestEnvelope(params: {
   if (params.rawBody.length === 0 || params.rawBody.length > MAX_WEBHOOK_BODY_BYTES) {
     return { httpStatus: HTTP_STATUS.BAD_REQUEST, reason: 'Invalid webhook payload size' };
   }
-  if (!params.signatureHeader) {
+  if (!params.signatureHeader?.trim()) {
     return { httpStatus: HTTP_STATUS.UNAUTHORIZED, reason: 'Missing signature header' };
   }
   if (
     params.timestampHeader !== undefined &&
-    !isTimestampWithinReplayWindow(Number(params.timestampHeader))
+    (params.timestampHeader.trim() === '' ||
+      !isTimestampWithinReplayWindow(Number(params.timestampHeader)))
   ) {
     return {
       httpStatus: HTTP_STATUS.BAD_REQUEST,

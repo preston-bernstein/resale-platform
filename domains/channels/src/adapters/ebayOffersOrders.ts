@@ -6,7 +6,12 @@ import type {
   OfferApiPort,
   OrderSyncPort,
 } from '../types.js';
-import { type ChannelHttpClient, parseValidDate, toIsoDateOnly } from './httpClient.js';
+import {
+  assertValidSinceDate,
+  type ChannelHttpClient,
+  parseValidDate,
+  toIsoDateOnly,
+} from './httpClient.js';
 
 const EBAY_WATCHER_OFFER_DAYS = 4;
 
@@ -53,7 +58,7 @@ async function listOpenEbayOffers(
     }>;
   }>(token, '/sell/negotiation/v1/offers?status=PENDING');
   return (data?.offers ?? [])
-    .filter((o) => Number.isInteger(o.priceCents) && o.priceCents >= 0)
+    .filter((o) => Number.isSafeInteger(o.priceCents) && o.priceCents >= 0)
     .map((o) => ({
       externalOfferId: o.offerId,
       externalListingId: o.listingId,
@@ -112,6 +117,7 @@ export function buildEbayOfferPort(ebay: ChannelHttpClient): OfferApiPort {
 export function buildEbayOrderSyncPort(ebay: ChannelHttpClient): OrderSyncPort {
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
+      assertValidSinceDate(since);
       const filter = encodeURIComponent(`lastmodifieddate:[${since.toISOString()}..]`);
       const data = await ebay.jsonOrNull<{
         orders?: Array<{

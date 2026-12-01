@@ -1,5 +1,6 @@
 import { addDays, addMilliseconds } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ChannelCooldownError } from '../core/errors.js';
 import {
@@ -30,6 +31,9 @@ export async function assertActionCooldown(
     errorKind?: 'relist_cooldown' | 'share_cap';
   },
 ): Promise<void> {
+  if (!Number.isFinite(params.cooldownDays) || params.cooldownDays <= 0) {
+    throw new ValidationError(`cooldownDays must be positive finite, got ${params.cooldownDays}`);
+  }
   const latest = await findLatestPacingOccurrence(tx, params);
   if (latest) {
     throw new ChannelCooldownError(
@@ -55,6 +59,12 @@ export async function assertSlidingWindowCap(
     errorKind?: 'relist_cooldown' | 'share_cap';
   },
 ): Promise<void> {
+  if (!Number.isFinite(params.windowHours) || params.windowHours <= 0) {
+    throw new ValidationError(`windowHours must be positive finite, got ${params.windowHours}`);
+  }
+  if (!Number.isSafeInteger(params.cap) || params.cap < 1) {
+    throw new ValidationError(`cap must be a positive safe integer, got ${params.cap}`);
+  }
   const count = await countPacingEventsInWindow(tx, params);
   if (count >= params.cap) {
     throw new ChannelCooldownError(
