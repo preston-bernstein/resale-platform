@@ -2,6 +2,30 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
 
+## [1.1.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.0.0...resale-platform-v1.1.0) (2026-12-02)
+
+
+### Features
+
+* **repo:** add companion operator pwa, reverse proxy configs, and nocodb guide ([#39](https://github.com/preston-bernstein/resale-platform/issues/39)) ([e3ec48f](https://github.com/preston-bernstein/resale-platform/commit/e3ec48f3f5fdc60d599e361c45fec73b6f6d8b19))
+* **repo:** initial release of resale platform ([be5593f](https://github.com/preston-bernstein/resale-platform/commit/be5593fd7c0e6bd46073540ac358c565c8c4d796))
+* **shared:** emit canonical json logs, w3c traceparent, and domain metrics ([#11](https://github.com/preston-bernstein/resale-platform/issues/11)) ([28be8fd](https://github.com/preston-bernstein/resale-platform/commit/28be8fddfb1e10539f098aa30cb60c79f456a81a))
+* **worker:** expand operator api routes and wire live webhook and outbox consumers ([#38](https://github.com/preston-bernstein/resale-platform/issues/38)) ([f2edea7](https://github.com/preston-bernstein/resale-platform/commit/f2edea703aaa6732db30e8f6e29aa9f5d628cb19))
+* **worker:** wire external ntfy, signed 1-tap actions, and test notifications ([#37](https://github.com/preston-bernstein/resale-platform/issues/37)) ([9388aaf](https://github.com/preston-bernstein/resale-platform/commit/9388aaf0da77a3775924a694cb79dfb4c9ed155e))
+
+
+### Bug Fixes
+
+* **channels:** harden webhook verification, adapter parsing, oauth refresh, and pacing guards ([#27](https://github.com/preston-bernstein/resale-platform/issues/27)) ([53a54d7](https://github.com/preston-bernstein/resale-platform/commit/53a54d7d36b91058fa3be595461c1e11b10af6b7))
+* **inventory:** harden csv export, catalog lookups, qr urls, transitions, and legacy migrator ([#24](https://github.com/preston-bernstein/resale-platform/issues/24)) ([0069704](https://github.com/preston-bernstein/resale-platform/commit/006970471bb1554780e8873bb8cc269475bfd9cc))
+* **listings:** harden translator, drift, sale conflicts, manual tasks, and sync queue ([#25](https://github.com/preston-bernstein/resale-platform/issues/25)) ([d0359f3](https://github.com/preston-bernstein/resale-platform/commit/d0359f3bb4b916a2762a603ed7e33d4d6d395ec5))
+* **negotiation:** enforce counter floor invariant, proactive guards, and input validation ([#26](https://github.com/preston-bernstein/resale-platform/issues/26)) ([9b1f0e4](https://github.com/preston-bernstein/resale-platform/commit/9b1f0e422000c43fe72abb2ab27c9da66f93d682))
+* **repo:** exclude standalone web workspace from arch diagram generator ([#47](https://github.com/preston-bernstein/resale-platform/issues/47)) ([540c2b6](https://github.com/preston-bernstein/resale-platform/commit/540c2b6aa8aa517d2ec00d1c780677dffe46b7ea))
+* **repo:** unblock release-please, eslint 10, vite 8, and postgres 18 upgrades ([#52](https://github.com/preston-bernstein/resale-platform/issues/52)) ([0cd030f](https://github.com/preston-bernstein/resale-platform/commit/0cd030f3939e54b821e1cdead8a3ec45de5f3394))
+* **shared:** harden db pool, migrate, singleflight, money, crypto, and image edge cases ([#23](https://github.com/preston-bernstein/resale-platform/issues/23)) ([a4bc830](https://github.com/preston-bernstein/resale-platform/commit/a4bc830d61b8a16657352e104da0a0d76579cf63))
+* **shared:** resolve codeql alerts, redact url creds, and harden http/env seams ([#29](https://github.com/preston-bernstein/resale-platform/issues/29)) ([4a01628](https://github.com/preston-bernstein/resale-platform/commit/4a0162846db37146c0cf1fa83799347153697b3f))
+* **worker:** bound ebay key cache with ttl, isolate reschedule errors, and harden doctor ([#28](https://github.com/preston-bernstein/resale-platform/issues/28)) ([368f7f1](https://github.com/preston-bernstein/resale-platform/commit/368f7f1c0ebd4fdb35b9b7cf059a8a1392d5515a))
+
 ## [1.0.0] - 2026-12-01
 
 ### Added
