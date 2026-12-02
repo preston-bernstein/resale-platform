@@ -70,12 +70,15 @@ jobs:
           tar -xzf "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" -C /usr/local/bin vale
           rm -f "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" "vale_${VALE_VERSION}_checksums.txt"
       - run: npm ci
+      - run: npm --prefix apps/web ci
       - run: npm run doctor -- --ci
       - run: npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check
       - run: npm run test:coverage
       - run: npm run build
+      - run: npm run web:check
       - run: npm run mutate
       - run: npm audit --omit=dev --audit-level=high
+      - run: npm --prefix apps/web audit --omit=dev --audit-level=high
 
   docker-lint:
     name: Docker Lint, Compose Config & Live Stack Smoke Test
@@ -91,6 +94,9 @@ jobs:
       - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: docker/Dockerfile.webhook-ingress
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: docker/Dockerfile.web
       - name: Validate docker-compose.yml schema
         env:
           POSTGRES_SUPERUSER_PASSWORD: ci-placeholder

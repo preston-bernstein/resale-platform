@@ -19,6 +19,7 @@
     "shared/test/**/*.ts",
     "domains/*/test/**/*.ts",
     "apps/*/test/**/*.ts",
+    "!apps/web/**",
     "!**/*.test.ts!"
   ],
   "ignoreDependencies": ["pino-pretty"],

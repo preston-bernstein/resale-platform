@@ -5,6 +5,7 @@
       "shared/**/*.ts",
       "domains/**/*.ts",
       "apps/**/*.ts",
+      "!apps/web",
       "!dist",
       "!coverage",
       "!reports",

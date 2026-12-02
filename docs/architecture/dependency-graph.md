@@ -14,148 +14,244 @@ end
 subgraph 3["migrate"]
 4["src"]
 end
-subgraph 5["webhook-ingress"]
-6["src"]
+subgraph 5["web"]
+subgraph 6["dist"]
+subgraph 7["assets"]
+8["index-CPEjwECe.js"]
 end
-subgraph 7["worker"]
-8["src"]
+9["registerSW.js"]
+A["sw.js"]
+B["workbox-9c191d2f.js"]
 end
-end
-subgraph 9["domains"]
-subgraph A["channels"]
-subgraph B["src"]
-C["adapters"]
-D["core"]
-E["index.ts"]
-F["repo"]
-G["services"]
-H["types.ts"]
-end
-end
-subgraph I["inventory"]
-subgraph J["src"]
-K["adapters"]
-L["core"]
-M["index.ts"]
-N["legacy"]
-O["repo"]
-P["services"]
-Q["types.ts"]
-end
-end
-subgraph R["listings"]
-subgraph S["src"]
-T["core"]
-U["index.ts"]
-V["repo"]
-W["services"]
-X["types.ts"]
-end
-end
-subgraph Y["negotiation"]
-subgraph Z["src"]
-10["core"]
-11["index.ts"]
-12["repo"]
-13["services"]
-14["types.ts"]
+subgraph C["node_modules"]
+subgraph D["@tailwindcss"]
+subgraph E["vite"]
+subgraph F["dist"]
+G["index.mjs"]
 end
 end
 end
-subgraph 15["shared"]
-subgraph 16["src"]
-17["generic"]
-18["index.ts"]
-19["product"]
+subgraph H["@tanstack"]
+subgraph I["react-query"]
+subgraph J["build"]
+subgraph K["modern"]
+L["index.js"]
 end
 end
-4-->17
-4-->M
-6-->G
-6-->17
-8-->17
-8-->U
-8-->11
-8-->19
-8-->M
-8-->E
-C-->H
-C-->19
-C-->17
-C-->D
-D-->17
-D-->19
-E-->C
-E-->D
-E-->G
-E-->H
-F-->17
-F-->19
-G-->D
-G-->F
-G-->17
-G-->19
-G-->C
-G-->H
-H-->D
-H-->19
-K-->L
-K-->17
-L-->17
-L-->Q
-M-->N
-M-->P
-M-->Q
-N-->P
-N-->17
-N-->Q
-N-->19
-O-->Q
-O-->17
-O-->19
-P-->17
-P-->K
-P-->L
-P-->O
-P-->19
-P-->Q
-Q-->19
-T-->X
-T-->17
-T-->M
-T-->19
-U-->T
-U-->W
-U-->X
-V-->17
-V-->19
-V-->X
-W-->V
-W-->17
-W-->M
-W-->19
-W-->X
-W-->T
-X-->17
-X-->19
-10-->14
-10-->17
-10-->19
-11-->10
-11-->13
-11-->14
-12-->14
-12-->17
-12-->19
-12-->10
-13-->12
-13-->17
-13-->19
-13-->14
-13-->10
-13-->M
-14-->19
-18-->17
-18-->19
-19-->17
+end
+end
+subgraph M["@testing-library"]
+subgraph N["jest-dom"]
+subgraph O["dist"]
+P["vitest.js"]
+end
+end
+subgraph Q["react"]
+subgraph R["dist"]
+S["index.js"]
+end
+end
+end
+subgraph T["@vitejs"]
+subgraph U["plugin-react"]
+subgraph V["dist"]
+W["index.js"]
+end
+end
+end
+subgraph X["lucide-react"]
+subgraph Y["dist"]
+subgraph Z["cjs"]
+10["lucide-react.js"]
+end
+end
+end
+subgraph 11["react-dom"]
+12["client.js"]
+end
+subgraph 13["react-router-dom"]
+subgraph 14["dist"]
+15["index.js"]
+end
+end
+subgraph 16["react"]
+17["index.js"]
+end
+subgraph 18["vite-plugin-pwa"]
+subgraph 19["dist"]
+1A["index.js"]
+end
+end
+subgraph 1B["vite"]
+subgraph 1C["dist"]
+subgraph 1D["node"]
+1E["index.js"]
+end
+end
+end
+subgraph 1F["vitest"]
+subgraph 1G["dist"]
+1H["index.js"]
+end
+end
+end
+1I["src"]
+1J["vite.config.mjs"]
+end
+subgraph 1K["webhook-ingress"]
+1L["src"]
+end
+subgraph 1M["worker"]
+1N["src"]
+end
+end
+subgraph 1O["domains"]
+subgraph 1P["channels"]
+subgraph 1Q["src"]
+1R["adapters"]
+1S["core"]
+1T["index.ts"]
+1U["repo"]
+1V["services"]
+1W["types.ts"]
+end
+end
+subgraph 1X["inventory"]
+subgraph 1Y["src"]
+1Z["adapters"]
+20["core"]
+21["index.ts"]
+22["legacy"]
+23["repo"]
+24["services"]
+25["types.ts"]
+end
+end
+subgraph 26["listings"]
+subgraph 27["src"]
+28["core"]
+29["index.ts"]
+2A["repo"]
+2B["services"]
+2C["types.ts"]
+end
+end
+subgraph 2D["negotiation"]
+subgraph 2E["src"]
+2F["core"]
+2G["index.ts"]
+2H["repo"]
+2I["services"]
+2J["types.ts"]
+end
+end
+end
+subgraph 2K["shared"]
+subgraph 2L["src"]
+2M["generic"]
+2N["index.ts"]
+2O["product"]
+end
+end
+4-->2M
+4-->21
+1I-->L
+1I-->15
+1I-->10
+1I-->17
+1I-->S
+1I-->1H
+1I-->12
+1I-->P
+1J-->G
+1J-->W
+1J-->1E
+1J-->1A
+1L-->1V
+1L-->2M
+1N-->2M
+1N-->29
+1N-->2G
+1N-->2O
+1N-->21
+1N-->1T
+1R-->1W
+1R-->2O
+1R-->2M
+1R-->1S
+1S-->2M
+1S-->2O
+1T-->1R
+1T-->1S
+1T-->1V
+1T-->1W
+1U-->2M
+1U-->2O
+1V-->1S
+1V-->1U
+1V-->2M
+1V-->2O
+1V-->1R
+1V-->1W
+1W-->1S
+1W-->2O
+1Z-->20
+1Z-->2M
+20-->2M
+20-->25
+21-->22
+21-->24
+21-->25
+22-->24
+22-->2M
+22-->25
+22-->2O
+23-->25
+23-->2M
+23-->2O
+24-->2M
+24-->1Z
+24-->20
+24-->23
+24-->2O
+24-->25
+25-->2O
+28-->2C
+28-->2M
+28-->21
+28-->2O
+29-->28
+29-->2B
+29-->2C
+2A-->2M
+2A-->2O
+2A-->2C
+2B-->2A
+2B-->2M
+2B-->21
+2B-->2O
+2B-->2C
+2B-->28
+2C-->2M
+2C-->2O
+2F-->2J
+2F-->2M
+2F-->2O
+2G-->2F
+2G-->2I
+2G-->2J
+2H-->2J
+2H-->2M
+2H-->2O
+2H-->2F
+2I-->2H
+2I-->2M
+2I-->2O
+2I-->2J
+2I-->2F
+2I-->21
+2J-->2O
+2N-->2M
+2N-->2O
+2O-->2M
 ```

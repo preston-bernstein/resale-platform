@@ -106,6 +106,7 @@ function domainBoundaryRule(domain, extraPatterns) {
 }
 
 export default tseslint.config(
+  { ignores: ['apps/web/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

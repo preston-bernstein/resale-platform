@@ -18,5 +18,6 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["shared/**/*.ts", "domains/**/*.ts", "apps/**/*.ts"]
+  "include": ["shared/**/*.ts", "domains/**/*.ts", "apps/**/*.ts"],
+  "exclude": ["apps/web"]
 }
