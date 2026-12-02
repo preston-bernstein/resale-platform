@@ -9,7 +9,7 @@ import type { AlertLinkConfig } from '#product/actionTokens.js';
 import { createOperatorApiApp } from './operatorApi.js';
 import { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
 import { startWorkerScheduler } from './workerScheduler.js';
-import { loadActionTokenSecret } from './workerSecrets.js';
+import { loadActionTokenSecret, loadMasterKeyRing } from './workerSecrets.js';
 import type { WorkerPools } from './workerTick.js';
 
 export { createOperatorApiApp, type OperatorApiOptions } from './operatorApi.js';
@@ -59,6 +59,14 @@ if (isMainModule(import.meta.url)) {
   });
   const pools: WorkerPools = { appPool, dispatcherPool, useSetLocalRole: false };
   const alertSink: AlertSink = new NtfyClient(env.NTFY_URL, env.NTFY_TOPIC, env.NTFY_TOKEN);
+  const keyRing = await loadMasterKeyRing({
+    masterKeyFile: env.MASTER_KEY_FILE,
+    onUnreadable: (code) =>
+      bootLog.warn(
+        { event: 'worker.master_key.unreadable', code },
+        'MASTER_KEY_FILE unreadable; encrypted Tier-1 marketplace credential storage disabled',
+      ),
+  });
   const actionTokenSecret = await loadActionTokenSecret({
     explicitSecret: env.NTFY_ACTION_SECRET,
     masterKeyFile: env.MASTER_KEY_FILE,
@@ -81,6 +89,7 @@ if (isMainModule(import.meta.url)) {
     alertSink,
     ntfyTopic: env.NTFY_TOPIC,
     appPublicUrl: env.APP_PUBLIC_URL,
+    keyRing,
     mediaStorage,
     registerMetrics: (registry) => {
       workerMetrics = createWorkerMetrics(registry);

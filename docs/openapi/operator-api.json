@@ -933,7 +933,7 @@
         "tags": [
           "Channels"
         ],
-        "description": "Lists all marketplace catalog entries merged with live connection status, circuit breaker state, and consent flags.",
+        "description": "Lists all marketplace catalog entries merged with live connection status, auth method, BYO app status, and consent flags.",
         "responses": {
           "200": {
             "description": "Default Response"
@@ -987,13 +987,13 @@
         }
       }
     },
-    "/api/channels/{channel}/oauth/start": {
+    "/api/channels/{channel}/pat": {
       "post": {
-        "operationId": "startChannelOAuth",
+        "operationId": "connectChannelPat",
         "tags": [
           "Channels"
         ],
-        "description": "Generates a PKCE S256 challenge and marketplace OAuth2 authorization URL.",
+        "description": "Encrypts and stores a Personal Access Token for PAT-enabled Tier-1 channels (Reverb, Discogs).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1001,6 +1001,136 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "sandbox",
+                      "draft_only"
+                    ]
+                  },
+                  "userAgent": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/app-credentials": {
+      "put": {
+        "operationId": "saveChannelAppCredentials",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Encrypts and stores Bring-Your-Own OAuth2 app credentials (client ID, secret, RuName, shop ID) for eBay or Etsy.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "sandbox",
+                      "draft_only"
+                    ]
+                  },
+                  "clientId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "ruName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "shopId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scopes": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "clientId"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/oauth/start": {
+      "post": {
+        "operationId": "startChannelOAuth",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Generates and persists a single-use PKCE S256 state and marketplace OAuth2 authorize URL.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "sandbox",
+                      "draft_only"
+                    ]
+                  },
                   "callbackUrl": {
                     "type": "string",
                     "format": "uri"
@@ -1015,6 +1145,154 @@
           }
         },
         "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/oauth/complete": {
+      "post": {
+        "operationId": "completeChannelOAuth",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Exchanges an OAuth2 authorization code (or pasted redirect callback URL) using the persisted PKCE verifier.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/test": {
+      "post": {
+        "operationId": "testChannelConnection",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Runs a lightweight read-only marketplace API probe to verify stored credentials.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "sandbox",
+                      "draft_only"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/oauth/callback": {
+      "get": {
+        "operationId": "handleChannelOAuthCallback",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Handles marketplace OAuth2 redirect callbacks and persists encrypted seller tokens.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "code",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "state",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "error",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "error_description",
+            "required": false
+          },
           {
             "schema": {
               "type": "string"

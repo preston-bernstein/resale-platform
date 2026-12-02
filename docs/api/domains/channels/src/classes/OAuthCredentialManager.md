@@ -96,7 +96,7 @@
 
 ###### authScheme
 
-`"oauth2"` \| `"oauth2_pkce"` \| `"oauth1a"` \| `"pat"` \| `"session_cookie"`
+`"pat"` \| `"oauth2_pkce"` \| `"oauth2"` \| `"oauth1a"` \| `"session_cookie"`
 
 ###### connectionId
 

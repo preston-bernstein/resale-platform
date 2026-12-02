@@ -44,6 +44,12 @@
 
 ***
 
+### has\_credentials
+
+> **has\_credentials**: `boolean`
+
+***
+
 ### id
 
 > **id**: `string`

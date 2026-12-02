@@ -13,6 +13,7 @@ export interface ChannelConnectionSummaryRow {
   open_until: string | null;
   last_error: string | null;
   has_active_consent: boolean;
+  has_credentials: boolean;
   updated_at: string;
 }
 
@@ -39,6 +40,10 @@ export async function listChannelConnectionRows(
               SELECT 1 FROM channels.automation_consents ac
               WHERE ac.connection_id = c.id AND ac.revoked_at IS NULL
             ) AS has_active_consent,
+            EXISTS (
+              SELECT 1 FROM channels.credentials cred
+              WHERE cred.connection_id = c.id
+            ) AS has_credentials,
             c.updated_at::text AS updated_at
      FROM channels.connections c
      LEFT JOIN channels.connection_health h ON h.connection_id = c.id

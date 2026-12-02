@@ -56,3 +56,90 @@ export function createOAuth2RefreshFn(config: {
     };
   };
 }
+
+export interface OAuth2CodeExchangeConfig {
+  tokenEndpoint: string;
+  clientId: string;
+  clientSecret?: string;
+  authMethod?: 'basic' | 'post' | 'none';
+  code: string;
+  redirectUri: string;
+  codeVerifier: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+export interface OAuth2TokenResponse {
+  accessToken: string;
+  refreshToken?: string;
+  expiresInSeconds: number;
+  scope?: string;
+}
+
+function buildExchangeHeaders(config: OAuth2CodeExchangeConfig): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/x-www-form-urlencoded',
+  };
+  if (config.authMethod === 'basic' && config.clientSecret) {
+    const encoded = Buffer.from(`${config.clientId}:${config.clientSecret}`, 'utf8').toString(
+      'base64',
+    );
+    headers['Authorization'] = `Basic ${encoded}`;
+  }
+  return headers;
+}
+
+function buildExchangeBody(config: OAuth2CodeExchangeConfig): URLSearchParams {
+  const form = new URLSearchParams({
+    grant_type: 'authorization_code',
+    code: config.code,
+    redirect_uri: config.redirectUri,
+    code_verifier: config.codeVerifier,
+  });
+  if (config.authMethod !== 'basic') form.set('client_id', config.clientId);
+  if (config.authMethod === 'post' && config.clientSecret) {
+    form.set('client_secret', config.clientSecret);
+  }
+  return form;
+}
+
+function extractOAuthErrorDetail(data: Record<string, unknown>, status: number): string {
+  if (typeof data['error_description'] === 'string') return data['error_description'];
+  if (typeof data['error'] === 'string') return data['error'];
+  return `HTTP ${status}`;
+}
+
+/**
+ * Product-agnostic RFC 6749 OAuth 2.0 authorization-code + PKCE token exchange.
+ * Accepts non-URI `redirect_uri` values (such as eBay RuName strings).
+ */
+export async function exchangeOAuth2AuthorizationCode(
+  config: OAuth2CodeExchangeConfig,
+): Promise<OAuth2TokenResponse> {
+  const fetchFn = config.fetchImpl ?? globalThis.fetch;
+  const timeoutMs = config.timeoutMs ?? DEFAULT_OAUTH_TIMEOUT_MS;
+  const response = await fetchFn(config.tokenEndpoint, {
+    method: 'POST',
+    headers: buildExchangeHeaders(config),
+    body: buildExchangeBody(config).toString(),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok || typeof data['access_token'] !== 'string') {
+    throw new Error(
+      `OAuth token exchange failed: ${extractOAuthErrorDetail(data, response.status)}`,
+    );
+  }
+  const rawExpires = data['expires_in'];
+  const expiresInSeconds =
+    typeof rawExpires === 'number' && Number.isFinite(rawExpires) && rawExpires > 0
+      ? Math.floor(rawExpires)
+      : DEFAULT_TOKEN_TTL_SECONDS;
+  return {
+    accessToken: data['access_token'],
+    refreshToken: typeof data['refresh_token'] === 'string' ? data['refresh_token'] : undefined,
+    expiresInSeconds,
+    scope: typeof data['scope'] === 'string' ? data['scope'] : undefined,
+  };
+}
