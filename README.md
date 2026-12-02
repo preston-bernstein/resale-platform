@@ -45,11 +45,10 @@ flowchart LR
 **Prerequisites:** Docker Engine + Docker Compose v2 (plus Tailscale / Cloudflare Tunnel for remote access).
 
 ```bash
-cp .env.example .env                                                    # Set strong DB & NocoDB passwords
-mkdir -p secrets && openssl rand -hex 32 > secrets/master_key.hex && chmod 600 secrets/master_key.hex
-docker compose up -d
-curl -fsS http://127.0.0.1:8081/healthz                                 # Verify worker & DB readiness
+bash scripts/upLocal.sh            # Or: npm run up:local (add --with-ntfy for local :8090)
 ```
+
+Generates random local passwords in `.env` and `secrets/master_key.hex` if missing (without overwriting existing files), builds all images locally, and waits until `/healthz` is ready.
 
 - **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/nocodb-setup.md)).
 - **Companion Operator PWA** (`http://127.0.0.1:8083`, LAN/Tailscale): mobile intake, EXIF-stripped photos, offer decision cards, Tier-2 Copy Kits, and OAuth ([ADR-0008](docs/adr/0008-companion-pwa-and-signed-ntfy-actions.md)).

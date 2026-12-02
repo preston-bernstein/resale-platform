@@ -109,6 +109,7 @@
     "web:check": "npm --prefix apps/web run check",
     "migrate": "tsx --conditions=development apps/migrate/src/migrateCli.ts",
     "doctor": "tsx --conditions=development apps/doctor/src/doctorCli.ts",
+    "up:local": "bash scripts/upLocal.sh",
     "smoke:compose": "bash scripts/smokeCompose.sh"
   },
   "dependencies": {
