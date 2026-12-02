@@ -11,7 +11,7 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 | `schema_version` | integer | Always `1` (bumped only on breaking shape changes) |
 | `ts` | string | UTC ISO-8601 timestamp (`2026-12-01T16:00:00.000Z`) |
 | `level` | string | `debug`, `info`, `warn`, `error`, or `fatal` |
-| `service` | string | Service name (`resale-worker`, `webhook-ingress`, `migrate`, `migrate-legacy`) |
+| `service` | string | Service name (`resale-worker`, `webhook-ingress`, `migrate`) |
 | `event` | string | Stable dot-separated event name for dashboards and alerts (e.g. `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
 | `msg` | string | Human-readable summary (never alert on free text) |
 | `request_id` | string | Optional HTTP correlation ID (`x-request-id` header) |

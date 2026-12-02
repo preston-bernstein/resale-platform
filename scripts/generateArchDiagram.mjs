@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const OUTPUT_PATH = path.join(REPO_ROOT, 'docs', 'architecture', 'dependency-graph.md');
 const COLLAPSE_REGEX =
-  '^(shared/src/generic|shared/src/product|domains/[^/]+/src/(core|repo|adapters|services|legacy)|apps/[^/]+/src)';
+  '^(shared/src/generic|shared/src/product|domains/[^/]+/src/(core|repo|adapters|services)|apps/[^/]+/src)';
 
 function renderDependencyGraphMarkdown() {
   const depcruiseBin = path.join(REPO_ROOT, 'node_modules', '.bin', 'depcruise');

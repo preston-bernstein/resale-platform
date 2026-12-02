@@ -2,7 +2,6 @@
 
 **Domain:** `channels`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Harvested From:** `resale-inventory/lib/connectors/{types.ts,gate.ts,pacing.ts,scrub.ts}`
 **Goal:** Define the narrow Hexagonal Port interfaces, explicit consent/automation gates, and Michael Nygard (*Release It!*) resilience guards shared across all marketplace adapters.
 
 ---
@@ -33,8 +32,8 @@ ChannelAdapter {
 
 ---
 
-## 2. Typed Error Hierarchy & Secret Scrubbing (Harvested)
-Carried forward verbatim from `resale-inventory/lib/connectors/types.ts` and `scrub.ts`:
+## 2. Typed Error Hierarchy & Secret Scrubbing
+Canonical typed errors and secret scrubbing:
 - `ConnectorGatingError` (`missing_consent` | `connection_not_active` | `circuit_open`)
 - `UnsupportedCategoryError` (non-retryable)
 - `ConnectorNotConfiguredError` (missing env/key)
@@ -48,14 +47,14 @@ Carried forward verbatim from `resale-inventory/lib/connectors/types.ts` and `sc
 ## 3. Explicit Consent & Automation Gate
 Before *any* outbound write (`create`, `update`, `delist`, `acceptOffer`, or Playwright action):
 1. Verify `channels.connections.status = 'active'` for `(tenant_id, connection_id)`.
-2. For `automated` (Playwright) connections, verify an explicit, timestamped tenant consent record exists in `channels.automation_consents` (harvested from `resale-inventory` migration `008`)—otherwise throw `ConnectorGatingError('missing_consent')`.
+2. For `automated` (Playwright) connections, verify an explicit, timestamped tenant consent record exists in `channels.automation_consents` — otherwise throw `ConnectorGatingError('missing_consent')`.
 3. Verify the channel's **Circuit Breaker** is not `open`.
 
 ---
 
 ## 4. Per-Channel Bulkheads, Persistent Pacing & Circuit Breakers
 
-Upgrade over `resale-inventory`'s in-memory `rateLimit.ts` (which reset on process restarts):
+Persistent rate-limit pacing across worker restarts:
 - **Persistent Pacing & Cooldown Ledger (`channels.pacing_events`):**
   - Stores timestamped actions per `(tenant_id, connection_id, action_kind)` in PostgreSQL (e.g., `poshmark_delist` for 60-day relist cooldown, `poshmark_share` for 3500/24h cap, conservative windows for Depop/Mercari/Grailed). Survives homelab container restarts!
 - **Adaptive Header Pacing:** API clients inspect `Retry-After` and provider headers (like `X-Discogs-Ratelimit-Remaining`) to throttle proactively before hitting `429`.

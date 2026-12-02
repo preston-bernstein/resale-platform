@@ -4,7 +4,6 @@
     "apps/worker/src/worker.ts!",
     "apps/webhook-ingress/src/webhookIngressServer.ts!",
     "apps/migrate/src/migrateCli.ts!",
-    "apps/migrate/src/migrateLegacyCli.ts!",
     "apps/doctor/src/doctorCli.ts!",
     "domains/inventory/src/index.ts!",
     "domains/listings/src/index.ts!",

@@ -9,7 +9,7 @@
 ## 1. Architectural Grounding (Established Patterns)
 
 1. **Anti-Corruption Layer (Eric Evans, DDD) & Ports/Adapters (Alistair Cockburn):** Each marketplace implements only the narrow port interfaces it natively supports (`ListingPort`, `NegotiationRulesPort`, `OfferApiPort`, `OrderSyncPort`) plus a static **Capability Descriptor**. Core domains (`inventory`, `listings`, `negotiation`) never see eBay XML, Reverb HAL+JSON, Discogs `User-Agent` headers, or Playwright DOM selectors.
-2. **4-Tier Multi-Tenant OAuth2 Refresh Defense (WorkOS / Nango / OWASP):** Concurrent workers refreshing an expiring OAuth2 token can trigger provider refresh-token reuse detection and lock out a tenant. Defended via: (1) in-process `singleflight` coalescing, (2) proactive refresh-ahead at 80% TTL, (3) PostgreSQL CAS `token_version`, and (4) AEAD **envelope encryption** (harvested `credential-crypto` + per-tenant DEK).
+2. **4-Tier Multi-Tenant OAuth2 Refresh Defense (WorkOS / Nango / OWASP):** Concurrent workers refreshing an expiring OAuth2 token can trigger provider refresh-token reuse detection and lock out a tenant. Defended via: (1) in-process `singleflight` coalescing, (2) proactive refresh-ahead at 80% TTL, (3) PostgreSQL CAS `token_version`, and (4) AEAD **envelope encryption** (AES-256-GCM + per-tenant wrapped DEK).
 3. **Verify → Enqueue → Refetch Webhook Ingestion:** Capture raw unparsed bytes, verify cryptographic signature (ECDSA/HMAC timing-safe) + replay window, insert idempotently (`ON CONFLICT DO NOTHING`), return `202 Accepted` immediately, and treat the webhook as a **thin signal** to fetch authoritative state from the provider API.
 4. **Per-Channel Bulkheads & Circuit Breakers (Michael Nygard, *Release It!*):** Each channel has isolated rate-limit pacing (honoring `Retry-After` & headers like `X-Discogs-Ratelimit-Remaining`) and an independent circuit breaker so one degraded marketplace never blocks others.
 
@@ -19,9 +19,9 @@
 
 | Concern | Chosen FOSS Tool / Pattern | Why |
 | :--- | :--- | :--- |
-| **Credential Encryption** | Harvested **`credential-crypto`** (AEAD AES-256-GCM) + PostgreSQL `channels.credentials` | Already proven in `resale-inventory`; zero external Vault/KMS ops overhead on a homelab while supporting per-tenant wrapped DEKs. |
+| **Credential Encryption** | AEAD **AES-256-GCM** envelope encryption + PostgreSQL `channels.credentials` | Zero external Vault/KMS ops overhead on a homelab while supporting per-tenant wrapped DEKs. |
 | **OAuth2 / API Orchestration** | Lightweight native adapters in TypeScript/Go *(optional future swap: **Nango** [Apache 2.0/ELv2])* | Only 4 official APIs (eBay, Reverb, Discogs, Etsy); custom thin HTTP adapters are simpler, zero extra containers, and support Discogs OAuth 1.0a & eBay Trading/Negotiation quirks cleanly. |
-| **Opt-In Browser Automation** | **Playwright** (Apache 2.0) — strictly opt-in behind explicit tenant consent & pacing gates | Harvested from `resale-inventory` for Tier 2 channels where a tenant explicitly chooses `automated` over the safer `assisted` default. |
+| **Opt-In Browser Automation** | **Playwright** (Apache 2.0) — strictly opt-in behind explicit tenant consent & pacing gates | Optional Tier 2 automation where a tenant explicitly chooses `automated` over the safer `assisted` default. |
 
 ---
 

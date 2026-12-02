@@ -7,9 +7,7 @@
 ---
 
 ## 1. Problem Statement
-Managing 1-of-1 resale items across 11+ marketplaces requires a neutral source of truth for item metadata, category-specific condition grading, photos, physical bin location, cost basis, and price floors.
-
-In `preston-bernstein/resale-inventory`, this lived inside a single Next.js + SQLite app tightly coupled to marketplace connectors, auth, and UI. In this architecture, **`inventory` is strictly separated** so you can swap out the UI, workers, or marketplace connectors independently without migrating data.
+Managing 1-of-1 resale items across 11+ marketplaces requires a neutral source of truth for item metadata, category-specific condition grading, photos, physical bin location, cost basis, and price floors. **`inventory` is strictly separated** so you can swap out the UI, workers, or marketplace connectors independently without migrating data.
 
 ---
 
@@ -42,8 +40,8 @@ In `preston-bernstein/resale-inventory`, this lived inside a single Next.js + SQ
 
 ---
 
-## 4. Harvested Concepts from `resale-inventory`
-1. **Base `items` + Category Satellite Tables:** Keeps shared fields clean while letting each vertical (`book`, `clothing`, `electronics`, plus new `music_media` for Discogs, `music_gear` for Reverb, and `general`) enforce its own domain-accurate condition enum and attributes.
+## 4. Core Design Principles
+1. **Base `items` + Category Satellite Tables:** Keeps shared fields clean while letting each vertical (`book`, `clothing`, `electronics`, `music_media` for Discogs, `music_gear` for Reverb, and `general`) enforce its own domain-accurate condition enum and attributes.
 2. **Integer Cents + DB Invariants:** All monetary amounts stored as `INTEGER` cents with `>= 0` checks; DB-enforced state invariants (e.g., `Sold` requires `sale_price_cents`, `sale_date`, `sale_platform`; `category` immutable after insert).
 3. **Proven 1-of-1 Lifecycle States:** `Unlisted`, `Listed`, `Sale Pending`, `Sold`, `Removed`, `Donated`, `Discarded` with explicit allowed transitions.
 4. **Price History Audit Trail:** Append-only `price_history` table recording every `listing_price_cents` / `floor_price_cents` change.
@@ -61,5 +59,5 @@ Each feature has its own focused spec doc:
 | 01 | [01-item-schema-and-lifecycle.md](features/01-item-schema-and-lifecycle.md) | **Implemented** | Multi-tenant PostgreSQL `core.tenants` + `inventory` schema, category satellites, DB-enforced state transitions, seeded vocabularies, and NocoDB mount rules. |
 | 02 | [02-media-and-photo-pipeline.md](features/02-media-and-photo-pipeline.md) | **Implemented** | Decoupled photo storage (homelab path / S3-compatible), `item_photos` ordering, client resize + QR phone handoff, and on-demand channel export presets. |
 | 03 | [03-pricing-and-negotiation-bounds.md](features/03-pricing-and-negotiation-bounds.md) | **Implemented** | Cost basis, `listing_price_cents`, `floor_price_cents`, `auto_accept_price_cents`, automatic `price_history` audit trigger, and fee-aware net floor helper. |
-| 04 | [04-physical-storage-and-intake.md](features/04-physical-storage-and-intake.md) | **Implemented** | Hierarchical bin/shelf `locations`, decoupled ISBN & Discogs lookup helpers, CSV import/export, and one-time SQLite migration from `resale-inventory`. |
+| 04 | [04-physical-storage-and-intake.md](features/04-physical-storage-and-intake.md) | **Implemented** | Hierarchical bin/shelf `locations`, decoupled ISBN & Discogs lookup tools, and CSV import/export. |
 | 05 | [05-inventory-events-and-hooks.md](features/05-inventory-events-and-hooks.md) | **Implemented** | Multi-tenant PostgreSQL transactional outbox + `LISTEN/NOTIFY` event contract (`item.ready_to_list`, `item.price_bounds_changed`, `item.sale_pending`, `item.sold`). |

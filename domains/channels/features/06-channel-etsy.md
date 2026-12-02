@@ -3,7 +3,6 @@
 **Domain:** `channels`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 1 (`api`, `draft_only` default → opt-in `production`)
-**Harvested From:** `resale-inventory/lib/connectors/etsy.ts` & `lib/etsyAuth.ts`
 
 ---
 
@@ -20,7 +19,7 @@
 | Responsibility | Etsy v3 API Surface | Details |
 | :--- | :--- | :--- |
 | **Auth** | **OAuth 2.0 Authorization Code + PKCE** + mandatory `x-api-key: <keystring>:<shared_secret>` header | **1-hour access token TTL** — Feature 02's **proactive 80% refresh-ahead** (minute 48) + singleflight + CAS `token_version` is critical here! |
-| **Listing CRUD (Draft-First)** | `POST /v3/application/shops/{shop_id}/listings`, `PATCH .../listings/{listing_id}`, `DELETE` | Harvested safety default: creates listings in `state = 'draft'` until connection `environment = 'production'` is explicitly enabled (avoids accidental `$0.20` listing fees during testing!). |
+| **Listing CRUD (Draft-First)** | `POST /v3/application/shops/{shop_id}/listings`, `PATCH .../listings/{listing_id}`, `DELETE` | Safety default: creates listings in `state = 'draft'` until connection `environment = 'production'` is explicitly enabled (avoids accidental `$0.20` listing fees during testing!). |
 | **Photos** | `POST /v3/application/shops/{shop_id}/listings/{listing_id}/images` | Uploads ordered master photos from `inventory.item_photos` (up to 10 photos) |
 | **Order & Sale Sync** | `GET /v3/application/shops/{shop_id}/receipts` (5-min poll) | Detects completed receipts, reconciles `listing_id`, triggers atomic `Sold` lock + cross-channel delist fan-out |
 | **Negotiation (Native UI)** | Shop Manager → Make an Offer | Feature 02 (`native_rule_sync`) calculates exact max discount % (`floor((ask - floor) / ask * 100)`) as an assisted hint for Etsy's native Make an Offer setting |
@@ -28,7 +27,7 @@
 ---
 
 ## 3. Etsy-Specific Guardrails
-- **Listing Fee Guard (`$0.20` per publish):** Never auto-relist or auto-publish from draft without explicit tenant opt-in (`environment = 'production'`), matching `resale-inventory`'s proven live-draft-only safeguard.
+- **Listing Fee Guard (`$0.20` per publish):** Never auto-relist or auto-publish from draft without explicit tenant opt-in (`environment = 'production'`).
 - **Vintage / Handmade Policy Check:** Adapter checks an eligibility flag/era metadata before publishing to avoid Etsy policy strikes on modern mass-produced electronics.
 
 ---

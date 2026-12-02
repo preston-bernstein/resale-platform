@@ -3,7 +3,6 @@
 **Domain:** `listings`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** Pure deterministic translation module + `listings.channel_fee_profiles` table
-**Harvested From:** `resale-inventory/lib/connectors/listingContent.ts`
 
 ---
 
@@ -21,7 +20,7 @@ translateForChannel(item, satelliteDetails, photos, channelProfile, overrides?) 
 
 ### 2.1 Title & Description Templates
 - **Title truncation & rules:** Enforces per-channel character limits cleanly on word boundaries (e.g., eBay `80` chars, Poshmark `80`, Mercari `80`, Etsy `140`, Reverb `100`, Craigslist `70`).
-- **Category-aware body synthesis** (harvested & extended from `listingContent.ts`):
+- **Category-aware body synthesis:**
   - `book` → Author, Publisher, ISBN, Condition.
   - `clothing` → Brand, Size (raw `size_label`), Color, Material, Measurements (non-null only), Condition.
   - `electronics` → Brand, Model, Specs, Battery Health (`!= null` so `0%` renders!), Accessories, Condition.
@@ -59,7 +58,7 @@ Applied identically when `negotiation/` computes a channel-specific gross floor 
 ---
 
 ## 4. Category Eligibility Matrix
-Enforced before creating a draft or job (harvested from `UnsupportedCategoryError` in `resale-inventory`):
+Enforced before creating a draft or job (`UnsupportedCategoryError`):
 - **Discogs:** `music_media` only.
 - **Reverb:** `music_gear` only.
 - **Swappa (if enabled):** `electronics` only.

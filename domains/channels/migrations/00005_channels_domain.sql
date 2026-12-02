@@ -74,7 +74,7 @@ CREATE POLICY credentials_app_only ON channels.credentials
 GRANT SELECT, INSERT, UPDATE ON channels.credentials TO resale_app;
 
 -- ============================================================================
--- 3. Explicit Automation Consent Gate (Harvested from resale-inventory 008)
+-- 3. Explicit Automation Consent Gate
 -- ============================================================================
 CREATE TABLE channels.automation_consents (
   id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

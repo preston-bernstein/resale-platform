@@ -108,7 +108,6 @@
     "web:build": "npm --prefix apps/web run build",
     "web:check": "npm --prefix apps/web run check",
     "migrate": "tsx --conditions=development apps/migrate/src/migrateCli.ts",
-    "migrate:legacy": "tsx --conditions=development apps/migrate/src/migrateLegacyCli.ts",
     "doctor": "tsx --conditions=development apps/doctor/src/doctorCli.ts",
     "smoke:compose": "bash scripts/smokeCompose.sh"
   },
@@ -119,7 +118,6 @@
     "@fastify/sensible": "^6.0.8",
     "@fastify/swagger": "^9.9.5",
     "@prometheus-io/client": "^0.16.1",
-    "@sindresorhus/slugify": "^4.0.1",
     "close-with-grace": "^2.5.0",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
@@ -132,7 +130,6 @@
     "ky": "^2.2.0",
     "kysely": "^0.29.9",
     "oauth4webapi": "^3.8.9",
-    "p-limit": "^7.3.3",
     "pg": "^8.16.0",
     "pino": "^10.4.0",
     "qrcode": "^1.5.4",

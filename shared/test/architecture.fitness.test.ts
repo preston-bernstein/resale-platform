@@ -235,8 +235,8 @@ describe('Architecture, Security, Naming, Env & Docs Fitness Functions', () => {
     expect(missingScripts).toEqual([]);
   });
 
-  it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only canonical layers (core, repo, services, optional adapters/legacy) plus index.ts and types.ts', async () => {
-    const allowedDirs = new Set(['core', 'repo', 'services', 'adapters', 'legacy']);
+  it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only canonical layers (core, repo, services, optional adapters) plus index.ts and types.ts', async () => {
+    const allowedDirs = new Set(['core', 'repo', 'services', 'adapters']);
     const allowedRootFiles = new Set(['index.ts', 'types.ts']);
     const domainsDir = path.join(REPO_ROOT, 'domains');
     const domains = (await readdir(domainsDir, { withFileTypes: true }))
