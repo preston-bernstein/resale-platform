@@ -110,6 +110,14 @@ export interface ReservationEntry {
   expires_at: string;
 }
 
+export interface ExternalConnectorSummary {
+  channel: string;
+  endpointUrl: string;
+  timeoutMs: number;
+  isEnabled: boolean;
+  updatedAt: string;
+}
+
 export interface ChannelSummary {
   id: string;
   displayName: string;
@@ -119,6 +127,7 @@ export interface ChannelSummary {
   authMethod: 'pat' | 'oauth2_pkce' | 'assisted';
   hasAppCredentials: boolean;
   hasCredentials: boolean;
+  externalConnector?: ExternalConnectorSummary | null;
   connection: {
     id: string;
     environment?: string;
@@ -308,6 +317,31 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  saveExternalConnector: (
+    channel: string,
+    body: { endpointUrl: string; signingSecret: string; timeoutMs?: number },
+  ) =>
+    apiRequest<{ channel: string; endpointUrl: string }>(
+      `/api/channels/${encodeURIComponent(channel)}/connector`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteExternalConnector: (channel: string) =>
+    apiRequest<{ channel: string; deleted: boolean }>(
+      `/api/channels/${encodeURIComponent(channel)}/connector`,
+      { method: 'DELETE' },
+    ),
+  testExternalConnector: (channel: string) =>
+    apiRequest<{ ok: boolean; httpStatus: number | null; latencyMs: number; error: string | null }>(
+      `/api/channels/${encodeURIComponent(channel)}/connector/test`,
+      { method: 'POST' },
+    ),
+  ingestSaleEmail: (body: { messageId: string; from: string; subject: string; text: string }) =>
+    apiRequest<{ status: string; matchedItemId?: string }>('/api/listings/email-sale-ingest', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  getCsvExportUrl: (format: 'generic' | 'poshmark' | 'fb_commerce', status = 'all') =>
+    `/api/listings/export.csv?format=${encodeURIComponent(format)}&status=${encodeURIComponent(status)}`,
   sendTestNotification: () =>
     apiRequest<{ sent: boolean; topic: string }>('/api/notifications/test', { method: 'POST' }),
 };

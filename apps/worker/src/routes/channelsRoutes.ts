@@ -1,8 +1,11 @@
 import {
+  type ChannelConnectionSummaryRow,
+  type ExternalConnectorSummary,
   getChannelAuthMethod,
   getDegradedChannelCount,
   listChannelConnections,
   listConfiguredAppCredentialChannels,
+  listExternalConnectorSummaries,
   setChannelAutomationConsent,
 } from '#channels';
 import { withTenantTx } from '#generic/db.js';
@@ -16,10 +19,39 @@ import {
   registerTier1ChannelAuthRoutes,
 } from './channelsAuthRoutes.js';
 import { DASHBOARD_SCHEMA, LIST_CHANNELS_SCHEMA, SET_CONSENT_SCHEMA } from './channelsSchemas.js';
+import { registerExternalConnectorRoutes } from './externalConnectorRoutes.js';
 
 export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
+
+function buildChannelCatalogEntries(
+  connections: readonly ChannelConnectionSummaryRow[],
+  appCredChannels: readonly ChannelId[],
+  connectors: readonly ExternalConnectorSummary[],
+) {
+  const byChannel = new Map(connections.map((c) => [c.channel, c]));
+  const connectorByChannel = new Map(connectors.map((c) => [c.channel, c]));
+  const configuredApps = new Set(appCredChannels);
+  const entries = Object.entries(CHANNEL_CATALOG) as Array<
+    [ChannelId, (typeof CHANNEL_CATALOG)[ChannelId]]
+  >;
+  return entries.map(([id, entry]) => {
+    const connection = byChannel.get(id) ?? null;
+    return {
+      id,
+      displayName: entry.displayName,
+      tier: entry.tier,
+      defaultMode: entry.defaultMode,
+      bindingMode: entry.bindingMode,
+      authMethod: getChannelAuthMethod(id),
+      hasAppCredentials: configuredApps.has(id),
+      hasCredentials: Boolean(connection?.has_credentials),
+      externalConnector: connectorByChannel.get(id) ?? null,
+      connection,
+    };
+  });
+}
 
 function registerDashboardRoute(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.get('/api/dashboard', { schema: DASHBOARD_SCHEMA }, async (req) => {
@@ -43,35 +75,19 @@ function registerDashboardRoute(app: ServiceApp, ctx: ChannelsRoutesContext): vo
 function registerListChannelsRoute(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.get('/api/channels', { schema: LIST_CHANNELS_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
-    const { connections, appCredChannels } = await withTenantTx(
+    const data = await withTenantTx(
       ctx.pool,
       tenantId,
       async (tx) => ({
         connections: await listChannelConnections(tx),
         appCredChannels: await listConfiguredAppCredentialChannels(tx),
+        connectors: await listExternalConnectorSummaries(tx),
       }),
       ctx.appRoleOpt,
     );
-    const byChannel = new Map(connections.map((c) => [c.channel, c]));
-    const configuredApps = new Set(appCredChannels);
-    const entries = Object.entries(CHANNEL_CATALOG) as Array<
-      [ChannelId, (typeof CHANNEL_CATALOG)[ChannelId]]
-    >;
-    const channels = entries.map(([id, entry]) => {
-      const connection = byChannel.get(id) ?? null;
-      return {
-        id,
-        displayName: entry.displayName,
-        tier: entry.tier,
-        defaultMode: entry.defaultMode,
-        bindingMode: entry.bindingMode,
-        authMethod: getChannelAuthMethod(id),
-        hasAppCredentials: configuredApps.has(id),
-        hasCredentials: Boolean(connection?.has_credentials),
-        connection,
-      };
-    });
-    return { channels };
+    return {
+      channels: buildChannelCatalogEntries(data.connections, data.appCredChannels, data.connectors),
+    };
   });
 }
 
@@ -86,6 +102,7 @@ function registerChannelActionRoutes(app: ServiceApp, ctx: ChannelsRoutesContext
     );
   });
   registerTier1ChannelAuthRoutes(app, ctx);
+  registerExternalConnectorRoutes(app, ctx);
 }
 
 export function registerChannelsAndDashboardRoutes(

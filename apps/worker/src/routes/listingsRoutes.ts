@@ -4,7 +4,9 @@ import { type AlertSink, InMemoryAlertSink } from '#generic/ntfy.js';
 import {
   completeAndReconcileManualTask,
   crossListItem,
+  exportInventoryCsv,
   getManualTaskDetail,
+  ingestSaleNotificationEmail,
   listManualTasks,
   listSaleConflicts,
   recordExternalSaleAndFanout,
@@ -14,6 +16,8 @@ import { type AlertLinkConfig, createTenantAlertLinks } from '#product/actionTok
 import {
   COMPLETE_TASK_SCHEMA,
   CROSS_LIST_SCHEMA,
+  EMAIL_SALE_INGEST_SCHEMA,
+  EXPORT_CSV_SCHEMA,
   GET_TASK_SCHEMA,
   LIST_CONFLICTS_SCHEMA,
   LIST_TASKS_SCHEMA,
@@ -30,46 +34,41 @@ export interface ListingsRoutesContext {
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+const tenantLinks = (ctx: ListingsRoutesContext, tenantId: string) =>
+  ctx.linkConfig ? createTenantAlertLinks(ctx.linkConfig, tenantId) : undefined;
+
 function registerTaskRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
-  app.get('/api/tasks', { schema: LIST_TASKS_SCHEMA }, async (req) => {
-    const tenantId = String(req.headers['x-tenant-id']);
-    const tasks = await withTenantTx(
+  app.get('/api/tasks', { schema: LIST_TASKS_SCHEMA }, async (req) => ({
+    tasks: await withTenantTx(
       ctx.pool,
-      tenantId,
+      String(req.headers['x-tenant-id']),
       (tx) => listManualTasks(tx, req.query.status),
       ctx.appRoleOpt,
-    );
-    return { tasks };
-  });
+    ),
+  }));
 
-  app.get('/api/tasks/:taskId', { schema: GET_TASK_SCHEMA }, async (req) => {
-    const tenantId = String(req.headers['x-tenant-id']);
-    const task = await withTenantTx(
+  app.get('/api/tasks/:taskId', { schema: GET_TASK_SCHEMA }, async (req) => ({
+    task: await withTenantTx(
       ctx.pool,
-      tenantId,
+      String(req.headers['x-tenant-id']),
       (tx) => getManualTaskDetail(tx, req.params.taskId),
       ctx.appRoleOpt,
-    );
-    return { task };
-  });
+    ),
+  }));
 
-  app.post('/api/tasks/:taskId/complete', { schema: COMPLETE_TASK_SCHEMA }, async (req) => {
-    const tenantId = String(req.headers['x-tenant-id']);
-    return withTenantTx(
+  app.post('/api/tasks/:taskId/complete', { schema: COMPLETE_TASK_SCHEMA }, async (req) =>
+    withTenantTx(
       ctx.pool,
-      tenantId,
+      String(req.headers['x-tenant-id']),
       (tx) => completeAndReconcileManualTask(tx, req.params.taskId, req.body?.submittedExternalUrl),
       ctx.appRoleOpt,
-    );
-  });
+    ),
+  );
 }
 
 function registerCrossListAndSaleRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
   app.post('/api/items/:id/cross-list', { schema: CROSS_LIST_SCHEMA }, async (req, reply) => {
     const tenantId = String(req.headers['x-tenant-id']);
-    const alertLinks = ctx.linkConfig
-      ? createTenantAlertLinks(ctx.linkConfig, tenantId)
-      : undefined;
     const result = await withTenantTx(
       ctx.pool,
       tenantId,
@@ -78,7 +77,7 @@ function registerCrossListAndSaleRoutes(app: ServiceApp, ctx: ListingsRoutesCont
           itemId: req.params.id,
           channels: req.body.channels,
           alertSink: ctx.alertSink,
-          alertLinks,
+          alertLinks: tenantLinks(ctx, tenantId),
         }),
       ctx.appRoleOpt,
     );
@@ -87,38 +86,68 @@ function registerCrossListAndSaleRoutes(app: ServiceApp, ctx: ListingsRoutesCont
 
   app.post('/api/items/:id/mark-sold', { schema: MARK_SOLD_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
-    const alertLinks = ctx.linkConfig
-      ? createTenantAlertLinks(ctx.linkConfig, tenantId)
-      : undefined;
     const sink = ctx.alertSink ?? new InMemoryAlertSink();
     return withTenantTx(
       ctx.pool,
       tenantId,
       (tx) =>
-        recordExternalSaleAndFanout(tx, { itemId: req.params.id, ...req.body }, sink, alertLinks),
+        recordExternalSaleAndFanout(
+          tx,
+          { itemId: req.params.id, ...req.body },
+          sink,
+          tenantLinks(ctx, tenantId),
+        ),
       ctx.appRoleOpt,
     );
   });
 }
 
 function registerConflictRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
-  app.get('/api/conflicts', { schema: LIST_CONFLICTS_SCHEMA }, async (req) => {
-    const tenantId = String(req.headers['x-tenant-id']);
-    const conflicts = await withTenantTx(
+  app.get('/api/conflicts', { schema: LIST_CONFLICTS_SCHEMA }, async (req) => ({
+    conflicts: await withTenantTx(
       ctx.pool,
-      tenantId,
+      String(req.headers['x-tenant-id']),
       (tx) => listSaleConflicts(tx, req.query.onlyOpen),
       ctx.appRoleOpt,
+    ),
+  }));
+
+  app.post('/api/conflicts/:id/resolve', { schema: RESOLVE_CONFLICT_SCHEMA }, async (req) =>
+    withTenantTx(
+      ctx.pool,
+      String(req.headers['x-tenant-id']),
+      (tx) => resolveSaleConflict(tx, req.params.id, req.body.resolutionNote),
+      ctx.appRoleOpt,
+    ),
+  );
+}
+
+function registerExportAndEmailSyncRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
+  app.get('/api/listings/export.csv', { schema: EXPORT_CSV_SCHEMA }, async (req, reply) => {
+    const { filename, csv } = await withTenantTx(
+      ctx.pool,
+      String(req.headers['x-tenant-id']),
+      (tx) => exportInventoryCsv(tx, req.query),
+      ctx.appRoleOpt,
     );
-    return { conflicts };
+    return reply
+      .header('Content-Type', 'text/csv; charset=utf-8')
+      .header('Content-Disposition', `attachment; filename="${filename}"`)
+      .send(csv);
   });
 
-  app.post('/api/conflicts/:id/resolve', { schema: RESOLVE_CONFLICT_SCHEMA }, async (req) => {
+  app.post('/api/listings/email-sale-ingest', { schema: EMAIL_SALE_INGEST_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
+    const sink = ctx.alertSink ?? new InMemoryAlertSink();
     return withTenantTx(
       ctx.pool,
       tenantId,
-      (tx) => resolveSaleConflict(tx, req.params.id, req.body.resolutionNote),
+      (tx) =>
+        ingestSaleNotificationEmail(tx, {
+          ...req.body,
+          alertSink: sink,
+          alertLinks: tenantLinks(ctx, tenantId),
+        }),
       ctx.appRoleOpt,
     );
   });
@@ -128,4 +157,5 @@ export function registerListingsRoutes(app: ServiceApp, ctx: ListingsRoutesConte
   registerTaskRoutes(app, ctx);
   registerCrossListAndSaleRoutes(app, ctx);
   registerConflictRoutes(app, ctx);
+  registerExportAndEmailSyncRoutes(app, ctx);
 }

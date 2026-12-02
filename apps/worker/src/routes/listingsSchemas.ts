@@ -4,6 +4,7 @@ import type { ChannelId } from '#product/coreTypes.js';
 
 const MAX_ORDER_REF_LEN = 128;
 const MAX_NOTE_LEN = 500;
+const MAX_EMAIL_TEXT_LEN = 16_000;
 const MAX_CHANNELS_PER_CROSS_LIST = 15;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -80,5 +81,32 @@ export const RESOLVE_CONFLICT_SCHEMA = {
   params: z.object({ id: z.string().uuid() }),
   body: z.object({
     resolutionNote: z.string().trim().min(1).max(MAX_NOTE_LEN),
+  }),
+};
+
+export const EXPORT_CSV_SCHEMA = {
+  operationId: 'exportListingsCsv',
+  tags: ['Listings'],
+  description:
+    'Exports tenant inventory as a sanitized CSV pack (generic, Poshmark Bulk Upload, or Facebook Commerce).',
+  querystring: z.object({
+    format: z.enum(['generic', 'poshmark', 'fb_commerce']).default('generic'),
+    status: z
+      .enum(['Unlisted', 'Listed', 'Sale Pending', 'Sold', 'Removed', 'Donated', 'all'])
+      .default('all'),
+  }),
+};
+
+export const EMAIL_SALE_INGEST_SCHEMA = {
+  operationId: 'ingestSaleNotificationEmail',
+  tags: ['Listings'],
+  description:
+    'Parses a user-owned marketplace sale notification email and triggers 1-of-1 sale fan-out on an unambiguous match.',
+  body: z.object({
+    messageId: z.string().trim().min(1).max(MAX_NOTE_LEN),
+    from: z.string().trim().min(1).max(MAX_NOTE_LEN),
+    subject: z.string().trim().min(1).max(MAX_NOTE_LEN),
+    text: z.string().max(MAX_EMAIL_TEXT_LEN),
+    receivedAt: z.string().trim().min(1).optional(),
   }),
 };
