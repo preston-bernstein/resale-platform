@@ -51,6 +51,22 @@ describe('Domain 2: Tier-2 Legal Pathways — Email-to-Event Sale Sync & Officia
       text: 'Share your listings to get more eyes.',
     });
     expect(promo).toBeNull();
+
+    // Spoofed sender domains MUST be rejected
+    expect(
+      parseSaleNotificationEmail({
+        from: 'orders@poshmark.com.evil.test',
+        subject: 'Congrats! Your item sold: "Jacket"',
+        text: 'Order #1 for $50.00',
+      }),
+    ).toBeNull();
+    expect(
+      parseSaleNotificationEmail({
+        from: 'orders@evilposhmark.com',
+        subject: 'Congrats! Your item sold: "Jacket"',
+        text: 'Order #1 for $50.00',
+      }),
+    ).toBeNull();
   });
 
   it('matches an unambiguous sale email, marks Sold, queues Tier-1 delist, and refuses ambiguous matches', async () => {

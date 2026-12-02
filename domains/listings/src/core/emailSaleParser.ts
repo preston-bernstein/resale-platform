@@ -16,25 +16,28 @@ export interface ParsedSaleNotification {
   saleDate: string;
 }
 
-const SENDER_CHANNEL_PATTERNS: ReadonlyArray<readonly [RegExp, ChannelId]> = [
-  [/poshmark\.com/i, 'poshmark'],
-  [/mercari\.com/i, 'mercari'],
-  [/depop\.com/i, 'depop'],
-  [/grailed\.com/i, 'grailed'],
-  [/swappa\.com/i, 'swappa'],
-  [/vinted\./i, 'vinted'],
-  [/facebookmail\.com|facebook\.com/i, 'fb_marketplace'],
-  [/offerup\.com/i, 'offerup'],
-  [/craigslist\.org/i, 'craigslist'],
-  [/ebay\.com/i, 'ebay'],
-  [/reverb\.com/i, 'reverb'],
-  [/etsy\.com/i, 'etsy'],
-  [/discogs\.com/i, 'discogs'],
+const SENDER_DOMAIN_CHANNELS: ReadonlyArray<readonly [string, ChannelId]> = [
+  ['poshmark.com', 'poshmark'],
+  ['mercari.com', 'mercari'],
+  ['depop.com', 'depop'],
+  ['grailed.com', 'grailed'],
+  ['swappa.com', 'swappa'],
+  ['vinted.com', 'vinted'],
+  ['vinted.co.uk', 'vinted'],
+  ['facebookmail.com', 'fb_marketplace'],
+  ['facebook.com', 'fb_marketplace'],
+  ['offerup.com', 'offerup'],
+  ['craigslist.org', 'craigslist'],
+  ['ebay.com', 'ebay'],
+  ['reverb.com', 'reverb'],
+  ['etsy.com', 'etsy'],
+  ['discogs.com', 'discogs'],
 ];
 
 const SALE_SIGNAL_RE =
   /\b(you made a sale|your item sold|item sold|listing sold|order confirmed|sold on |order #\S+|you sold )\b/i;
 
+const EMAIL_ADDR_RE = /<([^<>@\s]+@([^<>@\s]+))>|([^\s<>@]+@([^\s<>@]+))/;
 const QUOTED_TITLE_RE = /["“]([^"”]{3,140})["”]/;
 const LABELED_ITEM_RE = /(?:^|\n)\s*(?:item|listing|product|sold)\s*:\s*([^\n]{3,140})/i;
 const SUBJECT_COLON_RE = /sold(?:\s+on\s+\w+)?\s*:\s*(.+)$/i;
@@ -43,12 +46,19 @@ const ORDER_REF_RE =
   /(?:order(?:\s+id|\s+number)?|transaction)\s*(?:#|:)?\s*([A-Za-z0-9_-]{3,64})/i;
 const ISO_DATE_PREFIX_LEN = 10;
 
-function detectChannel(from: string, subject: string): ChannelId | null {
-  for (const [pattern, channel] of SENDER_CHANNEL_PATTERNS) {
-    if (pattern.test(from)) return channel;
-  }
-  for (const [pattern, channel] of SENDER_CHANNEL_PATTERNS) {
-    if (pattern.test(subject)) return channel;
+function extractSenderDomain(from: string): string | null {
+  const match = EMAIL_ADDR_RE.exec(from.trim());
+  const rawDomain = (match?.[2] ?? match?.[4] ?? '').toLowerCase().replace(/\.$/, '');
+  return rawDomain || null;
+}
+
+function detectChannel(from: string): ChannelId | null {
+  const domain = extractSenderDomain(from);
+  if (!domain) return null;
+  for (const [allowedDomain, channel] of SENDER_DOMAIN_CHANNELS) {
+    if (domain === allowedDomain || domain.endsWith(`.${allowedDomain}`)) {
+      return channel;
+    }
   }
   return null;
 }
@@ -78,12 +88,12 @@ function resolveSaleDate(receivedAt?: string): string {
 
 /**
  * Pure deterministic parser for user-owned marketplace sale notification emails.
- * Returns `null` for non-sale messages (likes, promos, shares, or unrecognized senders).
+ * Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
  */
 export function parseSaleNotificationEmail(
   input: SaleNotificationEmailInput,
 ): ParsedSaleNotification | null {
-  const channel = detectChannel(input.from, input.subject);
+  const channel = detectChannel(input.from);
   if (!channel) return null;
   const combined = `${input.subject}\n${input.text}`;
   if (!SALE_SIGNAL_RE.test(combined)) return null;

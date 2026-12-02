@@ -3,7 +3,7 @@
 > **parseSaleNotificationEmail**(`input`): [`ParsedSaleNotification`](../interfaces/ParsedSaleNotification.md) \| `null`
 
 Pure deterministic parser for user-owned marketplace sale notification emails.
-Returns `null` for non-sale messages (likes, promos, shares, or unrecognized senders).
+Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
 
 ## Parameters
 
