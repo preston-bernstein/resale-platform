@@ -1,0 +1,11 @@
+# Architecture layer map for resale-platform (architecture stack pack).
+layers:
+  - name: database-and-rls
+    mark: adopt
+    adr: "0001"
+  - name: operator-api-and-pwa
+    mark: adopt
+    adr: "0001"
+  - name: domain-core
+    mark: build
+    adr: "0002"

@@ -1,7 +1,8 @@
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
+  # zizmor: ignore[dangerous-triggers]
+  pull_request_target: # gha-allow: pull_request_target Dependabot-only auto-merge without checkout
     types: [opened, synchronize, reopened]
 
 permissions: {}
@@ -11,7 +12,7 @@ jobs:
     name: Auto-merge Dependabot PRs when checks pass
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
       contents: write
       pull-requests: write
