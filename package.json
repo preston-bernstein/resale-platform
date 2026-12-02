@@ -56,6 +56,11 @@
       "development": "./domains/negotiation/src/index.ts",
       "default": "./dist/domains/negotiation/src/index.js"
     },
+    "#channels": {
+      "types": "./domains/channels/src/index.ts",
+      "development": "./domains/channels/src/index.ts",
+      "default": "./dist/domains/channels/src/index.js"
+    },
     "#channels/webhookIngress": {
       "types": "./domains/channels/src/services/webhookIngress.ts",
       "development": "./domains/channels/src/services/webhookIngress.ts",

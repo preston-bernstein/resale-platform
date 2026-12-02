@@ -12,6 +12,7 @@ import { handleExpiredReservation, listExpiredActiveReservations } from '#negoti
 import { type AlertLinkConfig, pruneExpiredActionTokens } from '#product/actionTokens.js';
 import { DB_ROLES } from '#product/coreTypes.js';
 import { buildExpiredReservationAlert } from './workerAlerts.js';
+import { drainInboundWebhookBatch, drainOutboxEventBatch } from './workerConsumers.js';
 
 const TICK_BATCH_LIMIT = 20;
 const SYNC_JOB_LEASE_SECONDS = 120;
@@ -20,12 +21,13 @@ export interface WorkerTickSummary {
   manualTasksReconciled: number;
   expiredReservationsAlerted: number;
   syncJobsProcessed: number;
+  outboxEventsProcessed?: number;
+  webhooksProcessed?: number;
 }
 
 export interface WorkerPools {
   appPool: DbPool;
   dispatcherPool: DbPool;
-  /** When true (e.g. single-connection PGlite tests), uses SET LOCAL ROLE; false in production dual-pool mode. */
   useSetLocalRole?: boolean;
 }
 
@@ -41,18 +43,17 @@ interface TickContext {
 }
 
 async function reconcileManualTaskBatch(ctx: TickContext): Promise<number> {
-  const completedTasks = await ctx.runAsDispatcher((tx) =>
+  const tasks = await ctx.runAsDispatcher((tx) =>
     listUnreconciledCompletedManualTasks(tx, TICK_BATCH_LIMIT),
   );
   let reconciled = 0;
-  for (const task of completedTasks) {
+  for (const task of tasks) {
     try {
       await withTenantTx(
         ctx.pools.appPool,
         task.tenant_id,
         async (tx) => {
-          const res = await reconcileCompletedManualTask(tx, task.id);
-          if (res.reconciled) reconciled++;
+          if ((await reconcileCompletedManualTask(tx, task.id)).reconciled) reconciled++;
         },
         ctx.appRoleOpt,
       );
@@ -91,25 +92,6 @@ async function sweepExpiredReservationBatch(
   return alerted;
 }
 
-async function safeRescheduleFailedJob(
-  ctx: TickContext,
-  claimed: { id: number; tenant_id: string },
-  err: unknown,
-): Promise<void> {
-  const retryable = !(err instanceof DomainError) || err.retryable;
-  const msg = err instanceof Error ? err.message : String(err);
-  try {
-    await withTenantTx(
-      ctx.pools.appPool,
-      claimed.tenant_id,
-      (tx) => failOrRescheduleSyncJob(tx, claimed.id, msg, { retryable }),
-      ctx.appRoleOpt,
-    );
-  } catch (rescheduleErr) {
-    ctx.onError?.(rescheduleErr, `sync_job_reschedule:${claimed.id}`);
-  }
-}
-
 async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
   let processed = 0;
   for (let i = 0; i < TICK_BATCH_LIMIT; i++) {
@@ -125,7 +107,14 @@ async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
       processed++;
     } catch (err) {
       ctx.onError?.(err, `sync_job:${claimed.id}`);
-      await safeRescheduleFailedJob(ctx, claimed, err);
+      const retryable = !(err instanceof DomainError) || err.retryable;
+      const msg = err instanceof Error ? err.message : String(err);
+      await withTenantTx(
+        ctx.pools.appPool,
+        claimed.tenant_id,
+        (tx) => failOrRescheduleSyncJob(tx, claimed.id, msg, { retryable }),
+        ctx.appRoleOpt,
+      ).catch((reErr: unknown) => ctx.onError?.(reErr, `sync_job_reschedule:${claimed.id}`));
     }
   }
   return processed;
@@ -133,9 +122,8 @@ async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
 
 /**
  * Thin maintenance tick orchestrator (Prickles A5 — zero raw SQL in `apps/`):
- * 1. Reconciles operator-completed NocoDB `listings.manual_tasks` (per-row error isolated).
- * 2. Sweeps expired `negotiation.reservations` (`api_accept_inflight` first, alerts outside DB tx).
- * 3. Drains up to `TICK_BATCH_LIMIT` runnable `listings.sync_jobs` with failure rescheduling.
+ * drains inbound webhooks & inventory outbox events, reconciles manual tasks,
+ * sweeps expired reservations, drains `listings.sync_jobs`, and prunes expired action tokens.
  */
 export async function runWorkerTick(
   poolOrPools: DbPool | WorkerPools,
@@ -157,10 +145,18 @@ export async function runWorkerTick(
         ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
         : pools.dispatcherPool.transaction(fn),
   };
-
+  const consumerCtx = { ...ctx, alertSink };
+  const webhooksProcessed = await drainInboundWebhookBatch(consumerCtx);
+  const outboxEventsProcessed = await drainOutboxEventBatch(consumerCtx);
   const manualTasksReconciled = await reconcileManualTaskBatch(ctx);
   const expiredReservationsAlerted = await sweepExpiredReservationBatch(ctx, alertSink);
   const syncJobsProcessed = await drainSyncJobBatch(ctx);
   await ctx.runAsDispatcher((tx) => pruneExpiredActionTokens(tx));
-  return { manualTasksReconciled, expiredReservationsAlerted, syncJobsProcessed };
+  return {
+    manualTasksReconciled,
+    expiredReservationsAlerted,
+    syncJobsProcessed,
+    outboxEventsProcessed,
+    webhooksProcessed,
+  };
 }

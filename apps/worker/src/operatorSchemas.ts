@@ -73,8 +73,28 @@ export const OPERATOR_OPENAPI_META = {
   openApiContact: { name: 'Resale Platform Maintainers' },
   openApiTags: [
     {
+      name: 'Dashboard',
+      description: 'Unified operator action queue counts across domains',
+    },
+    {
+      name: 'Inventory',
+      description: 'Mobile item intake, EXIF-stripped photos, bin locations, and catalog lookup',
+    },
+    {
+      name: 'Listings',
+      description: 'Cross-listing, Tier-2 Copy Kits, manual tasks, and double-sale conflicts',
+    },
+    {
+      name: 'Negotiation',
+      description: 'Offer inbox, Assisted Decision Cards, and OCC-protected offer responses',
+    },
+    {
       name: 'Reservations',
       description: 'Atomic 1-of-1 local pickup and payment hold reservations',
+    },
+    {
+      name: 'Channels',
+      description: 'Marketplace connections, circuit breakers, OAuth PKCE, and automation consent',
     },
     {
       name: 'Actions',

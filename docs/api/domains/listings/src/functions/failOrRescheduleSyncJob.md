@@ -1,6 +1,6 @@
 # Function: failOrRescheduleSyncJob()
 
-> **failOrRescheduleSyncJob**(`tx`, `jobId`, `rawError`, `options?`): `Promise`\<`"pending"` \| `"dead_letter"`\>
+> **failOrRescheduleSyncJob**(`tx`, `jobId`, `rawError`, `options?`): `Promise`\<`"dead_letter"` \| `"pending"`\>
 
 Reschedules a failed job with exponential backoff, or moves to `dead_letter`
 if non-retryable or max attempts reached.
@@ -31,4 +31,4 @@ if non-retryable or max attempts reached.
 
 ## Returns
 
-`Promise`\<`"pending"` \| `"dead_letter"`\>
+`Promise`\<`"dead_letter"` \| `"pending"`\>

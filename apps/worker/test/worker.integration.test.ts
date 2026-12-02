@@ -123,7 +123,7 @@ describe('apps/worker — Operator Action API & Worker Tick Integration', () => 
 
       const alerts = new InMemoryAlertSink();
       const tick = await runWorkerTick(ctx.pool, alerts);
-      expect(tick).toEqual({
+      expect(tick).toMatchObject({
         manualTasksReconciled: 0,
         expiredReservationsAlerted: 0,
         syncJobsProcessed: 0,

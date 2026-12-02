@@ -18,6 +18,22 @@
 
 ***
 
+### get()
+
+> **get**(`storageKey`): `Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+#### Parameters
+
+##### storageKey
+
+`string`
+
+#### Returns
+
+`Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
+
+***
+
 ### put()
 
 > **put**(`storageKey`, `data`, `mimeType`): `Promise`\<\{ `sizeBytes`: `number`; \}\>
