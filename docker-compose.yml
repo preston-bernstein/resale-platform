@@ -9,7 +9,7 @@ x-observability-labels: &observability-labels
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     logging: *default-logging
     labels: *observability-labels
