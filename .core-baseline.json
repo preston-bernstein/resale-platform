@@ -1,0 +1,389 @@
+{
+  "_reason": "Pre-existing Vitest describe/it integration test blocks; production src/ enforces stricter 35-line ESLint cap.",
+  "functions": {
+    "apps/doctor/src/doctor.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 118,
+      "nd": 0,
+      "nloc": 7,
+      "param": 0,
+      "token": 57
+    },
+    "apps/web/src/app.test.tsx::(anonymous)": {
+      "ccn": 1,
+      "length": 118,
+      "nd": 0,
+      "nloc": 12,
+      "param": 0,
+      "token": 107
+    },
+    "apps/web/src/channels.test.tsx::(anonymous)": {
+      "ccn": 6,
+      "length": 179,
+      "nd": 0,
+      "nloc": 70,
+      "param": 1,
+      "token": 313
+    },
+    "apps/web/src/components/AppShell.tsx::AppShell": {
+      "ccn": 4,
+      "length": 109,
+      "nd": 0,
+      "nloc": 46,
+      "param": 1,
+      "token": 160
+    },
+    "apps/web/src/components/Tier1ChannelControls.tsx::Tier1ChannelControls": {
+      "ccn": 29,
+      "length": 259,
+      "nd": 0,
+      "nloc": 149,
+      "param": 1,
+      "token": 677
+    },
+    "apps/web/src/components/Tier2ChannelControls.tsx::Tier2ChannelControls": {
+      "ccn": 14,
+      "length": 136,
+      "nd": 0,
+      "nloc": 78,
+      "param": 1,
+      "token": 315
+    },
+    "apps/web/src/pages/ActionQueuePage.tsx::ActionQueuePage": {
+      "ccn": 25,
+      "length": 177,
+      "nd": 0,
+      "nloc": 96,
+      "param": 0,
+      "token": 439
+    },
+    "apps/web/src/pages/ChannelsPage.tsx::(anonymous)": {
+      "ccn": 14,
+      "length": 56,
+      "nd": 0,
+      "nloc": 44,
+      "param": 1,
+      "token": 170
+    },
+    "apps/web/src/pages/ChannelsPage.tsx::ChannelsPage": {
+      "ccn": 11,
+      "length": 208,
+      "nd": 0,
+      "nloc": 85,
+      "param": 0,
+      "token": 384
+    },
+    "apps/web/src/pages/IntakePage.tsx::IntakePage": {
+      "ccn": 12,
+      "length": 339,
+      "nd": 0,
+      "nloc": 154,
+      "param": 0,
+      "token": 733
+    },
+    "apps/web/src/pages/OffersPage.tsx::(anonymous)": {
+      "ccn": 9,
+      "length": 139,
+      "nd": 0,
+      "nloc": 75,
+      "param": 1,
+      "token": 243
+    },
+    "apps/web/src/pages/OffersPage.tsx::OffersPage": {
+      "ccn": 5,
+      "length": 207,
+      "nd": 0,
+      "nloc": 33,
+      "param": 0,
+      "token": 203
+    },
+    "apps/web/src/pages/TasksAndHoldsPage.tsx::(anonymous)": {
+      "ccn": 12,
+      "length": 93,
+      "nd": 0,
+      "nloc": 58,
+      "param": 1,
+      "token": 229
+    },
+    "apps/web/src/pages/TasksAndHoldsPage.tsx::TasksAndHoldsPage": {
+      "ccn": 8,
+      "length": 253,
+      "nd": 0,
+      "nloc": 69,
+      "param": 0,
+      "token": 366
+    },
+    "apps/webhook-ingress/test/webhookIngress.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 95,
+      "nd": 0,
+      "nloc": 57,
+      "param": 0,
+      "token": 484
+    },
+    "apps/worker/test/actionRoutes.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 296,
+      "nd": 0,
+      "nloc": 101,
+      "param": 0,
+      "token": 720
+    },
+    "apps/worker/test/operatorApi.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 368,
+      "nd": 0,
+      "nloc": 202,
+      "param": 0,
+      "token": 1539
+    },
+    "apps/worker/test/tier1Channels.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 145,
+      "nd": 0,
+      "nloc": 86,
+      "param": 0,
+      "token": 638
+    },
+    "apps/worker/test/tier2LegalAndConnectors.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 103,
+      "nd": 0,
+      "nloc": 68,
+      "param": 0,
+      "token": 489
+    },
+    "apps/worker/test/worker.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 125,
+      "nd": 0,
+      "nloc": 92,
+      "param": 0,
+      "token": 675
+    },
+    "domains/channels/migrations/00005_channels_domain.sql::trg_connections_updated_at": {
+      "ccn": 1,
+      "length": 200,
+      "nd": 0,
+      "nloc": 157,
+      "param": 0,
+      "token": 2205
+    },
+    "domains/channels/src/adapters/adapters.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 462,
+      "nd": 0,
+      "nloc": 100,
+      "param": 0,
+      "token": 690
+    },
+    "domains/channels/test/channels.integration.test.ts::(anonymous)": {
+      "ccn": 2,
+      "length": 458,
+      "nd": 0,
+      "nloc": 99,
+      "param": 0,
+      "token": 716
+    },
+    "domains/channels/test/externalConnectors.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 190,
+      "nd": 0,
+      "nloc": 97,
+      "param": 0,
+      "token": 636
+    },
+    "domains/channels/test/tier1Auth.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 244,
+      "nd": 0,
+      "nloc": 97,
+      "param": 0,
+      "token": 503
+    },
+    "domains/inventory/migrations/00002_inventory_domain.sql::enforce_item_invariants": {
+      "ccn": 12,
+      "length": 33,
+      "nd": 0,
+      "nloc": 30,
+      "param": 0,
+      "token": 281
+    },
+    "domains/inventory/migrations/00002_inventory_domain.sql::fn_log_price_history": {
+      "ccn": 18,
+      "length": 154,
+      "nd": 0,
+      "nloc": 137,
+      "param": 0,
+      "token": 1421
+    },
+    "domains/inventory/src/services/transitions.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 58,
+      "nd": 0,
+      "nloc": 4,
+      "param": 0,
+      "token": 23
+    },
+    "domains/inventory/test/inventory.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 462,
+      "nd": 0,
+      "nloc": 86,
+      "param": 1,
+      "token": 520
+    },
+    "domains/listings/migrations/00003_listings_domain.sql::trg_channel_listings_updated_at": {
+      "ccn": 4,
+      "length": 188,
+      "nd": 0,
+      "nloc": 145,
+      "param": 0,
+      "token": 2035
+    },
+    "domains/listings/src/core/translator.test.ts::(anonymous)": {
+      "ccn": 4,
+      "length": 353,
+      "nd": 0,
+      "nloc": 265,
+      "param": 0,
+      "token": 1178
+    },
+    "domains/listings/src/services/reconciler.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 217,
+      "nd": 0,
+      "nloc": 47,
+      "param": 0,
+      "token": 244
+    },
+    "domains/listings/test/listings.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 366,
+      "nd": 0,
+      "nloc": 80,
+      "param": 1,
+      "token": 392
+    },
+    "domains/listings/test/tier2LegalSync.integration.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 177,
+      "nd": 0,
+      "nloc": 30,
+      "param": 0,
+      "token": 254
+    },
+    "domains/negotiation/src/core/nativeRules.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 128,
+      "nd": 0,
+      "nloc": 52,
+      "param": 0,
+      "token": 230
+    },
+    "domains/negotiation/src/core/policyEngine.test.ts::(anonymous)": {
+      "ccn": 10,
+      "length": 293,
+      "nd": 0,
+      "nloc": 195,
+      "param": 5,
+      "token": 1184
+    },
+    "domains/negotiation/test/negotiation.integration.test.ts::(anonymous)": {
+      "ccn": 2,
+      "length": 463,
+      "nd": 0,
+      "nloc": 124,
+      "param": 1,
+      "token": 742
+    },
+    "shared/migrations/00001_core_and_roles.sql::effective_tenant_id": {
+      "ccn": 1,
+      "length": 71,
+      "nd": 0,
+      "nloc": 56,
+      "param": 0,
+      "token": 799
+    },
+    "shared/src/generic/actionToken.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 102,
+      "nd": 0,
+      "nloc": 46,
+      "param": 0,
+      "token": 442
+    },
+    "shared/src/generic/db.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 110,
+      "nd": 0,
+      "nloc": 43,
+      "param": 0,
+      "token": 344
+    },
+    "shared/src/generic/http.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 192,
+      "nd": 0,
+      "nloc": 80,
+      "param": 0,
+      "token": 675
+    },
+    "shared/src/generic/logger.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 59,
+      "nd": 0,
+      "nloc": 4,
+      "param": 0,
+      "token": 22
+    },
+    "shared/src/generic/money.test.ts::(anonymous)": {
+      "ccn": 2,
+      "length": 162,
+      "nd": 0,
+      "nloc": 93,
+      "param": 5,
+      "token": 943
+    },
+    "shared/src/generic/ntfy.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 118,
+      "nd": 0,
+      "nloc": 60,
+      "param": 0,
+      "token": 466
+    },
+    "shared/src/generic/oauth.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 55,
+      "nd": 0,
+      "nloc": 37,
+      "param": 0,
+      "token": 202
+    },
+    "shared/src/product/actionTokens.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 68,
+      "nd": 0,
+      "nloc": 5,
+      "param": 0,
+      "token": 32
+    },
+    "shared/src/product/channelCatalog.test.ts::(anonymous)": {
+      "ccn": 1,
+      "length": 63,
+      "nd": 0,
+      "nloc": 4,
+      "param": 0,
+      "token": 22
+    },
+    "shared/test/architecture.fitness.test.ts::(anonymous)": {
+      "ccn": 4,
+      "length": 254,
+      "nd": 0,
+      "nloc": 77,
+      "param": 0,
+      "token": 445
+    }
+  }
+}

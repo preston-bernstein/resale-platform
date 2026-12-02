@@ -1,0 +1,3 @@
+# Architecture pack waivers (rule-id path-glob reason).
+arch-pins package.json Exact versions are locked in package-lock.json and kept current by Dependabot with semver caret ranges.
+arch-pins apps/web/package.json Exact versions are locked in apps/web/package-lock.json and kept current by Dependabot with semver caret ranges.

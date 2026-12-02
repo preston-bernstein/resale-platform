@@ -23,31 +23,31 @@ USAGE
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --with-ntfy)
-      WITH_NTFY=1
-      shift
-      ;;
-    --init-only)
-      INIT_ONLY=1
-      shift
-      ;;
-    --root)
-      if [ "$#" -lt 2 ]; then
-        printf 'error: --root requires a directory path\n' >&2
-        exit 2
-      fi
-      ROOT_DIR="$2"
-      shift 2
-      ;;
-    -h | --help)
-      usage
-      exit 0
-      ;;
-    *)
-      printf 'error: unknown option: %s\n' "$1" >&2
-      usage >&2
+  --with-ntfy)
+    WITH_NTFY=1
+    shift
+    ;;
+  --init-only)
+    INIT_ONLY=1
+    shift
+    ;;
+  --root)
+    if [ "$#" -lt 2 ]; then
+      printf 'error: --root requires a directory path\n' >&2
       exit 2
-      ;;
+    fi
+    ROOT_DIR="$2"
+    shift 2
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    printf 'error: unknown option: %s\n' "$1" >&2
+    usage >&2
+    exit 2
+    ;;
   esac
 done
 
@@ -81,14 +81,14 @@ init_secrets() {
     : >"${env_file}"
     while IFS= read -r line || [ -n "${line}" ]; do
       case "${line}" in
-        *=change-me-*)
-          key="${line%%=*}"
-          val="$(rand_hex 24)"
-          printf '%s=%s\n' "${key}" "${val}" >>"${env_file}"
-          ;;
-        *)
-          printf '%s\n' "${line}" >>"${env_file}"
-          ;;
+      *=change-me-*)
+        key="${line%%=*}"
+        val="$(rand_hex 24)"
+        printf '%s=%s\n' "${key}" "${val}" >>"${env_file}"
+        ;;
+      *)
+        printf '%s\n' "${line}" >>"${env_file}"
+        ;;
       esac
     done <"${env_example}"
     chmod 600 "${env_file}"
