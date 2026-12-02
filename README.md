@@ -57,20 +57,6 @@ curl -fsS http://127.0.0.1:8081/healthz                                 # Verify
 - **Public Webhook Ingress** (`http://127.0.0.1:8082`, Tunnel/Funnel): isolated read-only container with zero access to `master_key`.
 - **ntfy Alerts** (`NTFY_URL` in `.env`, or add `--profile local-ntfy` for local `:8090`) & **Automated Backups** (`./backups`, isolated from `secrets/master_key.hex`).
 
-<details>
-<summary>Migrating an existing resale-inventory SQLite database</summary>
-
-```bash
-MIGRATOR_DATABASE_URL="postgres://resale_migrator:...@127.0.0.1:5432/resale" \
-LEGACY_PHOTOS_DIR="/path/to/resale-inventory/data/photos" \
-TARGET_MEDIA_DIR="/path/to/media" \
-npm run migrate:legacy -- /path/to/resale-inventory/data/inventory.db
-```
-
-Reads legacy SQLite in `readOnly: true` mode, preserves UUIDs and `price_history`, strips EXIF/GPS metadata from copied photos, and is idempotent.
-
-</details>
-
 ## Developing & Quality Gates
 
 **Prerequisites:** Node 24+ (`.node-version`), plus optional `gitleaks`, `vale`, and `lychee` on `PATH`.

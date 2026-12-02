@@ -3,7 +3,6 @@
 **Domain:** `listings`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`listings.channel_listings`) + NocoDB Read-Only Status View
-**Harvested From:** `resale-inventory` (`item_platforms`, migration `009`, `lib/connectors/itemPlatformsWrite.ts`)
 
 ---
 

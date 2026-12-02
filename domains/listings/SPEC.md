@@ -33,7 +33,7 @@ Rather than forcing brittle browser scraping onto every marketplace, each channe
 | :--- | :--- | :--- |
 | **`api`** | **eBay**, **Reverb**, **Discogs**, **Etsy** | Calls official REST APIs via `channels/` adapter for create, update, pause/delist, and inbound order/sale sync. |
 | **`assisted`** *(Default for Tier 2)* | **Facebook Marketplace**, **OfferUp**, **Craigslist**, or any Tier 2 platform without opt-in automation | Generates a ready-to-paste **copy pack** (formatted text, fee-adjusted price, ordered photos, deep link) and fires urgent **ntfy** delist alerts when the item sells elsewhere. Zero ban risk. |
-| **`automated`** *(Opt-in)* | **Poshmark**, **Mercari**, **Depop**, **Grailed** *(+ Swappa/Vinted)* | Uses Playwright connectors harvested from `resale-inventory`, strictly gated by explicit tenant consent + per-platform pacing/cooldown ledgers. |
+| **`automated`** *(Opt-in)* | **Poshmark**, **Mercari**, **Depop**, **Grailed** *(+ Swappa/Vinted)* | Uses Playwright connectors strictly gated by explicit tenant consent + per-platform pacing/cooldown ledgers. |
 
 ---
 
@@ -49,10 +49,10 @@ Rather than forcing brittle browser scraping onto every marketplace, each channe
 
 ---
 
-## 5. Harvested Concepts from `resale-inventory`
-- `UNIQUE (tenant_id, item_id, channel)` and partial `UNIQUE (channel, external_listing_id)` constraints (`item_platforms` + migration `009`) preventing duplicate or cross-claimed listings.
+## 5. Core Listing Invariants
+- `UNIQUE (tenant_id, item_id, channel)` and partial `UNIQUE (channel, external_listing_id)` constraints preventing duplicate or cross-claimed listings.
 - Idempotent `recordListingCreated` upsert preserving original `listed_at` timestamps.
-- Pure category-aware description builders (`lib/connectors/listingContent.ts`) extended for `music_media`, `music_gear`, and `general`.
+- Pure category-aware description builders covering `book`, `clothing`, `electronics`, `music_media`, `music_gear`, and `general`.
 - Category eligibility enforcement (e.g., Discogs → `music_media`, Reverb → `music_gear`, Swappa → `electronics`).
 
 ---

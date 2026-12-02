@@ -31,7 +31,7 @@
 | `connection_id` | `UUID` | `PRIMARY KEY` — composite FK `(tenant_id, connection_id) REFERENCES channels.connections` |
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
 | `auth_scheme` | `TEXT` | `'oauth2'`, `'oauth2_pkce'`, `'oauth1a'`, `'pat'`, `'session_cookie'` |
-| `encrypted_payload` | `BYTEA` | AEAD AES-256-GCM ciphertext (`access_token`, `refresh_token`, etc.) encrypted with the connection's DEK via harvested `credential-crypto` |
+| `encrypted_payload` | `BYTEA` | AEAD AES-256-GCM ciphertext (`access_token`, `refresh_token`, etc.) encrypted with the connection's DEK via AEAD envelope encryption |
 | `wrapped_dek` | `BYTEA` | Per-tenant/connection Data Encryption Key wrapped by homelab Master Key (`KEY_VERSION` tracked for zero-downtime key rotation!). **Master Key (KEK) must live outside DB backups** (Docker secret / systemd `LoadCredential` / offline password manager recovery—never bundled with `pg_dump`). |
 | `key_version` | `INTEGER` | `NOT NULL DEFAULT 1` |
 | `access_expires_at` | `TIMESTAMPTZ` | Nullable for PAT / OAuth 1.0a |

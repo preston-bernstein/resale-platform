@@ -3,13 +3,12 @@
 **Domain:** `inventory`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL 16+ (`core` + `inventory` schemas) + NocoDB (external UI skin)
-**Harvested From:** `resale-inventory` migrations `001`, `003`, `005`, `006`, `011`, `012`, `014` and `lib/transitions.ts`
 
 ---
 
 ## 1. Goal
 Define the canonical, multi-tenant, tool-agnostic PostgreSQL schema for 1-of-1 unique resale items so that:
-- Multiple sellers/tenants are isolated at the **database layer** (composite FKs + optional PostgreSQL Row-Level Security) without needing SQLite's repetitive tenant-matching triggers.
+- Multiple sellers/tenants are isolated at the **database layer** (composite FKs + optional PostgreSQL Row-Level Security) without repetitive client-side tenant checks.
 - Every vertical you sell on (books, clothing, electronics, vinyl/media for Discogs, music gear for Reverb, general vintage/used) has accurate fields and condition enums.
 - Core invariants (money >= 0, immutable category, valid lifecycle state transitions, required fields on `Listed`/`Sold`) are enforced **in PostgreSQL**, regardless of whether writes come from NocoDB, scripts, or a future UI.
 
@@ -30,9 +29,9 @@ Shared identity lives in a minimal `core` schema so `inventory`, `listings`, `ne
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
-> **Auth boundary:** No `password_hash` or session cookies in `core.tenants` by default—homelab SSO is delegated to Authentik forward-auth (or an isolated auth adapter if ever exposed publicly). A deterministic default tenant (`00000000-0000-4000-8000-000000000000`) can be seeded for clean migration from `resale-inventory`.
+> **Auth boundary:** No `password_hash` or session cookies in `core.tenants` by default—homelab SSO is delegated to Authentik forward-auth (or an isolated auth adapter if ever exposed publicly). A deterministic default tenant (`00000000-0000-4000-8000-000000000000`) is seeded for single-operator self-hosted installs.
 
-### Tenant Isolation Pattern (PostgreSQL Upgrade over SQLite)
+### Tenant Isolation Pattern
 PostgreSQL foreign key checks **bypass RLS**, **table owners bypass RLS by default**, and custom GUCs (`app.current_tenant_id`) are **`USERSET`** (a direct DB role could run `SET app.current_tenant_id = '<other>'`!). To close all three blind spots:
 1. **`core.tenant_db_roles(db_role TEXT PRIMARY KEY, tenant_id UUID NOT NULL REFERENCES core.tenants(id))`** (owned & writable *only* by `resale_migrator`, with `FORCE RLS` policy `USING (db_role = current_user)`) binds each static operator role (e.g., `nocodb_tenant_preston`) to an unforgeable `current_user -> tenant_id` mapping without letting any tenant see other tenants' roles.
 2. Helper function **`core.effective_tenant_id() RETURNS UUID`** (`SECURITY INVOKER STABLE`):
@@ -101,13 +100,13 @@ Follows Martin Fowler's **Class Table Inheritance** for high-frequency verticals
 
 ### 3.3 Seeded Controlled Vocabularies
 - `inventory.vocab_terms` — `(id UUID PK, tenant_id UUID NOT NULL, kind TEXT CHECK (kind IN ('brand','color','material','department')), canonical_name CITEXT NOT NULL, UNIQUE (tenant_id, kind, canonical_name))`.
-- Seeded per tenant via a reusable SQL function `inventory.seed_default_vocab(p_tenant_id UUID)` carrying forward the exact curated lists from `resale-inventory` migration `012`.
+- Seeded per tenant via a reusable SQL function `inventory.seed_default_vocab(p_tenant_id UUID)` seeding the default curated vocabularies.
 
 ---
 
 ## 4. 1-of-1 Lifecycle State Machine (DB-Enforced)
 
-Harvested from `resale-inventory/lib/transitions.ts` and enforced via a PostgreSQL `BEFORE UPDATE` trigger on `inventory.items`:
+Enforced via a PostgreSQL `BEFORE UPDATE` trigger on `inventory.items`:
 
 ```mermaid
 stateDiagram-v2

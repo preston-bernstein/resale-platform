@@ -3,7 +3,6 @@
 **Domain:** `inventory`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`inventory.item_photos`) + Decoupled Homelab Storage (Local Volume or S3/MinIO)
-**Harvested From:** `resale-inventory` (`item_photos`, `lib/imageOptimize.ts`, `docs/phone-qr-handoff`)
 
 ---
 
@@ -44,10 +43,10 @@ A thin storage adapter contract supports two interchangeable backends via env co
 
 ---
 
-## 4. Optimization & Phone Intake Handoff (Harvested)
+## 4. Optimization & Mobile Intake Handoff
 
 ### Master Photo Normalization
-Carry forward the proven defaults from `resale-inventory/lib/imageOptimize.ts`, upgraded with server-side privacy enforcement:
+Default image pipeline with server-side privacy enforcement:
 - Max longest edge: **`1600px`** (high enough for eBay/Reverb/Poshmark zoom, light enough for fast uploads).
 - Format: **JPEG @ quality `0.82`**.
 - **Mandatory server-side EXIF/GPS stripping:** Even though browser uploads optimize client-side, the server ingest endpoint **always strips EXIF/GPS metadata** before writing to `/data/media/` so scripts or direct uploads can never leak home coordinates!
@@ -55,7 +54,7 @@ Carry forward the proven defaults from `resale-inventory/lib/imageOptimize.ts`, 
 - Never upscale or replace an original if the re-encoded file is larger (while still stripping EXIF).
 
 ### Ephemeral QR Phone Photo Handoff (Optional Companion Micro-Tool)
-Keep the QR-code phone upload flow from `resale-inventory` **decoupled** as a tiny standalone upload endpoint/container rather than bloating the core UI:
+Keep mobile photo upload **decoupled** as a lightweight API endpoint in the companion PWA rather than bloating NocoDB:
 - `inventory.phone_pairing_tokens`: `id`, `tenant_id`, `item_id` (composite FK), `token_hash` (64-char SHA-256 hex; raw token shown once in QR), `status` (`active` / `ended`), `expires_at` (`created_at + 15 min`), `first_accessed_at`.
 - Constraint: partial unique index `(tenant_id, item_id) WHERE status = 'active'` (one active handoff per item).
 - Phone scans QR over Tailscale/LAN → captures & optimizes photos in browser → uploads straight to media storage + inserts `inventory.item_photos` rows.

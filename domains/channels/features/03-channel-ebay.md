@@ -3,7 +3,6 @@
 **Domain:** `channels`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 1 (`api`, Sandbox-first → Production)
-**Harvested From:** `resale-inventory/lib/connectors/ebay.ts` (sandbox gating & OAuth patterns)
 
 ---
 
@@ -29,7 +28,7 @@
 ---
 
 ## 3. Sandbox-First & Edge-Case Rules
-- **Sandbox Gate (Harvested):** Default environment is `'sandbox'` (`api.sandbox.ebay.com`); integration tests run against eBay Sandbox credentials and skip cleanly when unconfigured.
+- **Sandbox Gate:** Default environment is `'sandbox'` (`api.sandbox.ebay.com`); integration tests run against eBay Sandbox credentials and skip cleanly when unconfigured.
 - **Buyer-Comment Quirk:** eBay routes offers with attached buyer notes to manual review even when `>= BestOfferAutoAcceptPrice`—adapter preserves `buyer_message` so `negotiation/` escalates to `awaiting_review`.
 - **Category Policy Check:** Not all eBay categories allow Best Offer; adapter caches `get_negotiated_price_policies` per category ID so invalid rule pushes fail gracefully as `unsupported` instead of looping retries.
 

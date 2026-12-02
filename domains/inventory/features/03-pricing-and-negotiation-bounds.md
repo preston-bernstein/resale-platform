@@ -3,7 +3,6 @@
 **Domain:** `inventory`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`inventory.items` pricing columns + `inventory.price_history` + audit trigger)
-**Harvested From:** `resale-inventory` (`price_history`, integer-cent `money.ts`, DB non-negativity checks)
 
 ---
 
@@ -37,7 +36,7 @@ All monetary values are stored in **integer cents (`INTEGER >= 0`)**—never flo
 
 ## 3. Automatic Price Audit Trail (`inventory.price_history`)
 
-Upgrade over `resale-inventory`: instead of relying on the Next.js API route to remember to insert into `price_history`, a PostgreSQL **`AFTER UPDATE` trigger** logs every change automatically (so edits in NocoDB are audited too).
+Instead of relying on an application route to remember to insert into `price_history`, a PostgreSQL **`AFTER UPDATE` trigger** logs every change automatically (so edits in NocoDB are audited too).
 
 | Column | Type | Constraints / Notes |
 | :--- | :--- | :--- |

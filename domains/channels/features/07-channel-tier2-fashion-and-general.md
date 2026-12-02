@@ -2,8 +2,7 @@
 
 **Domain:** `channels`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Tier / Mode:** Tier 2 — **`assisted` default** (zero ban risk, native app) | **opt-in `automated`** (Playwright harvested from `resale-inventory`)
-**Harvested From:** `resale-inventory/lib/connectors/{poshmark,mercari,depop,grailed,swappa,vinted}.ts` & migration `010_poshmark_pacing.sql`
+**Tier / Mode:** Tier 2 — **`assisted` default** (zero ban risk, native app) | **opt-in `automated`** (Playwright behind consent and pacing gates)
 
 ---
 
@@ -16,7 +15,7 @@ Poshmark, Mercari, Depop, and Grailed *(plus optional Swappa for electronics & V
 
 | Channel | Categories | `binding_mode` | Native Negotiation Mechanics ("Closest to Service") | Mandatory Compliance / Pacing Guardrails |
 | :--- | :--- | :--- | :--- | :--- |
-| **Poshmark** | `clothing`, accessories | **`binding_instant`** | Native **Offer to Likers (OTL)** & **Price Drop**; tracked via `negotiation.outbound_offers` enforcing **>= 10% below 90-day lowest OTL** + shipping discount | **60-day relist cooldown** after delist; **3,500 shares / 24h** hard cap persisted in `channels.pacing_events` (harvested from `010_poshmark_pacing.sql`) |
+| **Poshmark** | `clothing`, accessories | **`binding_instant`** | Native **Offer to Likers (OTL)** & **Price Drop**; tracked via `negotiation.outbound_offers` enforcing **>= 10% below 90-day lowest OTL** + shipping discount | **60-day relist cooldown** after delist; **3,500 shares / 24h** hard cap persisted in `channels.pacing_events` |
 | **Mercari** | Multi-category | **`binding_instant`** | **Level 0 Native Smart Pricing** floor (`channel_floor_cents` pushed via copy-pack/assisted hint) + native Offers to Likers | Conservative action pacing window persisted in `channels.pacing_events` if `automated` |
 | **Depop** | `clothing`, vintage | **`non_binding`** ⚠️ | Native Make Offer (14-day window) — **non-binding until checkout!** Accepted offers NEVER create a reservation or delist other channels | Explicit `NON-BINDING` warning on every Decision Card; conservative pacing window if `automated` |
 | **Grailed** | `clothing` (menswear/designer) | **`binding_instant`** | Strict **Binding Offers** (accepting charges buyer instantly → crosses Saga Pivot immediately!) + 10% price-drop visibility bumps | Conservative pacing window if `automated` |
@@ -27,7 +26,7 @@ Poshmark, Mercari, Depop, and Grailed *(plus optional Swappa for electronics & V
 ## 3. Execution Mode Switch (Zero Schema Impact)
 Switching any of these channels between `assisted` and `automated` is a single column toggle on `channels.connections.execution_mode` (requiring a valid row in `channels.automation_consents` before enabling `automated`):
 - **`assisted` (Recommended Default):** `listings` generates copy-packs (`translateForChannel`) + urgent `ntfy` delist tasks; `negotiation` provides fee-adjusted Decision Cards (20% Poshmark, ~10% Mercari/Depop/Grailed) and Poshmark's 90-day OTL math.
-- **`automated` (Opt-in):** Delegates `ListingPort` (`create`, `update`, `pause`/`Not For Sale`, `delist`) to Playwright connectors harvested from `resale-inventory` with `dry-run` safety when uncredentialed and strict `channels.pacing_events` enforcement. Negotiation stays native in the app!
+- **`automated` (Opt-in):** Delegates `ListingPort` (`create`, `update`, `pause`/`Not For Sale`, `delist`) to Playwright connectors with `dry-run` safety when uncredentialed and strict `channels.pacing_events` enforcement. Negotiation stays native in the app!
 
 ---
 

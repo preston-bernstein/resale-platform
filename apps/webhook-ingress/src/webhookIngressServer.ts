@@ -18,7 +18,7 @@ import {
   WEBHOOK_RATE_LIMIT_MAX,
   webhookEnvSchema,
   webhookParamsSchema,
-} from './webhookHttpHelpers.js';
+} from './webhookHttp.js';
 
 export { buildCachedEbayPublicKeyResolver, redactWebhookPathToken };
 

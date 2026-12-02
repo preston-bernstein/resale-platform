@@ -41,7 +41,7 @@ CREATE TABLE core.tenants (
 );
 ALTER TABLE core.tenants OWNER TO resale_migrator;
 
--- Deterministic default tenant compatible with resale-inventory SQLite migration.
+-- Deterministic default tenant for single-operator self-hosted installs.
 INSERT INTO core.tenants (id, slug, email, display_name)
 VALUES (
   '00000000-0000-4000-8000-000000000000',

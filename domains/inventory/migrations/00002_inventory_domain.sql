@@ -55,7 +55,7 @@ CREATE POLICY vocab_terms_tenant_isolation ON inventory.vocab_terms
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON inventory.vocab_terms TO resale_app, nocodb_tenant_group;
 
--- Reusable seeder harvested from resale-inventory migration 012.
+-- Reusable seeder for default item vocabularies per tenant.
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION inventory.seed_default_vocab(p_tenant_id UUID)
 RETURNS VOID
