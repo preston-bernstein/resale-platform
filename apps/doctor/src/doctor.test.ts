@@ -1,4 +1,5 @@
-import { chmod, mkdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { withTempDir } from '#test/pgTestDb.js';
@@ -87,6 +88,38 @@ describe('apps/doctor — Environment Preflight Checks', () => {
       const invalidRes = await runDoctorChecks({ repoRoot: dir, nodeVersion: 'v24.0.0' });
       expect(invalidRes.find((r) => r.name === 'node-version')?.status).toBe('fail');
       expect(invalidRes.find((r) => r.name === 'env-file')?.detail).toContain('A_PASS');
+    });
+  });
+
+  it('bootstraps random local .env and 0600 master_key.hex idempotently via scripts/upLocal.sh', async () => {
+    await withTempDir('up-local-', async (dir) => {
+      await copyFile('.env.example', path.join(dir, '.env.example'));
+      await writeFile(path.join(dir, '.node-version'), '24\n');
+      await mkdir(path.join(dir, 'node_modules'));
+      await mkdir(path.join(dir, '.git/hooks'), { recursive: true });
+      await writeFile(path.join(dir, '.git/hooks/pre-commit'), '#!/bin/sh\n');
+
+      execFileSync('bash', ['scripts/upLocal.sh', '--init-only', '--root', dir], {
+        encoding: 'utf8',
+      });
+      const firstEnv = await readFile(path.join(dir, '.env'), 'utf8');
+      const firstKey = await readFile(path.join(dir, 'secrets/master_key.hex'), 'utf8');
+      expect(firstEnv).not.toContain('=change-me-');
+      expect(firstKey.trim()).toMatch(/^[0-9a-f]{64}$/);
+
+      const checks = await runDoctorChecks({
+        repoRoot: dir,
+        nodeVersion: 'v24.16.0',
+        hasCommand: () => true,
+      });
+      expect(checks.every((r) => r.status === 'pass')).toBe(true);
+
+      // Re-running must preserve existing secrets without overwriting them
+      execFileSync('bash', ['scripts/upLocal.sh', '--init-only', '--root', dir], {
+        encoding: 'utf8',
+      });
+      expect(await readFile(path.join(dir, '.env'), 'utf8')).toBe(firstEnv);
+      expect(await readFile(path.join(dir, 'secrets/master_key.hex'), 'utf8')).toBe(firstKey);
     });
   });
 });
