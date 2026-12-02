@@ -2,6 +2,15 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
 
+## [1.2.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.1.0...resale-platform-v1.2.0) (2026-12-02)
+
+
+### Features
+
+* **channels:** add email sale sync, csv exports, and signed webhook connector port ([#62](https://github.com/preston-bernstein/resale-platform/issues/62)) ([57c3b8b](https://github.com/preston-bernstein/resale-platform/commit/57c3b8b262677c9f3e360071805236943e417750))
+* **channels:** add tier-1 pat, byo oauth pkce, callback, and connection test ([#60](https://github.com/preston-bernstein/resale-platform/issues/60)) ([8ec7fce](https://github.com/preston-bernstein/resale-platform/commit/8ec7fce87935ad715b198e6b7ca7765900421431))
+* **repo:** add one-command local bootstrap script up:local ([#59](https://github.com/preston-bernstein/resale-platform/issues/59)) ([dbc6208](https://github.com/preston-bernstein/resale-platform/commit/dbc6208694fb50c798809e6d83a113862781ca30))
+
 ## [1.1.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.0.0...resale-platform-v1.1.0) (2026-12-02)
 
 
