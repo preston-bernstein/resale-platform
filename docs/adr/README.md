@@ -11,6 +11,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 | [0005](./0005-integer-cents-decimal-js-and-three-tier-hoisting.md) | Integer Cents + `decimal.js` & Three-Tier Code Hoisting | Accepted |
 | [0006](./0006-functional-core-layering-and-domain-errors.md) | Functional Core / Imperative Shell Layering & Typed `DomainError` Hierarchy | Accepted |
 | [0007](./0007-subpath-boundaries-and-docs-as-code.md) | Native `#subpath` Boundaries & Docs-as-Code Living Artifacts | Accepted |
+| [0008](./0008-companion-pwa-and-signed-ntfy-actions.md) | Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions | Accepted |
 
 ## Adding a New ADR
 

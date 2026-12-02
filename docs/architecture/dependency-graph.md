@@ -15,243 +15,235 @@ subgraph 3["migrate"]
 4["src"]
 end
 subgraph 5["web"]
-subgraph 6["dist"]
-subgraph 7["assets"]
-8["index-CPEjwECe.js"]
-end
-9["registerSW.js"]
-A["sw.js"]
-B["workbox-9c191d2f.js"]
-end
-subgraph C["node_modules"]
-subgraph D["@tailwindcss"]
-subgraph E["vite"]
-subgraph F["dist"]
-G["index.mjs"]
+subgraph 6["node_modules"]
+subgraph 7["@tailwindcss"]
+subgraph 8["vite"]
+subgraph 9["dist"]
+A["index.mjs"]
 end
 end
 end
-subgraph H["@tanstack"]
-subgraph I["react-query"]
-subgraph J["build"]
-subgraph K["modern"]
-L["index.js"]
+subgraph B["@tanstack"]
+subgraph C["react-query"]
+subgraph D["build"]
+subgraph E["modern"]
+F["index.js"]
 end
 end
 end
 end
-subgraph M["@testing-library"]
-subgraph N["jest-dom"]
-subgraph O["dist"]
-P["vitest.js"]
+subgraph G["@testing-library"]
+subgraph H["jest-dom"]
+subgraph I["dist"]
+J["vitest.js"]
 end
 end
-subgraph Q["react"]
-subgraph R["dist"]
-S["index.js"]
-end
-end
-end
-subgraph T["@vitejs"]
-subgraph U["plugin-react"]
-subgraph V["dist"]
-W["index.js"]
+subgraph K["react"]
+subgraph L["dist"]
+M["index.js"]
 end
 end
 end
-subgraph X["lucide-react"]
+subgraph N["@vitejs"]
+subgraph O["plugin-react"]
+subgraph P["dist"]
+Q["index.js"]
+end
+end
+end
+subgraph R["lucide-react"]
+subgraph S["dist"]
+subgraph T["cjs"]
+U["lucide-react.js"]
+end
+end
+end
+subgraph V["react-dom"]
+W["client.js"]
+end
+subgraph X["react-router-dom"]
 subgraph Y["dist"]
-subgraph Z["cjs"]
-10["lucide-react.js"]
+Z["index.js"]
+end
+end
+subgraph 10["react"]
+11["index.js"]
+end
+subgraph 12["vite-plugin-pwa"]
+subgraph 13["dist"]
+14["index.js"]
+end
+end
+subgraph 15["vite"]
+subgraph 16["dist"]
+subgraph 17["node"]
+18["index.js"]
 end
 end
 end
-subgraph 11["react-dom"]
-12["client.js"]
-end
-subgraph 13["react-router-dom"]
-subgraph 14["dist"]
-15["index.js"]
-end
-end
-subgraph 16["react"]
-17["index.js"]
-end
-subgraph 18["vite-plugin-pwa"]
-subgraph 19["dist"]
-1A["index.js"]
-end
-end
-subgraph 1B["vite"]
-subgraph 1C["dist"]
-subgraph 1D["node"]
-1E["index.js"]
+subgraph 19["vitest"]
+subgraph 1A["dist"]
+1B["index.js"]
 end
 end
 end
-subgraph 1F["vitest"]
-subgraph 1G["dist"]
-1H["index.js"]
+1C["src"]
+1D["vite.config.mjs"]
+end
+subgraph 1E["webhook-ingress"]
+1F["src"]
+end
+subgraph 1G["worker"]
+1H["src"]
+end
+end
+subgraph 1I["domains"]
+subgraph 1J["channels"]
+subgraph 1K["src"]
+1L["adapters"]
+1M["core"]
+1N["index.ts"]
+1O["repo"]
+1P["services"]
+1Q["types.ts"]
+end
+end
+subgraph 1R["inventory"]
+subgraph 1S["src"]
+1T["adapters"]
+1U["core"]
+1V["index.ts"]
+1W["legacy"]
+1X["repo"]
+1Y["services"]
+1Z["types.ts"]
+end
+end
+subgraph 20["listings"]
+subgraph 21["src"]
+22["core"]
+23["index.ts"]
+24["repo"]
+25["services"]
+26["types.ts"]
+end
+end
+subgraph 27["negotiation"]
+subgraph 28["src"]
+29["core"]
+2A["index.ts"]
+2B["repo"]
+2C["services"]
+2D["types.ts"]
 end
 end
 end
-1I["src"]
-1J["vite.config.mjs"]
-end
-subgraph 1K["webhook-ingress"]
-1L["src"]
-end
-subgraph 1M["worker"]
-1N["src"]
+subgraph 2E["shared"]
+subgraph 2F["src"]
+2G["generic"]
+2H["index.ts"]
+2I["product"]
 end
 end
-subgraph 1O["domains"]
-subgraph 1P["channels"]
-subgraph 1Q["src"]
-1R["adapters"]
-1S["core"]
-1T["index.ts"]
-1U["repo"]
-1V["services"]
-1W["types.ts"]
-end
-end
-subgraph 1X["inventory"]
-subgraph 1Y["src"]
-1Z["adapters"]
-20["core"]
-21["index.ts"]
-22["legacy"]
-23["repo"]
-24["services"]
-25["types.ts"]
-end
-end
-subgraph 26["listings"]
-subgraph 27["src"]
-28["core"]
-29["index.ts"]
-2A["repo"]
-2B["services"]
-2C["types.ts"]
-end
-end
-subgraph 2D["negotiation"]
-subgraph 2E["src"]
-2F["core"]
-2G["index.ts"]
-2H["repo"]
-2I["services"]
-2J["types.ts"]
-end
-end
-end
-subgraph 2K["shared"]
-subgraph 2L["src"]
-2M["generic"]
-2N["index.ts"]
-2O["product"]
-end
-end
-4-->2M
-4-->21
-1I-->L
-1I-->15
-1I-->10
-1I-->17
-1I-->S
-1I-->1H
-1I-->12
-1I-->P
-1J-->G
-1J-->W
-1J-->1E
-1J-->1A
-1L-->1V
-1L-->2M
-1N-->2M
-1N-->29
-1N-->2G
-1N-->2O
-1N-->21
-1N-->1T
-1R-->1W
-1R-->2O
-1R-->2M
-1R-->1S
-1S-->2M
-1S-->2O
-1T-->1R
-1T-->1S
-1T-->1V
-1T-->1W
-1U-->2M
-1U-->2O
-1V-->1S
-1V-->1U
-1V-->2M
-1V-->2O
-1V-->1R
+4-->2G
+4-->1V
+1C-->F
+1C-->Z
+1C-->U
+1C-->11
+1C-->M
+1C-->1B
+1C-->W
+1C-->J
+1D-->A
+1D-->Q
+1D-->18
+1D-->14
+1F-->1P
+1F-->2G
+1H-->2G
+1H-->23
+1H-->2A
+1H-->2I
+1H-->1V
+1H-->1N
+1L-->1Q
+1L-->2I
+1L-->2G
+1L-->1M
+1M-->2G
+1M-->2I
+1N-->1L
+1N-->1M
+1N-->1P
+1N-->1Q
+1O-->2G
+1O-->2I
+1P-->1M
+1P-->1O
+1P-->2G
+1P-->2I
+1P-->1L
+1P-->1Q
+1Q-->1M
+1Q-->2I
+1T-->1U
+1T-->2G
+1U-->2G
+1U-->1Z
 1V-->1W
-1W-->1S
-1W-->2O
-1Z-->20
-1Z-->2M
-20-->2M
-20-->25
-21-->22
-21-->24
-21-->25
-22-->24
-22-->2M
-22-->25
-22-->2O
+1V-->1Y
+1V-->1Z
+1W-->1Y
+1W-->2G
+1W-->1Z
+1W-->2I
+1X-->1Z
+1X-->2G
+1X-->2I
+1Y-->2G
+1Y-->1T
+1Y-->1U
+1Y-->1X
+1Y-->2I
+1Y-->1Z
+1Z-->2I
+22-->26
+22-->2G
+22-->1V
+22-->2I
+23-->22
 23-->25
-23-->2M
-23-->2O
-24-->2M
-24-->1Z
-24-->20
-24-->23
-24-->2O
-24-->25
-25-->2O
-28-->2C
-28-->2M
-28-->21
-28-->2O
-29-->28
-29-->2B
-29-->2C
-2A-->2M
-2A-->2O
+23-->26
+24-->2G
+24-->2I
+24-->26
+25-->24
+25-->2G
+25-->1V
+25-->2I
+25-->26
+25-->22
+26-->2G
+26-->2I
+29-->2D
+29-->2G
+29-->2I
+2A-->29
 2A-->2C
-2B-->2A
-2B-->2M
-2B-->21
-2B-->2O
-2B-->2C
-2B-->28
-2C-->2M
-2C-->2O
-2F-->2J
-2F-->2M
-2F-->2O
-2G-->2F
-2G-->2I
-2G-->2J
-2H-->2J
-2H-->2M
-2H-->2O
-2H-->2F
-2I-->2H
-2I-->2M
-2I-->2O
-2I-->2J
-2I-->2F
-2I-->21
-2J-->2O
-2N-->2M
-2N-->2O
-2O-->2M
+2A-->2D
+2B-->2D
+2B-->2G
+2B-->2I
+2B-->29
+2C-->2B
+2C-->2G
+2C-->2I
+2C-->2D
+2C-->29
+2C-->1V
+2D-->2I
+2H-->2G
+2H-->2I
+2I-->2G
 ```

@@ -51,10 +51,11 @@ docker compose up -d
 curl -fsS http://127.0.0.1:8081/healthz                                 # Verify worker & DB readiness
 ```
 
-- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): connect an External Data Source to `postgres:5432/resale` using your `nocodb_tenant_<slug>` role.
-- **Operator Action API** (`http://127.0.0.1:8081`, LAN/Tailscale): `/healthz`, `/readyz`, `/metrics`, and `/openapi.json`.
+- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/nocodb-setup.md)).
+- **Companion Operator PWA** (`http://127.0.0.1:8083`, LAN/Tailscale): mobile intake, EXIF-stripped photos, offer decision cards, Tier-2 Copy Kits, and OAuth ([ADR-0008](docs/adr/0008-companion-pwa-and-signed-ntfy-actions.md)).
+- **Operator Action API** (`http://127.0.0.1:8081`, LAN/Tailscale): `/api/*`, HMAC-signed 1-tap `POST /api/actions`, `/metrics`, and `/openapi.json` ([Reverse Proxy Templates](deploy/reverse-proxy/Caddyfile.example)).
 - **Public Webhook Ingress** (`http://127.0.0.1:8082`, Tunnel/Funnel): isolated read-only container with zero access to `master_key`.
-- **ntfy Alerts** (`http://127.0.0.1:8090`) & **Automated Backups** (`./backups`, isolated from `secrets/master_key.hex`).
+- **ntfy Alerts** (`NTFY_URL` in `.env`, or add `--profile local-ntfy` for local `:8090`) & **Automated Backups** (`./backups`, isolated from `secrets/master_key.hex`).
 
 <details>
 <summary>Migrating an existing resale-inventory SQLite database</summary>
