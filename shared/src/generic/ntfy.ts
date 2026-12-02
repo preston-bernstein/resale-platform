@@ -120,7 +120,7 @@ export class NtfyClient implements AlertSink {
       });
     } catch (err) {
       if (err instanceof HTTPError) {
-        throw new Error(`ntfy publish failed with status ${err.response.status}`);
+        throw new Error(`ntfy publish failed with status ${err.response.status}`, { cause: err });
       }
       throw err;
     }

@@ -77,7 +77,9 @@ export async function expectSqlReject(
     } catch (err) {
       failed = true;
       if (pattern && !pattern.test(String(err))) {
-        throw new Error(`Expected SQL error matching ${pattern}, got: ${String(err)}`);
+        throw new Error(`Expected SQL error matching ${pattern}, got: ${String(err)}`, {
+          cause: err,
+        });
       }
     }
     if (!failed) {

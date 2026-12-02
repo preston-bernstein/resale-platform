@@ -31,6 +31,7 @@ module.exports = {
         'ci',
         'deps',
         'web-deps',
+        'main',
         'repo',
       ],
     ],
