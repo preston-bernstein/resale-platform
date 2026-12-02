@@ -66,6 +66,9 @@ describe('shared/generic/ntfy', () => {
     await expect(errClient.send({ title: 'Hi', body: 'Body' })).rejects.toThrow(
       /ntfy publish failed with status 400/,
     );
+    const caught = await errClient.send({ title: 'Hi', body: 'Body' }).catch((e: unknown) => e);
+    expect(caught).toBeInstanceOf(Error);
+    expect((caught as Error).cause).toBeInstanceOf(Error);
     const blankTopicClient = new NtfyClient('http://ntfy.local///', '   ', undefined, errFetch);
     await expect(blankTopicClient.send({ title: 'Hi', body: 'Body' })).rejects.toThrow(
       /topic must be non-empty/,

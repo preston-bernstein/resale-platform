@@ -16,6 +16,7 @@
     "domains/**/*.md"
   ],
   "ignores": [
+    "CHANGELOG.md",
     "node_modules/**",
     "dist/**",
     "docs/api/**"

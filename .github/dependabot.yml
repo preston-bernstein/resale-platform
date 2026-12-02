@@ -19,6 +19,11 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # typedoc@0.28.x peerDependencies only support TypeScript 5.x/6.0.x (not 7.x yet).
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: npm
     directory: /apps/web
@@ -28,6 +33,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(web-deps)"
+    ignore:
+      # openapi-typescript@7.13.x peerDependencies require TypeScript ^5.x (not 7.x yet).
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: docker
     directory: /docker
@@ -46,6 +56,11 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore(docker)"
+    ignore:
+      # Major PostgreSQL upgrades require pg_upgrade/pg_dump migration and matching postgres-backup-local major version.
+      - dependency-name: "postgres"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: /

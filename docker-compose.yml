@@ -9,7 +9,7 @@ x-observability-labels: &observability-labels
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     restart: unless-stopped
     logging: *default-logging
     labels: *observability-labels
@@ -26,7 +26,7 @@ services:
       NOCODB_META_PASSWORD: ${NOCODB_META_PASSWORD:?set in .env}
       NOCODB_TENANT_DEFAULT_PASSWORD: ${NOCODB_TENANT_DEFAULT_PASSWORD:?set in .env}
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - pg_data:/var/lib/postgresql
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
     ports:
       - "127.0.0.1:5432:5432"
