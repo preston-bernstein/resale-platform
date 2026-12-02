@@ -7,6 +7,9 @@ const channelIdSchema = z
   .refine((c): c is ChannelId => Object.hasOwn(CHANNEL_CATALOG, c), 'Unknown channel');
 
 const environmentSchema = z.enum(['production', 'sandbox', 'draft_only']);
+const MIN_CONNECTOR_SECRET_LEN = 8;
+const MIN_CONNECTOR_TIMEOUT_MS = 1000;
+const MAX_CONNECTOR_TIMEOUT_MS = 60_000;
 
 export const DASHBOARD_SCHEMA = {
   operationId: 'getOperatorDashboard',
@@ -114,4 +117,37 @@ export const TEST_CONNECTION_SCHEMA = {
       environment: environmentSchema.optional(),
     })
     .optional(),
+};
+
+export const SAVE_CONNECTOR_SCHEMA = {
+  operationId: 'saveExternalConnector',
+  tags: ['Channels'],
+  description:
+    'Encrypts and saves an HMAC-SHA256 signed outbound webhook connector endpoint for a channel.',
+  params: z.object({ channel: channelIdSchema }),
+  body: z.object({
+    endpointUrl: z.string().url(),
+    signingSecret: z.string().trim().min(MIN_CONNECTOR_SECRET_LEN),
+    timeoutMs: z
+      .number()
+      .int()
+      .min(MIN_CONNECTOR_TIMEOUT_MS)
+      .max(MAX_CONNECTOR_TIMEOUT_MS)
+      .optional(),
+    isEnabled: z.boolean().optional(),
+  }),
+};
+
+export const DELETE_CONNECTOR_SCHEMA = {
+  operationId: 'deleteExternalConnector',
+  tags: ['Channels'],
+  description: 'Removes a configured outbound webhook connector for a channel.',
+  params: z.object({ channel: channelIdSchema }),
+};
+
+export const TEST_CONNECTOR_SCHEMA = {
+  operationId: 'testExternalConnector',
+  tags: ['Channels'],
+  description: 'Sends an HMAC-SHA256 signed ping event to verify an external webhook connector.',
+  params: z.object({ channel: channelIdSchema }),
 };

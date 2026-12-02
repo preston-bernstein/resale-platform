@@ -1,38 +1,48 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BellRing, ShieldCheck } from 'lucide-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { BellRing, Download, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
 import { Tier1ChannelControls } from '../components/Tier1ChannelControls';
+import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
 
 export function ChannelsPage() {
   const { channel: focusChannel } = useParams();
   const [searchParams] = useSearchParams();
-  const qc = useQueryClient();
   const initialNotice =
     searchParams.get('connected') === '1' && focusChannel
       ? `${focusChannel} OAuth connection completed.`
       : null;
   const [notice, setNotice] = useState<string | null>(initialNotice);
+  const [showEmailIngest, setShowEmailIngest] = useState(false);
+  const [emailFrom, setEmailFrom] = useState('');
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailText, setEmailText] = useState('');
 
   const { data, isLoading } = useQuery({ queryKey: ['channels'], queryFn: api.listChannels });
-
-  const consentMut = useMutation({
-    mutationFn: (params: { channel: string; enabled: boolean }) =>
-      api.setChannelConsent(params.channel, params.enabled),
-    onSuccess: (_res, vars) => {
-      setNotice(
-        `${vars.channel} automation consent ${vars.enabled ? 'enabled' : 'revoked'}.`,
-      );
-      void qc.invalidateQueries({ queryKey: ['channels'] });
-    },
-    onError: (err: Error) => setNotice(`Error: ${err.message}`),
-  });
 
   const testPush = useMutation({
     mutationFn: api.sendTestNotification,
     onSuccess: (res) => setNotice(`Test ntfy push sent to topic "${res.topic}".`),
     onError: (err: Error) => setNotice(`ntfy error: ${err.message}`),
+  });
+
+  const emailMut = useMutation({
+    mutationFn: () =>
+      api.ingestSaleEmail({
+        messageId: `manual-${Date.now()}`,
+        from: emailFrom.trim(),
+        subject: emailSubject.trim(),
+        text: emailText,
+      }),
+    onSuccess: (res) => {
+      setEmailFrom('');
+      setEmailSubject('');
+      setEmailText('');
+      setShowEmailIngest(false);
+      setNotice(`Sale email ingest result: ${res.status}`);
+    },
+    onError: (err: Error) => setNotice(`Email ingest error: ${err.message}`),
   });
 
   const channels = (data?.channels ?? []).filter(
@@ -45,19 +55,93 @@ export function ChannelsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Channels & Alerts</h1>
           <p className="text-sm text-slate-600">
-            Connect Tier-1 APIs (PAT or BYO OAuth2 PKCE), manage Tier-2 consent, and test ntfy delivery.
+            Connect Tier-1 APIs (PAT or BYO OAuth2 PKCE), export official CSV packs, sync sale emails, or attach signed webhook bridges.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => testPush.mutate()}
-          disabled={testPush.isPending}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800"
-        >
-          <BellRing className="w-4 h-4 text-emerald-400" />
-          {testPush.isPending ? 'Testing...' : 'Send Test ntfy Push'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowEmailIngest((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-medium hover:bg-slate-50"
+          >
+            <Mail className="w-3.5 h-3.5" />
+            Ingest Sale Email
+          </button>
+          <button
+            type="button"
+            onClick={() => testPush.mutate()}
+            disabled={testPush.isPending}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+          >
+            <BellRing className="w-3.5 h-3.5 text-emerald-400" />
+            {testPush.isPending ? 'Testing...' : 'Send Test ntfy Push'}
+          </button>
+        </div>
       </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-slate-600">
+          <span className="font-semibold text-slate-800">Official CSV Bulk Exports:</span> Export your inventory for bulk upload without sharing passwords.
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(['generic', 'poshmark', 'fb_commerce'] as const).map((fmt) => (
+            <a
+              key={fmt}
+              href={api.getCsvExportUrl(fmt)}
+              download={`resale-${fmt}.csv`}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs font-medium hover:bg-slate-100"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {fmt === 'generic'
+                ? 'Generic CSV'
+                : fmt === 'poshmark'
+                  ? 'Poshmark Bulk CSV'
+                  : 'FB Commerce CSV'}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {showEmailIngest && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <div className="text-sm font-semibold">Email-to-Event Sale Sync</div>
+          <p className="text-xs text-slate-600">
+            Paste a sale confirmation email to match an active listing and trigger delist fan-out, or forward emails from n8n/IMAP to{' '}
+            <code className="px-1 py-0.5 rounded bg-slate-100">POST /api/listings/email-sale-ingest</code>.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={emailFrom}
+              onChange={(e) => setEmailFrom(e.target.value)}
+              placeholder="From (e.g. orders@poshmark.com)"
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            />
+            <input
+              type="text"
+              value={emailSubject}
+              onChange={(e) => setEmailSubject(e.target.value)}
+              placeholder="Subject (e.g. Congrats! Your item sold)"
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            />
+          </div>
+          <textarea
+            rows={3}
+            value={emailText}
+            onChange={(e) => setEmailText(e.target.value)}
+            placeholder="Paste sale email body (order #, title, sale price)..."
+            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+          />
+          <button
+            type="button"
+            onClick={() => emailMut.mutate()}
+            disabled={!emailFrom.trim() || !emailSubject.trim() || emailMut.isPending}
+            className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-50"
+          >
+            {emailMut.isPending ? 'Processing...' : 'Process Sale Email'}
+          </button>
+        </div>
+      )}
 
       {notice && (
         <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-900">
@@ -94,6 +178,11 @@ export function ChannelsPage() {
                         App Ready
                       </span>
                     )}
+                    {ch.externalConnector && (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-100 text-indigo-800">
+                        Bridge Active
+                      </span>
+                    )}
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                         degraded
@@ -115,27 +204,7 @@ export function ChannelsPage() {
                 {ch.tier === 1 ? (
                   <Tier1ChannelControls channel={ch} onNotice={setNotice} />
                 ) : (
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        consentMut.mutate({
-                          channel: ch.id,
-                          enabled: !conn?.has_active_consent,
-                        })
-                      }
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border ${
-                        conn?.has_active_consent
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-700 border-slate-300'
-                      }`}
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      {conn?.has_active_consent
-                        ? 'Automation Consent Active'
-                        : 'Enable Opt-In Automation'}
-                    </button>
-                  </div>
+                  <Tier2ChannelControls channel={ch} onNotice={setNotice} />
                 )}
               </div>
             );

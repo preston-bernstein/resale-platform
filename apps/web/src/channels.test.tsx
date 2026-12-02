@@ -126,4 +126,71 @@ describe('ChannelsPage — Tier-1 PAT, BYO OAuth & Live Test Connection UI', () 
       );
     });
   });
+
+  it('renders CSV export links, ingests a sale email, and configures a Tier-2 webhook bridge', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/api/channels')) {
+        return new Response(
+          JSON.stringify({
+            channels: [
+              {
+                id: 'poshmark',
+                displayName: 'Poshmark',
+                tier: 2,
+                defaultMode: 'assisted',
+                bindingMode: 'binding_instant',
+                authMethod: 'assisted',
+                hasAppCredentials: false,
+                hasCredentials: false,
+                externalConnector: null,
+                connection: null,
+              },
+            ],
+          }),
+        );
+      }
+      if (url.includes('/api/listings/email-sale-ingest')) {
+        return new Response(JSON.stringify({ status: 'sold_and_fanned_out' }));
+      }
+      if (url.includes('/api/channels/poshmark/connector')) {
+        return new Response(
+          JSON.stringify({ channel: 'poshmark', endpointUrl: 'http://127.0.0.1:9000/hook' }),
+        );
+      }
+      return new Response(JSON.stringify({}));
+    });
+
+    renderChannels();
+    expect(await screen.findByText('Poshmark')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Poshmark Bulk CSV/i })).toHaveAttribute(
+      'href',
+      '/api/listings/export.csv?format=poshmark&status=all',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Ingest Sale Email/i }));
+    fireEvent.change(screen.getByPlaceholderText(/orders@poshmark.com/i), {
+      target: { value: 'orders@poshmark.com' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Your item sold/i), {
+      target: { value: 'Congrats! Your item sold' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Process Sale Email/i }));
+    expect(await screen.findByText(/sold_and_fanned_out/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Webhook Bridge/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Connector Endpoint URL/i), {
+      target: { value: 'http://127.0.0.1:9000/hook' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/HMAC-SHA256 Signing Secret/i), {
+      target: { value: 'whsec_123456789' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Bridge/i }));
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/channels/poshmark/connector',
+        expect.objectContaining({ method: 'PUT' }),
+      );
+    });
+  });
 });

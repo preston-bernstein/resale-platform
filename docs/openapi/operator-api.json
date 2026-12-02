@@ -773,6 +773,109 @@
         }
       }
     },
+    "/api/listings/export.csv": {
+      "get": {
+        "operationId": "exportListingsCsv",
+        "tags": [
+          "Listings"
+        ],
+        "description": "Exports tenant inventory as a sanitized CSV pack (generic, Poshmark Bulk Upload, or Facebook Commerce).",
+        "parameters": [
+          {
+            "schema": {
+              "default": "generic",
+              "type": "string",
+              "enum": [
+                "generic",
+                "poshmark",
+                "fb_commerce"
+              ]
+            },
+            "in": "query",
+            "name": "format",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "Unlisted",
+                "Listed",
+                "Sale Pending",
+                "Sold",
+                "Removed",
+                "Donated",
+                "all"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/listings/email-sale-ingest": {
+      "post": {
+        "operationId": "ingestSaleNotificationEmail",
+        "tags": [
+          "Listings"
+        ],
+        "description": "Parses a user-owned marketplace sale notification email and triggers 1-of-1 sale fan-out on an unambiguous match.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messageId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 16000
+                  },
+                  "receivedAt": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "messageId",
+                  "from",
+                  "subject",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/offers": {
       "get": {
         "operationId": "listOffers",
@@ -1293,6 +1396,108 @@
             "name": "error_description",
             "required": false
           },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/connector": {
+      "put": {
+        "operationId": "saveExternalConnector",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Encrypts and saves an HMAC-SHA256 signed outbound webhook connector endpoint for a channel.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpointUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "signingSecret": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "timeoutMs": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 60000
+                  },
+                  "isEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "endpointUrl",
+                  "signingSecret"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteExternalConnector",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Removes a configured outbound webhook connector for a channel.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/connector/test": {
+      "post": {
+        "operationId": "testExternalConnector",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Sends an HMAC-SHA256 signed ping event to verify an external webhook connector.",
+        "parameters": [
           {
             "schema": {
               "type": "string"
