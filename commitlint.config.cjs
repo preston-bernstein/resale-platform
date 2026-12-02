@@ -30,6 +30,7 @@ module.exports = {
         'docker',
         'ci',
         'deps',
+        'web-deps',
         'repo',
       ],
     ],
