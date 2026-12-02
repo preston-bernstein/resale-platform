@@ -1,6 +1,6 @@
 import type { Registry } from '@prometheus-io/client';
 import type { DestinationStream } from 'pino';
-import { timingSafeEqualStr } from '#generic/crypto.js';
+import { type KeyRing, timingSafeEqualStr } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
 import { createServiceApp } from '#generic/http.js';
 import type { AlertSink } from '#generic/ntfy.js';
@@ -30,6 +30,8 @@ export interface OperatorApiOptions {
   alertSink?: AlertSink;
   ntfyTopic?: string;
   appPublicUrl?: string;
+  keyRing?: KeyRing;
+  fetchImpl?: typeof fetch;
   mediaStorage?: MediaStoragePort;
   registerMetrics?: (registry: Registry) => void;
 }
@@ -75,7 +77,13 @@ function registerAllOperatorRoutes(
   registerInventoryRoutes(app, { pool, appRoleOpt, mediaStorage: opts.mediaStorage });
   registerListingsRoutes(app, { pool, appRoleOpt, alertSink: opts.alertSink, linkConfig });
   registerNegotiationRoutes(app, { pool, appRoleOpt });
-  registerChannelsAndDashboardRoutes(app, { pool, appRoleOpt, appPublicUrl: opts.appPublicUrl });
+  registerChannelsAndDashboardRoutes(app, {
+    pool,
+    appRoleOpt,
+    appPublicUrl: opts.appPublicUrl,
+    keyRing: opts.keyRing,
+    fetchImpl: opts.fetchImpl,
+  });
   const actionCtx = {
     pool,
     appRoleOpt,

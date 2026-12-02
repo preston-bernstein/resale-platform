@@ -1,28 +1,23 @@
 import {
+  getChannelAuthMethod,
   getDegradedChannelCount,
   listChannelConnections,
+  listConfiguredAppCredentialChannels,
   setChannelAutomationConsent,
-  startChannelOAuthConnect,
 } from '#channels';
-import { type DbPool, withTenantTx } from '#generic/db.js';
+import { withTenantTx } from '#generic/db.js';
 import type { createServiceApp } from '#generic/http.js';
 import { getListingsDashboardCounts } from '#listings';
 import { getNegotiationDashboardCounts } from '#negotiation';
-import { buildAppDeepLink } from '#product/actionTokens.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
-  DASHBOARD_SCHEMA,
-  LIST_CHANNELS_SCHEMA,
-  SET_CONSENT_SCHEMA,
-  START_OAUTH_SCHEMA,
-} from './channelsSchemas.js';
+  type ChannelsRoutesContext,
+  registerTier1ChannelAuthRoutes,
+} from './channelsAuthRoutes.js';
+import { DASHBOARD_SCHEMA, LIST_CHANNELS_SCHEMA, SET_CONSENT_SCHEMA } from './channelsSchemas.js';
 
-export interface ChannelsRoutesContext {
-  pool: DbPool;
-  appRoleOpt?: { role: string };
-  appPublicUrl?: string;
-}
+export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
@@ -48,24 +43,34 @@ function registerDashboardRoute(app: ServiceApp, ctx: ChannelsRoutesContext): vo
 function registerListChannelsRoute(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.get('/api/channels', { schema: LIST_CHANNELS_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
-    const connections = await withTenantTx(
+    const { connections, appCredChannels } = await withTenantTx(
       ctx.pool,
       tenantId,
-      (tx) => listChannelConnections(tx),
+      async (tx) => ({
+        connections: await listChannelConnections(tx),
+        appCredChannels: await listConfiguredAppCredentialChannels(tx),
+      }),
       ctx.appRoleOpt,
     );
     const byChannel = new Map(connections.map((c) => [c.channel, c]));
+    const configuredApps = new Set(appCredChannels);
     const entries = Object.entries(CHANNEL_CATALOG) as Array<
       [ChannelId, (typeof CHANNEL_CATALOG)[ChannelId]]
     >;
-    const channels = entries.map(([id, entry]) => ({
-      id,
-      displayName: entry.displayName,
-      tier: entry.tier,
-      defaultMode: entry.defaultMode,
-      bindingMode: entry.bindingMode,
-      connection: byChannel.get(id) ?? null,
-    }));
+    const channels = entries.map(([id, entry]) => {
+      const connection = byChannel.get(id) ?? null;
+      return {
+        id,
+        displayName: entry.displayName,
+        tier: entry.tier,
+        defaultMode: entry.defaultMode,
+        bindingMode: entry.bindingMode,
+        authMethod: getChannelAuthMethod(id),
+        hasAppCredentials: configuredApps.has(id),
+        hasCredentials: Boolean(connection?.has_credentials),
+        connection,
+      };
+    });
     return { channels };
   });
 }
@@ -80,17 +85,7 @@ function registerChannelActionRoutes(app: ServiceApp, ctx: ChannelsRoutesContext
       ctx.appRoleOpt,
     );
   });
-
-  app.post('/api/channels/:channel/oauth/start', { schema: START_OAUTH_SCHEMA }, async (req) => {
-    const fallbackCallback =
-      buildAppDeepLink(ctx.appPublicUrl, `/api/channels/${req.params.channel}/oauth/callback`) ??
-      `http://127.0.0.1:8083/api/channels/${req.params.channel}/oauth/callback`;
-    return startChannelOAuthConnect({
-      channel: req.params.channel,
-      callbackUrl: req.body?.callbackUrl ?? fallbackCallback,
-      clientId: req.body?.clientId,
-    });
-  });
+  registerTier1ChannelAuthRoutes(app, ctx);
 }
 
 export function registerChannelsAndDashboardRoutes(

@@ -116,15 +116,31 @@ export interface ChannelSummary {
   tier: number;
   defaultMode: string;
   bindingMode: string;
+  authMethod: 'pat' | 'oauth2_pkce' | 'assisted';
+  hasAppCredentials: boolean;
+  hasCredentials: boolean;
   connection: {
     id: string;
+    environment?: string;
     status: string;
     execution_mode: string;
+    external_account_id?: string | null;
     circuit_state: string;
     consecutive_failures: number;
     has_active_consent: boolean;
+    has_credentials?: boolean;
     last_error: string | null;
   } | null;
+}
+
+export interface ChannelTestResult {
+  ok: boolean;
+  channel: string;
+  environment: string;
+  httpStatus: number | null;
+  accountLabel: string | null;
+  error: string | null;
+  latencyMs: number;
 }
 
 export function formatCents(cents: number | null | undefined): string {
@@ -252,10 +268,45 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ enabled }),
     }),
-  startChannelOAuth: (channel: string) =>
-    apiRequest<{ authorizeUrl: string }>(`/api/channels/${encodeURIComponent(channel)}/oauth/start`, {
+  connectChannelPat: (
+    channel: string,
+    body: { token: string; environment?: string; userAgent?: string },
+  ) =>
+    apiRequest<{ connectionId: string; channel: string; authScheme: 'pat' }>(
+      `/api/channels/${encodeURIComponent(channel)}/pat`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  saveChannelAppCredentials: (
+    channel: string,
+    body: {
+      environment?: string;
+      clientId: string;
+      clientSecret?: string;
+      ruName?: string;
+      shopId?: string;
+    },
+  ) =>
+    apiRequest<{ channel: string; configured: true }>(
+      `/api/channels/${encodeURIComponent(channel)}/app-credentials`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  startChannelOAuth: (channel: string, body: { environment?: string } = {}) =>
+    apiRequest<{ authorizeUrl: string; state: string }>(
+      `/api/channels/${encodeURIComponent(channel)}/oauth/start`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  completeChannelOAuth: (
+    channel: string,
+    body: { code?: string; state?: string; callbackUrl?: string },
+  ) =>
+    apiRequest<{ connectionId: string; channel: string; status: string }>(
+      `/api/channels/${encodeURIComponent(channel)}/oauth/complete`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  testChannelConnection: (channel: string, body: { environment?: string } = {}) =>
+    apiRequest<ChannelTestResult>(`/api/channels/${encodeURIComponent(channel)}/test`, {
       method: 'POST',
-      body: JSON.stringify({}),
+      body: JSON.stringify(body),
     }),
   sendTestNotification: () =>
     apiRequest<{ sent: boolean; topic: string }>('/api/notifications/test', { method: 'POST' }),
