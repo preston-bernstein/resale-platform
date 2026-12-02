@@ -1,0 +1,72 @@
+# Traefik Dynamic Configuration Example (Tailscale + Authentik Forward-Auth)
+# Replace hostnames, Authentik URL, tenant UUID, and OPERATOR_API_SECRET before enabling.
+
+http:
+  middlewares:
+    authentik-forward-auth:
+      forwardAuth:
+        address: "http://authentik:9000/outpost.goauthentik.io/auth/traefik"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-Authentik-Username
+          - X-Authentik-Email
+
+    operator-api-headers:
+      headers:
+        customRequestHeaders:
+          X-Tenant-Id: "00000000-0000-4000-8000-000000000000"
+          X-Internal-Proxy-Secret: "replace-with-OPERATOR_API_SECRET"
+
+  routers:
+    # Cryptographically signed 1-tap ntfy actions (no browser cookies required)
+    resale-signed-actions:
+      rule: "Host(`resale.your-tailnet.example`) && Path(`/api/actions`)"
+      priority: 100
+      service: resale-worker
+
+    # Authenticated Operator Action API
+    resale-api:
+      rule: "Host(`resale.your-tailnet.example`) && PathPrefix(`/api/`)"
+      priority: 50
+      middlewares:
+        - authentik-forward-auth
+        - operator-api-headers
+      service: resale-worker
+
+    # Companion Operator PWA
+    resale-web:
+      rule: "Host(`resale.your-tailnet.example`)"
+      priority: 10
+      middlewares:
+        - authentik-forward-auth
+      service: resale-web
+
+    # NocoDB Bulk Inventory UI
+    resale-nocodb:
+      rule: "Host(`nocodb.your-tailnet.example`)"
+      middlewares:
+        - authentik-forward-auth
+      service: resale-nocodb
+
+    # Public Internet Webhook Ingress ONLY (Cloudflare Tunnel / Tailscale Funnel)
+    resale-webhooks:
+      rule: "Host(`webhooks.your-public-domain.example`)"
+      service: resale-webhook-ingress
+
+  services:
+    resale-worker:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8081"
+    resale-web:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8083"
+    resale-nocodb:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8080"
+    resale-webhook-ingress:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8082"

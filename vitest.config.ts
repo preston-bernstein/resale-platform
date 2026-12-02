@@ -6,6 +6,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    exclude: ['**/node_modules/**', 'apps/web/**'],
     include: [
       'shared/src/**/*.test.ts',
       'shared/test/**/*.fitness.test.ts',
@@ -23,6 +24,7 @@ export default defineConfig({
         '**/*.test.ts',
         '**/index.ts',
         '**/types.ts',
+        'apps/web/**',
         'shared/src/generic/money.ts',
         'shared/src/product/kysely.ts',
         'apps/migrate/src/*Cli.ts',

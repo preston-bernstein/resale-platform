@@ -56,8 +56,8 @@ if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
   CREATED_SECRET=1
 fi
 
-echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, and webhook-ingress..."
-docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker webhook-ingress
+echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, web, and webhook-ingress..."
+docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress
 
 wait_http() {
   local url="$1"
@@ -80,6 +80,8 @@ wait_http "http://127.0.0.1:8081/openapi.json" "worker /openapi.json"
 wait_http "http://127.0.0.1:8081/metrics" "worker /metrics"
 wait_http "http://127.0.0.1:8082/healthz" "webhook-ingress /healthz"
 wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 16 + webhook_ingestor)"
+wait_http "http://127.0.0.1:8083/healthz" "web PWA /healthz"
+wait_http "http://127.0.0.1:8083/" "web PWA SPA index"
 wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
 
 echo "==> Verifying worker -> ntfy live push notification delivery..."

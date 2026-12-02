@@ -1,0 +1,48 @@
+# Caddy Reverse Proxy Example for Homelab (Tailscale + Authentik Forward-Auth)
+# Copy into your Caddy configuration and replace placeholders (`*.your-tailnet.example`,
+# `authentik:9000`, tenant UUID, and `OPERATOR_API_SECRET`).
+#
+# Security boundaries enforced here:
+# - `/` and `/api/*` require Authentik forward-auth (browser session over Tailscale/LAN).
+# - `/api/actions` bypasses cookie auth ONLY because the worker verifies a short-lived
+#   HMAC-SHA256 signed token + replay table (`core.consumed_action_tokens`) under FORCE RLS.
+# - `webhooks.*` routes ONLY to the isolated `webhook-ingress` container (`127.0.0.1:8082`).
+
+resale.your-tailnet.example {
+	# 1-tap signed ntfy quick-actions (cryptographically verified by worker; no browser cookie)
+	handle /api/actions {
+		reverse_proxy 127.0.0.1:8081
+	}
+
+	# Authenticated Operator Action API
+	handle /api/* {
+		forward_auth authentik:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username X-Authentik-Email
+		}
+		reverse_proxy 127.0.0.1:8081 {
+			header_up X-Tenant-Id "00000000-0000-4000-8000-000000000000"
+			header_up X-Internal-Proxy-Secret "{$OPERATOR_API_SECRET}"
+		}
+	}
+
+	# Companion Operator PWA
+	handle {
+		forward_auth authentik:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+		}
+		reverse_proxy 127.0.0.1:8083
+	}
+}
+
+nocodb.your-tailnet.example {
+	forward_auth authentik:9000 {
+		uri /outpost.goauthentik.io/auth/caddy
+	}
+	reverse_proxy 127.0.0.1:8080
+}
+
+# Public internet endpoint (Cloudflare Tunnel / Tailscale Funnel ONLY -> isolated webhook-ingress)
+webhooks.your-public-domain.example {
+	reverse_proxy 127.0.0.1:8082
+}
