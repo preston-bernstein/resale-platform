@@ -113,7 +113,7 @@
     "smoke:compose": "bash scripts/smokeCompose.sh"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
     "@fastify/helmet": "^13.2.0",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/sensible": "^6.0.8",
@@ -127,7 +127,7 @@
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
     "file-type": "^22.3.0",
-    "isbn3": "^2.0.13",
+    "isbn3": "^2.0.14",
     "ky": "^2.2.0",
     "kysely": "^0.29.9",
     "oauth4webapi": "^3.8.9",
