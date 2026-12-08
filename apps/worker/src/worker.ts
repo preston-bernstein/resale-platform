@@ -1,12 +1,12 @@
-import { z } from 'zod';
 import { createPgPool } from '#generic/db.js';
-import { isMainModule, optionalEnv, parseEnv } from '#generic/env.js';
+import { isMainModule, parseEnv } from '#generic/env.js';
 import { registerGracefulShutdown } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
 import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import { createOperatorApiApp } from './operatorApi.js';
+import { workerEnvSchema } from './workerEnv.js';
 import { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
 import { startWorkerScheduler } from './workerScheduler.js';
 import { loadActionTokenSecret, loadMasterKeyRing } from './workerSecrets.js';
@@ -16,29 +16,8 @@ export { createOperatorApiApp, type OperatorApiOptions } from './operatorApi.js'
 export { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
 export { runWorkerTick, type WorkerPools, type WorkerTickSummary } from './workerTick.js';
 
-const DEFAULT_OPERATOR_PORT = 8081;
-const DEFAULT_WORKER_POLL_MS = 15_000;
 const APP_POOL_MAX = 10;
 const DISPATCHER_POOL_MAX = 4;
-const MIN_ACTION_SECRET_LEN = 16;
-
-const workerEnvSchema = z.object({
-  DATABASE_URL: z.string().trim().min(1),
-  DISPATCHER_DATABASE_URL: z.string().trim().min(1),
-  NTFY_URL: z.string().url().default('http://ntfy:80'),
-  NTFY_TOPIC: z.string().trim().min(1).default('resale-alerts'),
-  NTFY_TOKEN: optionalEnv(z.string().trim().min(1)),
-  NTFY_ACTION_SECRET: optionalEnv(z.string().trim().min(MIN_ACTION_SECRET_LEN)),
-  APP_PUBLIC_URL: optionalEnv(z.string().url()),
-  MEDIA_ROOT: z.string().trim().min(1).default('/data/media'),
-  MASTER_KEY_FILE: optionalEnv(z.string().trim().min(1)),
-  OPERATOR_API_SECRET: optionalEnv(z.string().trim().min(1)),
-  HOST: z.string().default('127.0.0.1'),
-  OPERATOR_PORT: z.coerce.number().int().positive().default(DEFAULT_OPERATOR_PORT),
-  WORKER_POLL_MS: z.coerce.number().int().positive().default(DEFAULT_WORKER_POLL_MS),
-  LOG_LEVEL: z.string().default('info'),
-  LOG_PRETTY: z.string().optional(),
-});
 
 if (isMainModule(import.meta.url)) {
   const env = parseEnv(workerEnvSchema);

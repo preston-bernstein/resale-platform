@@ -32,6 +32,7 @@ cleanup() {
 trap cleanup EXIT
 
 gen_pw() { openssl rand -hex 12; }
+OPERATOR_SECRET="$(gen_pw)"
 
 cat >"$ENV_FILE" <<EOF
 POSTGRES_SUPERUSER_PASSWORD=$(gen_pw)
@@ -43,6 +44,7 @@ NOCODB_META_PASSWORD=$(gen_pw)
 NOCODB_TENANT_DEFAULT_PASSWORD=$(gen_pw)
 NOCODB_JWT_SECRET=$(gen_pw)
 NTFY_TOPIC=resale-smoke-alerts
+OPERATOR_API_SECRET=$OPERATOR_SECRET
 NTFY_ACTION_SECRET=$(openssl rand -hex 24)
 EOF
 
@@ -86,6 +88,7 @@ wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
 
 echo "==> Verifying worker -> ntfy live push notification delivery..."
 curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
+  -H "X-Internal-Proxy-Secret: $OPERATOR_SECRET" \
   -H "X-Tenant-Id: 00000000-0000-4000-8000-000000000000" | grep -q '"sent":true'
 echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
