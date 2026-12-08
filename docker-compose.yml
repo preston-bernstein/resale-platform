@@ -204,6 +204,8 @@ services:
         condition: service_completed_successfully
     environment:
       WEBHOOK_INGESTOR_DATABASE_URL: postgres://webhook_ingestor:${WEBHOOK_INGESTOR_PASSWORD}@postgres:5432/resale
+      EBAY_NOTIFICATION_API_BASE: ${EBAY_NOTIFICATION_API_BASE:-}
+      EBAY_NOTIFICATION_ACCESS_TOKEN: ${EBAY_NOTIFICATION_ACCESS_TOKEN:-}
       HOST: 0.0.0.0
       PORT: 8082
       LOG_LEVEL: ${LOG_LEVEL:-info}
