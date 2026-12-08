@@ -54,12 +54,17 @@ if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
     CREATED_SECRETS_DIR=1
   fi
   openssl rand -hex 32 >"$REPO_ROOT/secrets/master_key.hex"
-  chmod 600 "$REPO_ROOT/secrets/master_key.hex"
+  # the worker runs as UID 1000 and /readyz now reports 503 when the key is unreadable;
+  # this throwaway smoke key must be world-readable so the CI runner's UID does not lock it out.
+  chmod 644 "$REPO_ROOT/secrets/master_key.hex"
   CREATED_SECRET=1
 fi
 
 echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, web, and webhook-ingress..."
-docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress
+docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress || {
+  docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" logs --tail=50 worker >&2
+  exit 1
+}
 
 wait_http() {
   local url="$1"
