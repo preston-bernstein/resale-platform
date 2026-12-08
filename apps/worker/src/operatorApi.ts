@@ -31,6 +31,8 @@ export interface OperatorApiOptions {
   ntfyTopic?: string;
   appPublicUrl?: string;
   keyRing?: KeyRing;
+  /** Configured `MASTER_KEY_FILE` path; when set but `keyRing` is absent, `/readyz` reports 503. */
+  masterKeyFile?: string;
   fetchImpl?: typeof fetch;
   mediaStorage?: MediaStoragePort;
   registerMetrics?: (registry: Registry) => void;
@@ -113,7 +115,12 @@ export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOpt
     registerMetrics: options.registerMetrics,
     enableOpenApi: true,
     ...OPERATOR_OPENAPI_META,
-    readinessCheck: () => pool.query('SELECT 1').then(() => {}),
+    readinessCheck: async () => {
+      if (options.masterKeyFile && !options.keyRing) {
+        throw new Error('MASTER_KEY_FILE is set but the master key did not load');
+      }
+      await pool.query('SELECT 1');
+    },
   });
   registerAllOperatorRoutes(app, pool, options);
   return app;

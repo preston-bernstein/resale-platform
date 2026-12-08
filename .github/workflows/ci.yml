@@ -107,6 +107,7 @@ jobs:
           NOCODB_META_PASSWORD: ci-placeholder
           NOCODB_TENANT_DEFAULT_PASSWORD: ci-placeholder
           NOCODB_JWT_SECRET: ci-placeholder
+          OPERATOR_API_SECRET: ci-placeholder
         run: docker compose config --quiet
       - name: Run live PostgreSQL 16 + Compose stack smoke test
         run: bash scripts/smokeCompose.sh

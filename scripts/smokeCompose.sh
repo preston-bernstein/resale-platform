@@ -32,6 +32,7 @@ cleanup() {
 trap cleanup EXIT
 
 gen_pw() { openssl rand -hex 12; }
+OPERATOR_SECRET="$(gen_pw)"
 
 cat >"$ENV_FILE" <<EOF
 POSTGRES_SUPERUSER_PASSWORD=$(gen_pw)
@@ -43,6 +44,7 @@ NOCODB_META_PASSWORD=$(gen_pw)
 NOCODB_TENANT_DEFAULT_PASSWORD=$(gen_pw)
 NOCODB_JWT_SECRET=$(gen_pw)
 NTFY_TOPIC=resale-smoke-alerts
+OPERATOR_API_SECRET=$OPERATOR_SECRET
 NTFY_ACTION_SECRET=$(openssl rand -hex 24)
 EOF
 
@@ -52,12 +54,17 @@ if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
     CREATED_SECRETS_DIR=1
   fi
   openssl rand -hex 32 >"$REPO_ROOT/secrets/master_key.hex"
-  chmod 600 "$REPO_ROOT/secrets/master_key.hex"
+  # the worker runs as UID 1000 and /readyz now reports 503 when the key is unreadable;
+  # this throwaway smoke key must be world-readable so the CI runner's UID does not lock it out.
+  chmod 644 "$REPO_ROOT/secrets/master_key.hex"
   CREATED_SECRET=1
 fi
 
 echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, web, and webhook-ingress..."
-docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress
+docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress || {
+  docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" logs --tail=50 worker >&2
+  exit 1
+}
 
 wait_http() {
   local url="$1"
@@ -86,6 +93,7 @@ wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
 
 echo "==> Verifying worker -> ntfy live push notification delivery..."
 curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
+  -H "X-Internal-Proxy-Secret: $OPERATOR_SECRET" \
   -H "X-Tenant-Id: 00000000-0000-4000-8000-000000000000" | grep -q '"sent":true'
 echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
