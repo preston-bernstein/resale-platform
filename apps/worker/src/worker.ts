@@ -69,6 +69,7 @@ if (isMainModule(import.meta.url)) {
     ntfyTopic: env.NTFY_TOPIC,
     appPublicUrl: env.APP_PUBLIC_URL,
     keyRing,
+    masterKeyFile: env.MASTER_KEY_FILE,
     mediaStorage,
     registerMetrics: (registry) => {
       workerMetrics = createWorkerMetrics(registry);
