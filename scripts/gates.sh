@@ -79,9 +79,9 @@ fetch() {
 
 gate_script() {
   case "$1" in
-  core | gha | go | docker | writing | shell | py | layout | repo-governance | agent-safety | supply-chain) printf '%s-validate.sh' "$1" ;;
-  logging) printf 'logging-check.py' ;;
-  *) die "unknown gate: $1 (core gha go docker writing shell py layout repo-governance agent-safety supply-chain logging)" 2 ;;
+    core | gha | go | docker | writing | shell | py | layout | repo-governance | agent-safety | supply-chain) printf '%s-validate.sh' "$1" ;;
+    logging) printf 'logging-check.py' ;;
+    *) die "unknown gate: $1 (core gha go docker writing shell py layout repo-governance agent-safety supply-chain logging)" 2 ;;
   esac
 }
 
@@ -169,13 +169,13 @@ main() {
   local cmd="${1:-}"
   [ "$#" -eq 0 ] || shift
   case "$cmd" in
-  fetch) fetch >/dev/null ;;
-  path) fetch ;;
-  install) cmd_install "$@" ;;
-  run) cmd_run "$@" ;;
-  bump) cmd_bump "$@" ;;
-  adopt) cmd_adopt "$@" ;;
-  *) die "usage: $PROG fetch|path|install|run|bump|adopt (see the header of this script)" 2 ;;
+    fetch) fetch >/dev/null ;;
+    path) fetch ;;
+    install) cmd_install "$@" ;;
+    run) cmd_run "$@" ;;
+    bump) cmd_bump "$@" ;;
+    adopt) cmd_adopt "$@" ;;
+    *) die "usage: $PROG fetch|path|install|run|bump|adopt (see the header of this script)" 2 ;;
   esac
 }
 
