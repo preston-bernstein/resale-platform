@@ -92,7 +92,14 @@ wait_http "http://127.0.0.1:8083/" "web PWA SPA index"
 wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
 
 echo "==> Waiting for the NocoDB and backup healthchecks..."
-docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" up -d --wait --wait-timeout 240 nocodb postgres-backup
+docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" up -d --wait --wait-timeout 240 nocodb postgres-backup || {
+  for service in nocodb postgres-backup; do
+    container="$(docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" ps -aq "$service")"
+    docker inspect --format '{{json .State}}' "$container" >&2
+  done
+  docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" logs --tail=40 nocodb postgres-backup >&2
+  exit 1
+}
 echo "  [OK] nocodb and postgres-backup report healthy"
 
 echo "==> Verifying worker -> ntfy live push notification delivery..."
