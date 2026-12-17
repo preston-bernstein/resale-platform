@@ -1,0 +1,22 @@
+schema_version: 1
+service: resale-platform
+objectives:
+  - name: worker-tick-availability
+    type: availability
+    target: 99
+    window: 30d
+    metric: resale_worker_ticks_total
+    alert: ResaleWorkerTickBurn
+  - name: worker-tick-latency
+    type: latency
+    target: 95
+    threshold_ms: 5000
+    window: 30d
+    metric: resale_worker_tick_duration_seconds
+    alert: ResaleWorkerTickLatencyBurn
+  - name: webhook-ingress-availability
+    type: availability
+    target: 99.5
+    window: 30d
+    metric: resale_webhook_http_requests_total
+    alert: ResaleWebhookIngressAvailabilityBurn

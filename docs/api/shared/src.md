@@ -2807,6 +2807,36 @@ Optional gross-price threshold in cents below which `fixedFeeCents` applies inst
 
 ***
 
+### PrometheusMetrics
+
+Request counters in one registry, so the app that counts requests and the app that serves them can differ.
+
+#### Properties
+
+##### onResponse
+
+> **onResponse**: (`req`, `reply`) => `Promise`\<`void`\>
+
+###### Parameters
+
+###### req
+
+`FastifyRequest`
+
+###### reply
+
+`FastifyReply`
+
+###### Returns
+
+`Promise`\<`void`\>
+
+##### registry
+
+> **registry**: `Registry`
+
+***
+
 ### QueryResult
 
 #### Type Parameters
@@ -2992,6 +3022,12 @@ Enables compile-time checked SQL queries via `kysely` (MIT) with zero ORM lock-i
 
 > **bodyLimitBytes**: `number`
 
+##### countRequestsInto?
+
+> `optional` **countRequestsInto?**: [`PrometheusMetrics`](#prometheusmetrics)
+
+Counts this app's requests into a shared registry without serving `/metrics` on it (public ingress).
+
 ##### enableMetrics?
 
 > `optional` **enableMetrics?**: `boolean`
@@ -3117,6 +3153,12 @@ Optional callback to register domain-specific Prometheus collectors on the share
 ###### Returns
 
 `void`
+
+##### serveMetricsFrom?
+
+> `optional` **serveMetricsFrom?**: [`PrometheusMetrics`](#prometheusmetrics)
+
+Serves `/metrics` for a registry that another app fills, so scraping stays off the public port.
 
 ##### service
 
@@ -4218,6 +4260,30 @@ using `oauth4webapi` (MIT).
 #### Returns
 
 `Promise`\<\{ `codeChallenge`: `string`; `codeVerifier`: `string`; \}\>
+
+***
+
+### createPrometheusMetrics()
+
+> **createPrometheusMetrics**(`service`, `prefix`, `registerExtra?`): [`PrometheusMetrics`](#prometheusmetrics)
+
+#### Parameters
+
+##### service
+
+`string`
+
+##### prefix
+
+`string`
+
+##### registerExtra?
+
+(`registry`) => `void`
+
+#### Returns
+
+[`PrometheusMetrics`](#prometheusmetrics)
 
 ***
 
