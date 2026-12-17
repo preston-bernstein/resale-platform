@@ -1,15 +1,17 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "plugin": ["typedoc-plugin-markdown"],
-  "entryPoints": [
-    "shared/src/index.ts",
-    "domains/inventory/src/index.ts",
-    "domains/listings/src/index.ts",
-    "domains/negotiation/src/index.ts",
-    "domains/channels/src/index.ts"
+  "plugin": [
+    "typedoc-plugin-markdown"
   ],
-  "out": "docs/api",
-  "tsconfig": "tsconfig.json",
+  "entryPoints": [
+    "../shared/src/index.ts",
+    "../domains/inventory/src/index.ts",
+    "../domains/listings/src/index.ts",
+    "../domains/negotiation/src/index.ts",
+    "../domains/channels/src/index.ts"
+  ],
+  "out": "api",
+  "tsconfig": "../tsconfig.json",
   "readme": "none",
   "cleanOutputDir": true,
   "excludePrivate": true,
@@ -23,5 +25,6 @@
     "notExported": true,
     "invalidLink": true,
     "notDocumented": false
-  }
+  },
+  "outputFileStrategy": "modules"
 }
