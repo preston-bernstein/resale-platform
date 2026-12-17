@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, type ChannelSummary } from '../../api/apiClient';
+import { api, type ChannelSummary } from '../api/apiClient';
 
 type Notify = (message: string) => void;
 
