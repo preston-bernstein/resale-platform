@@ -82,7 +82,7 @@ it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAl
 
   const nonErrFailing = {
     send() {
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- no other option: the test checks how trySendAlert handles a rejection that is not an Error
       return Promise.reject('string_err');
     },
   };
