@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 
 const CSV_FORMATS = [
   ['generic', 'Generic CSV'],

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 
 const EMPTY_EMAIL = { from: '', subject: '', text: '' };
 

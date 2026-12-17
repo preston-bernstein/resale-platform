@@ -1,6 +1,6 @@
-import type { ChannelSummary } from '../../api/apiClient';
-import { Tier1ChannelControls } from '../../components/Tier1ChannelControls';
-import { Tier2ChannelControls } from '../../components/Tier2ChannelControls';
+import type { ChannelSummary } from '../api/apiClient';
+import { Tier1ChannelControls } from '../components/Tier1ChannelControls';
+import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
 
 type Connection = ChannelSummary['connection'];
 

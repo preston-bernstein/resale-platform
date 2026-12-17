@@ -1,8 +1,8 @@
-import { ChannelCard } from './channels/ChannelCard';
-import { ChannelsHeader } from './channels/ChannelsHeader';
-import { CsvExports } from './channels/CsvExports';
-import { SaleEmailForm } from './channels/SaleEmailForm';
-import { useChannelsPage } from './channels/useChannelsPage';
+import { ChannelCard } from '../channels/ChannelCard';
+import { ChannelsHeader } from '../channels/ChannelsHeader';
+import { CsvExports } from '../channels/CsvExports';
+import { SaleEmailForm } from '../channels/SaleEmailForm';
+import { useChannelsPage } from '../channels/useChannelsPage';
 
 export function ChannelsPage() {
   const page = useChannelsPage();
