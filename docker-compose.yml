@@ -59,7 +59,7 @@ services:
     image: nocodb/nocodb:0.301.5@sha256:d9516f0bf546fd6c78a382ab0657626c683fca7aaafdbbe53c66baf15df7fc0d
     restart: unless-stopped
     <<: *service-defaults
-    mem_limit: 512m
+    mem_limit: 1g # Node takes half of this as its heap. With 512m, NocoDB ran out of heap at start and kept restarting.
     pids_limit: 256
     security_opt:
       - no-new-privileges:true
