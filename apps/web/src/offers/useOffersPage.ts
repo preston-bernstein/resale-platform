@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 
 export interface RespondParams {
   threadId: string;

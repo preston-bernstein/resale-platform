@@ -1,5 +1,5 @@
 import { AlertCircle, Check, Copy, X } from 'lucide-react';
-import { formatCents, type OfferWithCard, parseUsdToCents } from '../../api/apiClient';
+import { formatCents, type OfferWithCard, parseUsdToCents } from '../api/apiClient';
 import type { RespondParams } from './useOffersPage';
 
 type Card = NonNullable<OfferWithCard['decisionCard']>;

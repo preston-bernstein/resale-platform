@@ -1,5 +1,5 @@
-import { OfferCard, suggestedCounterText } from './offers/OfferCard';
-import { useOffersPage } from './offers/useOffersPage';
+import { OfferCard, suggestedCounterText } from '../offers/OfferCard';
+import { useOffersPage } from '../offers/useOffersPage';
 
 export function OffersPage() {
   const page = useOffersPage();
