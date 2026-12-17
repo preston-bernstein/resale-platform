@@ -1,3 +1,0 @@
-# Variable: REPLAY\_TOLERANCE\_SECONDS
-
-> `const` **REPLAY\_TOLERANCE\_SECONDS**: `300` = `300`
