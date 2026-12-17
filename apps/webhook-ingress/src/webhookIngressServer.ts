@@ -6,7 +6,13 @@ import {
 } from '#channels/webhookIngress';
 import { createPgPool, type DbPool } from '#generic/db.js';
 import { isMainModule, parseEnv } from '#generic/env.js';
-import { createServiceApp, HTTP_STATUS, registerGracefulShutdown } from '#generic/http.js';
+import {
+  createPrometheusMetrics,
+  createServiceApp,
+  HTTP_STATUS,
+  type PrometheusMetrics,
+  registerGracefulShutdown,
+} from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { buildCachedEbayPublicKeyResolver } from './ebayKeyCache.js';
 import {
@@ -68,6 +74,7 @@ export async function createWebhookIngressApp(params: {
   logLevel?: string;
   prettyLogs?: boolean;
   logDestination?: DestinationStream;
+  metrics?: PrometheusMetrics;
 }) {
   const app = await createServiceApp({
     service: 'webhook-ingress',
@@ -79,6 +86,7 @@ export async function createWebhookIngressApp(params: {
     prettyLogs: params.prettyLogs,
     logDestination: params.logDestination,
     rateLimit: { max: WEBHOOK_RATE_LIMIT_MAX, timeWindow: '1 minute' },
+    countRequestsInto: params.metrics,
     readinessCheck: async () => {
       await params.pool.query('SELECT 1');
     },
@@ -87,6 +95,24 @@ export async function createWebhookIngressApp(params: {
   app.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
   registerWebhookRoute(app, params.pool, params.resolveEbayPublicKey);
   return app;
+}
+
+/**
+ * Serves `/metrics` for the ingress on its own port, which the public proxy never routes to.
+ * WHY: the public app counts requests into `resale_webhook_http_requests_total` and
+ * `resale_webhook_http_request_duration_seconds`; docker/slo.yaml measures its objectives from them.
+ */
+export async function createIngressMetricsApp(
+  metrics: PrometheusMetrics,
+  params: { loggerEnabled?: boolean; logLevel?: string } = {},
+) {
+  return createServiceApp({
+    service: 'webhook-ingress-metrics',
+    bodyLimitBytes: 1024,
+    loggerEnabled: params.loggerEnabled,
+    logLevel: params.logLevel,
+    serveMetricsFrom: metrics,
+  });
 }
 
 if (isMainModule(import.meta.url)) {
@@ -106,17 +132,22 @@ if (isMainModule(import.meta.url)) {
           env.EBAY_NOTIFICATION_ACCESS_TOKEN,
         )
       : undefined;
+  const metrics = createPrometheusMetrics('webhook-ingress', 'resale_webhook');
   const app = await createWebhookIngressApp({
     pool,
     resolveEbayPublicKey,
     logLevel: env.LOG_LEVEL,
     prettyLogs,
+    metrics,
   });
+  const metricsApp = await createIngressMetricsApp(metrics, { logLevel: env.LOG_LEVEL });
+  await metricsApp.listen({ host: env.HOST, port: env.METRICS_PORT });
   await app.listen({ host: env.HOST, port: env.PORT });
   app.log.info({ event: 'webhook.started', host: env.HOST, port: env.PORT }, 'webhook-ingress up');
   registerGracefulShutdown(async (signal) => {
     app.log.info({ event: 'webhook.shutdown', signal }, 'shutting down webhook-ingress');
     await app.close();
+    await metricsApp.close();
     await pool.close();
   });
 }

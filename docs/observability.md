@@ -32,6 +32,13 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 - `resale_worker_tick_duration_seconds`
 - `resale_worker_items_processed_total{kind}` (`manual_task` | `expired_reservation` | `sync_job`)
 
+`apps/webhook-ingress` serves its own `/metrics` on a second port (`METRICS_PORT`, default `9102`), never on the public port. Do not route that port through the public proxy.
+
+- `resale_webhook_http_requests_total{service,method,route,status_code}`
+- `resale_webhook_http_request_duration_seconds{service,method,route}`
+
+`docker/slo.yaml` holds the service objectives. Each names the metric it is measured from and the alert that fires on burn.
+
 ## Plugging into Your Stack
 
 - **Grafana Alloy + Loki + Prometheus (e.g. `observability-commons`):** Every service in [docker-compose.yml](../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.

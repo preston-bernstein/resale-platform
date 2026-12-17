@@ -14,14 +14,19 @@ import {
 import type { DestinationStream } from 'pino';
 import { HTTP_STATUS } from './errors.js';
 import {
+  attachMetricsRoute,
+  attachRequestCounting,
+  createPrometheusMetrics,
+  type PrometheusMetrics,
+} from './httpMetrics.js';
+import {
   attachCanonicalRequestLogging,
   attachErrorHandler,
   attachProbeEndpoints,
-  attachPrometheusMetrics,
   buildPinoConfig,
 } from './httpPlugins.js';
 
-export { HTTP_STATUS };
+export { createPrometheusMetrics, HTTP_STATUS, type PrometheusMetrics };
 
 const DEFAULT_SHUTDOWN_DELAY_MS = 10_000;
 
@@ -43,6 +48,10 @@ export interface ServiceAppOptions {
   metricsPrefix?: string;
   /** Optional callback to register domain-specific Prometheus collectors on the shared `/metrics` registry. */
   registerMetrics?: (registry: Registry) => void;
+  /** Counts this app's requests into a shared registry without serving `/metrics` on it (public ingress). */
+  countRequestsInto?: PrometheusMetrics;
+  /** Serves `/metrics` for a registry that another app fills, so scraping stays off the public port. */
+  serveMetricsFrom?: PrometheusMetrics;
   /** Exposes auto-generated OpenAPI 3.1 JSON at `/openapi.json` (via `@fastify/swagger` + Zod). */
   enableOpenApi?: boolean;
   /** OpenAPI document title (defaults to `options.service`). */
@@ -78,6 +87,20 @@ async function registerOpenApiDocs(
   app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
 }
 
+function attachMetrics(app: FastifyInstance, options: ServiceAppOptions): void {
+  if (options.enableMetrics) {
+    const metrics = createPrometheusMetrics(
+      options.service,
+      options.metricsPrefix ?? 'service',
+      options.registerMetrics,
+    );
+    attachRequestCounting(app, metrics);
+    attachMetricsRoute(app, metrics);
+  }
+  if (options.countRequestsInto) attachRequestCounting(app, options.countRequestsInto);
+  if (options.serveMetricsFrom) attachMetricsRoute(app, options.serveMetricsFrom);
+}
+
 /**
  * Builds a standardized Fastify HTTP service with canonical JSON Pino logging, W3C `traceparent`
  * & `x-request-id` tracing, Helmet, Sensible, Zod validation, DomainError mapping, `/healthz`, & `/readyz`.
@@ -101,15 +124,7 @@ export async function createServiceApp(options: ServiceAppOptions) {
   await app.register(sensible);
   if (options.rateLimit) await app.register(rateLimit, options.rateLimit);
   if (options.enableOpenApi) await registerOpenApiDocs(app, options);
-  if (options.enableMetrics) {
-    attachPrometheusMetrics(
-      app,
-      options.service,
-      options.metricsPrefix ?? 'service',
-      options.registerMetrics,
-    );
-  }
-
+  attachMetrics(app, options);
   attachErrorHandler(app);
   attachProbeEndpoints(app, options.service, options.readinessCheck);
   return app.withTypeProvider<ZodTypeProvider>();

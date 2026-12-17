@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { assertPgRole } from './db.js';
 import { optionalEnv, parseEnv } from './env.js';
 import { ConflictError, DomainError, HTTP_STATUS } from './errors.js';
-import { createServiceApp, registerGracefulShutdown } from './http.js';
+import { createPrometheusMetrics, createServiceApp, registerGracefulShutdown } from './http.js';
 import { createLogger, LOGGER_REDACT_PATHS } from './logger.js';
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
@@ -226,4 +226,33 @@ it('logs unhandled errors with the request id and error type', async () => {
       err_type: 'Error',
     });
   });
+});
+
+it('counts requests into a shared registry that a separate metrics app serves, never the public app', async () => {
+  const metrics = createPrometheusMetrics('test-svc', 'test');
+  const publicApp = await createServiceApp({
+    service: 'test-svc',
+    bodyLimitBytes: 1024,
+    loggerEnabled: false,
+    countRequestsInto: metrics,
+  });
+  const metricsApp = await createServiceApp({
+    service: 'test-svc-metrics',
+    bodyLimitBytes: 1024,
+    loggerEnabled: false,
+    serveMetricsFrom: metrics,
+  });
+  publicApp.get('/ping', async () => ({ pong: true }));
+  try {
+    await publicApp.inject({ method: 'GET', url: '/ping' });
+    expect((await publicApp.inject({ method: 'GET', url: '/metrics' })).statusCode).toBe(404);
+    const scrape = await metricsApp.inject({ method: 'GET', url: '/metrics' });
+    expect(scrape.statusCode).toBe(200);
+    expect(scrape.body).toContain(
+      'test_http_requests_total{service="test-svc",method="GET",route="/ping",status_code="200"} 1',
+    );
+  } finally {
+    await publicApp.close();
+    await metricsApp.close();
+  }
 });

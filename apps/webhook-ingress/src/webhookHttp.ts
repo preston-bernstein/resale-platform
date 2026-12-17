@@ -4,6 +4,7 @@ import { optionalEnv } from '#generic/env.js';
 import { HTTP_STATUS } from '#generic/http.js';
 
 const DEFAULT_WEBHOOK_PORT = 8082;
+const DEFAULT_METRICS_PORT = 9102;
 export const WEBHOOK_POOL_MAX = 5;
 export const WEBHOOK_RATE_LIMIT_MAX = 60;
 
@@ -28,6 +29,7 @@ export const webhookEnvSchema = z.object({
   EBAY_NOTIFICATION_ACCESS_TOKEN: optionalEnv(z.string().trim().min(1)),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().positive().default(DEFAULT_WEBHOOK_PORT),
+  METRICS_PORT: z.coerce.number().int().positive().default(DEFAULT_METRICS_PORT),
   LOG_LEVEL: z.string().default('info'),
   LOG_PRETTY: z.string().optional(),
 });
