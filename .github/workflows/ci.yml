@@ -88,15 +88,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
-        with:
-          dockerfile: docker/Dockerfile.worker
-      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
-        with:
-          dockerfile: docker/Dockerfile.webhook-ingress
-      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
-        with:
-          dockerfile: docker/Dockerfile.web
       - name: Validate docker-compose.yml schema
         env:
           POSTGRES_SUPERUSER_PASSWORD: ci-placeholder
@@ -126,6 +117,7 @@ jobs:
           fail-on-severity: high
 
   security-sbom:
+    # The job name stays: the main ruleset requires it. The Trivy scan now runs in the supply-chain and docker gates.
     name: Trivy Security Scan & CycloneDX SBOM
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -133,14 +125,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Trivy vulnerability & misconfiguration scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig
-          severity: HIGH,CRITICAL
-          exit-code: '1'
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
@@ -174,6 +158,21 @@ jobs:
           enable-cache: false
       - name: Install the gate tools
         run: bash scripts/gates.sh install core shell gha writing docker
-      # Layout and supply-chain are left out: dependency-cruiser, Gitleaks, Trivy and Dependency Review cover them here.
+      - name: Install gitleaks and seed the trivy DB
+        # The supply-chain gate scans offline: it needs gitleaks on PATH and a trivy DB under 14 days old.
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/bin" gitleaks
+          bundle="$(bash scripts/gates.sh path)"
+          PATH="$(dirname "$bundle")/tools-$(basename "$bundle")/bin:$PATH" \
+            trivy image --download-db-only --cache-dir "$RUNNER_TEMP/trivy"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy" >> "$GITHUB_ENV"
       - name: Run the gates
-        run: bash scripts/gates.sh run core shell gha writing repo-governance logging agent-safety docker
+        run: bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain docker
