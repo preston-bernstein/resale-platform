@@ -81,9 +81,9 @@ it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAl
   expect(await trySendAlert(failing, { title: 't', body: 'b' })).toBe('ntfy offline');
 
   const nonErrFailing = {
-    send() {
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- no other option: the test checks how trySendAlert handles a rejection that is not an Error
-      return Promise.reject('string_err');
+    async send() {
+      const notAnError: unknown = 'string_err';
+      throw notAnError;
     },
   };
   expect(await trySendAlert(nonErrFailing, { title: 't', body: 'b' })).toBe('string_err');
