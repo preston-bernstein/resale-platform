@@ -91,10 +91,15 @@ wait_http "http://127.0.0.1:8083/healthz" "web PWA /healthz"
 wait_http "http://127.0.0.1:8083/" "web PWA SPA index"
 wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
 
+echo "==> Waiting for the NocoDB and backup healthchecks..."
+docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" up -d --wait --wait-timeout 240 nocodb postgres-backup
+echo "  [OK] nocodb and postgres-backup report healthy"
+
 echo "==> Verifying worker -> ntfy live push notification delivery..."
-curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
+PUSH_REPLY="$(curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
   -H "X-Internal-Proxy-Secret: $OPERATOR_SECRET" \
-  -H "X-Tenant-Id: 00000000-0000-4000-8000-000000000000" | grep -q '"sent":true'
+  -H "X-Tenant-Id: 00000000-0000-4000-8000-000000000000")"
+grep -q '"sent":true' <<<"$PUSH_REPLY"
 echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
 echo "==> Verifying PostgreSQL 16 domain schemas and FORCE RLS invariants..."

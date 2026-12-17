@@ -154,3 +154,26 @@ jobs:
           name: sbom-cyclonedx
           path: sbom.cdx.json
           retention-days: 30
+
+  stack-gates:
+    name: Shared Stack Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the writing gate reads the history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install the gate tools
+        run: bash scripts/gates.sh install core shell gha writing docker
+      # Layout and supply-chain are left out: dependency-cruiser, Gitleaks, Trivy and Dependency Review cover them here.
+      - name: Run the gates
+        run: bash scripts/gates.sh run core shell gha writing repo-governance logging agent-safety docker

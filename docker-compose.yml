@@ -1,18 +1,18 @@
-x-logging: &default-logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
-
-x-observability-labels: &observability-labels
-  observability.logs: "${OBSERVABILITY_LOGS:-true}"
+# Every service merges this block, so no service can miss log rotation.
+x-service-defaults: &service-defaults
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  labels:
+    observability.logs: "${OBSERVABILITY_LOGS:-true}"
 
 services:
   postgres:
     image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     mem_limit: 1g
     pids_limit: 256
     environment:
@@ -40,7 +40,10 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.worker
-    labels: *observability-labels
+    <<: *service-defaults
+    # A one-shot job: it applies the migrations and exits, so it has no restart and no health to check.
+    x-docker-allow: [no-restart, no-healthcheck]
+    mem_limit: 512m
     depends_on:
       postgres:
         condition: service_healthy
@@ -55,8 +58,7 @@ services:
   nocodb:
     image: nocodb/nocodb:0.301.5@sha256:d9516f0bf546fd6c78a382ab0657626c683fca7aaafdbbe53c66baf15df7fc0d
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     mem_limit: 512m
     pids_limit: 256
     security_opt:
@@ -74,6 +76,12 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - nocodb_data:/usr/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
   # Optional local ntfy container (enable via `docker compose --profile local-ntfy up -d`).
   # By default, point NTFY_URL & NTFY_TOKEN in .env at your existing homelab ntfy server.
@@ -82,8 +90,7 @@ services:
     profiles:
       - local-ntfy
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     mem_limit: 128m
     pids_limit: 64
     security_opt:
@@ -105,8 +112,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.worker
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     read_only: true
     tmpfs:
       - /tmp
@@ -155,8 +161,7 @@ services:
       args:
         VITE_NOCODB_URL: ${NOCODB_PUBLIC_URL:-http://127.0.0.1:8080}
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     read_only: true
     tmpfs:
       - /tmp
@@ -186,8 +191,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.webhook-ingress
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     read_only: true
     tmpfs:
       - /tmp
@@ -222,8 +226,7 @@ services:
   postgres-backup:
     image: prodrigestivill/postgres-backup-local:19@sha256:c140bd9b060456e865e432e482707f74d9df2ef660465538640bc3a7a00f0cb3
     restart: unless-stopped
-    logging: *default-logging
-    labels: *observability-labels
+    <<: *service-defaults
     mem_limit: 256m
     pids_limit: 64
     security_opt:
@@ -243,6 +246,12 @@ services:
       HEALTHCHECK_PORT: 8080
     volumes:
       - ./backups:/backups
+    # The same probe as the image's own healthcheck. It fails when the last backup failed.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f \"http://localhost:$$HEALTHCHECK_PORT/\" || exit 1"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
 
 secrets:
   # Master Key (KEK) stored strictly OUTSIDE PostgreSQL backups and .env!
