@@ -17,7 +17,7 @@ import {
   consumeOAuthStateRow,
   updateConnectionMetaRow,
 } from '../repo/tier1AuthRepo.js';
-import { OAuthCredentialManager } from './oauthManager.js';
+import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 import type { CompleteChannelOAuthParams, CompleteChannelOAuthResult } from './tier1AuthTypes.js';
 import { buildOAuthStateAad, type StoredPkcePayload } from './tier1OAuthStart.js';

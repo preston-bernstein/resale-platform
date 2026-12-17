@@ -24,7 +24,7 @@ export {
   type SaveExternalConnectorResult,
   saveExternalConnector,
 } from './services/externalConnectors.js';
-export * from './services/oauthManager.js';
+export * from './services/oauthCredentialStore.js';
 export * from './services/operatorChannels.js';
 export * from './services/pacing.js';
 export * from './services/registry.js';
