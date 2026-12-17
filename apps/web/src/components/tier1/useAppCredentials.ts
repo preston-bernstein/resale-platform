@@ -1,0 +1,39 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { api } from '../../api/apiClient';
+import type { Tier1Context } from './tier1Context';
+
+export interface AppCredentialFields {
+  clientId: string;
+  clientSecret: string;
+  ruName: string;
+  shopId: string;
+}
+
+const EMPTY_CREDENTIALS: AppCredentialFields = { clientId: '', clientSecret: '', ruName: '', shopId: '' };
+
+export function useAppCredentials({ channel, environment, onNotice }: Tier1Context) {
+  const qc = useQueryClient();
+  const [show, setShow] = useState(channel.authMethod === 'oauth2_pkce' && !channel.hasAppCredentials);
+  const [fields, setFields] = useState(EMPTY_CREDENTIALS);
+  const setField = (key: keyof AppCredentialFields, value: string) =>
+    setFields((prev) => ({ ...prev, [key]: value }));
+  const save = useMutation({
+    mutationFn: () =>
+      api.saveChannelAppCredentials(channel.id, {
+        environment,
+        clientId: fields.clientId,
+        ...(fields.clientSecret.trim() ? { clientSecret: fields.clientSecret.trim() } : {}),
+        ...(fields.ruName.trim() ? { ruName: fields.ruName.trim() } : {}),
+        ...(fields.shopId.trim() ? { shopId: fields.shopId.trim() } : {}),
+      }),
+    onSuccess: () => {
+      setField('clientSecret', '');
+      setShow(false);
+      onNotice(`${channel.displayName} BYO app credentials encrypted and saved.`);
+      void qc.invalidateQueries({ queryKey: ['channels'] });
+    },
+    onError: (err: Error) => onNotice(`${channel.displayName} app config error: ${err.message}`),
+  });
+  return { show, toggle: () => setShow((v) => !v), fields, setField, save };
+}
