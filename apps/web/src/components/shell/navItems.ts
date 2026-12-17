@@ -1,0 +1,11 @@
+import { Bell, Camera, CheckSquare, Inbox, Plug } from 'lucide-react';
+
+export const NAV_ITEMS = [
+  { to: '/', label: 'Queue', icon: Bell, end: true },
+  { to: '/intake', label: 'Intake', icon: Camera, end: false },
+  { to: '/offers', label: 'Offers', icon: Inbox, end: false },
+  { to: '/tasks', label: 'Tasks', icon: CheckSquare, end: false },
+  { to: '/channels', label: 'Channels', icon: Plug, end: false },
+] as const;
+
+export const NOCODB_URL = import.meta.env.VITE_NOCODB_URL || 'http://127.0.0.1:8080';
