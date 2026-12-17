@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api } from '../api/apiClient';
-import { BottomNav, MobileHeader } from './shell/MobileChrome';
-import { Sidebar } from './shell/Sidebar';
+import { BottomNav, MobileHeader } from '../shell/MobileChrome';
+import { Sidebar } from '../shell/Sidebar';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { data: counts } = useQuery({
