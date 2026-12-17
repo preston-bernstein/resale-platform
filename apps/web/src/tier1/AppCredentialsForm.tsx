@@ -1,4 +1,4 @@
-import type { ChannelSummary } from '../../api/apiClient';
+import type { ChannelSummary } from '../api/apiClient';
 import type { AppCredentialFields, useAppCredentials } from './useAppCredentials';
 
 const INPUT_CLASS = 'w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs';

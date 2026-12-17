@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ChannelSummary } from '../api/apiClient';
-import { ConnectionTest } from './tier1/ConnectionTest';
-import { OAuthControls } from './tier1/OAuthControls';
-import { PatForm } from './tier1/PatForm';
+import { ConnectionTest } from '../tier1/ConnectionTest';
+import { OAuthControls } from '../tier1/OAuthControls';
+import { PatForm } from '../tier1/PatForm';
 
 interface Props {
   channel: ChannelSummary;

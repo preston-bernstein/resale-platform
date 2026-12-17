@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 import type { Tier1Context } from './tier1Context';
 
 export interface AppCredentialFields {

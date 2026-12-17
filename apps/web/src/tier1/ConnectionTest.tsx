@@ -1,5 +1,5 @@
 import { CheckCircle2, PlugZap, XCircle } from 'lucide-react';
-import type { ChannelTestResult } from '../../api/apiClient';
+import type { ChannelTestResult } from '../api/apiClient';
 import { useConnectionTest } from './useConnectionTest';
 import type { Tier1Context } from './tier1Context';
 
