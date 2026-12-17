@@ -1,6 +1,6 @@
 import { Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatCents, type InventoryItem } from '../../api/apiClient';
+import { formatCents, type InventoryItem } from '../api/apiClient';
 
 interface RecentInventoryProps {
   items: InventoryItem[];

@@ -1,6 +1,6 @@
 import { Camera, Send } from 'lucide-react';
 import type { ChangeEvent } from 'react';
-import { formatCents, type InventoryItem, type ItemPhoto } from '../../api/apiClient';
+import { formatCents, type InventoryItem, type ItemPhoto } from '../api/apiClient';
 
 const CROSS_LIST_CHANNELS = [
   'ebay',

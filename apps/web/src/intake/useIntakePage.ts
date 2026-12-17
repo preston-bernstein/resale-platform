@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 import {
   useCatalogLookup,
   useCreateItem,

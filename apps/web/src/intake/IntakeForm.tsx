@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { LocationEntry } from '../../api/apiClient';
+import type { LocationEntry } from '../api/apiClient';
 import { SelectField, TextAreaField, TextField } from './formFields';
 import type { IntakeFields } from './useIntakeFields';
 

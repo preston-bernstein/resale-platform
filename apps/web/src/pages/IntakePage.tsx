@@ -1,8 +1,8 @@
-import { IntakeForm } from './intake/IntakeForm';
-import { LookupPanel } from './intake/LookupPanel';
-import { RecentInventory } from './intake/RecentInventory';
-import { SelectedItemPanel } from './intake/SelectedItemPanel';
-import { useIntakePage } from './intake/useIntakePage';
+import { IntakeForm } from '../intake/IntakeForm';
+import { LookupPanel } from '../intake/LookupPanel';
+import { RecentInventory } from '../intake/RecentInventory';
+import { SelectedItemPanel } from '../intake/SelectedItemPanel';
+import { useIntakePage } from '../intake/useIntakePage';
 
 export function IntakePage() {
   const page = useIntakePage();

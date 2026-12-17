@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, type InventoryItem } from '../../api/apiClient';
+import { api, type InventoryItem } from '../api/apiClient';
 import { fileToBase64 } from './fileToBase64';
 import { type IntakeFields, toCreateItemBody } from './useIntakeFields';
 

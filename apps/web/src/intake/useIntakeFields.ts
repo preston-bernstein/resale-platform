@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parseUsdToCents } from '../../api/apiClient';
+import { parseUsdToCents } from '../api/apiClient';
 
 export interface IntakeFields {
   title: string;
