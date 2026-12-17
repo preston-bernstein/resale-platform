@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../../api/apiClient';
+import { api } from '../api/apiClient';
 
 export function useActionQueue() {
   const [pushStatus, setPushStatus] = useState<string | null>(null);

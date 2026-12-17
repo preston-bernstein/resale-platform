@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatCents, type ManualTask, type OfferWithCard } from '../../api/apiClient';
+import { formatCents, type ManualTask, type OfferWithCard } from '../api/apiClient';
 
 const SECTION_CLASS = 'bg-white rounded-xl border border-slate-200 p-4 space-y-3';
 

@@ -1,8 +1,8 @@
-import { ConflictBanner } from './queue/ConflictBanner';
-import { QueueHeader } from './queue/QueueHeader';
-import { ActiveOffersSection, UrgentTasksSection } from './queue/QueueSections';
-import { StatCards } from './queue/StatCards';
-import { useActionQueue } from './queue/useActionQueue';
+import { ConflictBanner } from '../queue/ConflictBanner';
+import { QueueHeader } from '../queue/QueueHeader';
+import { ActiveOffersSection, UrgentTasksSection } from '../queue/QueueSections';
+import { StatCards } from '../queue/StatCards';
+import { useActionQueue } from '../queue/useActionQueue';
 
 export function ActionQueuePage() {
   const queue = useActionQueue();
