@@ -74,6 +74,6 @@ npm run mutate           # Stryker mutation testing (breaks below 90%)
 ## Community, Security & License
 
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) (Trunk-Based Development, *Tidy First?*, ADRs) · [AGENTS.md](AGENTS.md) (AI agent routing)
-- **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
 - **Security Policy:** [SECURITY.md](SECURITY.md) (private disclosure, threat boundaries, key rotation)
 - **Changelog & License:** [CHANGELOG.md](CHANGELOG.md) · [MIT](LICENSE)
