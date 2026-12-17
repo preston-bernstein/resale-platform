@@ -6,7 +6,7 @@ export * from './env.js';
 export * from './errors.js';
 export * from './http.js';
 export * from './httpClient.js';
-export * from './imageStorage.js';
+export * from './images/imageStorage.js';
 export * from './logger.js';
 export * from './migrate.js';
 export * from './money.js';

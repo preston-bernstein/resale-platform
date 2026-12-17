@@ -6,13 +6,13 @@ import {
   LocalFilesystemImageStorage,
   S3ImageStorage,
   type SupportedImageMime,
-} from '#generic/imageStorage.js';
+} from '#generic/images/imageStorage.js';
 
 export {
   detectSupportedImageMime,
   inferImageMimeFromPath,
   stripImageMetadata,
-} from '#generic/imageStorage.js';
+} from '#generic/images/imageStorage.js';
 
 export type MediaStoragePort = ImageStoragePort;
 export {

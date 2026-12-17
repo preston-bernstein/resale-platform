@@ -1,3 +1,0 @@
-# Variable: CIRCUIT\_FAILURE\_THRESHOLD
-
-> `const` **CIRCUIT\_FAILURE\_THRESHOLD**: `5` = `5`

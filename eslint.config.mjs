@@ -397,7 +397,7 @@ export default tseslint.config(
                 '**/inventory/**',
                 '**/listings/**',
                 '**/negotiation/**',
-                '**/oauthManager*',
+                '**/oauthCredentialStore*',
                 '**/adapters/**',
                 '#inventory',
                 '#listings',

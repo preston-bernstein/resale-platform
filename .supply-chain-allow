@@ -1,0 +1,9 @@
+# Supply-chain waivers: <rule-id> <key-glob> # <reason>. Licenses below were read from package-lock.json, the installed package.json files and the npm registry on 2026-12-16.
+sc-licenses @img/sharp-libvips-* # 2026-12-16: license field is LGPL-3.0-or-later. Optional prebuilt libvips binaries that sharp (Apache-2.0, a production dependency) loads per platform; unmodified, never edited here.
+sc-licenses @img/sharp-wasm32 # 2026-12-16: license field is Apache-2.0 AND LGPL-3.0-or-later AND MIT. Optional WebAssembly build of sharp; unmodified.
+sc-licenses @img/sharp-win32-* # 2026-12-16: license field is Apache-2.0 AND LGPL-3.0-or-later. Optional Windows build of sharp; unmodified.
+sc-licenses @sonarsource/analyzer-commons-configurations # 2026-12-16: license field is LGPL-3.0-only. Dev-only dependency of eslint-plugin-sonarjs; never shipped.
+sc-licenses eslint-plugin-sonarjs # 2026-12-16: license field is LGPL-3.0-only. Dev-only lint plugin, used unmodified and never shipped.
+sc-licenses argparse # 2026-12-16: 2.0.1 declares Python-2.0 and 3.0.4 declares PSF-2.0, both the Python Software Foundation license. Dev-only, pulled in by markdown tooling.
+sc-licenses reserved # 2026-12-16: the lockfile has no license field; the installed package.json lists MIT and it ships a LICENSE-MIT file. Dev-only, pulled in by spectral-cli.
+sc-licenses spdx-exceptions # 2026-12-16: license field is CC-BY-3.0, a data package of SPDX exception names. Dev-only, pulled in by eslint-plugin-jsdoc.

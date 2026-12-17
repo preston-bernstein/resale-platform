@@ -1,3 +1,0 @@
-# Variable: POSHMARK\_RELIST\_COOLDOWN\_DAYS
-
-> `const` **POSHMARK\_RELIST\_COOLDOWN\_DAYS**: `60` = `60`

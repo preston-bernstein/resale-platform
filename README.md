@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 - **4 Vertical Domains (`domains/*`):** [inventory](domains/inventory/SPEC.md) · [listings](domains/listings/SPEC.md) · [negotiation](domains/negotiation/SPEC.md) · [channels](domains/channels/SPEC.md)
-- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](ARCHITECTURE.md) · [Observability](docs/observability.md) · [ADRs](docs/adr/README.md)
+- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](docs/ARCHITECTURE.md) · [Observability](docs/observability.md) · [ADRs](docs/adr/README.md)
 
 ## Supported Marketplaces
 
@@ -74,6 +74,6 @@ npm run mutate           # Stryker mutation testing (breaks below 90%)
 ## Community, Security & License
 
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) (Trunk-Based Development, *Tidy First?*, ADRs) · [AGENTS.md](AGENTS.md) (AI agent routing)
-- **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
 - **Security Policy:** [SECURITY.md](SECURITY.md) (private disclosure, threat boundaries, key rotation)
 - **Changelog & License:** [CHANGELOG.md](CHANGELOG.md) · [MIT](LICENSE)

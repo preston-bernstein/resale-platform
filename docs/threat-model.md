@@ -35,5 +35,5 @@ This covers the worker, the webhook ingress, the operator app and the database i
 - T2 mitigated: the container has no master key and uses the `webhook_ingestor` role. See `docs/adr/0003-isolated-public-webhook-ingestor.md`.
 - T3 mitigated: every tenant table forces row-level security. `scripts/smokeCompose.sh` fails when one does not.
 - T4 mitigated: each token expires and works once. `shared/src/generic/actionToken.test.ts` covers it.
-- T5 mitigated: the server strips EXIF and GPS data from each photo in `shared/src/generic/imageStorage.ts`.
+- T5 mitigated: the server strips EXIF and GPS data from each photo in `shared/src/generic/images/imageStorage.ts`.
 - T6 mitigated: `.github/workflows/ci.yml` pins actions by commit and scans dependencies, and `.github/CODEOWNERS` names the owner.

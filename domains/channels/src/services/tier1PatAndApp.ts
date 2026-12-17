@@ -16,7 +16,7 @@ import {
   updateConnectionMetaRow,
   upsertAppCredentialsRow,
 } from '../repo/tier1AuthRepo.js';
-import { OAuthCredentialManager } from './oauthManager.js';
+import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS, toEnvelope } from './oauthRefresh.js';
 import type {
   ConnectChannelPatParams,

@@ -25,7 +25,7 @@ async function listFilesRecursive(root, base = root) {
 const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'resale-typedoc-check-'));
 try {
   const typedocBin = path.join(REPO_ROOT, 'node_modules', '.bin', 'typedoc');
-  execFileSync(typedocBin, ['--options', 'typedoc.json', '--out', tmpDir], {
+  execFileSync(typedocBin, ['--options', 'docs/typedoc.json', '--out', tmpDir], {
     cwd: REPO_ROOT,
     stdio: 'pipe',
   });

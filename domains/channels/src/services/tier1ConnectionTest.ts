@@ -17,7 +17,7 @@ import {
 } from '../core/tier1ProbeSpecs.js';
 import { findChannelConnectionRow, updateConnectionMetaRow } from '../repo/tier1AuthRepo.js';
 import { recordCircuitFailure, recordCircuitSuccess } from './circuitBreaker.js';
-import { OAuthCredentialManager } from './oauthManager.js';
+import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 import type { ChannelConnectionTestResult, TestChannelConnectionParams } from './tier1AuthTypes.js';
 import { loadDecryptedAppCredentials } from './tier1PatAndApp.js';
