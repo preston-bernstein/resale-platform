@@ -82,9 +82,8 @@ it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAl
 
   const nonErrFailing = {
     send() {
-      // Rejects with a plain string on purpose; the lint rule forbids a literal non-Error in Promise.reject.
-      const rejectWith: (reason: unknown) => Promise<never> = Promise.reject.bind(Promise);
-      return rejectWith('string_err');
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- no other option: the test checks how trySendAlert handles a rejection that is not an Error
+      return Promise.reject('string_err');
     },
   };
   expect(await trySendAlert(nonErrFailing, { title: 't', body: 'b' })).toBe('string_err');
