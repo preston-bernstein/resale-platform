@@ -1,5 +1,5 @@
 import { Check, Copy, ExternalLink } from 'lucide-react';
-import type { ManualTask } from '../../api/apiClient';
+import type { ManualTask } from '../api/apiClient';
 
 export interface TaskCardProps {
   task: ManualTask;

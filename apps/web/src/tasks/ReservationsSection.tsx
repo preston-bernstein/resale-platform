@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import { formatCents, type ReservationEntry } from '../../api/apiClient';
+import { formatCents, type ReservationEntry } from '../api/apiClient';
 
 interface ReservationsSectionProps {
   reservations: ReservationEntry[];

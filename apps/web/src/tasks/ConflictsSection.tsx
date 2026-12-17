@@ -1,5 +1,5 @@
 import { ShieldAlert } from 'lucide-react';
-import type { SaleConflict } from '../../api/apiClient';
+import type { SaleConflict } from '../api/apiClient';
 
 interface ConflictsSectionProps {
   conflicts: SaleConflict[];

@@ -1,7 +1,7 @@
-import { ConflictsSection } from './tasks/ConflictsSection';
-import { ReservationsSection } from './tasks/ReservationsSection';
-import { TaskCard } from './tasks/TaskCard';
-import { useTasksAndHolds } from './tasks/useTasksAndHolds';
+import { ConflictsSection } from '../tasks/ConflictsSection';
+import { ReservationsSection } from '../tasks/ReservationsSection';
+import { TaskCard } from '../tasks/TaskCard';
+import { useTasksAndHolds } from '../tasks/useTasksAndHolds';
 
 export function TasksAndHoldsPage() {
   const page = useTasksAndHolds();
