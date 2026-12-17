@@ -47,6 +47,8 @@ Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 9. `vitest run` (real PostgreSQL 17.5 via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
 
+Then run the shared stack gates: `bash scripts/gates.sh run core shell gha writing repo-governance logging agent-safety docker`. CI runs the same list from the bundle pinned in `.gates-pin`.
+
 For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
 
 ## Git, Branching & Commit Rules (Trunk-Based Development + *Tidy First?*)

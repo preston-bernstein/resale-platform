@@ -8,7 +8,7 @@ Only the `main` branch and the latest tagged release receive security updates.
 
 **Please do not report security vulnerabilities via public GitHub Issues.**
 
-Instead, use **GitHub Private Vulnerability Reporting** (*Security → Advisories → Report a vulnerability*) on this repository, and include:
+Instead, [open a private report](https://github.com/preston-bernstein/resale-platform/security/advisories/new), and include:
 - A clear description of the vulnerability and affected files/components
 - Reproduction steps or a minimal proof of concept
 - Potential impact (e.g., cross-tenant RLS bypass, OAuth token leakage, webhook signature bypass)
