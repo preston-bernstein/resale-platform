@@ -1,5 +1,0 @@
-# Applied SQL migrations are immutable, and lizard reads one CREATE FUNCTION body as one function, so these four stay over the function limits.
-CORE_EXCLUDE=*/shared/migrations/00001_core_and_roles.sql  # applied migration, immutable: effective_tenant_id is one 71-line SQL function
-CORE_EXCLUDE=*/domains/inventory/migrations/00002_inventory_domain.sql  # applied migration, immutable: 154-line price-history trigger function and 750+ lines
-CORE_EXCLUDE=*/domains/listings/migrations/00003_listings_domain.sql  # applied migration, immutable: lizard reads one 188-line SQL block as a function
-CORE_EXCLUDE=*/domains/channels/migrations/00005_channels_domain.sql  # applied migration, immutable: lizard reads one 200-line SQL block as a function
