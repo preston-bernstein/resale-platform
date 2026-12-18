@@ -1,4 +1,0 @@
-# Supply-chain waivers: <rule-id> <key-glob> # <reason>. Licenses below were read from package-lock.json, the installed package.json files and the npm registry on 2026-12-16.
-sc-licenses @img/sharp-libvips-* # 2026-12-16: license field is LGPL-3.0-or-later. Optional prebuilt libvips binaries that sharp (Apache-2.0, a production dependency) loads per platform; unmodified, never edited here.
-sc-licenses @img/sharp-wasm32 # 2026-12-16: license field is Apache-2.0 AND LGPL-3.0-or-later AND MIT. Optional WebAssembly build of sharp; unmodified.
-sc-licenses @img/sharp-win32-* # 2026-12-16: license field is Apache-2.0 AND LGPL-3.0-or-later. Optional Windows build of sharp; unmodified.
