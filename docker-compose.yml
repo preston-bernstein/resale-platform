@@ -41,8 +41,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.worker
     <<: *service-defaults
-    # A one-shot job: it applies the migrations and exits, so it has no restart and no health to check.
-    x-docker-allow: [no-restart, no-healthcheck]
+    # A one-shot job: it applies the migrations and exits. The services below wait for service_completed_successfully.
     mem_limit: 512m
     depends_on:
       postgres:
