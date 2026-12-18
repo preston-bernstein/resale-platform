@@ -1,0 +1,2 @@
+# No images or packages are published from this repo; it runs as a service only.
+DISTRIBUTION=service
