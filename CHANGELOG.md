@@ -2,6 +2,18 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
 
+## [1.3.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.2.0...resale-platform-v1.3.0) (2026-12-18)
+
+
+### Features
+
+* **webhook-ingress:** add docker/slo.yaml and an internal metrics port ([#93](https://github.com/preston-bernstein/resale-platform/issues/93)) ([70b776f](https://github.com/preston-bernstein/resale-platform/commit/70b776fc3e84cb907528b609312a53ad78490d6f))
+
+
+### Bug Fixes
+
+* **ci:** pick the gitleaks build by architecture ([#98](https://github.com/preston-bernstein/resale-platform/issues/98)) ([42692e1](https://github.com/preston-bernstein/resale-platform/commit/42692e1bd75d69692dc9c091f5ea3176813df1a6))
+
 ## [1.2.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.1.0...resale-platform-v1.2.0) (2026-12-09)
 
 
