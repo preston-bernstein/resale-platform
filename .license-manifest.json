@@ -1,0 +1,11 @@
+{
+ "dev": [],
+ "distribution": "shipped",
+ "empty": [],
+ "generated_by": "supply-chain-licenses.py",
+ "lockfile": "package-lock.json",
+ "packages": {
+  "reserved@0.1.2": "MIT"
+ },
+ "schema": 2
+}
