@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AutomationSettings } from '#channels';
 import { optionalEnv } from '#generic/env.js';
 
 const DEFAULT_OPERATOR_PORT = 8081;
@@ -22,6 +23,13 @@ export const workerEnvSchema = z
     MEDIA_ROOT: z.string().trim().min(1).default('/data/media'),
     MASTER_KEY_FILE: optionalEnv(z.string().trim().min(1)),
     OPERATOR_API_SECRET: optionalEnv(z.string().trim().min(1)),
+    STEALTH_SIDECAR_URL: optionalEnv(z.string().url()),
+    STEALTH_SIDECAR_TOKEN: optionalEnv(z.string().trim().min(1)),
+    STEALTH_PROFILE_ROOT: z.string().trim().min(1).default('/data/profiles'),
+    AUTOMATION_DRY_RUN: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((value) => value === 'true'),
     HOST: z.string().default('127.0.0.1'),
     OPERATOR_PORT: z.coerce.number().int().positive().default(DEFAULT_OPERATOR_PORT),
     WORKER_POLL_MS: z.coerce.number().int().positive().default(DEFAULT_WORKER_POLL_MS),
@@ -37,3 +45,18 @@ export const workerEnvSchema = z
       });
     }
   });
+
+type WorkerEnv = z.infer<typeof workerEnvSchema>;
+
+/**
+ * Sidecar automation settings, or `undefined` when no sidecar URL is set. Dry run defaults to
+ * on: a run only submits when `AUTOMATION_DRY_RUN=false` is set on purpose.
+ */
+export function buildAutomationSettings(env: WorkerEnv): AutomationSettings | undefined {
+  if (!env.STEALTH_SIDECAR_URL) return undefined;
+  return {
+    sidecar: { baseUrl: env.STEALTH_SIDECAR_URL, token: env.STEALTH_SIDECAR_TOKEN },
+    dryRun: env.AUTOMATION_DRY_RUN,
+    profileRoot: env.STEALTH_PROFILE_ROOT,
+  };
+}

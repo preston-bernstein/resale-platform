@@ -57,6 +57,19 @@ export class ConnectorNotConfiguredError extends ConnectorError {
   }
 }
 
+export class ConnectorUnsupportedOperationError extends ConnectorError {
+  constructor(
+    readonly channel: ChannelId,
+    readonly operation: string,
+  ) {
+    super(`${channel} automation has no recipe for ${operation}`, {
+      code: 'UNSUPPORTED_OPERATION',
+      httpStatus: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+      details: { channel, operation },
+    });
+  }
+}
+
 export class ConnectorRateLimitedError extends ConnectorError {
   constructor(
     readonly channel: ChannelId,

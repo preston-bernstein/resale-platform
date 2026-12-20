@@ -1,5 +1,6 @@
 import type { Registry } from '@prometheus-io/client';
 import type { DestinationStream } from 'pino';
+import type { AutomationSettings } from '#channels';
 import { type KeyRing, timingSafeEqualStr } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
 import { createServiceApp } from '#generic/http.js';
@@ -35,6 +36,7 @@ export interface OperatorApiOptions {
   masterKeyFile?: string;
   fetchImpl?: typeof fetch;
   mediaStorage?: MediaStoragePort;
+  automation?: AutomationSettings;
   registerMetrics?: (registry: Registry) => void;
 }
 
@@ -85,6 +87,8 @@ function registerAllOperatorRoutes(
     appPublicUrl: opts.appPublicUrl,
     keyRing: opts.keyRing,
     fetchImpl: opts.fetchImpl,
+    automation: opts.automation,
+    mediaStorage: opts.mediaStorage,
   });
   const actionCtx = {
     pool,

@@ -2,7 +2,7 @@ import { deleteExternalConnector, saveExternalConnector, testExternalConnector }
 import type { KeyRing } from '#generic/crypto.js';
 import { ValidationError } from '#generic/errors.js';
 import type { createServiceApp } from '#generic/http.js';
-import type { ChannelsRoutesContext } from './channelsAuthRoutes.js';
+import type { ChannelsRoutesContext } from './channelsContext.js';
 import {
   DELETE_CONNECTOR_SCHEMA,
   SAVE_CONNECTOR_SCHEMA,

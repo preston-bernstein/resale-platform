@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '#generic/env.js';
-import { workerEnvSchema } from '../src/workerEnv.js';
+import { buildAutomationSettings, workerEnvSchema } from '../src/workerEnv.js';
 
 const BASE = {
   DATABASE_URL: 'postgres://app@localhost/resale',
@@ -29,5 +29,39 @@ describe('worker env: operator proxy secret', () => {
   it('still allows a missing secret outside production', () => {
     expect(() => parseEnv(workerEnvSchema, { ...BASE, NODE_ENV: 'development' })).not.toThrow();
     expect(() => parseEnv(workerEnvSchema, { ...BASE })).not.toThrow();
+  });
+});
+
+describe('worker env: sidecar automation', () => {
+  it('turns automation off when no sidecar URL is set', () => {
+    expect(buildAutomationSettings(parseEnv(workerEnvSchema, { ...BASE }))).toBeUndefined();
+  });
+
+  it('defaults to dry run and the standard profile root', () => {
+    const env = parseEnv(workerEnvSchema, {
+      ...BASE,
+      STEALTH_SIDECAR_URL: 'http://sidecar.test:8100',
+    });
+    expect(buildAutomationSettings(env)).toEqual({
+      sidecar: { baseUrl: 'http://sidecar.test:8100', token: undefined },
+      dryRun: true,
+      profileRoot: '/data/profiles',
+    });
+  });
+
+  it('only leaves dry run when AUTOMATION_DRY_RUN is exactly false', () => {
+    const live = parseEnv(workerEnvSchema, {
+      ...BASE,
+      STEALTH_SIDECAR_URL: 'http://sidecar.test:8100',
+      STEALTH_SIDECAR_TOKEN: 'tok',
+      AUTOMATION_DRY_RUN: 'false',
+    });
+    expect(buildAutomationSettings(live)).toMatchObject({
+      dryRun: false,
+      sidecar: { token: 'tok' },
+    });
+    expect(() => parseEnv(workerEnvSchema, { ...BASE, AUTOMATION_DRY_RUN: 'no' })).toThrow(
+      /AUTOMATION_DRY_RUN/,
+    );
   });
 });

@@ -7,10 +7,10 @@ import {
   testChannelConnection,
 } from '#channels';
 import type { KeyRing } from '#generic/crypto.js';
-import type { DbPool } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { createServiceApp } from '#generic/http.js';
 import { buildAppDeepLink } from '#product/actionTokens.js';
+import type { ChannelsRoutesContext } from './channelsContext.js';
 import {
   COMPLETE_OAUTH_SCHEMA,
   CONNECT_PAT_SCHEMA,
@@ -20,13 +20,7 @@ import {
   TEST_CONNECTION_SCHEMA,
 } from './channelsSchemas.js';
 
-export interface ChannelsRoutesContext {
-  pool: DbPool;
-  appRoleOpt?: { role: string };
-  appPublicUrl?: string;
-  keyRing?: KeyRing;
-  fetchImpl?: typeof fetch;
-}
+export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 

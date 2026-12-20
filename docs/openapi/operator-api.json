@@ -1514,6 +1514,199 @@
         }
       }
     },
+    "/api/channels/{channel}/automation/login": {
+      "put": {
+        "operationId": "saveChannelAutomationLogin",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Encrypts and stores the marketplace login used for sidecar automation. The password is never returned.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "poshmark",
+                "mercari",
+                "depop",
+                "grailed"
+              ]
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "operationId": "runChannelAutomationLogin",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Signs in once through the stealth sidecar so its browser profile keeps the session. Needs automation consent. Under dry run it stops before the sign-in click.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "poshmark",
+                "mercari",
+                "depop",
+                "grailed"
+              ]
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/automation/probe": {
+      "post": {
+        "operationId": "probeChannelAutomation",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Opens the marketplace's public pages through the sidecar and reports the status code and whether a bot wall showed. No login, no consent needed, nothing is submitted.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "poshmark",
+                "mercari",
+                "depop",
+                "grailed"
+              ]
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/{channel}/automation/dry-run": {
+      "post": {
+        "operationId": "dryRunChannelAutomationListing",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Plans and runs a create-listing recipe through the sidecar without ever clicking the final submit, and returns what each step did. Needs automation consent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "conditionLabel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "priceCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "photoKeys": {
+                    "default": [],
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "itemId",
+                  "title",
+                  "description",
+                  "conditionLabel",
+                  "priceCents"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "poshmark",
+                "mercari",
+                "depop",
+                "grailed"
+              ]
+            },
+            "in": "path",
+            "name": "channel",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/actions": {
       "post": {
         "operationId": "executeSignedQuickAction",
