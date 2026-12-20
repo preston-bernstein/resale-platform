@@ -2279,7 +2279,8 @@ Lowercase text that, when seen in page content, means a bot wall.
 
 > `readonly` **challengeMarkers**: readonly `string`[]
 
-Lowercase text that means a captcha or two-factor prompt needs a person.
+Lowercase text a person sees when a captcha or two-factor prompt needs them. Page source
+also holds script and style names such as `recaptcha`, so never list those here.
 
 ##### channel
 
