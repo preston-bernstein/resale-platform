@@ -66,4 +66,4 @@ pre-push:
     full-gate:
       run: npm run check
     stack-gates:
-      run: bash scripts/gates.sh run core shell gha writing repo-governance logging agent-safety docker
+      run: bash scripts/gates.sh run --matching

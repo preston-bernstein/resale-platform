@@ -50,7 +50,7 @@ Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 9. `vitest run` (real PostgreSQL 17.5 via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
 
-Then run the shared stack gates: `bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain docker`. CI runs the same list from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable; `.core-config` lists the four that stay over the function limits.
+Then run the shared stack gates: `bash scripts/gates.sh run --matching`, which runs every gate whose pack matches this repo. CI runs the same through the reusable workflow, from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable; `.core-config` lists the four that stay over the function limits.
 
 For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
 

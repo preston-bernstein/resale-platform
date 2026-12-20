@@ -141,43 +141,9 @@ jobs:
 
   stack-gates:
     name: Shared Stack Gates
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # the writing gate reads the history
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: '.node-version'
-          package-manager-cache: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.7"
-          enable-cache: false
-      - name: Install the gate tools
-        run: bash scripts/gates.sh install core shell gha writing docker
-      - name: Install gitleaks and seed the trivy DB
-        # The supply-chain gate scans offline: it needs gitleaks on PATH and a trivy DB under 14 days old.
-        env:
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-        run: |
-          case "$(uname -m)" in
-            x86_64) arch=x64; want="${GITLEAKS_SHA256}" ;;
-            aarch64 | arm64) arch=arm64; want="e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080" ;;
-            *) echo "unsupported CPU: $(uname -m)" >&2; exit 2 ;;
-          esac
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tgz" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz"
-          echo "${want}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/bin"
-          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/bin" gitleaks
-          bundle="$(bash scripts/gates.sh path)"
-          PATH="$(dirname "$bundle")/tools-$(basename "$bundle")/bin:$PATH" \
-            trivy image --download-db-only --cache-dir "$RUNNER_TEMP/trivy"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy" >> "$GITHUB_ENV"
-      - name: Run the gates
-        run: bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain docker
+    # Runs every stack-pack gate whose detect rule matches this repo. The pack list comes from the bundle in .gates-pin.
+    uses: preston-bernstein/ci-workflows/.github/workflows/gates.yml@beea1c4356a4658750f27ff268fa99460963c7e5
+    with:
+      node-version-file: .node-version
+    permissions:
+      contents: read
