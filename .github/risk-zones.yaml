@@ -1,0 +1,20 @@
+# Paths where a mistake costs the most. A change that touches `high` needs a human review.
+# Format and rules: git-workflow pack, git-workflow-detail.md. Every glob must match a tracked file.
+high:
+  - ".github/**"                          # CI workflows and the code owners
+  - "lefthook.yml"
+  - "docker-compose.yml"
+  - "docker/**"                           # images, nginx and the Postgres init scripts (roles, row-level security)
+  - "deploy/**"
+  - "domains/*/migrations/**"             # applied migrations are immutable
+  - "shared/src/generic/crypto*.ts"       # credential encryption
+  - "shared/src/generic/oauth.ts"
+  - "shared/src/generic/actionToken.ts"   # signed action links
+  - "shared/src/generic/scrub.ts"         # keeps secrets out of logs
+  - "shared/src/generic/db*.ts"           # tenant roles and row-level security
+  - "domains/channels/src/adapters/**"    # marketplace credentials and webhooks
+  - "apps/webhook-ingress/**"             # the one public entry point
+medium:
+  - "docs/**"
+  - "scripts/**"
+  - "apps/web/**"

@@ -1,4 +1,4 @@
-/** @type {import('dependency-cruiser').IConfiguration} */
+// WHY: this object is a dependency-cruiser IConfiguration; a .cjs file has no type check to say so.
 module.exports = {
   forbidden: [
     {
@@ -16,6 +16,7 @@ module.exports = {
         orphan: true,
         pathNot: [
           '(^|/)\\.[^/]+\\.(js|cjs|mjs|ts|json)$',
+          '^[^/]+\\.config\\.[cm]?[jt]s$', // root tool configs (commitlint, eslint, vitest): the tool loads them, no module imports them
           '\\.d\\.ts$',
           '(^|/)index\\.ts$',
           '\\.test\\.ts$',
@@ -128,7 +129,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '^apps/web/' },
+    exclude: { path: '^(apps/web|dist|coverage)/' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: {

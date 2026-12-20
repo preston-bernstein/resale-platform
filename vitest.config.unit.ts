@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['shared/src/**/*.test.ts', 'domains/*/src/**/*.test.ts', 'apps/*/src/**/*.test.ts'],
+    sequence: { shuffle: true },
     testTimeout: 10000,
   },
 });

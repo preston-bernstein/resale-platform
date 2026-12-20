@@ -15,10 +15,13 @@ export default defineConfig({
       'domains/*/test/**/*.integration.test.ts',
       'apps/*/test/**/*.integration.test.ts',
     ],
+    sequence: { shuffle: true },
     testTimeout: 30000,
     hookTimeout: 30000,
     coverage: {
+      enabled: true,
       provider: 'v8',
+      reporter: ['text-summary', 'json'],
       include: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
       exclude: [
         '**/*.test.ts',

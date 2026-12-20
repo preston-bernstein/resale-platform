@@ -106,7 +106,7 @@ function domainBoundaryRule(domain, extraPatterns) {
 }
 
 export default tseslint.config(
-  { ignores: ['apps/web/**'] },
+  { ignores: ['apps/web/**', 'dist/**', 'coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -409,5 +409,15 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // 7. Tool configs and scripts at the repo root sit outside every tsconfig project, so they get no type-aware rules.
+  {
+    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { process: 'readonly' } },
+  },
+  {
+    files: ['*.cjs'],
+    languageOptions: { globals: { module: 'writable' } },
   },
 );
