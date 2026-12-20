@@ -1,22 +1,22 @@
 import { decryptEnvelope } from '#generic/crypto.js';
 import { withTenantTx } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import type { AutomatedChannel, AutomationOperation } from '../../core/automation/recipeTypes.js';
-import { type AutomationSession, decodeSession } from '../../core/automation/sessionPayload.js';
-import { ConnectorGatingError, ConnectorPlatformError } from '../../core/errors.js';
-import { buildAadScope } from '../../core/rateLimits.js';
-import { findCredentialEnvelopeRow } from '../../repo/credentialRepo.js';
-import { recordPacingEvent } from '../../repo/pacingRepo.js';
-import { findChannelConnectionRow } from '../../repo/tier1AuthRepo.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
+import { type AutomationSession, decodeSession } from '../core/automationSession.js';
+import { ConnectorGatingError, ConnectorPlatformError } from '../core/errors.js';
+import { buildAadScope } from '../core/rateLimits.js';
+import { findCredentialEnvelopeRow } from '../repo/credentialRepo.js';
+import { recordPacingEvent } from '../repo/pacingRepo.js';
+import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
+import type { AutomationRuntime } from './automationRuntime.js';
 import {
   assertConnectionAllowed,
   recordCircuitFailure,
   recordCircuitSuccess,
-} from '../circuitBreaker.js';
-import { APP_TX_OPTIONS, type OAuthTokenPayload, toEnvelope } from '../oauthRefresh.js';
-import { assertPoshmarkRelistAllowed, assertSlidingWindowCap } from '../pacing.js';
-import type { AutomationRuntime } from './automationRuntime.js';
+} from './circuitBreaker.js';
+import { APP_TX_OPTIONS, type OAuthTokenPayload, toEnvelope } from './oauthRefresh.js';
+import { assertPoshmarkRelistAllowed, assertSlidingWindowCap } from './pacing.js';
 
 const AUTOMATION_ENVIRONMENT = 'production';
 

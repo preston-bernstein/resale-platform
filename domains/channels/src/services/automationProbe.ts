@@ -1,9 +1,9 @@
-import { withSidecarPage } from '../../adapters/automation/sidecarPage.js';
-import { runSteps, type StepRunDeps } from '../../adapters/automation/stepRunner.js';
-import { planSteps } from '../../core/automation/planner.js';
-import type { AutomationReport, StepOutcome } from '../../core/automation/policy.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import type { AutomatedChannel } from '../../core/automation/recipeTypes.js';
+import { runSteps, type StepRunDeps } from '../adapters/automationStepRunner.js';
+import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { planSteps } from '../core/automationPlanner.js';
+import type { AutomationReport, StepOutcome } from '../core/automationPolicy.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationRuntime, createRuntimeClient } from './automationRuntime.js';
 
 async function visitEachPage(deps: StepRunDeps, pageId: string): Promise<StepOutcome[]> {

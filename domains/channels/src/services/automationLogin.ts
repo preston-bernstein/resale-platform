@@ -1,18 +1,16 @@
 import type { KeyRing } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
-import { defaultSleep } from '../../adapters/automation/operationRunner.js';
-import { withSidecarPage } from '../../adapters/automation/sidecarPage.js';
-import { runSteps, type StepRunResult } from '../../adapters/automation/stepRunner.js';
-import { containsMarker } from '../../core/automation/markers.js';
-import { planSteps } from '../../core/automation/planner.js';
-import type { AutomationReport, DryRunReason, RunMode } from '../../core/automation/policy.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import type { AutomatedChannel } from '../../core/automation/recipeTypes.js';
-import { type AutomationSession, encodeSession } from '../../core/automation/sessionPayload.js';
-import { findChannelConnectionRow } from '../../repo/tier1AuthRepo.js';
-import { OAuthCredentialManager } from '../oauthCredentialStore.js';
-import { APP_TX_OPTIONS } from '../oauthRefresh.js';
+import { defaultSleep } from '../adapters/automationOperationRunner.js';
+import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
+import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { containsMarker } from '../core/automationMarkers.js';
+import { planSteps } from '../core/automationPlanner.js';
+import type { AutomationReport, DryRunReason, RunMode } from '../core/automationPolicy.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
+import { type AutomationSession, encodeSession } from '../core/automationSession.js';
+import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
 import { openAutomationGate, settleLiveRun } from './automationGate.js';
 import {
   type AutomationRuntime,
@@ -20,6 +18,8 @@ import {
   profileFor,
   withProfileLock,
 } from './automationRuntime.js';
+import { OAuthCredentialManager } from './oauthCredentialStore.js';
+import { APP_TX_OPTIONS } from './oauthRefresh.js';
 
 export interface SaveAutomationLoginParams {
   pool: DbPool;

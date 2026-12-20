@@ -36,9 +36,9 @@ Switching any of these channels between `assisted` and `automated` is a single c
 
 ### 4.1 Shape
 
-One engine, four recipes. A recipe is data: URLs, selectors, step lists, bot-wall markers and a per-channel action cap (`core/automation/recipes/<channel>.ts`). The engine plans a recipe into steps (`core/automation/planner.ts`, pure), then runs them through the `stealth-sidecar` HTTP service (`adapters/automation/`):
+One engine, four recipes. A recipe is data: URLs, selectors, step lists, bot-wall markers and a per-channel action cap (`core/recipe<Channel>.ts`). The engine plans a recipe into steps (`core/automationPlanner.ts`, pure), then runs them through the `stealth-sidecar` HTTP service (`adapters/automated*.ts`, `adapters/sidecar*.ts`):
 
-1. A typed sidecar client (`sidecarClient.ts`) opens a browser context, opens a page, drives `navigate`, `fill`, `click` and `upload`, and always closes the context, even when a step throws. HTTP failures map to the adapter errors: `401` to `ConnectorNotConfiguredError`, `429` to `ConnectorRateLimitedError`, and timeouts, rejections, 5xx and network errors to `ConnectorPlatformError` (`SIDECAR_TIMEOUT`, `SIDECAR_REJECTED`, `SIDECAR_ERROR`, `SIDECAR_UNAVAILABLE`).
+1. A typed sidecar client (`adapters/sidecarClient.ts`) opens a browser context, opens a page, drives `navigate`, `fill`, `click` and `upload`, and always closes the context, even when a step throws. HTTP failures map to the adapter errors: `401` to `ConnectorNotConfiguredError`, `429` to `ConnectorRateLimitedError`, and timeouts, rejections, 5xx and network errors to `ConnectorPlatformError` (`SIDECAR_TIMEOUT`, `SIDECAR_REJECTED`, `SIDECAR_ERROR`, `SIDECAR_UNAVAILABLE`).
 2. `createAutomatedListingPort` implements `ListingPort`: `createListing`, `updateListing` (price flow and details flow), `pauseListing`/`resumeListing` (Poshmark and Mercari only, matching `supportsPause`), `delist`, and `getRemoteState` (reads the public listing page). A missing recipe step throws `ConnectorUnsupportedOperationError`.
 3. The sidecar needs a new file-upload route (`POST /v1/pages/{id}/upload`, in scraper-commons) to attach photos.
 

@@ -1,14 +1,14 @@
-import { createAutomatedListingPort } from '../../adapters/automation/automatedConnector.js';
+import { createAutomatedListingPort } from '../adapters/automatedConnector.js';
 import {
   type AutomationReport,
   type DryRunReason,
   decideRunPolicy,
   type PolicyDecision,
   type RunMode,
-} from '../../core/automation/policy.js';
-import type { AutomatedChannel, AutomationOperation } from '../../core/automation/recipeTypes.js';
-import { hasVerifiedSession } from '../../core/automation/sessionPayload.js';
-import type { AdapterListingPayload, ListingPort } from '../../types.js';
+} from '../core/automationPolicy.js';
+import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
+import { hasVerifiedSession } from '../core/automationSession.js';
+import type { AdapterListingPayload, ListingPort } from '../types.js';
 import {
   assertPacingAllowed,
   openAutomationGate,
