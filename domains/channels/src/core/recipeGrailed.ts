@@ -11,7 +11,7 @@ export const GRAILED_RECIPE: AutomationRecipe = {
     'you have been blocked',
     'checking if the site connection is secure',
   ],
-  challengeMarkers: ['captcha', 'two-factor', 'security code'],
+  challengeMarkers: ['two-factor', 'security code', 'verify you are human'],
   loggedInMarkers: ['my grails', 'my listings'],
   listingIdPattern: '/listings/([^/?#]+)',
   listingUrl: 'https://www.grailed.com/listings/{{listingId}}',
