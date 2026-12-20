@@ -17,6 +17,9 @@ LABEL org.opencontainers.image.title="Resale Platform Operator PWA" \
       org.opencontainers.image.description="Mobile-first companion operator PWA for Resale Platform" \
       org.opencontainers.image.source="https://github.com/preston-bernstein/resale-platform" \
       org.opencontainers.image.licenses="MIT"
+# The base image ships brotli-libs 1.2.0, which has a fixable critical CVE. Drop this once the pinned base carries 1.2.1.
+USER 0:0
+RUN apk upgrade --no-cache brotli-libs
 COPY --chown=101:101 docker/nginx-web.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=101:101 /app/dist /usr/share/nginx/html
 USER 101:101
