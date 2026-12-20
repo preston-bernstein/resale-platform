@@ -6,7 +6,7 @@ import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
 import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import { createOperatorApiApp } from './operatorApi.js';
-import { workerEnvSchema } from './workerEnv.js';
+import { buildAutomationSettings, workerEnvSchema } from './workerEnv.js';
 import { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
 import { startWorkerScheduler } from './workerScheduler.js';
 import { loadActionTokenSecret, loadMasterKeyRing } from './workerSecrets.js';
@@ -71,6 +71,7 @@ if (isMainModule(import.meta.url)) {
     keyRing,
     masterKeyFile: env.MASTER_KEY_FILE,
     mediaStorage,
+    automation: buildAutomationSettings(env),
     registerMetrics: (registry) => {
       workerMetrics = createWorkerMetrics(registry);
     },

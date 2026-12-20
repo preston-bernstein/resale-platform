@@ -1,8 +1,10 @@
 import {
+  type AutomationSettings,
   type ChannelConnectionSummaryRow,
   type ExternalConnectorSummary,
   getChannelAuthMethod,
   getDegradedChannelCount,
+  isAutomatedChannel,
   listChannelConnections,
   listConfiguredAppCredentialChannels,
   listExternalConnectorSummaries,
@@ -14,6 +16,7 @@ import { getListingsDashboardCounts } from '#listings';
 import { getNegotiationDashboardCounts } from '#negotiation';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { registerAutomationRoutes } from './automationRoutes.js';
 import {
   type ChannelsRoutesContext,
   registerTier1ChannelAuthRoutes,
@@ -25,10 +28,26 @@ export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+function describeAutomation(
+  id: ChannelId,
+  connection: ChannelConnectionSummaryRow | null,
+  settings: AutomationSettings | undefined,
+) {
+  if (!isAutomatedChannel(id)) return null;
+  return {
+    recipe: 'unverified' as const,
+    sidecarConfigured: Boolean(settings),
+    dryRun: settings?.dryRun ?? true,
+    // WHY: automated mode can only be switched on through a consent record.
+    selectable: Boolean(connection?.has_active_consent),
+  };
+}
+
 function buildChannelCatalogEntries(
   connections: readonly ChannelConnectionSummaryRow[],
   appCredChannels: readonly ChannelId[],
   connectors: readonly ExternalConnectorSummary[],
+  automation: AutomationSettings | undefined,
 ) {
   const byChannel = new Map(connections.map((c) => [c.channel, c]));
   const connectorByChannel = new Map(connectors.map((c) => [c.channel, c]));
@@ -43,6 +62,8 @@ function buildChannelCatalogEntries(
       displayName: entry.displayName,
       tier: entry.tier,
       defaultMode: entry.defaultMode,
+      executionModes: entry.executionModes,
+      automation: describeAutomation(id, connection, automation),
       bindingMode: entry.bindingMode,
       authMethod: getChannelAuthMethod(id),
       hasAppCredentials: configuredApps.has(id),
@@ -86,7 +107,12 @@ function registerListChannelsRoute(app: ServiceApp, ctx: ChannelsRoutesContext):
       ctx.appRoleOpt,
     );
     return {
-      channels: buildChannelCatalogEntries(data.connections, data.appCredChannels, data.connectors),
+      channels: buildChannelCatalogEntries(
+        data.connections,
+        data.appCredChannels,
+        data.connectors,
+        ctx.automation,
+      ),
     };
   });
 }
@@ -103,6 +129,7 @@ function registerChannelActionRoutes(app: ServiceApp, ctx: ChannelsRoutesContext
   });
   registerTier1ChannelAuthRoutes(app, ctx);
   registerExternalConnectorRoutes(app, ctx);
+  registerAutomationRoutes(app, ctx);
 }
 
 export function registerChannelsAndDashboardRoutes(
