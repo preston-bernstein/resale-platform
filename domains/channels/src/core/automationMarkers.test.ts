@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRemoteState, containsMarker, extractListingId } from './markers.js';
-import { AUTOMATION_RECIPES } from './recipes.js';
+import { classifyRemoteState, containsMarker, extractListingId } from './automationMarkers.js';
+import { AUTOMATION_RECIPES } from './automationRecipes.js';
 
 const recipe = AUTOMATION_RECIPES.mercari;
 

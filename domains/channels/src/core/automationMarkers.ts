@@ -1,5 +1,5 @@
 import type { RemoteListingState } from '#product/coreTypes.js';
-import type { AutomationRecipe } from './recipeTypes.js';
+import type { AutomationRecipe } from './automationRecipeTypes.js';
 
 const HTTP_NOT_FOUND = 404;
 const HTTP_GONE = 410;

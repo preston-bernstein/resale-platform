@@ -1,4 +1,4 @@
-import { type AutomationRecipe, UNVERIFIED_NOTE } from '../recipeTypes.js';
+import { type AutomationRecipe, UNVERIFIED_NOTE } from './automationRecipeTypes.js';
 
 const EDIT = 'https://www.mercari.com/sell/edit/{{listingId}}/';
 

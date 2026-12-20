@@ -1,4 +1,4 @@
-import type { AutomatedChannel, AutomationOperation, StepAction } from './recipeTypes.js';
+import type { AutomatedChannel, AutomationOperation, StepAction } from './automationRecipeTypes.js';
 
 export interface RunPolicy {
   /** May fill, click and upload. False means pages are only opened. */

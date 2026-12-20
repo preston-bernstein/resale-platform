@@ -1,12 +1,12 @@
 import { ValidationError } from '#generic/errors.js';
 import { formatDollarsPlain } from '#generic/money.js';
-import { ConnectorUnsupportedOperationError } from '../errors.js';
 import type {
   AutomationOperation,
   AutomationRecipe,
   RecipeStep,
   StepAction,
-} from './recipeTypes.js';
+} from './automationRecipeTypes.js';
+import { ConnectorUnsupportedOperationError } from './errors.js';
 
 export type PlanVars = Readonly<Record<string, string>>;
 

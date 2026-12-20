@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeSession, encodeSession, hasVerifiedSession } from './sessionPayload.js';
+import { decodeSession, encodeSession, hasVerifiedSession } from './automationSession.js';
 
 describe('session payload', () => {
   it('round-trips a login and a verification time', () => {

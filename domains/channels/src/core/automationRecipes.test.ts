@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
-import { planOperation, planSteps } from './planner.js';
-import { AUTOMATION_RECIPES } from './recipes.js';
-import { AUTOMATED_CHANNELS } from './recipeTypes.js';
+import { planOperation, planSteps } from './automationPlanner.js';
+import { AUTOMATION_RECIPES } from './automationRecipes.js';
+import { AUTOMATED_CHANNELS } from './automationRecipeTypes.js';
 
 const VARS = {
   title: 'T',

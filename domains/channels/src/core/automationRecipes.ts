@@ -1,8 +1,8 @@
-import { DEPOP_RECIPE } from './recipes/depop.js';
-import { GRAILED_RECIPE } from './recipes/grailed.js';
-import { MERCARI_RECIPE } from './recipes/mercari.js';
-import { POSHMARK_RECIPE } from './recipes/poshmark.js';
-import type { AutomatedChannel, AutomationRecipe } from './recipeTypes.js';
+import type { AutomatedChannel, AutomationRecipe } from './automationRecipeTypes.js';
+import { DEPOP_RECIPE } from './recipeDepop.js';
+import { GRAILED_RECIPE } from './recipeGrailed.js';
+import { MERCARI_RECIPE } from './recipeMercari.js';
+import { POSHMARK_RECIPE } from './recipePoshmark.js';
 
 export const AUTOMATION_RECIPES: Readonly<Record<AutomatedChannel, AutomationRecipe>> = {
   poshmark: POSHMARK_RECIPE,
