@@ -9,6 +9,7 @@ export {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
   ConnectorRateLimitedError,
+  ConnectorUnsupportedOperationError,
   UnsupportedCategoryError,
 } from './core/errors.js';
 
