@@ -1,19 +1,19 @@
 import { ValidationError } from '#generic/errors.js';
-import { classifyRemoteState, extractListingId } from '../../core/automation/markers.js';
-import { buildListingVars, type PlanVars, planSteps } from '../../core/automation/planner.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import type { AutomationOperation } from '../../core/automation/recipeTypes.js';
-import { ConnectorPlatformError } from '../../core/errors.js';
+import { classifyRemoteState, extractListingId } from '../core/automationMarkers.js';
+import { buildListingVars, type PlanVars, planSteps } from '../core/automationPlanner.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import type { AutomationOperation } from '../core/automationRecipeTypes.js';
+import { ConnectorPlatformError } from '../core/errors.js';
 import type {
   AdapterListingPayload,
   AdapterRemoteState,
   ListingMutationResult,
   ListingPort,
-} from '../../types.js';
-import { type AutomatedConnectorConfig, runOperation } from './operationRunner.js';
-import { containsMarkerBlocker } from './remoteStateGuard.js';
+} from '../types.js';
+import { type AutomatedConnectorConfig, runOperation } from './automationOperationRunner.js';
+import { containsMarkerBlocker } from './automationRemoteStateGuard.js';
+import type { StepRunResult } from './automationStepRunner.js';
 import { withSidecarPage } from './sidecarPage.js';
-import type { StepRunResult } from './stepRunner.js';
 
 const HTTP_NOT_FOUND = 404;
 

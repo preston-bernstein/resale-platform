@@ -1,6 +1,6 @@
-import { containsMarker } from '../../core/automation/markers.js';
-import type { AutomationRecipe } from '../../core/automation/recipeTypes.js';
-import { ConnectorPlatformError } from '../../core/errors.js';
+import { containsMarker } from '../core/automationMarkers.js';
+import type { AutomationRecipe } from '../core/automationRecipeTypes.js';
+import { ConnectorPlatformError } from '../core/errors.js';
 
 /** A bot wall page says nothing about the listing, so reading its state must fail. */
 export function containsMarkerBlocker(recipe: AutomationRecipe, content: string): void {

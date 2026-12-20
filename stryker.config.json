@@ -18,10 +18,10 @@
     "domains/negotiation/src/core/policyEngine.ts",
     "domains/listings/src/core/translator.ts",
     "domains/listings/src/core/translatorCatalog.ts",
-    "domains/channels/src/core/automation/planner.ts",
-    "domains/channels/src/core/automation/policy.ts",
-    "domains/channels/src/core/automation/markers.ts",
-    "domains/channels/src/core/automation/sessionPayload.ts"
+    "domains/channels/src/core/automationPlanner.ts",
+    "domains/channels/src/core/automationPolicy.ts",
+    "domains/channels/src/core/automationMarkers.ts",
+    "domains/channels/src/core/automationSession.ts"
   ],
   "reporters": ["clear-text", "progress"],
   "thresholds": {

@@ -1,10 +1,10 @@
 import { fileTypeFromBuffer } from 'file-type';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
-import { type PlannedStep, redactStep } from '../../core/automation/planner.js';
-import type { RunPolicy, StepOutcome } from '../../core/automation/policy.js';
-import type { AutomationRecipe } from '../../core/automation/recipeTypes.js';
-import { ConnectorPlatformError, ConnectorRateLimitedError } from '../../core/errors.js';
+import { type PlannedStep, redactStep } from '../core/automationPlanner.js';
+import type { RunPolicy, StepOutcome } from '../core/automationPolicy.js';
+import type { AutomationRecipe } from '../core/automationRecipeTypes.js';
+import { ConnectorPlatformError, ConnectorRateLimitedError } from '../core/errors.js';
 import type { SidecarClient, SidecarFile } from './sidecarClient.js';
 
 const HTTP_TOO_MANY_REQUESTS = 429;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 import { createFakeSidecar, type FakeSidecarOptions } from '#test/fakeSidecar.js';
-import type { AutomationReport, RunPolicy } from '../../core/automation/policy.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import { AUTOMATED_CHANNELS, type AutomatedChannel } from '../../core/automation/recipeTypes.js';
-import type { AdapterListingPayload } from '../../types.js';
-import { ConnectorError, ConnectorPlatformError, ConnectorRateLimitedError } from '../../types.js';
+import type { AutomationReport, RunPolicy } from '../core/automationPolicy.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import { AUTOMATED_CHANNELS, type AutomatedChannel } from '../core/automationRecipeTypes.js';
+import type { AdapterListingPayload } from '../types.js';
+import { ConnectorError, ConnectorPlatformError, ConnectorRateLimitedError } from '../types.js';
 import { createAutomatedListingPort } from './automatedConnector.js';
 import { createSidecarClient } from './sidecarClient.js';
 

@@ -1,16 +1,16 @@
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
-import { type PlanVars, planOperation } from '../../core/automation/planner.js';
+import { type PlanVars, planOperation } from '../core/automationPlanner.js';
 import type {
   AutomationReport,
   DryRunReason,
   RunMode,
   RunPolicy,
-} from '../../core/automation/policy.js';
-import { AUTOMATION_RECIPES } from '../../core/automation/recipes.js';
-import type { AutomatedChannel, AutomationOperation } from '../../core/automation/recipeTypes.js';
+} from '../core/automationPolicy.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
+import { runSteps, type StepRunResult } from './automationStepRunner.js';
 import type { SidecarClient, SidecarProfile } from './sidecarClient.js';
 import { withSidecarPage } from './sidecarPage.js';
-import { runSteps, type StepRunResult } from './stepRunner.js';
 
 export interface AutomatedConnectorConfig {
   channel: AutomatedChannel;

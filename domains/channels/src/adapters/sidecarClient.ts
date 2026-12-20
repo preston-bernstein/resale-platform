@@ -5,7 +5,7 @@ import {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
   ConnectorRateLimitedError,
-} from '../../core/errors.js';
+} from '../core/errors.js';
 
 // WHY: the sidecar caps one operation at about 40s, so the client waits longer than that.
 const DEFAULT_SIDECAR_TIMEOUT_MS = 60_000;

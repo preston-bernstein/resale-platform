@@ -2,19 +2,19 @@ export * from './adapters/assisted.js';
 export {
   type AutomatedConnectorConfig,
   createAutomatedListingPort,
-} from './adapters/automation/automatedConnector.js';
+} from './adapters/automatedConnector.js';
+export * from './adapters/discogs.js';
+export * from './adapters/ebay.js';
+export * from './adapters/etsy.js';
+export * from './adapters/httpClient.js';
+export * from './adapters/reverb.js';
 export {
   createSidecarClient,
   type SidecarClient,
   type SidecarClientConfig,
   type SidecarFile,
   type SidecarProfile,
-} from './adapters/automation/sidecarClient.js';
-export * from './adapters/discogs.js';
-export * from './adapters/ebay.js';
-export * from './adapters/etsy.js';
-export * from './adapters/httpClient.js';
-export * from './adapters/reverb.js';
+} from './adapters/sidecarClient.js';
 export * from './adapters/webhookConnector.js';
 export type {
   AutomationReport,
@@ -23,8 +23,8 @@ export type {
   RunPolicy,
   StepOutcome,
   StepOutcomeKind,
-} from './core/automation/policy.js';
-export { AUTOMATION_RECIPES, isAutomatedChannel } from './core/automation/recipes.js';
+} from './core/automationPolicy.js';
+export { AUTOMATION_RECIPES, isAutomatedChannel } from './core/automationRecipes.js';
 export {
   AUTOMATED_CHANNELS,
   type AutomatedChannel,
@@ -32,7 +32,7 @@ export {
   type AutomationRecipe,
   type RecipeStep,
   type StepAction,
-} from './core/automation/recipeTypes.js';
+} from './core/automationRecipeTypes.js';
 export { checkProviderRateLimitHeaders } from './core/rateLimits.js';
 export {
   type ChannelAuthMethod,
@@ -42,14 +42,14 @@ export {
   type Tier1AppConfigPayload,
   type Tier1ChannelId,
 } from './core/tier1AuthConfig.js';
-export * from './services/automation/automationLogin.js';
-export * from './services/automation/automationOperations.js';
-export * from './services/automation/automationProbe.js';
+export * from './services/automationLogin.js';
+export * from './services/automationOperations.js';
+export * from './services/automationProbe.js';
 export type {
   AutomationRuntime,
   AutomationSettings,
   SidecarSettings,
-} from './services/automation/automationRuntime.js';
+} from './services/automationRuntime.js';
 export * from './services/circuitBreaker.js';
 export * from './services/externalConnectorRuntime.js';
 export {

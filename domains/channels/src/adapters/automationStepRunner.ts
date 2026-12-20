@@ -1,14 +1,14 @@
-import { containsMarker } from '../../core/automation/markers.js';
-import type { PlannedStep } from '../../core/automation/planner.js';
-import { type StepOutcome, stepDisposition } from '../../core/automation/policy.js';
-import { ConnectorError } from '../../core/errors.js';
+import { containsMarker } from '../core/automationMarkers.js';
+import type { PlannedStep } from '../core/automationPlanner.js';
+import { type StepOutcome, stepDisposition } from '../core/automationPolicy.js';
+import { ConnectorError } from '../core/errors.js';
 import {
   blockerFor,
   describeStep,
   hostAndPath,
   loadPhotos,
   type StepRunDeps,
-} from './stepSupport.js';
+} from './automationStepSupport.js';
 
 export type { StepRunDeps };
 

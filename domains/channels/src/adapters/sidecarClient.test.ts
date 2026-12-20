@@ -4,7 +4,7 @@ import {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
   ConnectorRateLimitedError,
-} from '../../types.js';
+} from '../types.js';
 import { createSidecarClient } from './sidecarClient.js';
 import { withSidecarPage } from './sidecarPage.js';
 
