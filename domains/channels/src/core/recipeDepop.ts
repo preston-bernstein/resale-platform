@@ -7,7 +7,7 @@ export const DEPOP_RECIPE: AutomationRecipe = {
   verification: { status: 'unverified', note: UNVERIFIED_NOTE },
   origin: 'https://www.depop.com',
   botWallMarkers: ['access denied', 'attention required', 'just a moment'],
-  challengeMarkers: ['captcha', 'verify it is you', 'confirm your identity'],
+  challengeMarkers: ['verify it is you', 'confirm your identity', 'verify you are human'],
   loggedInMarkers: ['your shop', 'my selling'],
   listingIdPattern: '/products/([^/?#]+)',
   listingUrl: 'https://www.depop.com/products/{{listingId}}/',

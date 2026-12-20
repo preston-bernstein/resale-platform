@@ -243,3 +243,18 @@ describe.each(AUTOMATED_CHANNELS)('%s dry run end to end', (channel) => {
     expect(fake.openContexts.size).toBe(0);
   });
 });
+
+describe.each(AUTOMATED_CHANNELS)('%s public page with captcha script text', (channel) => {
+  it('does not treat reCAPTCHA markup in the page source as a challenge', async () => {
+    const recipe = AUTOMATION_RECIPES[channel];
+    const firstUrl = recipe.operations.create?.[0]?.url ?? '';
+    const markup =
+      '<style>.grecaptcha-badge{visibility:hidden}</style>{"recaptcha":{"site_key":"abc"}} captcha';
+    const { port, reports } = setup(channel, DRY, {
+      pages: { [firstUrl]: { status: 200, content: markup } },
+    });
+    await port.createListing('', PAYLOAD);
+    const first = (reports[0] as AutomationReport).steps[0];
+    expect(first).toMatchObject({ outcome: 'done', botWall: false, challenge: false });
+  });
+});

@@ -7,7 +7,7 @@ export const POSHMARK_RECIPE: AutomationRecipe = {
   verification: { status: 'unverified', note: UNVERIFIED_NOTE },
   origin: 'https://poshmark.com',
   botWallMarkers: ['access denied', 'pardon our interruption', 'unusual activity'],
-  challengeMarkers: ['captcha', 'verify you are human', 'verification code'],
+  challengeMarkers: ['verify you are human', 'are you a robot', 'verification code'],
   loggedInMarkers: ['my closet', 'my likes'],
   listingIdPattern: '/listing/([^/?#]+)',
   listingUrl: 'https://poshmark.com/listing/{{listingId}}',

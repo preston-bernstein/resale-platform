@@ -7,7 +7,7 @@ export const MERCARI_RECIPE: AutomationRecipe = {
   verification: { status: 'unverified', note: UNVERIFIED_NOTE },
   origin: 'https://www.mercari.com',
   botWallMarkers: ['access denied', 'request blocked', 'checking your browser'],
-  challengeMarkers: ['recaptcha', 'security check', 'enter the code'],
+  challengeMarkers: ['security check', 'verify you are human', 'enter the code'],
   loggedInMarkers: ['my page', 'sell an item'],
   listingIdPattern: '/item/([^/?#]+)',
   listingUrl: 'https://www.mercari.com/us/item/{{listingId}}/',
