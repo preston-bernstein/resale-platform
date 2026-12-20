@@ -17,7 +17,11 @@
     "domains/negotiation/src/core/policyBounds.ts",
     "domains/negotiation/src/core/policyEngine.ts",
     "domains/listings/src/core/translator.ts",
-    "domains/listings/src/core/translatorCatalog.ts"
+    "domains/listings/src/core/translatorCatalog.ts",
+    "domains/channels/src/core/automation/planner.ts",
+    "domains/channels/src/core/automation/policy.ts",
+    "domains/channels/src/core/automation/markers.ts",
+    "domains/channels/src/core/automation/sessionPayload.ts"
   ],
   "reporters": ["clear-text", "progress"],
   "thresholds": {
