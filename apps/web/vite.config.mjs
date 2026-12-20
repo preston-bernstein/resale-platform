@@ -46,5 +46,13 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/testSetup.ts'],
+    sequence: { shuffle: true },
+    coverage: {
+      enabled: true,
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/testing/**', 'src/api/openapiTypes.ts'],
+      reporter: ['text-summary', 'json'],
+    },
   },
 });

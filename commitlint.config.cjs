@@ -3,7 +3,7 @@
  *
  * Examples:
  *   feat(negotiation): add Mercari counter-offer band
- *   refactor(channels): extract shared HTTP retry helper   <-- structural tidying kept separate!
+ *   refactor(channels): extract shared HTTP retry helper   (structural tidying stays in its own commit)
  *   fix(listings): guard null remote price during reconcile
  *   chore(deps): bump decimal.js to 10.6.0
  */
