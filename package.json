@@ -157,7 +157,7 @@
     "eslint-plugin-jsdoc": "65.7.5",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-tsdoc": "0.5.4",
-    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unicorn": "81.0.2",
     "fast-check": "4.11.0",
     "jscpd": "5.4.3",
     "knip": "6.55.0",
