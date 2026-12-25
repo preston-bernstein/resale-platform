@@ -1,4 +1,8 @@
-import { type AutomationRecipe, UNVERIFIED_NOTE } from './automationRecipeTypes.js';
+import {
+  type AutomationRecipe,
+  FILL_PRICE_STEP,
+  UNVERIFIED_NOTE,
+} from './automationRecipeTypes.js';
 
 const EDIT = 'https://www.depop.com/products/edit/{{listingId}}/';
 
@@ -45,13 +49,13 @@ export const DEPOP_RECIPE: AutomationRecipe = {
         selector: 'textarea[name="description"]',
         value: '{{title}} - {{description}}',
       },
-      { id: 'price', action: 'fill', selector: 'input[name="price"]', value: '{{price}}' },
+      FILL_PRICE_STEP,
       { id: 'settle', action: 'wait', waitMs: 2000 },
       { id: 'post', action: 'click', selector: 'button:has-text("Post")', submit: true },
     ],
     update_price: [
       { id: 'open-edit', action: 'navigate', url: EDIT },
-      { id: 'price', action: 'fill', selector: 'input[name="price"]', value: '{{price}}' },
+      FILL_PRICE_STEP,
       { id: 'save', action: 'click', selector: 'button:has-text("Save")', submit: true },
     ],
     update_details: [
