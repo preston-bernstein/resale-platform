@@ -17,11 +17,7 @@ export interface PolicyDecision {
 }
 
 export type StepOutcomeKind =
-  | 'done'
-  | 'planned'
-  | 'skipped_submit'
-  | 'skipped_no_session'
-  | 'failed';
+  'done' | 'planned' | 'skipped_submit' | 'skipped_no_session' | 'failed';
 
 export interface StepOutcome {
   readonly id: string;

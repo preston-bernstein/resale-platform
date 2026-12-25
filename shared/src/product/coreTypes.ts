@@ -29,21 +29,10 @@ export const asBasisPoints = (value: number): BasisPoints =>
   brandIntRange(value, 0, MAX_BASIS_POINTS, 'BasisPoints');
 
 export type ItemCategory =
-  | 'book'
-  | 'clothing'
-  | 'electronics'
-  | 'music_media'
-  | 'music_gear'
-  | 'general';
+  'book' | 'clothing' | 'electronics' | 'music_media' | 'music_gear' | 'general';
 
 export type ItemStatus =
-  | 'Unlisted'
-  | 'Listed'
-  | 'Sale Pending'
-  | 'Sold'
-  | 'Removed'
-  | 'Donated'
-  | 'Discarded';
+  'Unlisted' | 'Listed' | 'Sale Pending' | 'Sold' | 'Removed' | 'Donated' | 'Discarded';
 
 export type ChannelId =
   | 'ebay'
