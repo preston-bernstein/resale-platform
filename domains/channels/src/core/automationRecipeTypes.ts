@@ -56,3 +56,11 @@ export interface AutomationRecipe {
 
 export const UNVERIFIED_NOTE =
   'Selectors and URLs were written from general knowledge of the site. They have not been verified against the live site or a logged-in account.';
+
+/** The price field on the marketplaces whose form names it `price`. */
+export const FILL_PRICE_STEP: RecipeStep = {
+  id: 'price',
+  action: 'fill',
+  selector: 'input[name="price"]',
+  value: '{{price}}',
+};
