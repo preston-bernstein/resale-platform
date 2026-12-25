@@ -24,12 +24,7 @@ export type SyncJobType = 'publish' | 'reconcile' | 'pause' | 'resume' | 'delist
 export type SyncJobStatus = 'pending' | 'running' | 'completed' | 'awaiting_manual' | 'dead_letter';
 
 export type ManualTaskType =
-  | 'publish'
-  | 'update_price'
-  | 'update_details'
-  | 'pause'
-  | 'delist'
-  | 'relist_reminder';
+  'publish' | 'update_price' | 'update_details' | 'pause' | 'delist' | 'relist_reminder';
 
 export interface ChannelFeeProfile extends FeeSchedule {
   channel: ChannelId;

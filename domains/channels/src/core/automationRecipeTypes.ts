@@ -6,12 +6,7 @@ export const AUTOMATED_CHANNELS = ['poshmark', 'mercari', 'depop', 'grailed'] as
 export type AutomatedChannel = (typeof AUTOMATED_CHANNELS)[number];
 
 export type AutomationOperation =
-  | 'create'
-  | 'update_price'
-  | 'update_details'
-  | 'pause'
-  | 'resume'
-  | 'delist';
+  'create' | 'update_price' | 'update_details' | 'pause' | 'resume' | 'delist';
 
 export type StepAction = 'navigate' | 'fill' | 'click' | 'upload' | 'wait';
 
