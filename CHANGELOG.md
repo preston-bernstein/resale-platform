@@ -2,6 +2,22 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
 
+## [1.3.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.2.0...resale-platform-v1.3.0) (2026-12-25)
+
+
+### Features
+
+* **channels:** sidecar-backed automated connectors for four marketplaces ([#103](https://github.com/preston-bernstein/resale-platform/issues/103)) ([4c60a05](https://github.com/preston-bernstein/resale-platform/commit/4c60a05c65e33e5ae3dc5c0c057cb4dceba742e0))
+* **webhook-ingress:** add docker/slo.yaml and an internal metrics port ([#93](https://github.com/preston-bernstein/resale-platform/issues/93)) ([70b776f](https://github.com/preston-bernstein/resale-platform/commit/70b776fc3e84cb907528b609312a53ad78490d6f))
+
+
+### Bug Fixes
+
+* **channels:** stop reading recaptcha script text as a challenge ([#104](https://github.com/preston-bernstein/resale-platform/issues/104)) ([d0d0080](https://github.com/preston-bernstein/resale-platform/commit/d0d0080c6c2d9ee9d704b87688dbc2806940aa51))
+* **ci:** pick the gitleaks build by architecture ([#98](https://github.com/preston-bernstein/resale-platform/issues/98)) ([42692e1](https://github.com/preston-bernstein/resale-platform/commit/42692e1bd75d69692dc9c091f5ea3176813df1a6))
+* **docker:** drop the syntax pin from the web image build ([#101](https://github.com/preston-bernstein/resale-platform/issues/101)) ([86618dd](https://github.com/preston-bernstein/resale-platform/commit/86618dd6cfefc0b8425d423982d94f3dac7c61cc))
+* **docker:** patch brotli-libs in the web image ([#102](https://github.com/preston-bernstein/resale-platform/issues/102)) ([67ea3f6](https://github.com/preston-bernstein/resale-platform/commit/67ea3f679c641a038a1ffb9a78b5a14cd8d7d000))
+
 ## [1.2.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.1.0...resale-platform-v1.2.0) (2026-12-09)
 
 
