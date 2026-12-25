@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import type { CanonicalItem, ItemPhoto, SatelliteDetails } from '#inventory';
 import {
@@ -43,8 +43,8 @@ function makeItem(overrides: Partial<CanonicalItem> = {}): CanonicalItem {
   };
 }
 
-it('truncateOnWordBoundary NEVER exceeds maxLen graphemes and NEVER emits lone UTF-16 surrogates', () => {
-  fc.assert(
+it('truncateOnWordBoundary NEVER exceeds maxLen graphemes and NEVER emits lone UTF-16 surrogates', async () => {
+  await fc.assert(
     fc.property(
       fc.string({ unit: 'grapheme', minLength: 0, maxLength: 260 }),
       fc.integer({ min: 1, max: 140 }),
@@ -59,8 +59,8 @@ it('truncateOnWordBoundary NEVER exceeds maxLen graphemes and NEVER emits lone U
   );
 });
 
-it('truncateOnWordBoundary is idempotent for any valid title and limit', () => {
-  fc.assert(
+it('truncateOnWordBoundary is idempotent for any valid title and limit', async () => {
+  await fc.assert(
     fc.property(
       fc.string({ unit: 'grapheme', minLength: 0, maxLength: 260 }),
       fc.integer({ min: 1, max: 140 }),

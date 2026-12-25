@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   asBasisPoints,
@@ -19,8 +19,8 @@ import {
 } from './coreTypes.js';
 
 describe('shared/product/coreTypes', () => {
-  it('validates branded resale UUIDs, cents, and basis points at runtime (fast-check)', () => {
-    fc.assert(
+  it('validates branded resale UUIDs, cents, and basis points at runtime (fast-check)', async () => {
+    await fc.assert(
       fc.property(fc.uuid(), (id) => {
         const tenantId: TenantId = asTenantId(id);
         const itemId: ItemId = asItemId(id);
@@ -33,7 +33,7 @@ describe('shared/product/coreTypes', () => {
       { numRuns: 100 },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 100_000_000 }), (n) => {
         const cents: Cents = asCents(n);
         expect(cents).toBe(n);
@@ -41,7 +41,7 @@ describe('shared/product/coreTypes', () => {
       { numRuns: 100 },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 10_000 }), (n) => {
         const bps: BasisPoints = asBasisPoints(n);
         expect(bps).toBe(n);

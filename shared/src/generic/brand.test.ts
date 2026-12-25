@@ -1,10 +1,10 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { brandIntRange, brandNonNegativeInt, brandUuid } from './brand.js';
 
 describe('shared/generic/brand', () => {
-  it('validates UUIDs, non-negative safe integers, and bounded integer ranges', () => {
-    fc.assert(
+  it('validates UUIDs, non-negative safe integers, and bounded integer ranges', async () => {
+    await fc.assert(
       fc.property(fc.uuid(), (id) => {
         expect(brandUuid(id, 'TestId')).toBe(id.toLowerCase());
       }),

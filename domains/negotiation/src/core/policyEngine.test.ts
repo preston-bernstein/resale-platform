@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import { computeNetAfterFeesCents } from '#generic/money.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
@@ -41,10 +41,16 @@ const offerSampleArb = fc.record({
   roundCount: fc.integer({ min: 1, max: 6 }),
 });
 
-it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter outside [floorCents, askCents]', () => {
-  fc.assert(
+it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter outside [floorCents, askCents]', async () => {
+  await fc.assert(
     fc.property(offerSampleArb, ({ channel, bounds, policy, buyerOfferCents, roundCount }) => {
-      const decision = evaluateOffer({ channel, buyerOfferCents, roundCount, bounds, policy });
+      const decision = evaluateOffer({
+        channel,
+        buyerOfferCents,
+        roundCount,
+        bounds,
+        policy,
+      });
 
       if (decision.action === 'accept') {
         expect(buyerOfferCents).toBeGreaterThanOrEqual(bounds.floorCents);
@@ -69,8 +75,8 @@ it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter 
   );
 });
 
-it('ALWAYS escalates to manual_review when itemHasActiveReservation is true', () => {
-  fc.assert(
+it('ALWAYS escalates to manual_review when itemHasActiveReservation is true', async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom(...ALL_CHANNELS),
       boundsArb,
@@ -92,11 +98,11 @@ it('ALWAYS escalates to manual_review when itemHasActiveReservation is true', ()
   );
 });
 
-it('ALWAYS escalates to manual_review when buyer attaches a non-whitespace message', () => {
+it('ALWAYS escalates to manual_review when buyer attaches a non-whitespace message', async () => {
   const nonBlankMessageArb = fc
     .string({ minLength: 1, maxLength: 120 })
     .filter((s) => s.trim().length > 0);
-  fc.assert(
+  await fc.assert(
     fc.property(offerSampleArb, nonBlankMessageArb, (sample, buyerMessage) => {
       const decision = evaluateOffer({
         channel: sample.channel,
@@ -112,9 +118,9 @@ it('ALWAYS escalates to manual_review when buyer attaches a non-whitespace messa
   );
 });
 
-it('NEVER emits action=counter on channels that do not support counter-offers (e.g. Discogs)', () => {
+it('NEVER emits action=counter on channels that do not support counter-offers (e.g. Discogs)', async () => {
   const noCounterChannels = ALL_CHANNELS.filter((c) => !CHANNEL_CATALOG[c].supportsCounter);
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.constantFrom(...noCounterChannels),
       boundsArb,
@@ -135,9 +141,11 @@ it('NEVER emits action=counter on channels that do not support counter-offers (e
   );
 });
 
-const nullableCentsArb = fc.option(fc.integer({ min: 0, max: 500_000 }), { nil: null });
+const nullableCentsArb = fc.option(fc.integer({ min: 0, max: 500_000 }), {
+  nil: null,
+});
 
-it('resolveChannelBounds NEVER clamps floorCents below targetNetFloorCents and keeps autoAccept within [floor, ask]', () => {
+it('resolveChannelBounds NEVER clamps floorCents below targetNetFloorCents and keeps autoAccept within [floor, ask]', async () => {
   const inputArb = fc.record({
     channel: fc.constantFrom(...ALL_CHANNELS),
     channelAskCents: fc.integer({ min: 100, max: 500_000 }),
@@ -145,7 +153,7 @@ it('resolveChannelBounds NEVER clamps floorCents below targetNetFloorCents and k
     canonicalAutoAcceptCents: nullableCentsArb,
     targetNetFloorCents: nullableCentsArb,
   });
-  fc.assert(
+  await fc.assert(
     fc.property(inputArb, (input) => {
       const { channel, canonicalFloorCents, targetNetFloorCents } = input;
       const bounds = resolveChannelBounds(input);
@@ -198,7 +206,10 @@ function suggestedCounter(decision: ReturnType<typeof decide>): number | undefin
 }
 
 it('escalates to manual_review for an active reservation or a buyer message', () => {
-  const resHold = decide({ buyerOfferCents: 9_500, itemHasActiveReservation: true });
+  const resHold = decide({
+    buyerOfferCents: 9_500,
+    itemHasActiveReservation: true,
+  });
   expect(resHold.action).toBe('manual_review');
   expect(resHold.rationale).toContain('active 1-of-1 reservation');
 
@@ -207,12 +218,18 @@ it('escalates to manual_review for an active reservation or a buyer message', ()
   expect(withMsgEbay.rationale).toContain('message');
   expect(suggestedCounter(withMsgEbay)).toBe(8_500);
 
-  const withMsgDiscogs = decide({ channel: 'discogs', buyerMessage: 'Is sleeve split?' });
+  const withMsgDiscogs = decide({
+    channel: 'discogs',
+    buyerMessage: 'Is sleeve split?',
+  });
   expect(withMsgDiscogs.action).toBe('manual_review');
   expect(suggestedCounter(withMsgDiscogs)).toBeUndefined();
 
   // above midpoint anchor -> must NOT suggest a lower counter!
-  const withMsgHighOffer = decide({ buyerOfferCents: 9_500, buyerMessage: 'Can you ship today?' });
+  const withMsgHighOffer = decide({
+    buyerOfferCents: 9_500,
+    buyerMessage: 'Can you ship today?',
+  });
   expect(withMsgHighOffer.action).toBe('manual_review');
   expect(suggestedCounter(withMsgHighOffer)).toBeUndefined();
 });
@@ -243,7 +260,10 @@ it('declines below the floor band unless auto-decline is disabled', () => {
   expect(declined.rationale).toContain('$5.00');
 
   const noAutoDecline = { ...basePolicy, autoDeclineEnabled: false };
-  const declineDisabled = decide({ buyerOfferCents: 6_500, policy: noAutoDecline });
+  const declineDisabled = decide({
+    buyerOfferCents: 6_500,
+    policy: noAutoDecline,
+  });
   expect(declineDisabled.action).toBe('manual_review');
   expect(declineDisabled.rationale).toContain('auto-decline disabled');
   expect(suggestedCounter(declineDisabled)).toBe(7_000);
@@ -309,7 +329,11 @@ it('resolves channel bounds with fee-derived floor precedence and clamping', () 
     canonicalAutoAcceptCents: 6_000,
     targetNetFloorCents: 6_000, // gross needed on 20% poshmark = 7500 -> overrides canonical floor & bumps autoAccept
   });
-  expect(resolved).toEqual({ askCents: 10_000, floorCents: 7_500, autoAcceptCents: 7_500 });
+  expect(resolved).toEqual({
+    askCents: 10_000,
+    floorCents: 7_500,
+    autoAcceptCents: 7_500,
+  });
 
   const equalFloorAsk = resolveChannelBounds({
     channel: 'local_cash',
@@ -362,7 +386,10 @@ it('rejects invalid roundCount and negative cent inputs', () => {
     /canonicalFloorCents/,
   );
   expect(() =>
-    resolveChannelBounds({ ...VALID_BOUNDS_INPUT, canonicalAutoAcceptCents: -1 }),
+    resolveChannelBounds({
+      ...VALID_BOUNDS_INPUT,
+      canonicalAutoAcceptCents: -1,
+    }),
   ).toThrow(/canonicalAutoAcceptCents/);
   expect(() => resolveChannelBounds({ ...VALID_BOUNDS_INPUT, targetNetFloorCents: -1 })).toThrow(
     /targetNetFloorCents/,

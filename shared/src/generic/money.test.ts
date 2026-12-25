@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import {
   applyRounding,
@@ -147,8 +147,8 @@ it('formats currency and computes discount basis points', () => {
   expect(computeDiscountBps(1000, Number.NaN)).toBe(0);
 });
 
-it('round-trips dollars and cents (fast-check)', () => {
-  fc.assert(
+it('round-trips dollars and cents (fast-check)', async () => {
+  await fc.assert(
     fc.property(fc.integer({ min: 0, max: 100_000_000 }), (cents) => {
       expect(dollarsToCents(formatDollarsPlain(cents))).toBe(cents);
     }),
@@ -156,8 +156,8 @@ it('round-trips dollars and cents (fast-check)', () => {
   );
 });
 
-it('keeps discount basis points an integer within bounds (fast-check)', () => {
-  fc.assert(
+it('keeps discount basis points an integer within bounds (fast-check)', async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: 1, max: 10_000_000 }),
       fc.integer({ min: 0, max: 10_000_000 }),
@@ -177,7 +177,9 @@ const feeScheduleArb = fc.record({
   targetNetCents: fc.integer({ min: 0, max: 500_000 }),
   feePercentBps: fc.integer({ min: 0, max: 4000 }),
   fixedFeeCents: fc.integer({ min: 0, max: 500 }),
-  flatFeeBelowCents: fc.option(fc.integer({ min: 500, max: 5000 }), { nil: undefined }),
+  flatFeeBelowCents: fc.option(fc.integer({ min: 500, max: 5000 }), {
+    nil: undefined,
+  }),
   roundingMode: fc.constantFrom<'exact' | 'nearest_dollar' | 'dot_99'>(
     'exact',
     'nearest_dollar',
@@ -185,8 +187,8 @@ const feeScheduleArb = fc.record({
   ),
 });
 
-it('never undershoots the target net when solving for the gross price (fast-check)', () => {
-  fc.assert(
+it('never undershoots the target net when solving for the gross price (fast-check)', async () => {
+  await fc.assert(
     fc.property(feeScheduleArb, ({ targetNetCents, flatFeeBelowCents, ...rest }) => {
       const fee: FeeSchedule = {
         ...rest,
