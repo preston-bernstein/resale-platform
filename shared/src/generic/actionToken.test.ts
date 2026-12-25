@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import { deriveActionTokenSecret, signActionToken, verifyActionToken } from './actionToken.js';
 
@@ -25,7 +25,11 @@ const CLAIMS = {
 };
 
 function signSample() {
-  return signActionToken(TEST_SECRET, { ...CLAIMS, ttlSeconds: 600, nowMs: NOW_MS });
+  return signActionToken(TEST_SECRET, {
+    ...CLAIMS,
+    ttlSeconds: 600,
+    nowMs: NOW_MS,
+  });
 }
 
 function signedPayload(rawPayload: string): string {
@@ -36,7 +40,10 @@ function signedPayload(rawPayload: string): string {
 
 it('signs and verifies valid tokens', () => {
   const verified = verifyActionToken(TEST_SECRET, signSample(), NOW_MS + 1000);
-  expect(verified).toMatchObject({ ...CLAIMS, exp: Math.floor(NOW_MS / 1000) + 600 });
+  expect(verified).toMatchObject({
+    ...CLAIMS,
+    exp: Math.floor(NOW_MS / 1000) + 600,
+  });
   expect(verified?.jti).toMatch(/^[0-9a-f-]{36}$/);
 });
 
@@ -71,16 +78,26 @@ it('fails closed on a valid signature over a non-JSON or incomplete payload', ()
 it('rejects weak secrets, invalid TTLs, and blank claims', () => {
   expect(() => signActionToken('short', { tid: 't', act: 'a', rid: 'r' })).toThrow(/16 bytes/);
   expect(() =>
-    signActionToken(TEST_SECRET, { tid: 't', act: 'a', rid: 'r', ttlSeconds: 0 }),
+    signActionToken(TEST_SECRET, {
+      tid: 't',
+      act: 'a',
+      rid: 'r',
+      ttlSeconds: 0,
+    }),
   ).toThrow(/ttlSeconds/);
   expect(() =>
-    signActionToken(TEST_SECRET, { tid: 't', act: 'a', rid: 'r', ttlSeconds: 999_999 }),
+    signActionToken(TEST_SECRET, {
+      tid: 't',
+      act: 'a',
+      rid: 'r',
+      ttlSeconds: 999_999,
+    }),
   ).toThrow(/ttlSeconds/);
   expect(() => signActionToken(TEST_SECRET, { tid: ' ', act: 'a', rid: 'r' })).toThrow(/non-empty/);
 });
 
-it('property: every signed token round-trips its claims under the signing key', () => {
-  fc.assert(
+it('property: every signed token round-trips its claims under the signing key', async () => {
+  await fc.assert(
     fc.property(
       fc.uuid(),
       fc.constantFrom('reservation.release', 'manual_task.complete'),
@@ -88,7 +105,13 @@ it('property: every signed token round-trips its claims under the signing key', 
       fc.integer({ min: 1, max: 86_400 }),
       (tid, act, rid, ttlSeconds) => {
         const nowMs = 1_750_000_000_000;
-        const token = signActionToken(TEST_SECRET, { tid, act, rid, ttlSeconds, nowMs });
+        const token = signActionToken(TEST_SECRET, {
+          tid,
+          act,
+          rid,
+          ttlSeconds,
+          nowMs,
+        });
         const verified = verifyActionToken(TEST_SECRET, token, nowMs);
         expect(verified).not.toBeNull();
         expect(verified?.tid).toBe(tid);

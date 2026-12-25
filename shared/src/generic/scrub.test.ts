@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { redactSecrets } from './scrub.js';
 
@@ -27,9 +27,9 @@ describe('shared/generic/scrub', () => {
     );
   });
 
-  it('strips arbitrary Bearer and JSON refresh_token secrets (fast-check)', () => {
+  it('strips arbitrary Bearer and JSON refresh_token secrets (fast-check)', async () => {
     const tokenArb = fc.stringMatching(/^[A-Za-z0-9._~+-]{12,40}$/);
-    fc.assert(
+    await fc.assert(
       fc.property(tokenArb, (tok) => {
         expect(redactSecrets(`Authorization: Bearer ${tok}`)).not.toContain(tok);
         expect(redactSecrets(`{"refresh_token":"${tok}"}`)).not.toContain(tok);

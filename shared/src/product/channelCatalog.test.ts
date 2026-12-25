@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import { computeNetAfterFeesCents, computeNetParityGrossCents } from '../generic/money.js';
 import { CHANNEL_CATALOG, isCategoryEligibleForChannel } from './channelCatalog.js';
@@ -50,8 +50,8 @@ it('maintains structural and business invariants across all 15 channels', () => 
   expect(isCategoryEligibleForChannel('swappa', 'electronics')).toBe(true);
 });
 
-it('guarantees net-parity gross pricing never yields less than targetNetCents across all 15 channels (fast-check)', () => {
-  fc.assert(
+it('guarantees net-parity gross pricing never yields less than targetNetCents across all 15 channels (fast-check)', async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom(...ALL_CHANNELS),
       fc.integer({ min: 0, max: 5_000_000 }),
