@@ -115,7 +115,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "3.1194.0",
     "@fastify/helmet": "13.2.1",
-    "@fastify/rate-limit": "11.3.0",
+    "@fastify/rate-limit": "11.3.1",
     "@fastify/sensible": "6.0.8",
     "@fastify/swagger": "9.10.0",
     "@prometheus-io/client": "0.16.1",
@@ -143,7 +143,7 @@
     "@biomejs/biome": "2.6.11",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@eslint/js": "10.0.1",
     "@stoplight/spectral-cli": "6.17.1",
     "@stryker-mutator/core": "10.2.0",
@@ -154,7 +154,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
-    "eslint-plugin-jsdoc": "65.9.0",
+    "eslint-plugin-jsdoc": "65.9.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-tsdoc": "0.5.4",
     "eslint-plugin-unicorn": "81.0.2",
@@ -168,8 +168,8 @@
     "tsx": "4.23.16",
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.14.1",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.76.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
   }
 }
