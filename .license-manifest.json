@@ -1,6 +1,6 @@
 {
  "dev": [],
- "distribution": "shipped",
+ "distribution": "service",
  "empty": [],
  "generated_by": "supply-chain-licenses.py",
  "lockfile": "package-lock.json",
