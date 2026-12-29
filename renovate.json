@@ -1,3 +1,10 @@
 {
-  "extends": ["github>preston-bernstein/ci-workflows"]
+  "extends": ["github>preston-bernstein/ci-workflows"],
+  "packageRules": [
+    {
+      "description": "openapi-typescript 7 needs typescript ^5. Remove when openapi-typescript accepts 6.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6"
+    }
+  ]
 }
