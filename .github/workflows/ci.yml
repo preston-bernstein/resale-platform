@@ -142,7 +142,7 @@ jobs:
   stack-gates:
     name: Shared Stack Gates
     # Runs every stack-pack gate whose detect rule matches this repo. The pack list comes from the bundle in .gates-pin.
-    uses: preston-bernstein/ci-workflows/.github/workflows/gates.yml@f5c5950faee6bc5f5d028fd6675fbc0238756e40 # gates-v1.4.10
+    uses: preston-bernstein/ci-workflows/.github/workflows/gates.yml@b0b22a87146e5540e9e5cd16b273aa5c6bc7b35b # gates-v1.4.11
     with:
       node-version-file: .node-version
     permissions:
