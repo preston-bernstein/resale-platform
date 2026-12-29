@@ -154,7 +154,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
-    "eslint-plugin-jsdoc": "65.9.1",
+    "eslint-plugin-jsdoc": "65.9.2",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-tsdoc": "0.5.4",
     "eslint-plugin-unicorn": "81.0.2",
