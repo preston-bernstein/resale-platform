@@ -102,7 +102,7 @@ it('exports CSV, ingests sale notification email, and manages signed external co
     loggerEnabled: false,
     alertSink: new InMemoryAlertSink(),
     keyRing,
-    fetchImpl: async () => new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    fetchImpl: () => Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 })),
   });
   const headers = { 'x-tenant-id': ctx.tenantA, 'content-type': 'application/json' };
 

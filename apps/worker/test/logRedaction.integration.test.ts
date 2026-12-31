@@ -9,8 +9,8 @@ const ETSY_PAIR = 'abcdefghij0123456789:secretpart01';
 
 /** A pool whose readiness query fails with a provider error that carries marketplace tokens. */
 const leakyPool = {
-  query: async () => {
-    throw new Error(`upstream rejected ${EBAY_TOKEN} and ${ETSY_PAIR}`);
+  query: () => {
+    return Promise.reject(new Error(`upstream rejected ${EBAY_TOKEN} and ${ETSY_PAIR}`));
   },
 } as unknown as DbPool;
 

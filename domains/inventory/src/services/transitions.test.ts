@@ -11,13 +11,17 @@ it('enforces allowed 1-of-1 lifecycle transitions and blocks terminal reversals'
   expect(() => assertTransitionAllowed('Discarded', 'Unlisted')).toThrow(/not permitted/);
 });
 
-it('returns updated=false on precondition mismatch and requires SaleFinalization for Sold', async () => {
-  const mockTx = (status: string | null): DbClient => ({
-    async query() {
-      return { rows: status ? ([{ status }] as never) : [], rowCount: status ? 1 : 0 };
-    },
-  });
+/** A transaction whose status lookup answers `status`, or no row when it is null. */
+const mockTx = (status: string | null): DbClient => ({
+  query() {
+    return Promise.resolve({
+      rows: status ? ([{ status }] as never) : [],
+      rowCount: status ? 1 : 0,
+    });
+  },
+});
 
+it('returns updated=false on precondition mismatch and requires SaleFinalization for Sold', async () => {
   expect(
     await transitionItemStatus(mockTx('Sold'), {
       itemId: 'item-1',

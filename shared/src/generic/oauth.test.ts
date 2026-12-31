@@ -66,10 +66,12 @@ it('executes a refresh-token grant for a public client with no client auth', asy
 });
 
 it('uses the provider error_description when an authorization-code exchange is rejected', async () => {
-  const fetchImpl: typeof fetch = async () =>
-    new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'code expired' }), {
-      status: 400,
-    });
+  const fetchImpl: typeof fetch = () =>
+    Promise.resolve(
+      new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'code expired' }), {
+        status: 400,
+      }),
+    );
 
   await expect(
     exchangeOAuth2AuthorizationCode({

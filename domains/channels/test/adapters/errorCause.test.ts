@@ -11,7 +11,7 @@ it('keeps the parse error behind a malformed marketplace reply', async () => {
     channel: 'reverb',
     baseUrl: 'https://example.test',
     buildAuthHeaders: () => ({}),
-    fetchImpl: async () => new Response('not json', { status: 200 }),
+    fetchImpl: () => Promise.resolve(new Response('not json', { status: 200 })),
   });
   await expect(client.json('token', 'GET', 'x')).rejects.toMatchObject(CAUSED);
 });
@@ -20,8 +20,8 @@ it('keeps the network error behind an unreachable sidecar', async () => {
   const sidecar = createSidecarClient({
     channel: 'poshmark',
     baseUrl: 'https://example.test',
-    fetchImpl: async () => {
-      throw new TypeError('connect refused');
+    fetchImpl: () => {
+      return Promise.reject(new TypeError('connect refused'));
     },
   });
   await expect(sidecar.content('page')).rejects.toMatchObject(CAUSED);

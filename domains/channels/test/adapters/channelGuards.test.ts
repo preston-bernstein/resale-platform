@@ -22,14 +22,16 @@ it('guards webhook envelope edges, signature verification and AAD scope', async 
     })?.httpStatus,
   ).toBe(400);
   expect(verifyHmacSha256Signature(Buffer.from('{}'), 'deadbeef', '')).toBe(false);
-  expect(await verifyEbayEcdsaSignature(Buffer.from('{}'), '   ', async () => '')).toBe(false);
+  expect(await verifyEbayEcdsaSignature(Buffer.from('{}'), '   ', () => Promise.resolve(''))).toBe(
+    false,
+  );
   expect(() => buildAadScope('  ', 'conn-1')).toThrow(ValidationError);
 });
 
 it('rejects invalid pacing cooldowns and sliding-window caps', async () => {
   const noopTx: DbClient = {
-    async query() {
-      return { rows: [], rowCount: 0 };
+    query() {
+      return Promise.resolve({ rows: [], rowCount: 0 });
     },
   };
   await expect(

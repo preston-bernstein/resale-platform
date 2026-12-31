@@ -125,7 +125,7 @@ async function registerOpenApiDocs(
     },
     transform: jsonSchemaTransform,
   });
-  app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+  app.get('/openapi.json', { schema: { hide: true } }, () => app.swagger());
 }
 
 function attachMetrics(app: FastifyInstance, options: ServiceAppOptions): void {

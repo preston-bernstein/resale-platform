@@ -19,21 +19,22 @@ import {
 /** Stands in for an S3 bucket: answers the three commands the adapter sends. */
 function stubS3Client(): S3Client {
   const objects = new Map<string, Uint8Array>();
-  const send = async (command: unknown) => {
+  const send = (command: unknown) => {
     if (command instanceof PutObjectCommand) {
       objects.set(command.input.Key!, command.input.Body as Uint8Array);
-      return {};
+      return Promise.resolve({});
     }
     if (command instanceof GetObjectCommand) {
       const stored = objects.get(command.input.Key!);
-      if (!stored) throw Object.assign(new Error('missing'), { name: 'NoSuchKey' });
-      return { Body: { transformToByteArray: async () => stored } };
+      if (!stored)
+        return Promise.reject(Object.assign(new Error('missing'), { name: 'NoSuchKey' }));
+      return Promise.resolve({ Body: { transformToByteArray: () => Promise.resolve(stored) } });
     }
     if (command instanceof DeleteObjectCommand) {
       objects.delete(command.input.Key!);
-      return {};
+      return Promise.resolve({});
     }
-    throw new Error('unexpected S3 command');
+    return Promise.reject(new Error('unexpected S3 command'));
   };
   return { send } as unknown as S3Client;
 }

@@ -33,8 +33,10 @@ describe('domains/inventory/core — CSV formula protection, ISBN, QR & catalog 
     await expect(renderPairingQrSvg('not-a-url')).rejects.toThrow(ValidationError);
     expect(await renderPairingQrSvg('https://homelab.local/pair/tok')).toContain('<svg');
 
-    const nullFetch: typeof fetch = async () =>
-      new Response('null', { status: 200, headers: { 'content-type': 'application/json' } });
+    const nullFetch: typeof fetch = () =>
+      Promise.resolve(
+        new Response('null', { status: 200, headers: { 'content-type': 'application/json' } }),
+      );
     expect(await lookupBookByIsbn('9780134685991', nullFetch)).toBeNull();
     await expect(lookupDiscogsRelease(123, '   ', undefined, nullFetch)).rejects.toThrow(
       ValidationError,

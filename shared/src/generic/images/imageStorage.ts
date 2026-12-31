@@ -86,11 +86,16 @@ export class InMemoryImageStorage implements ImageStoragePort {
     return { sizeBytes: cleaned.length };
   }
 
-  async get(storageKey: string): Promise<Buffer | null> {
-    return this.objects.get(assertSafeStorageKey(storageKey))?.data ?? null;
+  // WHY: `then` turns a bad storage key into a rejection, as the port promises.
+  get(storageKey: string): Promise<Buffer | null> {
+    return Promise.resolve().then(
+      () => this.objects.get(assertSafeStorageKey(storageKey))?.data ?? null,
+    );
   }
 
-  async delete(storageKey: string): Promise<void> {
-    this.objects.delete(assertSafeStorageKey(storageKey));
+  delete(storageKey: string): Promise<void> {
+    return Promise.resolve().then(() => {
+      this.objects.delete(assertSafeStorageKey(storageKey));
+    });
   }
 }

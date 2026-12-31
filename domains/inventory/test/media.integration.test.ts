@@ -70,9 +70,9 @@ it('stores photos safely in memory, S3 and local filesystem storage', async () =
   const s3 = new S3MediaStorage({
     bucket: 'resale-media',
     client: {
-      send: async (cmd: unknown) => {
+      send: (cmd: unknown) => {
         sentCommands.push(cmd);
-        return {};
+        return Promise.resolve({});
       },
     } as unknown as never,
   });
@@ -97,7 +97,7 @@ it('stores photos safely in memory, S3 and local filesystem storage', async () =
 });
 
 function jsonFetch(body: unknown): typeof fetch {
-  return async () => new Response(JSON.stringify(body), { status: 200 });
+  return () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 }
 
 it('looks up books by ISBN and Discogs releases, and validates ISBNs', async () => {

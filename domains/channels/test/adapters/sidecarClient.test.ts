@@ -90,8 +90,8 @@ describe('createSidecarClient errors', () => {
     const client = createSidecarClient({
       channel: 'mercari',
       baseUrl: BASE,
-      fetchImpl: async () => {
-        throw new TypeError('fetch failed http://sidecar.test Bearer abc.def');
+      fetchImpl: () => {
+        return Promise.reject(new TypeError('fetch failed http://sidecar.test Bearer abc.def'));
       },
     });
     const err = await client
@@ -105,10 +105,8 @@ describe('createSidecarClient errors', () => {
 describe('withSidecarPage', () => {
   it('closes the context after success', async () => {
     const { fake, client } = make();
-    const result = await withSidecarPage(
-      client,
-      { userDataDir: '/p', namespace: 'n' },
-      async () => 42,
+    const result = await withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () =>
+      Promise.resolve(42),
     );
     expect(result).toEqual({ value: 42, cleanupFailed: false });
     expect(fake.openContexts.size).toBe(0);
@@ -117,8 +115,8 @@ describe('withSidecarPage', () => {
   it('closes the context when the work throws, and rethrows', async () => {
     const { fake, client } = make();
     await expect(
-      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, async () => {
-        throw new Error('boom');
+      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () => {
+        return Promise.reject(new Error('boom'));
       }),
     ).rejects.toThrow('boom');
     expect(fake.openContexts.size).toBe(0);
@@ -129,17 +127,15 @@ describe('withSidecarPage', () => {
       failRoute: { match: 'POST /v1/contexts/ctx-1/pages', status: 500 },
     });
     await expect(
-      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, async () => 1),
+      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () => Promise.resolve(1)),
     ).rejects.toThrow(ConnectorPlatformError);
     expect(fake.openContexts.size).toBe(0);
   });
 
   it('flags a failed cleanup without hiding the result', async () => {
     const { client } = make({ failRoute: { match: 'DELETE /v1/contexts', status: 500 } });
-    const result = await withSidecarPage(
-      client,
-      { userDataDir: '/p', namespace: 'n' },
-      async () => 'done',
+    const result = await withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () =>
+      Promise.resolve('done'),
     );
     expect(result).toEqual({ value: 'done', cleanupFailed: true });
   });

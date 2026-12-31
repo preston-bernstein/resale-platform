@@ -74,7 +74,7 @@ function connectorStore(channel: ChannelId) {
 }
 
 function signingStubFetch(state: { verified: boolean }): typeof fetch {
-  return async (_input, init) => {
+  return (_input, init) => {
     const headers = new Headers(init?.headers);
     const ts = headers.get('x-resale-timestamp') ?? '';
     const sig = headers.get('x-resale-signature-256') ?? '';
@@ -83,17 +83,21 @@ function signingStubFetch(state: { verified: boolean }): typeof fetch {
     state.verified = sig === expected;
     const parsed = JSON.parse(body) as { action: string };
     if (parsed.action === 'create_listing') {
-      return new Response(
-        JSON.stringify({ externalListingId: 'ext-42', externalUrl: 'https://example.test/42' }),
-        { status: 200 },
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ externalListingId: 'ext-42', externalUrl: 'https://example.test/42' }),
+          { status: 200 },
+        ),
       );
     }
     if (parsed.action === 'get_remote_state') {
-      return new Response(JSON.stringify({ exists: true, status: 'active', priceCents: 4500 }), {
-        status: 200,
-      });
+      return Promise.resolve(
+        new Response(JSON.stringify({ exists: true, status: 'active', priceCents: 4500 }), {
+          status: 200,
+        }),
+      );
     }
-    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
   };
 }
 
@@ -135,7 +139,9 @@ it('signs outbound webhook calls with HMAC-SHA256 and runs ListingPort ops', asy
 });
 
 it('maps a 404 from the connector to not_found', async () => {
-  const failingAdapter = poshmarkAdapter(async () => new Response('not found', { status: 404 }));
+  const failingAdapter = poshmarkAdapter(() =>
+    Promise.resolve(new Response('not found', { status: 404 })),
+  );
   expect(await failingAdapter.listingPort!.delist('', 'missing')).toEqual({
     ok: false,
     reason: 'not_found',
@@ -158,20 +164,20 @@ it('saves and loads a connector, and pings it on success and network failure', a
 
   const ping = await testExternalConnector({
     ...connectorStore('vinted'),
-    fetchImpl: async (_input, init) => {
+    fetchImpl: (_input, init) => {
       const body = (typeof init?.body === 'string' ? JSON.parse(init.body) : {}) as {
         action?: string;
       };
       expect(body.action).toBe('ping');
-      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
     },
   });
   expect(ping).toMatchObject({ ok: true, channel: 'vinted', httpStatus: 200 });
 
   const failPing = await testExternalConnector({
     ...connectorStore('vinted'),
-    fetchImpl: async () => {
-      throw new Error('ECONNREFUSED');
+    fetchImpl: () => {
+      return Promise.reject(new Error('ECONNREFUSED'));
     },
   });
   expect(failPing).toMatchObject({ ok: false, error: 'ECONNREFUSED' });

@@ -249,8 +249,8 @@ it('executes 1-tap signed manual_task.complete from urgent delist alert and enfo
 
 it('returns 503 when action secret or alertSink is unconfigured and 502 on ntfy failure', async () => {
   const failingSink = {
-    async send() {
-      throw new Error('ntfy rejected Bearer tk_secret_token_99');
+    send() {
+      return Promise.reject(new Error('ntfy rejected Bearer tk_secret_token_99'));
     },
   };
   const app = await createOperatorApiApp(ctx.pool, {

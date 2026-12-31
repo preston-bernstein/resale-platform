@@ -11,11 +11,11 @@ export type MockRoutes = readonly (readonly [string, MockReply])[];
 
 /** Replaces `fetch` with a router over `routes`; unknown URLs answer `{}`. */
 export function mockApi(routes: MockRoutes) {
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = urlOf(input);
     const method = init?.method ?? 'GET';
     const hit = routes.find(([key]) => matches(key, method, url));
-    return toResponse(hit ? hit[1] : {});
+    return Promise.resolve(toResponse(hit ? hit[1] : {}));
   });
 }
 

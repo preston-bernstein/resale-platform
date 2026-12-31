@@ -21,9 +21,11 @@ it('caches eBay public keys with a bounded size and a TTL', async () => {
   const resolver = buildCachedEbayPublicKeyResolver(
     'https://api.sandbox.ebay.com',
     'app-tok',
-    async () => {
+    () => {
       keyFetches++;
-      return new Response(JSON.stringify({ key: `KEY-${keyFetches}` }), { status: 200 });
+      return Promise.resolve(
+        new Response(JSON.stringify({ key: `KEY-${keyFetches}` }), { status: 200 }),
+      );
     },
     { ttlMs: 500, maxEntries: 2, now: () => clockMs },
   );

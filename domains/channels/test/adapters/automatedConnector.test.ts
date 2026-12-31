@@ -27,8 +27,8 @@ const PAYLOAD: AdapterListingPayload = {
 };
 
 const photos: ImageStoragePort = {
-  put: async () => ({ sizeBytes: 0 }),
-  get: async (key) => (key === 'missing' ? null : Buffer.from(`bytes-${key}`)),
+  put: () => Promise.resolve({ sizeBytes: 0 }),
+  get: (key) => Promise.resolve(key === 'missing' ? null : Buffer.from(`bytes-${key}`)),
   delete: () => Promise.resolve(),
 };
 
