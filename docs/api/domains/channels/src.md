@@ -4840,7 +4840,7 @@ Generic PostgreSQL-backed sliding-window action cap guard per connection.
 
 ### checkProviderRateLimitHeaders()
 
-> **checkProviderRateLimitHeaders**(`channel`, `headers`): `void`
+> **checkProviderRateLimitHeaders**(`channel`, `headers`, `nowMs`): `void`
 
 Inspects standard `Retry-After` (both delta-seconds and RFC 7231 HTTP-date)
 or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
@@ -4855,6 +4855,10 @@ or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
 ##### headers
 
 `Headers`
+
+##### nowMs
+
+`number`
 
 #### Returns
 
@@ -5203,7 +5207,7 @@ channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
 
 ### isTimestampWithinReplayWindow()
 
-> **isTimestampWithinReplayWindow**(`timestampSeconds`, `nowSeconds?`, `toleranceSeconds?`): `boolean`
+> **isTimestampWithinReplayWindow**(`timestampSeconds`, `nowSeconds`, `toleranceSeconds?`): `boolean`
 
 #### Parameters
 
@@ -5211,9 +5215,9 @@ channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
 
 `number`
 
-##### nowSeconds?
+##### nowSeconds
 
-`number` = `...`
+`number`
 
 ##### toleranceSeconds?
 

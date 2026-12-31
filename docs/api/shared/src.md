@@ -2256,6 +2256,12 @@ Optional domain-specific secret patterns applied to logged error messages.
 
 > `optional` **pretty?**: `boolean`
 
+##### runId?
+
+> `optional` **runId?**: `string`
+
+Run ID written on every line. The entry point passes `RUN_ID`; unset mints one per process.
+
 ***
 
 ### DbClient
@@ -3173,6 +3179,12 @@ Optional callback to register domain-specific Prometheus collectors on the share
 ###### Returns
 
 `void`
+
+##### runId?
+
+> `optional` **runId?**: `string`
+
+Run ID for this process's log lines, read from `RUN_ID` by the entry point.
 
 ##### serveMetricsFrom?
 
@@ -4712,14 +4724,14 @@ value is "reservation.release" \| "manual\_task.complete"
 
 ### newRunId()
 
-> **newRunId**(`envRunId?`, `now?`): `string`
+> **newRunId**(`inheritedRunId?`, `now?`): `string`
 
-Returns `envRunId` (or `$RUN_ID`) when set; otherwise mints a sortable correlation ID
+Returns `inheritedRunId` when set; otherwise mints a sortable correlation ID
 (`run-YYYYMMDDTHHMMSSZ-<8hex>`) for background ticks and CLI runs.
 
 #### Parameters
 
-##### envRunId?
+##### inheritedRunId?
 
 `string`
 

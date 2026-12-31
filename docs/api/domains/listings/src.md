@@ -1012,7 +1012,7 @@ and triggers the atomic 1-of-1 sale + cross-channel delist fan-out engine.
 
 ### parseSaleNotificationEmail()
 
-> **parseSaleNotificationEmail**(`input`): [`ParsedSaleNotification`](#parsedsalenotification) \| `null`
+> **parseSaleNotificationEmail**(`input`, `now`): [`ParsedSaleNotification`](#parsedsalenotification) \| `null`
 
 Pure deterministic parser for user-owned marketplace sale notification emails.
 Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
@@ -1022,6 +1022,10 @@ Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
 ##### input
 
 [`SaleNotificationEmailInput`](#salenotificationemailinput)
+
+##### now
+
+`Date`
 
 #### Returns
 

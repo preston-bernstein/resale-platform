@@ -16,12 +16,13 @@ const migrateEnvSchema = z.object({
   MIGRATOR_DATABASE_URL: z.string().min(1),
   REPO_ROOT: z.string().default(defaultRepoRoot),
   LOG_LEVEL: z.string().default('info'),
+  RUN_ID: z.string().optional(),
 });
 
 const env = parseEnv(migrateEnvSchema);
-const runId = newRunId();
+const runId = newRunId(env.RUN_ID);
 const startedAt = Date.now();
-const log = createLogger('migrate', { level: env.LOG_LEVEL });
+const log = createLogger('migrate', { level: env.LOG_LEVEL, runId });
 const pool = createPgPool({
   connectionString: env.MIGRATOR_DATABASE_URL,
   applicationName: 'resale-migrate',

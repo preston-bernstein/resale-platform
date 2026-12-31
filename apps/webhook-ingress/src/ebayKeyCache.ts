@@ -82,3 +82,12 @@ function storeBoundedKey(
   }
   cache.set(kid, entry);
 }
+
+/** The eBay key resolver, or `undefined` when the notification API is not configured. */
+export function configuredEbayKeyResolver(env: {
+  EBAY_NOTIFICATION_API_BASE?: string | undefined;
+  EBAY_NOTIFICATION_ACCESS_TOKEN?: string | undefined;
+}): PublicKeyResolver | undefined {
+  const { EBAY_NOTIFICATION_API_BASE: base, EBAY_NOTIFICATION_ACCESS_TOKEN: token } = env;
+  return base && token ? buildCachedEbayPublicKeyResolver(base, token) : undefined;
+}

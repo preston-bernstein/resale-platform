@@ -34,6 +34,8 @@ export {
   type WebhookIngestResult,
 };
 
+const MS_PER_SECOND = 1000;
+
 /**
  * Isolated public webhook ingestion handler (runs strictly under `webhook_ingestor` role!).
  */
@@ -46,7 +48,8 @@ export async function ingestVerifiedWebhook(params: {
   timestampHeader?: string | undefined;
   resolveEbayPublicKey?: PublicKeyResolver | undefined;
 }): Promise<WebhookIngestResult> {
-  const preError = validateWebhookRequestEnvelope(params);
+  const nowSeconds = Math.floor(Date.now() / MS_PER_SECOND);
+  const preError = validateWebhookRequestEnvelope({ ...params, nowSeconds });
   if (preError) return preError;
   const endpoint = await withRoleTx(params.pool, DB_ROLES.WEBHOOK_INGESTOR, (tx) =>
     findActiveWebhookEndpoint(tx, params.pathToken, params.channel),
@@ -64,7 +67,7 @@ export async function ingestVerifiedWebhook(params: {
   if (!validSig) {
     return { httpStatus: HTTP_STATUS.UNAUTHORIZED, reason: 'Invalid cryptographic signature' };
   }
-  const payload = parseInboundWebhookPayload(params.rawBody);
+  const payload = parseInboundWebhookPayload(params.rawBody, nowSeconds);
   if (!payload.ok) return { httpStatus: HTTP_STATUS.BAD_REQUEST, reason: payload.reason };
   return persistVerifiedPayload(params.pool, endpoint, params.rawBody, payload.body);
 }

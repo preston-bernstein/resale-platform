@@ -11,8 +11,12 @@ const MS_PER_SECOND = 1000;
  * or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
  * `ConnectorRateLimitedError` before triggering upstream bans.
  */
-export function checkProviderRateLimitHeaders(channel: ChannelId, headers: Headers): void {
-  const retryAfterMs = parseRetryAfterHeaderMs(headers);
+export function checkProviderRateLimitHeaders(
+  channel: ChannelId,
+  headers: Headers,
+  nowMs: number,
+): void {
+  const retryAfterMs = parseRetryAfterHeaderMs(headers, nowMs);
   if (!isNullish(retryAfterMs)) {
     throw new ConnectorRateLimitedError(channel, retryAfterMs);
   }
@@ -46,7 +50,7 @@ export function isInvalidGrantError(err: unknown): boolean {
   return /invalid_grant/i.test(String(err));
 }
 
-function parseRetryAfterHeaderMs(headers: Headers): number | null {
+function parseRetryAfterHeaderMs(headers: Headers, nowMs: number): number | null {
   const retryAfter = headers.get('retry-after')?.trim();
   if (!retryAfter) return null;
   const seconds = Number(retryAfter);
@@ -55,7 +59,7 @@ function parseRetryAfterHeaderMs(headers: Headers): number | null {
   }
   const parsedDateMs = Date.parse(retryAfter);
   if (Number.isFinite(parsedDateMs)) {
-    return Math.max(0, parsedDateMs - Date.now());
+    return Math.max(0, parsedDateMs - nowMs);
   }
   return null;
 }

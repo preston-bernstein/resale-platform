@@ -48,7 +48,7 @@ export interface WebhookIngestResult {
 
 export function isTimestampWithinReplayWindow(
   timestampSeconds: number,
-  nowSeconds = Math.floor(Date.now() / MS_PER_SECOND),
+  nowSeconds: number,
   toleranceSeconds = REPLAY_TOLERANCE_SECONDS,
 ): boolean {
   return (
@@ -58,6 +58,7 @@ export function isTimestampWithinReplayWindow(
 
 export function parseInboundWebhookPayload(
   rawBody: Buffer,
+  nowSeconds: number,
 ): { ok: true; body: InboundWebhookBody } | { ok: false; reason: string } {
   let rawJson: unknown;
   try {
@@ -68,12 +69,15 @@ export function parseInboundWebhookPayload(
   const parsed = inboundWebhookBodySchema.safeParse(rawJson);
   if (!parsed.success) return { ok: false, reason: 'Invalid webhook payload structure' };
   const pubDate = parsed.data.notification?.publishDate;
-  if (pubDate && !isTimestampWithinReplayWindow(Math.floor(Date.parse(pubDate) / MS_PER_SECOND))) {
+  if (
+    pubDate &&
+    !isTimestampWithinReplayWindow(Math.floor(Date.parse(pubDate) / MS_PER_SECOND), nowSeconds)
+  ) {
     return { ok: false, reason: 'eBay publishDate outside ±5 minute replay window' };
   }
   if (
     parsed.data.timestamp !== undefined &&
-    !isTimestampWithinReplayWindow(parsed.data.timestamp)
+    !isTimestampWithinReplayWindow(parsed.data.timestamp, nowSeconds)
   ) {
     return { ok: false, reason: 'Payload timestamp outside ±5 minute replay window' };
   }
@@ -84,6 +88,7 @@ export function validateWebhookRequestEnvelope(params: {
   rawBody: Buffer;
   signatureHeader: string | undefined;
   timestampHeader?: string | undefined;
+  nowSeconds: number;
 }): WebhookIngestResult | null {
   if (params.rawBody.length === 0 || params.rawBody.length > MAX_WEBHOOK_BODY_BYTES) {
     return { httpStatus: HTTP_STATUS.BAD_REQUEST, reason: 'Invalid webhook payload size' };
@@ -94,7 +99,7 @@ export function validateWebhookRequestEnvelope(params: {
   if (
     params.timestampHeader !== undefined &&
     (params.timestampHeader.trim() === '' ||
-      !isTimestampWithinReplayWindow(Number(params.timestampHeader)))
+      !isTimestampWithinReplayWindow(Number(params.timestampHeader), params.nowSeconds))
   ) {
     return {
       httpStatus: HTTP_STATUS.BAD_REQUEST,

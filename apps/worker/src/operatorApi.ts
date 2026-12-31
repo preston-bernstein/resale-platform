@@ -27,6 +27,7 @@ export interface OperatorApiOptions {
   logLevel?: string;
   prettyLogs?: boolean;
   logDestination?: DestinationStream;
+  runId?: string | undefined;
   internalProxySecret?: string | undefined;
   actionTokenSecret?: Buffer | undefined;
   alertSink?: AlertSink;
@@ -53,6 +54,7 @@ export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOpt
     logLevel: options.logLevel,
     prettyLogs: options.prettyLogs,
     logDestination: options.logDestination,
+    runId: options.runId,
     logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     enableMetrics: true,
     metricsPrefix: 'resale',

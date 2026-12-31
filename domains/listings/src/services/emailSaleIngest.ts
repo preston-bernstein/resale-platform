@@ -43,7 +43,7 @@ export async function ingestSaleNotificationEmail(
   tx: DbClient,
   params: IngestSaleEmailParams,
 ): Promise<IngestSaleEmailResult> {
-  const parsed = parseSaleNotificationEmail(params);
+  const parsed = parseSaleNotificationEmail(params, new Date());
   if (!parsed) return { status: 'ignored_not_sale', parsed: null };
   const activeItems = await queryActiveItemsForEmailMatch(tx);
   const candidates = findMatchingCandidates(

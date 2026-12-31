@@ -32,6 +32,7 @@ export const webhookEnvSchema = z.object({
   METRICS_PORT: z.coerce.number().int().positive().default(DEFAULT_METRICS_PORT),
   LOG_LEVEL: z.string().default('info'),
   LOG_PRETTY: z.string().optional(),
+  RUN_ID: z.string().optional(),
 });
 
 export function redactWebhookPathToken(url: string): string {

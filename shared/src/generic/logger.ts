@@ -53,6 +53,8 @@ export interface CreateLoggerOptions {
   base?: Record<string, unknown>;
   /** Optional custom Pino destination stream (e.g., OTel/file/in-memory sink). */
   destination?: DestinationStream;
+  /** Run ID written on every line. The entry point passes `RUN_ID`; unset mints one per process. */
+  runId?: string | undefined;
   /** Optional domain-specific secret patterns applied to logged error messages. */
   extraPatterns?: readonly SecretPattern[] | undefined;
 }
@@ -65,11 +67,11 @@ export function stripUrlQueryStrings(value: string): string {
 }
 
 /**
- * Returns `envRunId` (or `$RUN_ID`) when set; otherwise mints a sortable correlation ID
+ * Returns `inheritedRunId` when set; otherwise mints a sortable correlation ID
  * (`run-YYYYMMDDTHHMMSSZ-<8hex>`) for background ticks and CLI runs.
  */
-export function newRunId(envRunId?: string, now = new Date()): string {
-  const inherited = (envRunId ?? process.env['RUN_ID'])?.trim();
+export function newRunId(inheritedRunId?: string, now = new Date()): string {
+  const inherited = inheritedRunId?.trim();
   if (inherited) return inherited;
   const stamp = now
     .toISOString()
@@ -91,6 +93,12 @@ let cachedProcessRunId: string | undefined;
 function processRunId(): string {
   cachedProcessRunId ??= newRunId();
   return cachedProcessRunId;
+}
+
+function runIdFor(options: CreateLoggerOptions | undefined): () => string {
+  const trimmed = options?.runId?.trim();
+  if (trimmed) return () => trimmed;
+  return processRunId;
 }
 
 function serializeSanitizedError(
@@ -131,12 +139,13 @@ function normalizeLogFields(
  */
 export function buildPinoOptions(service: string, options?: CreateLoggerOptions): LoggerOptions {
   const extraPatterns = options?.extraPatterns ?? [];
+  const runId = runIdFor(options);
   return {
     level: options?.level ?? 'info',
     enabled: options?.enabled ?? true,
     base: { schema_version: LOG_SCHEMA_VERSION, service, ...options?.base },
     // WHY: a run_id on the logged object wins over this one, so the key is never written twice.
-    mixin: () => ({ run_id: processRunId() }),
+    mixin: () => ({ run_id: runId() }),
     timestamp: () => `,"ts":"${new Date().toISOString()}"`,
     formatters: {
       level: (label) => ({ level: LEVEL_LABELS[label] ?? label }),

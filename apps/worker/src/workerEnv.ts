@@ -35,6 +35,7 @@ export const workerEnvSchema = z
     WORKER_POLL_MS: z.coerce.number().int().positive().default(DEFAULT_WORKER_POLL_MS),
     LOG_LEVEL: z.string().default('info'),
     LOG_PRETTY: z.string().optional(),
+    RUN_ID: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && !env.OPERATOR_API_SECRET) {
