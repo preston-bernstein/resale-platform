@@ -79,8 +79,8 @@ function skipOutcome(
 }
 
 /**
- * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, marks the
- * rest `planned`, and never stores page content: only status, markers hit and the host and path.
+ * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, records the
+ * rest as `planned`, and never stores page content: only status, markers hit and the host and path.
  */
 export async function runSteps(
   deps: StepRunDeps,

@@ -1270,7 +1270,7 @@ Releases an `active` reservation and atomically reverts `inventory.items`
 > **resolveChannelBounds**(`params`): [`ChannelPriceBounds`](#channelpricebounds)
 
 Derives fee-adjusted channel floor & auto-accept thresholds from canonical
-inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees!
+inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees.
 
 #### Parameters
 
