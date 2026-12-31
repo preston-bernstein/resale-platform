@@ -161,3 +161,32 @@ it('rejects Tier-1 PAT/app-credential writes cleanly when MASTER_KEY_FILE keyRin
     await app.close();
   }
 });
+
+it('rejects the OAuth callback when the marketplace refuses the token exchange', async () => {
+  const app = await createOperatorApiApp(ctx.pool, {
+    loggerEnabled: false,
+    appPublicUrl: 'https://resale.homelab.tailnet',
+    keyRing,
+    fetchImpl: async () => new Response('refused', { status: 401 }),
+  });
+  const headers = { 'x-tenant-id': ctx.tenantA, 'content-type': 'application/json' };
+
+  try {
+    await configureEbayApp(app, headers);
+    const startRes = await app.inject({
+      method: 'POST',
+      url: '/api/channels/ebay/oauth/start',
+      headers,
+      payload: { environment: 'production' },
+    });
+    const { state } = startRes.json<{ state: string }>();
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/channels/ebay/oauth/callback?code=eb-code-1&state=${encodeURIComponent(state)}`,
+      headers: { 'x-tenant-id': ctx.tenantA, accept: 'application/json' },
+    });
+    expect(res.statusCode).toBe(400);
+  } finally {
+    await app.close();
+  }
+});
