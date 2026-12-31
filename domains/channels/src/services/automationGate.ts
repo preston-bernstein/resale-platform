@@ -67,7 +67,7 @@ export interface PacingParams {
   channel: AutomatedChannel;
   connectionId: string;
   operation: AutomationOperation;
-  itemId?: string;
+  itemId?: string | undefined;
 }
 
 /** Live runs only: the per-channel action cap and Poshmark's relist cooldown. */

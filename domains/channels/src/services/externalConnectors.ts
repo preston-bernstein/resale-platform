@@ -29,8 +29,8 @@ export interface SaveExternalConnectorParams {
   channel: ChannelId;
   endpointUrl: string;
   signingSecret: string;
-  timeoutMs?: number;
-  isEnabled?: boolean;
+  timeoutMs?: number | undefined;
+  isEnabled?: boolean | undefined;
 }
 
 export interface SaveExternalConnectorResult {

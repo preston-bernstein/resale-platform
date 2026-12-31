@@ -45,7 +45,7 @@ const endPath = (id: string) => `/my/listings/${encodeURIComponent(id)}/state/en
 
 export interface ReverbAdapterConfig {
   sandbox?: boolean;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 function buildReverbListingBody(payload: AdapterListingPayload, draftOnly?: boolean) {

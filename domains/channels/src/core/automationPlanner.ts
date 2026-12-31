@@ -13,10 +13,10 @@ export type PlanVars = Readonly<Record<string, string>>;
 export interface PlannedStep {
   readonly id: string;
   readonly action: StepAction;
-  readonly url?: string;
-  readonly selector?: string;
-  readonly value?: string;
-  readonly waitMs?: number;
+  readonly url?: string | undefined;
+  readonly selector?: string | undefined;
+  readonly value?: string | undefined;
+  readonly waitMs?: number | undefined;
   readonly submit: boolean;
   readonly sensitive: boolean;
 }

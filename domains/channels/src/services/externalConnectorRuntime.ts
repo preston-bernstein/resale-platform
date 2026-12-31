@@ -25,7 +25,7 @@ export interface ConnectorLookupParams {
   keyRing: KeyRing;
   tenantId: string;
   channel: ChannelId;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 async function resolveConnectorConfig(

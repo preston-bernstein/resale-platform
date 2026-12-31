@@ -82,7 +82,7 @@ export class OAuthCredentialManager {
     tenantId: string;
     connectionId: string;
     channel: ChannelId;
-    refreshFn?: RefreshTokenFn;
+    refreshFn?: RefreshTokenFn | undefined;
     refreshAheadSeconds?: number;
   }): Promise<string> {
     const refreshAheadSec = resolveRefreshAheadSec(params.refreshAheadSeconds);

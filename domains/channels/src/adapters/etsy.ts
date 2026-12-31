@@ -23,7 +23,7 @@ export interface EtsyAdapterConfig {
   apiKey: string;
   shopId: string;
   draftOnlyDefault?: boolean;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 const ETSY_STATUS_MAP: Readonly<Record<string, AdapterRemoteState['status']>> = {

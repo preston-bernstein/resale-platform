@@ -67,7 +67,7 @@ export async function verifyEndpointSignature(params: {
   rawBody: Buffer;
   signatureHeader: string;
   verificationSecret: string | null;
-  resolveEbayPublicKey?: PublicKeyResolver;
+  resolveEbayPublicKey?: PublicKeyResolver | undefined;
 }): Promise<boolean> {
   if (params.channel === 'ebay') {
     if (!params.resolveEbayPublicKey) return false;

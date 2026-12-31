@@ -113,7 +113,7 @@ export function buildTier1ProbeSpec(params: {
   environment: ChannelEnvironment;
   token: string;
   appConfig: Tier1AppConfigPayload | null;
-  userAgent?: string;
+  userAgent?: string | undefined;
 }): ProbeSpec {
   switch (params.channel) {
     case 'reverb':

@@ -14,9 +14,9 @@ const DEFAULT_CAPACITY_RETRY_MS = 30_000;
 export interface SidecarClientConfig {
   channel: ChannelId;
   baseUrl: string;
-  token?: string;
-  timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  token?: string | undefined;
+  timeoutMs?: number | undefined;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export interface SidecarProfile {
