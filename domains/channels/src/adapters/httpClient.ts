@@ -69,7 +69,7 @@ async function assertChannelResponse(
     );
   }
   if (!res.ok) {
-    checkProviderRateLimitHeaders(channel, res.headers);
+    checkProviderRateLimitHeaders(channel, res.headers, Date.now());
     if (!(allowNotFound && res.status === HTTP_STATUS.NOT_FOUND)) {
       throw new ConnectorPlatformError(channel, String(res.status), await res.text());
     }

@@ -7,7 +7,7 @@ it('turns any delta-seconds Retry-After into a rate limit error', async () => {
   await fc.assert(
     fc.property(fc.integer({ min: 0, max: 1_000_000 }), (seconds) => {
       const headers = new Headers({ 'retry-after': String(seconds) });
-      expect(() => checkProviderRateLimitHeaders('ebay', headers)).toThrow(
+      expect(() => checkProviderRateLimitHeaders('ebay', headers, Date.now())).toThrow(
         ConnectorRateLimitedError,
       );
     }),

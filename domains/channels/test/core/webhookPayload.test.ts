@@ -19,7 +19,7 @@ it('accepts a timestamp exactly when it is within the tolerance', async () => {
 it('never throws on arbitrary request bytes', async () => {
   await fc.assert(
     fc.property(fc.uint8Array(), (bytes) => {
-      expect(typeof parseInboundWebhookPayload(Buffer.from(bytes)).ok).toBe('boolean');
+      expect(typeof parseInboundWebhookPayload(Buffer.from(bytes), 0).ok).toBe('boolean');
     }),
   );
 });

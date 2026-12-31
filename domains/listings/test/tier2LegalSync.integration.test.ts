@@ -18,12 +18,15 @@ afterEach(async () => {
 });
 
 it('parses sale emails from Poshmark, Mercari, Depop, and ignores marketing mail', () => {
-  const posh = parseSaleNotificationEmail({
-    from: 'orders@poshmark.com',
-    subject: 'Congrats! Your item sold: "Patagonia Better Sweater"',
-    text: 'You made a sale! Order #PM-98765 for $68.00.',
-    receivedAt: '2026-12-02T14:00:00Z',
-  });
+  const posh = parseSaleNotificationEmail(
+    {
+      from: 'orders@poshmark.com',
+      subject: 'Congrats! Your item sold: "Patagonia Better Sweater"',
+      text: 'You made a sale! Order #PM-98765 for $68.00.',
+      receivedAt: '2026-12-02T14:00:00Z',
+    },
+    new Date(),
+  );
   expect(posh).toMatchObject({
     channel: 'poshmark',
     itemTitleHint: 'Patagonia Better Sweater',
@@ -32,11 +35,14 @@ it('parses sale emails from Poshmark, Mercari, Depop, and ignores marketing mail
     saleDate: '2026-12-02',
   });
 
-  const merc = parseSaleNotificationEmail({
-    from: 'no-reply@mercari.com',
-    subject: 'Your item sold on Mercari!',
-    text: 'Item: Sony Walkman WM-D6C\nSold for $245.50\nOrder ID: m123456',
-  });
+  const merc = parseSaleNotificationEmail(
+    {
+      from: 'no-reply@mercari.com',
+      subject: 'Your item sold on Mercari!',
+      text: 'Item: Sony Walkman WM-D6C\nSold for $245.50\nOrder ID: m123456',
+    },
+    new Date(),
+  );
   expect(merc).toMatchObject({
     channel: 'mercari',
     itemTitleHint: 'Sony Walkman WM-D6C',
@@ -44,27 +50,36 @@ it('parses sale emails from Poshmark, Mercari, Depop, and ignores marketing mail
     externalOrderRef: 'm123456',
   });
 
-  const promo = parseSaleNotificationEmail({
-    from: 'news@poshmark.com',
-    subject: '5 people liked your closet today!',
-    text: 'Share your listings to get more eyes.',
-  });
+  const promo = parseSaleNotificationEmail(
+    {
+      from: 'news@poshmark.com',
+      subject: '5 people liked your closet today!',
+      text: 'Share your listings to get more eyes.',
+    },
+    new Date(),
+  );
   expect(promo).toBeNull();
 
   // Spoofed sender domains MUST be rejected
   expect(
-    parseSaleNotificationEmail({
-      from: 'orders@poshmark.com.evil.test',
-      subject: 'Congrats! Your item sold: "Jacket"',
-      text: 'Order #1 for $50.00',
-    }),
+    parseSaleNotificationEmail(
+      {
+        from: 'orders@poshmark.com.evil.test',
+        subject: 'Congrats! Your item sold: "Jacket"',
+        text: 'Order #1 for $50.00',
+      },
+      new Date(),
+    ),
   ).toBeNull();
   expect(
-    parseSaleNotificationEmail({
-      from: 'orders@evilposhmark.com',
-      subject: 'Congrats! Your item sold: "Jacket"',
-      text: 'Order #1 for $50.00',
-    }),
+    parseSaleNotificationEmail(
+      {
+        from: 'orders@evilposhmark.com',
+        subject: 'Congrats! Your item sold: "Jacket"',
+        text: 'Order #1 for $50.00',
+      },
+      new Date(),
+    ),
   ).toBeNull();
 });
 

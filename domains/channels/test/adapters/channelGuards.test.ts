@@ -11,11 +11,15 @@ import { assertActionCooldown, assertSlidingWindowCap } from '../../src/services
 
 it('guards webhook envelope edges, signature verification and AAD scope', async () => {
   expect(
-    validateWebhookRequestEnvelope({ rawBody: Buffer.from('{}'), signatureHeader: '   ' })
-      ?.httpStatus,
+    validateWebhookRequestEnvelope({
+      nowSeconds: Math.floor(Date.now() / 1000),
+      rawBody: Buffer.from('{}'),
+      signatureHeader: '   ',
+    })?.httpStatus,
   ).toBe(401);
   expect(
     validateWebhookRequestEnvelope({
+      nowSeconds: Math.floor(Date.now() / 1000),
       rawBody: Buffer.from('{}'),
       signatureHeader: 'sig',
       timestampHeader: '   ',

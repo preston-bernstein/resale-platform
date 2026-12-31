@@ -52,6 +52,7 @@ const ISO_DATE_PREFIX_LEN = 10;
  */
 export function parseSaleNotificationEmail(
   input: SaleNotificationEmailInput,
+  now: Date,
 ): ParsedSaleNotification | null {
   const channel = detectChannel(input.from);
   if (!channel) return null;
@@ -65,7 +66,7 @@ export function parseSaleNotificationEmail(
     itemTitleHint,
     salePriceCents: extractPriceCents(input.subject, input.text),
     externalOrderRef: orderMatch?.[1]?.trim() ?? null,
-    saleDate: resolveSaleDate(input.receivedAt),
+    saleDate: resolveSaleDate(now, input.receivedAt),
   };
 }
 
@@ -103,8 +104,8 @@ function extractPriceCents(subject: string, text: string): number | null {
   return Number.isFinite(numeric) ? dollarsToCents(numeric) : null;
 }
 
-function resolveSaleDate(receivedAt?: string): string {
-  const parsed = receivedAt ? new Date(receivedAt) : new Date();
-  const safe = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+function resolveSaleDate(now: Date, receivedAt?: string): string {
+  const parsed = receivedAt ? new Date(receivedAt) : now;
+  const safe = Number.isNaN(parsed.getTime()) ? now : parsed;
   return safe.toISOString().slice(0, ISO_DATE_PREFIX_LEN);
 }
