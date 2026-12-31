@@ -1,6 +1,7 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
 import { createOAuth2RefreshFn } from '#generic/oauth.js';
+import { runHttpProbe } from '../adapters/tier1HttpProbe.js';
 import {
   type ChannelEnvironment,
   isTier1Channel,
@@ -9,12 +10,7 @@ import {
   type Tier1AppConfigPayload,
   type Tier1ChannelId,
 } from '../core/tier1AuthConfig.js';
-import {
-  asNonEmptyStr,
-  buildTier1ProbeSpec,
-  type ProbeOutcome,
-  runHttpProbe,
-} from '../core/tier1ProbeSpecs.js';
+import { asNonEmptyStr, buildTier1ProbeSpec, type ProbeOutcome } from '../core/tier1ProbeSpecs.js';
 import { findChannelConnectionRow, updateConnectionMetaRow } from '../repo/tier1AuthRepo.js';
 import { recordCircuitFailure, recordCircuitSuccess } from './circuitBreaker.js';
 import { OAuthCredentialManager } from './oauthCredentialStore.js';
