@@ -2,6 +2,16 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](.github/release-please-config.json) using Conventional Commits.
 
+## [1.3.2](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.1...resale-platform-v1.3.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **channels:** validate external data instead of casting it ([#169](https://github.com/preston-bernstein/resale-platform/issues/169)) ([9891751](https://github.com/preston-bernstein/resale-platform/commit/9891751c76a4f5a2de354f434d3dbede9882b06d))
+* **deps:** patch dev tool alerts and test on postgresql 17 ([#156](https://github.com/preston-bernstein/resale-platform/issues/156)) ([5a28842](https://github.com/preston-bernstein/resale-platform/commit/5a2884256223c762a49793351dd6956aa8531d1a))
+* **shared:** keep plain words after a scheme name in redaction ([#154](https://github.com/preston-bernstein/resale-platform/issues/154)) ([f450ffd](https://github.com/preston-bernstein/resale-platform/commit/f450ffdaa3e7e0549d6d2b87ed176f361fe04296))
+* **worker:** log idle ticks and failed alert sends ([#160](https://github.com/preston-bernstein/resale-platform/issues/160)) ([57f320f](https://github.com/preston-bernstein/resale-platform/commit/57f320ffb2d2fc968c6668b5cc441bf99d2756a4))
+
 ## [1.3.1](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.0...resale-platform-v1.3.1) (2026-12-31)
 
 
