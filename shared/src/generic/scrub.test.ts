@@ -60,3 +60,31 @@ describe('shared/generic/redactSecrets scheme values', () => {
     expect(redactSecrets('Authorization: Bearer secret')).toBe('Authorization: Bearer [REDACTED]');
   });
 });
+
+describe('shared/generic/redactSecrets bare Bearer values', () => {
+  it.each(['abc', 'hunter', 'letmein', 'qwertyuiopasdfgh', 'open-sesame', 'ABCDEF', 'Swordfish'])(
+    'redacts the short value "%s" with no Authorization header',
+    (value) => {
+      expect(redactSecrets(`sent Bearer ${value} upstream`)).toBe(
+        'sent Bearer [REDACTED] upstream',
+      );
+    },
+  );
+
+  it.each([
+    'Bearer token missing',
+    'Bearer Tokens are required.',
+    'Bearer auth failed',
+    'Bearer authentication is off',
+    'Bearer scheme expected',
+    'Bearer redaction and more',
+    'send a Bearer token.',
+  ])('keeps the prose "%s"', (text) => {
+    expect(redactSecrets(text)).toBe(text);
+  });
+
+  it('redacts a long word after OAuth or Basic', () => {
+    expect(redactSecrets('OAuth qwertyuiopasdfghjklz')).toBe('OAuth [REDACTED]');
+    expect(redactSecrets('Basic qwertyuiopasdfghjklz')).toBe('Basic [REDACTED]');
+  });
+});

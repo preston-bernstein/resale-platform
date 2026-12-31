@@ -38,12 +38,20 @@ const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[] = [
 ];
 
 const SCHEME_VALUE_RE = /\b(Bearer|Basic|OAuth)\s+([A-Za-z0-9._~+/-]+=*)/gi;
+// WHY: a bare Bearer value is usually a token, so only these words are read as prose after it.
+const BEARER_PROSE_WORDS: ReadonlySet<string> = new Set(
+  'and auth authentication credentials header redaction scheme token tokens'.split(' '),
+);
 // WHY: without a header, "OAuth credentials revoked" is prose. Words and versions are not tokens.
 const PROSE_WORD_RE = /^(?:[A-Z]?[a-z]+(?:-[a-z]+)*|[A-Z]+|\d\.\d)\.*$/;
 const MAX_PROSE_WORD_LENGTH = 16;
+const TRAILING_DOTS_RE = /\.+$/;
 
 function redactSchemeValue(match: string, scheme: string, value: string): string {
-  const isProse = value.length <= MAX_PROSE_WORD_LENGTH && PROSE_WORD_RE.test(value);
+  const isProse =
+    scheme.toLowerCase() === 'bearer'
+      ? BEARER_PROSE_WORDS.has(value.replace(TRAILING_DOTS_RE, '').toLowerCase())
+      : value.length <= MAX_PROSE_WORD_LENGTH && PROSE_WORD_RE.test(value);
   return isProse ? match : `${scheme} [REDACTED]`;
 }
 
