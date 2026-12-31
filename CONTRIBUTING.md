@@ -14,11 +14,11 @@ This repository follows **Thoughtworks Trunk-Based Development (TBD)**, **Kent B
 Every commit message is validated by **Commitlint** (`commitlint.config.cjs`) in `commit-msg` and in CI:
 
 ```text
-<type>(<scope>): <lowercase imperative summary (max 100 chars, no trailing period)>
+<type>(<scope>): <lowercase imperative summary (header max 72 chars, no trailing period)>
 ```
 
-- **Types:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`
-- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `repo` (use `repo` for root docs, `docs/adr/`, scripts, and `apps/doctor`)
+- **Types:** `feat`, `fix`, `style`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`
+- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo` (use `repo` for root docs, `docs/adr/`, scripts, and `apps/doctor`)
 - **Tidy First? Rule:** Never mix structural cleanups with behavioral changes in the same commit:
   1. Commit 1: `refactor(negotiation): extract shared reservation mutex` (zero behavior change)
   2. Commit 2: `feat(negotiation): add mercari counter-offer band` (pure behavior change)

@@ -13,7 +13,7 @@ module.exports = {
     'type-enum': [
       2,
       'always',
-      ['feat', 'fix', 'refactor', 'perf', 'test', 'docs', 'build', 'ci', 'chore', 'revert'],
+      ['feat', 'fix', 'style', 'refactor', 'perf', 'test', 'docs', 'build', 'ci', 'chore', 'revert'],
     ],
     'scope-enum': [
       2,
@@ -38,6 +38,6 @@ module.exports = {
     'scope-empty': [2, 'never'],
     'subject-case': [2, 'always', ['lower-case']],
     'subject-full-stop': [2, 'never', '.'],
-    'header-max-length': [2, 'always', 100],
+    'header-max-length': [2, 'always', 72],
   },
 };
