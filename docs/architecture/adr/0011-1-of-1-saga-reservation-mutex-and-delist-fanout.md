@@ -1,12 +1,12 @@
 ---
-id: "ADR-0002"
+id: "0011"
 status: accepted
 reason: A 1-of-1 item must never sell twice, so one reservation lock guards every channel.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
 recheck: 2027-06-01
 ---
-# ADR-0002: 1-of-1 Saga Reservation Mutex & Preemptive Delist Fan-Out
+# 0011: 1-of-1 Saga Reservation Mutex & Preemptive Delist Fan-Out
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
