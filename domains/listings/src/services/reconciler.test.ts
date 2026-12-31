@@ -15,7 +15,7 @@ function makeMockTx(): {
   const tx: DbClient = {
     query(sql: string, params: readonly unknown[] = []) {
       calls.push({ sql, params });
-      return Promise.resolve({ rows: [{ id: 'job-1' }] as never[], rowCount: 1 });
+      return Promise.resolve({ rows: [{ id: '1' }] as never[], rowCount: 1 });
     },
   };
   return { tx, calls };

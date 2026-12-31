@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { citext } from '@electric-sql/pglite/contrib/citext';
-import type { QueryResultRow } from 'pg';
+import pgDriver, { type QueryResultRow } from 'pg';
 import sharp from 'sharp';
 import {
   type DbClient,
@@ -18,6 +18,14 @@ import type { ItemCategory, ItemStatus } from '../src/product/coreTypes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
+
+// WHY: PGlite parses some types differently from `pg` (bigint, date), so tests use the driver's parsers.
+const pgDriverParsers = Object.fromEntries(
+  [...Object.values(pgDriver.types.builtins), 1007, 1009, 1015, 1016].map((oid) => [
+    oid,
+    pgDriver.types.getTypeParser(oid),
+  ]),
+);
 
 function wrapPGlite(pg: PGlite): DbPool {
   const poolObj: DbPool = {
@@ -142,7 +150,7 @@ export async function insertTestItem(
 }
 
 export async function createTestDb(): Promise<TestDbContext> {
-  const pglite = new PGlite({ extensions: { citext } });
+  const pglite = new PGlite({ extensions: { citext }, parsers: pgDriverParsers });
   const pool = wrapPGlite(pglite);
   const migDirs = await discoverDomainMigrationDirs(REPO_ROOT);
   await runGooseMigrations(pool, migDirs);
