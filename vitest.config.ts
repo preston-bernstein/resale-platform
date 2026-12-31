@@ -29,7 +29,6 @@ export default defineConfig({
         '**/index.ts',
         '**/types.ts',
         'apps/web/**',
-        'shared/src/generic/money.ts',
         'shared/src/product/kysely.ts',
         'apps/migrate/src/*Cli.ts',
         'apps/doctor/src/*Cli.ts',
