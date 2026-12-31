@@ -44,6 +44,26 @@ const EBAY_SKU_PREFIX_LEN = 12;
 
 const offerPath = ebayOfferPath;
 
+export function createEbayAdapter(config: EbayAdapterConfig = {}): ChannelAdapter {
+  const sandbox = config.sandbox ?? true;
+  const marketplaceId = config.marketplaceId ?? 'EBAY_US';
+  const ebay = createChannelHttpClient({
+    channel: 'ebay',
+    baseUrl: sandbox ? EBAY_API_BASE_URLS.sandbox : EBAY_API_BASE_URLS.production,
+    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
+    defaultHeaders: { 'X-EBAY-C-MARKETPLACE-ID': marketplaceId },
+    fetchImpl: config.fetchImpl,
+  });
+
+  return {
+    capabilities: CHANNEL_CATALOG.ebay,
+    listingPort: buildEbayListingPort(ebay, sandbox, marketplaceId),
+    negotiationRulesPort: buildEbayRulesPort(ebay),
+    offerApiPort: buildEbayOfferPort(ebay),
+    orderSyncPort: buildEbayOrderSyncPort(ebay),
+  };
+}
+
 async function publishEbayOffer(
   ebay: ChannelHttpClient,
   token: string,
@@ -134,25 +154,5 @@ function buildEbayListingPort(
       ebay.mutate(token, 'PUT', offerPath(id), { availableQuantity: 1 }),
     delist: (token, id) => ebay.mutate(token, 'POST', `${offerPath(id)}/withdraw`),
     getRemoteState: (token, id) => fetchEbayRemoteState(ebay, token, id),
-  };
-}
-
-export function createEbayAdapter(config: EbayAdapterConfig = {}): ChannelAdapter {
-  const sandbox = config.sandbox ?? true;
-  const marketplaceId = config.marketplaceId ?? 'EBAY_US';
-  const ebay = createChannelHttpClient({
-    channel: 'ebay',
-    baseUrl: sandbox ? EBAY_API_BASE_URLS.sandbox : EBAY_API_BASE_URLS.production,
-    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
-    defaultHeaders: { 'X-EBAY-C-MARKETPLACE-ID': marketplaceId },
-    fetchImpl: config.fetchImpl,
-  });
-
-  return {
-    capabilities: CHANNEL_CATALOG.ebay,
-    listingPort: buildEbayListingPort(ebay, sandbox, marketplaceId),
-    negotiationRulesPort: buildEbayRulesPort(ebay),
-    offerApiPort: buildEbayOfferPort(ebay),
-    orderSyncPort: buildEbayOrderSyncPort(ebay),
   };
 }

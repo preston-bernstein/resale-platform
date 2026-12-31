@@ -41,6 +41,44 @@ export interface SagaAcceptParams {
   externalAcceptFn: () => Promise<void>;
 }
 
+/**
+ * Executes the 3-step Saga Pivot protocol for accepting a binding Level 1 API offer on a 1-of-1 item.
+ */
+export async function executeSagaAcceptOffer(params: SagaAcceptParams): Promise<SagaAcceptResult> {
+  assertNonNegativeCents(params.agreedPriceCents, 'agreedPriceCents');
+  if (params.bindingMode === 'non_binding') {
+    throw new PreconditionError(
+      `Cannot execute binding Saga accept reservation on non_binding channel ${params.channel}`,
+      'NON_BINDING_CHANNEL',
+      { channel: params.channel },
+    );
+  }
+  let reservationId: string;
+  try {
+    reservationId = (
+      await withTenantTx(
+        params.pool,
+        params.tenantId,
+        (tx) => acquireSagaReservationTx(tx, params),
+        APP_TX_OPTIONS,
+      )
+    ).reservationId;
+  } catch (err) {
+    const handled = classifyPhase1Failure(err);
+    if (handled) return handled;
+    throw err;
+  }
+  const compensated = await runExternalAcceptOrCompensate(params, reservationId);
+  if (compensated) return compensated;
+  const committed = await withTenantTx(
+    params.pool,
+    params.tenantId,
+    (tx) => commitAcceptedSagaTx(tx, params, reservationId),
+    APP_TX_OPTIONS,
+  );
+  return { outcome: committed ? 'accepted' : 'occ_conflict', reservationId };
+}
+
 async function acquireSagaReservationTx(tx: DbClient, params: SagaAcceptParams) {
   const row = await lockThreadForSaga(tx, params.threadId);
   if (
@@ -94,42 +132,4 @@ async function runExternalAcceptOrCompensate(
       error: scrubSecrets(err instanceof Error ? err.message : String(err)),
     };
   }
-}
-
-/**
- * Executes the 3-step Saga Pivot protocol for accepting a binding Level 1 API offer on a 1-of-1 item.
- */
-export async function executeSagaAcceptOffer(params: SagaAcceptParams): Promise<SagaAcceptResult> {
-  assertNonNegativeCents(params.agreedPriceCents, 'agreedPriceCents');
-  if (params.bindingMode === 'non_binding') {
-    throw new PreconditionError(
-      `Cannot execute binding Saga accept reservation on non_binding channel ${params.channel}`,
-      'NON_BINDING_CHANNEL',
-      { channel: params.channel },
-    );
-  }
-  let reservationId: string;
-  try {
-    reservationId = (
-      await withTenantTx(
-        params.pool,
-        params.tenantId,
-        (tx) => acquireSagaReservationTx(tx, params),
-        APP_TX_OPTIONS,
-      )
-    ).reservationId;
-  } catch (err) {
-    const handled = classifyPhase1Failure(err);
-    if (handled) return handled;
-    throw err;
-  }
-  const compensated = await runExternalAcceptOrCompensate(params, reservationId);
-  if (compensated) return compensated;
-  const committed = await withTenantTx(
-    params.pool,
-    params.tenantId,
-    (tx) => commitAcceptedSagaTx(tx, params, reservationId),
-    APP_TX_OPTIONS,
-  );
-  return { outcome: committed ? 'accepted' : 'occ_conflict', reservationId };
 }

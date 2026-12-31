@@ -23,6 +23,42 @@ export type { ChannelConnectionTestResult, TestChannelConnectionParams };
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 
+export async function testChannelConnection(
+  params: TestChannelConnectionParams,
+): Promise<ChannelConnectionTestResult> {
+  if (!isTier1Channel(params.channel)) {
+    throw new ValidationError(
+      `Channel ${params.channel} does not support live API connection tests`,
+    );
+  }
+  const channel = params.channel;
+  const { conn, appConfig } = await loadConnectionForProbe(params, channel);
+  const token = await new OAuthCredentialManager(params.pool, params.keyRing).getValidAccessToken({
+    tenantId: params.tenantId,
+    connectionId: conn.id,
+    channel,
+    refreshFn: buildOptionalRefreshFn(channel, conn.environment, appConfig, params.fetchImpl),
+  });
+  const probe = buildTier1ProbeSpec({
+    channel,
+    environment: conn.environment,
+    token,
+    appConfig,
+    userAgent: asNonEmptyStr(conn.metadata_json['userAgent']) ?? undefined,
+  });
+  const outcome = await runHttpProbe(probe, params.fetchImpl);
+  await persistProbeOutcome(params.pool, params.tenantId, conn.id, outcome);
+  return {
+    ok: outcome.ok,
+    channel,
+    environment: conn.environment,
+    httpStatus: outcome.httpStatus,
+    accountLabel: outcome.label,
+    error: outcome.error,
+    latencyMs: outcome.latencyMs,
+  };
+}
+
 function buildOptionalRefreshFn(
   channel: Tier1ChannelId,
   environment: ChannelEnvironment,
@@ -89,40 +125,4 @@ async function loadConnectionForProbe(
     },
     APP_TX_OPTIONS,
   );
-}
-
-export async function testChannelConnection(
-  params: TestChannelConnectionParams,
-): Promise<ChannelConnectionTestResult> {
-  if (!isTier1Channel(params.channel)) {
-    throw new ValidationError(
-      `Channel ${params.channel} does not support live API connection tests`,
-    );
-  }
-  const channel = params.channel;
-  const { conn, appConfig } = await loadConnectionForProbe(params, channel);
-  const token = await new OAuthCredentialManager(params.pool, params.keyRing).getValidAccessToken({
-    tenantId: params.tenantId,
-    connectionId: conn.id,
-    channel,
-    refreshFn: buildOptionalRefreshFn(channel, conn.environment, appConfig, params.fetchImpl),
-  });
-  const probe = buildTier1ProbeSpec({
-    channel,
-    environment: conn.environment,
-    token,
-    appConfig,
-    userAgent: asNonEmptyStr(conn.metadata_json['userAgent']) ?? undefined,
-  });
-  const outcome = await runHttpProbe(probe, params.fetchImpl);
-  await persistProbeOutcome(params.pool, params.tenantId, conn.id, outcome);
-  return {
-    ok: outcome.ok,
-    channel,
-    environment: conn.environment,
-    httpStatus: outcome.httpStatus,
-    accountLabel: outcome.label,
-    error: outcome.error,
-    latencyMs: outcome.latencyMs,
-  };
 }

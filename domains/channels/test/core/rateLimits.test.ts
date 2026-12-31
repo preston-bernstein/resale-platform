@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { ConnectorRateLimitedError } from './errors.js';
-import { buildAadScope, checkProviderRateLimitHeaders } from './rateLimits.js';
+import { ConnectorRateLimitedError } from '../../src/core/errors.js';
+import { buildAadScope, checkProviderRateLimitHeaders } from '../../src/core/rateLimits.js';
 
 it('turns any delta-seconds Retry-After into a rate limit error', async () => {
   await fc.assert(

@@ -9,24 +9,6 @@ export type MockReply = unknown;
 /** Path prefix (optionally `METHOD /path`) mapped to its reply; the first matching entry wins. */
 export type MockRoutes = readonly (readonly [string, MockReply])[];
 
-function matches(key: string, method: string, url: string): boolean {
-  const [first, rest] = key.split(' ');
-  return rest === undefined ? url.startsWith(key) : first === method && url.startsWith(rest);
-}
-
-function urlOf(input: RequestInfo | URL): string {
-  if (typeof input === 'string') return input;
-  return input instanceof URL ? input.href : input.url;
-}
-
-function parsedBody(body: BodyInit | null | undefined): unknown {
-  return typeof body === 'string' && body ? (JSON.parse(body) as unknown) : undefined;
-}
-
-function toResponse(reply: MockReply): Response {
-  return reply instanceof Response ? reply : new Response(JSON.stringify(reply));
-}
-
 /** Replaces `fetch` with a router over `routes`; unknown URLs answer `{}`. */
 export function mockApi(routes: MockRoutes) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -49,4 +31,22 @@ export function sentBodies(spy: ReturnType<typeof mockApi>, method: string, path
   return spy.mock.calls
     .filter(([url, init]) => urlOf(url).startsWith(path) && init?.method === method)
     .map(([, init]) => parsedBody(init?.body));
+}
+
+function matches(key: string, method: string, url: string): boolean {
+  const [first, rest] = key.split(' ');
+  return rest === undefined ? url.startsWith(key) : first === method && url.startsWith(rest);
+}
+
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+function parsedBody(body: BodyInit | null | undefined): unknown {
+  return typeof body === 'string' && body ? (JSON.parse(body) as unknown) : undefined;
+}
+
+function toResponse(reply: MockReply): Response {
+  return reply instanceof Response ? reply : new Response(JSON.stringify(reply));
 }

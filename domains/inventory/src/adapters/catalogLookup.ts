@@ -33,61 +33,6 @@ interface DiscogsApiRelease {
   labels?: { name?: string; catno?: string }[];
 }
 
-function firstTrimmed(value: string | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed && trimmed.length > 0 ? trimmed : null;
-}
-
-function firstNamed(items?: readonly { name?: string }[]): string | null {
-  return firstTrimmed(items?.[0]?.name);
-}
-
-function mapDiscogsRelease(body: DiscogsApiRelease): DiscogsLookupResult {
-  const firstLabel = body.labels?.[0];
-  return {
-    discogsReleaseId: body.id,
-    artist: firstNamed(body.artists) ?? 'Unknown Artist',
-    releaseTitle: firstTrimmed(body.title) ?? 'Untitled',
-    format: firstNamed(body.formats) ?? 'LP',
-    label: firstTrimmed(firstLabel?.name),
-    catalogNumber: firstTrimmed(firstLabel?.catno),
-    releaseYear: typeof body.year === 'number' && body.year > 0 ? body.year : null,
-  };
-}
-
-function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult | null {
-  if (typeof rawData !== 'object' || rawData === null) return null;
-  const entry = (
-    rawData as Record<
-      string,
-      {
-        title?: string;
-        authors?: { name?: string }[];
-        publishers?: { name?: string }[];
-      }
-    >
-  )[`ISBN:${isbn}`];
-  const title = firstTrimmed(entry?.title);
-  if (!title) return null;
-  return {
-    isbn,
-    title,
-    author: firstNamed(entry?.authors) ?? 'Unknown Author',
-    publisher: firstNamed(entry?.publishers),
-  };
-}
-
-function parseDiscogsReleaseBody(body: unknown): DiscogsLookupResult {
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    typeof (body as { id?: unknown }).id !== 'number'
-  ) {
-    throw new UpstreamError('Discogs', 'malformed release payload');
-  }
-  return mapDiscogsRelease(body as DiscogsApiRelease);
-}
-
 /**
  * Decoupled Open Library ISBN lookup helper powered by generic HTTP client + `isbn3`.
  */
@@ -142,4 +87,59 @@ export async function lookupDiscogsRelease(
     });
   }
   return parseDiscogsReleaseBody(await res.json());
+}
+
+function firstTrimmed(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : null;
+}
+
+function firstNamed(items?: readonly { name?: string }[]): string | null {
+  return firstTrimmed(items?.[0]?.name);
+}
+
+function mapDiscogsRelease(body: DiscogsApiRelease): DiscogsLookupResult {
+  const firstLabel = body.labels?.[0];
+  return {
+    discogsReleaseId: body.id,
+    artist: firstNamed(body.artists) ?? 'Unknown Artist',
+    releaseTitle: firstTrimmed(body.title) ?? 'Untitled',
+    format: firstNamed(body.formats) ?? 'LP',
+    label: firstTrimmed(firstLabel?.name),
+    catalogNumber: firstTrimmed(firstLabel?.catno),
+    releaseYear: typeof body.year === 'number' && body.year > 0 ? body.year : null,
+  };
+}
+
+function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult | null {
+  if (typeof rawData !== 'object' || rawData === null) return null;
+  const entry = (
+    rawData as Record<
+      string,
+      {
+        title?: string;
+        authors?: { name?: string }[];
+        publishers?: { name?: string }[];
+      }
+    >
+  )[`ISBN:${isbn}`];
+  const title = firstTrimmed(entry?.title);
+  if (!title) return null;
+  return {
+    isbn,
+    title,
+    author: firstNamed(entry?.authors) ?? 'Unknown Author',
+    publisher: firstNamed(entry?.publishers),
+  };
+}
+
+function parseDiscogsReleaseBody(body: unknown): DiscogsLookupResult {
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    typeof (body as { id?: unknown }).id !== 'number'
+  ) {
+    throw new UpstreamError('Discogs', 'malformed release payload');
+  }
+  return mapDiscogsRelease(body as DiscogsApiRelease);
 }

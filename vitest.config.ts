@@ -12,7 +12,7 @@ export default defineConfig({
       'shared/test/**/*.fitness.test.ts',
       'domains/*/src/**/*.test.ts',
       'apps/*/src/**/*.test.ts',
-      'domains/*/test/**/*.integration.test.ts',
+      'domains/*/test/**/*.test.ts',
       'apps/*/test/**/*.integration.test.ts',
     ],
     sequence: { shuffle: true },

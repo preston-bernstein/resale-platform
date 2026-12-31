@@ -28,6 +28,15 @@ export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+export function registerChannelsAndDashboardRoutes(
+  app: ServiceApp,
+  ctx: ChannelsRoutesContext,
+): void {
+  registerDashboardRoute(app, ctx);
+  registerListChannelsRoute(app, ctx);
+  registerChannelActionRoutes(app, ctx);
+}
+
 function describeAutomation(
   id: ChannelId,
   connection: ChannelConnectionSummaryRow | null,
@@ -131,13 +140,4 @@ function registerChannelActionRoutes(app: ServiceApp, ctx: ChannelsRoutesContext
   registerTier1ChannelAuthRoutes(app, ctx);
   registerExternalConnectorRoutes(app, ctx);
   registerAutomationRoutes(app, ctx);
-}
-
-export function registerChannelsAndDashboardRoutes(
-  app: ServiceApp,
-  ctx: ChannelsRoutesContext,
-): void {
-  registerDashboardRoute(app, ctx);
-  registerListChannelsRoute(app, ctx);
-  registerChannelActionRoutes(app, ctx);
 }

@@ -13,11 +13,6 @@ export interface TaskCardProps {
 const COPY_BUTTON_CLASS =
   'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-medium hover:bg-slate-200';
 
-function snapshotText(snap: Record<string, unknown>, key: string): string | null {
-  const value = snap[key];
-  return typeof value === 'string' ? value : null;
-}
-
 export function TaskCard(props: TaskCardProps) {
   const { task } = props;
   const kitPrice = snapshotText(task.payload_snapshot, 'askPriceUsd');
@@ -104,4 +99,9 @@ function TaskCompletion(props: TaskCardProps & { isPublish: boolean }) {
       </button>
     </div>
   );
+}
+
+function snapshotText(snap: Record<string, unknown>, key: string): string | null {
+  const value = snap[key];
+  return typeof value === 'string' ? value : null;
 }

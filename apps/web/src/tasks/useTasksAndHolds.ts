@@ -7,6 +7,40 @@ import { writeClipboard } from '../components/clipboard';
 
 type Notify = (message: string) => void;
 
+export function useTasksAndHolds() {
+  const { taskId, id } = useParams();
+  const urls = useKeyedText();
+  const notes = useKeyedText();
+  const [toast, setToast] = useState<string | null>(null);
+  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
+  const { data: resData } = useQuery({ queryKey: ['reservations'], queryFn: api.listReservations });
+  const { data: confData } = useQuery({ queryKey: ['conflicts'], queryFn: api.listConflicts });
+  const completeMut = useCompleteTask(setToast);
+  const releaseMut = useReleaseReservation(setToast);
+  const resolveMut = useResolveConflict(setToast);
+
+  return {
+    toast,
+    urls,
+    notes,
+    tasks: (tasksData?.tasks ?? []).filter((t) => !taskId || t.id === taskId),
+    reservations: (resData?.reservations ?? []).filter((r) => !id || r.id === id),
+    conflicts: confData?.conflicts ?? [],
+    completeTask: completeMut.mutate,
+    completing: completeMut.isPending,
+    releaseReservation: releaseMut.mutate,
+    releasing: releaseMut.isPending,
+    resolveConflict: resolveMut.mutate,
+    copyText: async (label: string, value: string) => {
+      await writeClipboard(value);
+      setToast(`Copied ${label} to clipboard`);
+    },
+  };
+}
+
+/** @public */
+export type TasksAndHolds = ReturnType<typeof useTasksAndHolds>;
+
 function useCompleteTask(setToast: Notify) {
   const qc = useQueryClient();
   return useMutation({
@@ -51,37 +85,3 @@ function useKeyedText() {
   const setValue = (key: string, value: string) => setValues((prev) => ({ ...prev, [key]: value }));
   return { values, setValue };
 }
-
-export function useTasksAndHolds() {
-  const { taskId, id } = useParams();
-  const urls = useKeyedText();
-  const notes = useKeyedText();
-  const [toast, setToast] = useState<string | null>(null);
-  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
-  const { data: resData } = useQuery({ queryKey: ['reservations'], queryFn: api.listReservations });
-  const { data: confData } = useQuery({ queryKey: ['conflicts'], queryFn: api.listConflicts });
-  const completeMut = useCompleteTask(setToast);
-  const releaseMut = useReleaseReservation(setToast);
-  const resolveMut = useResolveConflict(setToast);
-
-  return {
-    toast,
-    urls,
-    notes,
-    tasks: (tasksData?.tasks ?? []).filter((t) => !taskId || t.id === taskId),
-    reservations: (resData?.reservations ?? []).filter((r) => !id || r.id === id),
-    conflicts: confData?.conflicts ?? [],
-    completeTask: completeMut.mutate,
-    completing: completeMut.isPending,
-    releaseReservation: releaseMut.mutate,
-    releasing: releaseMut.isPending,
-    resolveConflict: resolveMut.mutate,
-    copyText: async (label: string, value: string) => {
-      await writeClipboard(value);
-      setToast(`Copied ${label} to clipboard`);
-    },
-  };
-}
-
-/** @public */
-export type TasksAndHolds = ReturnType<typeof useTasksAndHolds>;

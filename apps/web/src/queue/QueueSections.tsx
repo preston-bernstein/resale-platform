@@ -5,17 +5,6 @@ const SECTION_CLASS = 'bg-white rounded-xl border border-slate-200 p-4 space-y-3
 
 const OFFER_PREVIEW_LIMIT = 5;
 
-function SectionHeader(props: { title: string; to: string; linkLabel: string }) {
-  return (
-    <div className="flex items-center justify-between">
-      <h2 className="font-semibold text-sm text-slate-800">{props.title}</h2>
-      <Link to={props.to} className="text-xs font-medium text-emerald-700 hover:underline">
-        {props.linkLabel}
-      </Link>
-    </div>
-  );
-}
-
 export function UrgentTasksSection({ tasks }: { tasks: ManualTask[] }) {
   return (
     <section className={SECTION_CLASS}>
@@ -84,5 +73,16 @@ function OfferRow({ offer }: { offer: OfferWithCard }) {
         Review
       </Link>
     </li>
+  );
+}
+
+function SectionHeader(props: { title: string; to: string; linkLabel: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <h2 className="font-semibold text-sm text-slate-800">{props.title}</h2>
+      <Link to={props.to} className="text-xs font-medium text-emerald-700 hover:underline">
+        {props.linkLabel}
+      </Link>
+    </div>
   );
 }

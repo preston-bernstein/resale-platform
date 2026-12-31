@@ -26,6 +26,33 @@ interface BandContext {
   estimatedNetCents: number;
 }
 
+/**
+ * Pure deterministic 4-band offer evaluator.
+ */
+export function evaluateOffer(params: EvaluateOfferInput): OfferDecision {
+  const { channel, buyerOfferCents, buyerMessage, roundCount, bounds, policy } = params;
+  if (!Number.isSafeInteger(roundCount) || roundCount < 1) {
+    throw new ValidationError(`roundCount must be a positive integer, got ${roundCount}`, {
+      roundCount,
+    });
+  }
+  const fee = params.feeProfile ?? CHANNEL_CATALOG[channel].defaultFee;
+  const { supportsCounter } = CHANNEL_NEGOTIATION_PROFILES[channel];
+  const estimatedNetCents = computeNetAfterFeesCents(buyerOfferCents, fee);
+  const ctx: BandContext = { buyerOfferCents, bounds, policy, supportsCounter, estimatedNetCents };
+
+  return (
+    evaluatePreGuards({
+      ...ctx,
+      buyerMessage,
+      itemHasActiveReservation: params.itemHasActiveReservation,
+    }) ??
+    evaluateAutoAcceptBand(ctx) ??
+    evaluateBelowFloorBand(ctx) ??
+    evaluateNegotiateBand({ ...ctx, channel, roundCount })
+  );
+}
+
 function canAutoCounter(policy: NegotiationPolicy, roundCount: number, diff: number): boolean {
   return (
     policy.autoCounterEnabled &&
@@ -131,31 +158,4 @@ function evaluateBelowFloorBand(ctx: BandContext): OfferDecision | null {
         suggestedCounterCents: supportsCounter ? bounds.floorCents : undefined,
         rationale: `Offer ${formatUsd(buyerOfferCents)} is below floor ${formatUsd(bounds.floorCents)}; auto-decline disabled.`,
       };
-}
-
-/**
- * Pure deterministic 4-band offer evaluator (Feature Spec 01).
- */
-export function evaluateOffer(params: EvaluateOfferInput): OfferDecision {
-  const { channel, buyerOfferCents, buyerMessage, roundCount, bounds, policy } = params;
-  if (!Number.isSafeInteger(roundCount) || roundCount < 1) {
-    throw new ValidationError(`roundCount must be a positive integer, got ${roundCount}`, {
-      roundCount,
-    });
-  }
-  const fee = params.feeProfile ?? CHANNEL_CATALOG[channel].defaultFee;
-  const { supportsCounter } = CHANNEL_NEGOTIATION_PROFILES[channel];
-  const estimatedNetCents = computeNetAfterFeesCents(buyerOfferCents, fee);
-  const ctx: BandContext = { buyerOfferCents, bounds, policy, supportsCounter, estimatedNetCents };
-
-  return (
-    evaluatePreGuards({
-      ...ctx,
-      buyerMessage,
-      itemHasActiveReservation: params.itemHasActiveReservation,
-    }) ??
-    evaluateAutoAcceptBand(ctx) ??
-    evaluateBelowFloorBand(ctx) ??
-    evaluateNegotiateBand({ ...ctx, channel, roundCount })
-  );
 }

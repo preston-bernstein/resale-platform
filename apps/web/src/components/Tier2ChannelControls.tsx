@@ -15,27 +15,6 @@ interface Props {
   onNotice: (msg: string) => void;
 }
 
-function useBridge({ channel, onNotice }: Props) {
-  const existingConnector = channel.externalConnector ?? null;
-  const [showForm, setShowForm] = useState(false);
-  const [endpointUrl, setEndpointUrl] = useState(existingConnector?.endpointUrl ?? '');
-  const [signingSecret, setSigningSecret] = useState('');
-  const saveMut = useSaveConnector({
-    channel,
-    endpointUrl,
-    signingSecret,
-    onNotice,
-    onSaved: () => {
-      setSigningSecret('');
-      setShowForm(false);
-    },
-  });
-  const testMut = useTestConnector(channel, onNotice);
-  const deleteMut = useDeleteConnector({ channel, onNotice, onDeleted: () => setEndpointUrl('') });
-  const form = { endpointUrl, onEndpointChange: setEndpointUrl, signingSecret, onSecretChange: setSigningSecret };
-  return { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut };
-}
-
 export function Tier2ChannelControls({ channel, onNotice }: Props) {
   const { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut } = useBridge({
     channel,
@@ -98,4 +77,25 @@ function BridgeToggle({ exists, onToggle }: { exists: boolean; onToggle: () => v
       {exists ? 'Edit Webhook Bridge' : 'Webhook Bridge'}
     </button>
   );
+}
+
+function useBridge({ channel, onNotice }: Props) {
+  const existingConnector = channel.externalConnector ?? null;
+  const [showForm, setShowForm] = useState(false);
+  const [endpointUrl, setEndpointUrl] = useState(existingConnector?.endpointUrl ?? '');
+  const [signingSecret, setSigningSecret] = useState('');
+  const saveMut = useSaveConnector({
+    channel,
+    endpointUrl,
+    signingSecret,
+    onNotice,
+    onSaved: () => {
+      setSigningSecret('');
+      setShowForm(false);
+    },
+  });
+  const testMut = useTestConnector(channel, onNotice);
+  const deleteMut = useDeleteConnector({ channel, onNotice, onDeleted: () => setEndpointUrl('') });
+  const form = { endpointUrl, onEndpointChange: setEndpointUrl, signingSecret, onSecretChange: setSigningSecret };
+  return { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut };
 }

@@ -34,6 +34,25 @@ const ETSY_STATUS_MAP: Readonly<Record<string, AdapterRemoteState['status']>> = 
 };
 const ETSY_API_BASE_URL = 'https://openapi.etsy.com/v3/application';
 
+export function createEtsyAdapter(config: EtsyAdapterConfig): ChannelAdapter {
+  if (!config.apiKey.trim()) throw new ConnectorNotConfiguredError('etsy', 'ETSY_API_KEY');
+  if (!config.shopId.trim()) throw new ConnectorNotConfiguredError('etsy', 'ETSY_SHOP_ID');
+  const shopBase = `/shops/${encodeURIComponent(config.shopId)}`;
+  const etsy = createChannelHttpClient({
+    channel: 'etsy',
+    baseUrl: ETSY_API_BASE_URL,
+    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
+    defaultHeaders: { 'x-api-key': config.apiKey },
+    fetchImpl: config.fetchImpl,
+  });
+
+  return {
+    capabilities: CHANNEL_CATALOG.etsy,
+    listingPort: buildEtsyListingPort(etsy, shopBase, config.draftOnlyDefault ?? true),
+    orderSyncPort: buildEtsyOrderSyncPort(etsy, shopBase),
+  };
+}
+
 function resolveEtsyTaxonomyId(raw: unknown): number {
   const taxonomyId = Number(raw ?? 1);
   if (!Number.isSafeInteger(taxonomyId) || taxonomyId <= 0) {
@@ -122,24 +141,5 @@ function buildEtsyListingPort(
     resumeListing: (token, id) => etsy.mutate(token, 'PATCH', shopListing(id), { state: 'active' }),
     delist: (token, id) => etsy.mutate(token, 'DELETE', `/listings/${encodeURIComponent(id)}`),
     getRemoteState: (token, id) => fetchEtsyRemoteState(etsy, token, id),
-  };
-}
-
-export function createEtsyAdapter(config: EtsyAdapterConfig): ChannelAdapter {
-  if (!config.apiKey.trim()) throw new ConnectorNotConfiguredError('etsy', 'ETSY_API_KEY');
-  if (!config.shopId.trim()) throw new ConnectorNotConfiguredError('etsy', 'ETSY_SHOP_ID');
-  const shopBase = `/shops/${encodeURIComponent(config.shopId)}`;
-  const etsy = createChannelHttpClient({
-    channel: 'etsy',
-    baseUrl: ETSY_API_BASE_URL,
-    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
-    defaultHeaders: { 'x-api-key': config.apiKey },
-    fetchImpl: config.fetchImpl,
-  });
-
-  return {
-    capabilities: CHANNEL_CATALOG.etsy,
-    listingPort: buildEtsyListingPort(etsy, shopBase, config.draftOnlyDefault ?? true),
-    orderSyncPort: buildEtsyOrderSyncPort(etsy, shopBase),
   };
 }

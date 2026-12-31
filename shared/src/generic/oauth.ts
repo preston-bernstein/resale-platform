@@ -9,15 +9,6 @@ export type RefreshTokenFn = (refreshToken: string) => Promise<{
   expiresInSeconds: number;
 }>;
 
-function buildClientAuth(
-  authMethod: 'basic' | 'post' | 'none' | undefined,
-  clientSecret: string | undefined,
-): oauth.ClientAuth {
-  if (authMethod === 'none' || !clientSecret) return oauth.None();
-  if (authMethod === 'post') return oauth.ClientSecretPost(clientSecret);
-  return oauth.ClientSecretBasic(clientSecret);
-}
-
 /**
  * Product-agnostic RFC 6749 OAuth 2.0 refresh-token grant helper backed by `oauth4webapi` (MIT).
  */
@@ -142,4 +133,13 @@ export async function exchangeOAuth2AuthorizationCode(
     expiresInSeconds,
     scope: typeof body['scope'] === 'string' ? body['scope'] : undefined,
   };
+}
+
+function buildClientAuth(
+  authMethod: 'basic' | 'post' | 'none' | undefined,
+  clientSecret: string | undefined,
+): oauth.ClientAuth {
+  if (authMethod === 'none' || !clientSecret) return oauth.None();
+  if (authMethod === 'post') return oauth.ClientSecretPost(clientSecret);
+  return oauth.ClientSecretBasic(clientSecret);
 }

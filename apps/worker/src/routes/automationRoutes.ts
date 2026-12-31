@@ -18,6 +18,13 @@ import type { ChannelsRoutesContext } from './channelsContext.js';
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+const tenantOf = (headers: Record<string, unknown>): string => String(headers['x-tenant-id']);
+
+export function registerAutomationRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
+  registerLoginRoutes(app, ctx);
+  registerRunRoutes(app, ctx);
+}
+
 function runtimeFor(
   ctx: ChannelsRoutesContext,
   channel: 'poshmark' | 'mercari' | 'depop' | 'grailed',
@@ -32,8 +39,6 @@ function runtimeFor(
   };
   return runtime;
 }
-
-const tenantOf = (headers: Record<string, unknown>): string => String(headers['x-tenant-id']);
 
 function registerLoginRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.put(
@@ -86,9 +91,4 @@ function registerRunRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
         request: { kind: 'create', payload: req.body },
       }),
   );
-}
-
-export function registerAutomationRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
-  registerLoginRoutes(app, ctx);
-  registerRunRoutes(app, ctx);
 }

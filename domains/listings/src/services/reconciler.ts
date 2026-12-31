@@ -17,6 +17,45 @@ export type { ReconcileActionResult };
 
 const RECONCILE_PRICE_PRIORITY = 5;
 
+/**
+ * Level-Triggered Anti-Entropy Reconciler:
+ * Compares desired local state against `actualRemoteState` returned by `ListingPort.getRemoteState()`.
+ */
+export async function reconcileListingAgainstRemote(
+  tx: DbClient,
+  params: {
+    channelListingId: string;
+    itemId: string;
+    channel: ChannelId;
+    localItemStatus: ItemStatus;
+    localListingStatus: ChannelListingStatus;
+    desiredPriceCents: number | null;
+    remote: RemoteListingState;
+  },
+  alertSink: AlertSink,
+): Promise<ReconcileActionResult> {
+  const action = classifyDrift(params);
+  if (action === 'healed_remote_sale') {
+    await recordExternalSaleAndFanout(
+      tx,
+      {
+        itemId: params.itemId,
+        winningChannel: params.channel,
+        salePriceCents: resolveHealedSalePriceCents(
+          params.remote.priceCents,
+          params.desiredPriceCents,
+        ),
+        saleDate: formatISO(new Date(), { representation: 'date' }),
+        externalOrderRef: `reconcile:${params.channelListingId}`,
+      },
+      alertSink,
+    );
+    return { action };
+  }
+  await applyListingDriftUpdate(tx, action, params);
+  return { action };
+}
+
 async function applyListingDriftUpdate(
   tx: DbClient,
   action: Exclude<ReconcileActionResult['action'], 'healed_remote_sale'>,
@@ -69,43 +108,4 @@ function resolveHealedSalePriceCents(
     return desiredPriceCents;
   }
   return 0;
-}
-
-/**
- * Level-Triggered Anti-Entropy Reconciler (Feature Spec 03):
- * Compares desired local state against `actualRemoteState` returned by `ListingPort.getRemoteState()`.
- */
-export async function reconcileListingAgainstRemote(
-  tx: DbClient,
-  params: {
-    channelListingId: string;
-    itemId: string;
-    channel: ChannelId;
-    localItemStatus: ItemStatus;
-    localListingStatus: ChannelListingStatus;
-    desiredPriceCents: number | null;
-    remote: RemoteListingState;
-  },
-  alertSink: AlertSink,
-): Promise<ReconcileActionResult> {
-  const action = classifyDrift(params);
-  if (action === 'healed_remote_sale') {
-    await recordExternalSaleAndFanout(
-      tx,
-      {
-        itemId: params.itemId,
-        winningChannel: params.channel,
-        salePriceCents: resolveHealedSalePriceCents(
-          params.remote.priceCents,
-          params.desiredPriceCents,
-        ),
-        saleDate: formatISO(new Date(), { representation: 'date' }),
-        externalOrderRef: `reconcile:${params.channelListingId}`,
-      },
-      alertSink,
-    );
-    return { action };
-  }
-  await applyListingDriftUpdate(tx, action, params);
-  return { action };
 }

@@ -46,6 +46,29 @@ const ORDER_REF_RE =
   /(?:order(?:\s+id|\s+number)?|transaction)\s*(?:#|:)?\s*([A-Za-z0-9_-]{3,64})/i;
 const ISO_DATE_PREFIX_LEN = 10;
 
+/**
+ * Pure deterministic parser for user-owned marketplace sale notification emails.
+ * Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
+ */
+export function parseSaleNotificationEmail(
+  input: SaleNotificationEmailInput,
+): ParsedSaleNotification | null {
+  const channel = detectChannel(input.from);
+  if (!channel) return null;
+  const combined = `${input.subject}\n${input.text}`;
+  if (!SALE_SIGNAL_RE.test(combined)) return null;
+  const itemTitleHint = extractTitleHint(input.subject, input.text);
+  if (!itemTitleHint) return null;
+  const orderMatch = ORDER_REF_RE.exec(combined);
+  return {
+    channel,
+    itemTitleHint,
+    salePriceCents: extractPriceCents(input.subject, input.text),
+    externalOrderRef: orderMatch?.[1]?.trim() ?? null,
+    saleDate: resolveSaleDate(input.receivedAt),
+  };
+}
+
 function extractSenderDomain(from: string): string | null {
   const match = EMAIL_ADDR_RE.exec(from.trim());
   const rawDomain = (match?.[2] ?? match?.[4] ?? '').toLowerCase().replace(/\.$/, '');
@@ -84,27 +107,4 @@ function resolveSaleDate(receivedAt?: string): string {
   const parsed = receivedAt ? new Date(receivedAt) : new Date();
   const safe = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   return safe.toISOString().slice(0, ISO_DATE_PREFIX_LEN);
-}
-
-/**
- * Pure deterministic parser for user-owned marketplace sale notification emails.
- * Returns `null` for non-sale messages or unrecognized/spoofed sender domains.
- */
-export function parseSaleNotificationEmail(
-  input: SaleNotificationEmailInput,
-): ParsedSaleNotification | null {
-  const channel = detectChannel(input.from);
-  if (!channel) return null;
-  const combined = `${input.subject}\n${input.text}`;
-  if (!SALE_SIGNAL_RE.test(combined)) return null;
-  const itemTitleHint = extractTitleHint(input.subject, input.text);
-  if (!itemTitleHint) return null;
-  const orderMatch = ORDER_REF_RE.exec(combined);
-  return {
-    channel,
-    itemTitleHint,
-    salePriceCents: extractPriceCents(input.subject, input.text),
-    externalOrderRef: orderMatch?.[1]?.trim() ?? null,
-    saleDate: resolveSaleDate(input.receivedAt),
-  };
 }

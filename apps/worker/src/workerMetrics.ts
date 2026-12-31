@@ -8,18 +8,6 @@ export interface WorkerMetrics {
   recordTickFailure: (durationMs: number) => void;
 }
 
-function recordProcessedItems(itemsTotal: Counter<'kind'>, summary: WorkerTickSummary): void {
-  if (summary.manualTasksReconciled > 0) {
-    itemsTotal.inc({ kind: 'manual_task' }, summary.manualTasksReconciled);
-  }
-  if (summary.expiredReservationsAlerted > 0) {
-    itemsTotal.inc({ kind: 'expired_reservation' }, summary.expiredReservationsAlerted);
-  }
-  if (summary.syncJobsProcessed > 0) {
-    itemsTotal.inc({ kind: 'sync_job' }, summary.syncJobsProcessed);
-  }
-}
-
 /**
  * Registers low-cardinality worker tick and domain item counters onto the shared Prometheus registry.
  */
@@ -53,4 +41,16 @@ export function createWorkerMetrics(registry: Registry): WorkerMetrics {
       tickDurationSec.observe(durationMs / MS_PER_SECOND);
     },
   };
+}
+
+function recordProcessedItems(itemsTotal: Counter<'kind'>, summary: WorkerTickSummary): void {
+  if (summary.manualTasksReconciled > 0) {
+    itemsTotal.inc({ kind: 'manual_task' }, summary.manualTasksReconciled);
+  }
+  if (summary.expiredReservationsAlerted > 0) {
+    itemsTotal.inc({ kind: 'expired_reservation' }, summary.expiredReservationsAlerted);
+  }
+  if (summary.syncJobsProcessed > 0) {
+    itemsTotal.inc({ kind: 'sync_job' }, summary.syncJobsProcessed);
+  }
 }

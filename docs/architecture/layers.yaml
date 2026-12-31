@@ -3,9 +3,21 @@ layers:
   - name: database-and-rls
     mark: adopt
     adr: "0001"
-  - name: operator-api-and-pwa
+  - name: spreadsheet-ui
     mark: adopt
-    adr: "0001"
+    adr: "0004"
+  - name: operator-api
+    mark: adopt
+    adr: "0005"
+  - name: operator-pwa
+    mark: adopt
+    adr: "0006"
+  - name: notifications
+    mark: adopt
+    adr: "0007"
+  - name: job-queue-and-retries
+    mark: build
+    adr: "0008"
   - name: domain-core
     mark: build
     adr: "0002"

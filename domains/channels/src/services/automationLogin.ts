@@ -45,19 +45,6 @@ export interface LoginParams {
   channel: AutomatedChannel;
 }
 
-function storeSession(
-  pool: DbPool,
-  keyRing: KeyRing,
-  target: { tenantId: string; connectionId: string },
-  session: Omit<AutomationSession, 'v'>,
-): Promise<void> {
-  return new OAuthCredentialManager(pool, keyRing).storeCredentials({
-    ...target,
-    authScheme: 'session_cookie',
-    payload: { accessToken: encodeSession(session) },
-  });
-}
-
 /** Stores the marketplace login encrypted with the master key. It is never returned or logged. */
 export async function saveAutomationLogin(params: SaveAutomationLoginParams): Promise<void> {
   const conn = await withTenantTx(
@@ -150,4 +137,17 @@ export async function runAutomationLogin(params: LoginParams): Promise<Automatio
     if (live) await settleLiveRun(runtime, { ...settle, submittedOperations: [], failure });
     throw failure;
   }
+}
+
+function storeSession(
+  pool: DbPool,
+  keyRing: KeyRing,
+  target: { tenantId: string; connectionId: string },
+  session: Omit<AutomationSession, 'v'>,
+): Promise<void> {
+  return new OAuthCredentialManager(pool, keyRing).storeCredentials({
+    ...target,
+    authScheme: 'session_cookie',
+    payload: { accessToken: encodeSession(session) },
+  });
 }

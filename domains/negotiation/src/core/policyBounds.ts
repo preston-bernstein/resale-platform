@@ -43,10 +43,6 @@ export interface EvaluateOfferInput {
 
 const FIXED_STEP_KEEP_PCT = 95;
 
-function assertOptionalNonNegativeCents(value: number | null, label: string): void {
-  if (!isNullish(value)) assertNonNegativeCents(value, label);
-}
-
 /**
  * Derives fee-adjusted channel floor & auto-accept thresholds from canonical
  * inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees.
@@ -104,4 +100,8 @@ export function computeCounterCents(
 
   // WHY: Outer Math.max enforces the hard floor invariant even if fee-parity pushes floorCents > askCents.
   return Math.max(bounds.floorCents, Math.min(bounds.askCents, candidate));
+}
+
+function assertOptionalNonNegativeCents(value: number | null, label: string): void {
+  if (!isNullish(value)) assertNonNegativeCents(value, label);
 }

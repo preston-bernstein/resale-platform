@@ -19,6 +19,35 @@ const STATUS_ERROR_CODES: Readonly<Record<number, string>> = {
   [HTTP_STATUS.SERVICE_UNAVAILABLE]: 'SERVICE_UNAVAILABLE',
 };
 
+export function attachErrorHandler(app: FastifyInstance): void {
+  app.setErrorHandler((err, req, reply) => {
+    if (hasZodFastifySchemaValidationErrors(err)) {
+      return sendValidationEnvelope(
+        reply,
+        req.id,
+        err.validation.map((v) => v.message ?? 'Invalid input'),
+      );
+    }
+    if (err instanceof ZodError) {
+      return sendValidationEnvelope(
+        reply,
+        req.id,
+        err.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+      );
+    }
+    if (err instanceof DomainError) {
+      if (err.httpStatus >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+        req.log.error(
+          { event: 'http.error.domain', err, code: err.code },
+          'domain error mapped to 5xx',
+        );
+      }
+      return reply.code(err.httpStatus).send(formatDomainErrorReply(err, req.id));
+    }
+    return handleFallbackHttpError(err, req, reply);
+  });
+}
+
 function sendValidationEnvelope(
   reply: { code: (s: number) => { send: (body: unknown) => unknown } },
   requestId: string,
@@ -65,33 +94,4 @@ function handleFallbackHttpError(
   }
   const message = redactSecrets(err instanceof Error ? err.message : String(err));
   return reply.code(statusCode).send({ error: message, code, requestId: req.id });
-}
-
-export function attachErrorHandler(app: FastifyInstance): void {
-  app.setErrorHandler((err, req, reply) => {
-    if (hasZodFastifySchemaValidationErrors(err)) {
-      return sendValidationEnvelope(
-        reply,
-        req.id,
-        err.validation.map((v) => v.message ?? 'Invalid input'),
-      );
-    }
-    if (err instanceof ZodError) {
-      return sendValidationEnvelope(
-        reply,
-        req.id,
-        err.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
-      );
-    }
-    if (err instanceof DomainError) {
-      if (err.httpStatus >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-        req.log.error(
-          { event: 'http.error.domain', err, code: err.code },
-          'domain error mapped to 5xx',
-        );
-      }
-      return reply.code(err.httpStatus).send(formatDomainErrorReply(err, req.id));
-    }
-    return handleFallbackHttpError(err, req, reply);
-  });
 }

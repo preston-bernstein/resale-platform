@@ -14,18 +14,6 @@ export interface DoctorCheckResult {
 const HEX_MASTER_KEY_RE = /^[0-9a-fA-F]{64}$/;
 const GROUP_OTHER_PERM_MASK = 0o077;
 
-function stripSurroundingQuotes(raw: string): string {
-  const trimmed = raw.trim();
-  if (
-    trimmed.length >= 2 &&
-    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
-  ) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
-}
-
 export function parseEnvKeys(raw: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const line of raw.split(/\r?\n/)) {
@@ -151,4 +139,16 @@ export async function checkMasterKey(repoRoot: string): Promise<DoctorCheckResul
     status: 'pass',
     detail: 'secrets/master_key.hex valid (32 bytes, mode 0600)',
   };
+}
+
+function stripSurroundingQuotes(raw: string): string {
+  const trimmed = raw.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
 }

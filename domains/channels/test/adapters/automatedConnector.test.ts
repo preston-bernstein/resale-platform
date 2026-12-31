@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 import { createFakeSidecar, type FakeSidecarOptions } from '#test/fakeSidecar.js';
-import type { AutomationReport, RunPolicy } from '../core/automationPolicy.js';
-import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
-import { AUTOMATED_CHANNELS, type AutomatedChannel } from '../core/automationRecipeTypes.js';
-import type { AdapterListingPayload } from '../types.js';
-import { ConnectorError, ConnectorPlatformError, ConnectorRateLimitedError } from '../types.js';
-import { createAutomatedListingPort } from './automatedConnector.js';
-import { createSidecarClient } from './sidecarClient.js';
+import { createAutomatedListingPort } from '../../src/adapters/automatedConnector.js';
+import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import type { AutomationReport, RunPolicy } from '../../src/core/automationPolicy.js';
+import { AUTOMATION_RECIPES } from '../../src/core/automationRecipes.js';
+import { AUTOMATED_CHANNELS, type AutomatedChannel } from '../../src/core/automationRecipeTypes.js';
+import type { AdapterListingPayload } from '../../src/types.js';
+import {
+  ConnectorError,
+  ConnectorPlatformError,
+  ConnectorRateLimitedError,
+} from '../../src/types.js';
 
 const LIVE: RunPolicy = { interact: true, submit: true };
 const DRY: RunPolicy = { interact: true, submit: false };

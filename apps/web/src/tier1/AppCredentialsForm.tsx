@@ -5,24 +5,6 @@ const INPUT_CLASS = 'w-full rounded border border-slate-300 bg-white px-2 py-1 t
 
 type AppCredentials = ReturnType<typeof useAppCredentials>;
 
-function CredentialInput(props: {
-  creds: AppCredentials;
-  name: keyof AppCredentialFields;
-  type: 'text' | 'password';
-  placeholder: string;
-}) {
-  const { creds, name, type, placeholder } = props;
-  return (
-    <input
-      type={type}
-      value={creds.fields[name]}
-      onChange={(e) => creds.setField(name, e.target.value)}
-      placeholder={placeholder}
-      className={INPUT_CLASS}
-    />
-  );
-}
-
 export function AppCredentialsForm({ channel, creds }: { channel: ChannelSummary; creds: AppCredentials }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
@@ -50,5 +32,23 @@ export function AppCredentialsForm({ channel, creds }: { channel: ChannelSummary
         {creds.save.isPending ? 'Encrypting...' : 'Save App Credentials'}
       </button>
     </div>
+  );
+}
+
+function CredentialInput(props: {
+  creds: AppCredentials;
+  name: keyof AppCredentialFields;
+  type: 'text' | 'password';
+  placeholder: string;
+}) {
+  const { creds, name, type, placeholder } = props;
+  return (
+    <input
+      type={type}
+      value={creds.fields[name]}
+      onChange={(e) => creds.setField(name, e.target.value)}
+      placeholder={placeholder}
+      className={INPUT_CLASS}
+    />
   );
 }

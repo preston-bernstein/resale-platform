@@ -8,12 +8,6 @@ interface ConflictsSectionProps {
   onResolve: (params: { id: string; note: string }) => void;
 }
 
-function resolutionNote(raw: string | undefined): string {
-  const note = raw?.trim();
-  if (note) return note;
-  return 'Resolved by operator';
-}
-
 export function ConflictsSection({ conflicts, notes, onNoteChange, onResolve }: ConflictsSectionProps) {
   return (
     <section className="space-y-3">
@@ -46,4 +40,10 @@ export function ConflictsSection({ conflicts, notes, onNoteChange, onResolve }: 
       ))}
     </section>
   );
+}
+
+function resolutionNote(raw: string | undefined): string {
+  const note = raw?.trim();
+  if (note) return note;
+  return 'Resolved by operator';
 }

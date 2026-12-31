@@ -48,6 +48,23 @@ const SIDECAR_CODE_BY_STATUS: Readonly<Record<number, string>> = {
   [HTTP_STATUS.UNPROCESSABLE_ENTITY]: 'SIDECAR_REJECTED',
 };
 
+interface Transport {
+  call: (method: string, path: string, body?: unknown) => Promise<Response>;
+  json: <T>(method: string, path: string, body?: unknown) => Promise<T>;
+}
+
+type ContextApi = Pick<SidecarClient, 'createContext' | 'createPage' | 'closeContext'>;
+type PageApi = Omit<SidecarClient, keyof ContextApi>;
+
+const contextPath = (contextId: string) => `/v1/contexts/${encodeURIComponent(contextId)}`;
+const pagePath = (pageId: string, action: string) =>
+  `/v1/pages/${encodeURIComponent(pageId)}/${action}`;
+
+export function createSidecarClient(config: SidecarClientConfig): SidecarClient {
+  const transport = createTransport(config);
+  return { ...contextApi(transport), ...pageApi(transport) };
+}
+
 /** Maps a failed sidecar response to the adapter error types. The body is never copied out. */
 function sidecarFailure(channel: ChannelId, res: Response): Error {
   if (res.status === HTTP_STATUS.UNAUTHORIZED) {
@@ -59,11 +76,6 @@ function sidecarFailure(channel: ChannelId, res: Response): Error {
   }
   const code = SIDECAR_CODE_BY_STATUS[res.status] ?? 'SIDECAR_ERROR';
   return new ConnectorPlatformError(channel, code, `sidecar answered HTTP ${res.status}`);
-}
-
-interface Transport {
-  call: (method: string, path: string, body?: unknown) => Promise<Response>;
-  json: <T>(method: string, path: string, body?: unknown) => Promise<T>;
 }
 
 function createTransport(config: SidecarClientConfig): Transport {
@@ -100,13 +112,6 @@ function createTransport(config: SidecarClientConfig): Transport {
       (await call(method, path, body)).json() as Promise<T>,
   };
 }
-
-type ContextApi = Pick<SidecarClient, 'createContext' | 'createPage' | 'closeContext'>;
-type PageApi = Omit<SidecarClient, keyof ContextApi>;
-
-const contextPath = (contextId: string) => `/v1/contexts/${encodeURIComponent(contextId)}`;
-const pagePath = (pageId: string, action: string) =>
-  `/v1/pages/${encodeURIComponent(pageId)}/${action}`;
 
 function contextApi({ call, json }: Transport): ContextApi {
   return {
@@ -152,9 +157,4 @@ function pageApi({ call, json }: Transport): PageApi {
       return (await json<{ uploaded: number }>('POST', pagePath(pageId, 'upload'), body)).uploaded;
     },
   };
-}
-
-export function createSidecarClient(config: SidecarClientConfig): SidecarClient {
-  const transport = createTransport(config);
-  return { ...contextApi(transport), ...pageApi(transport) };
 }

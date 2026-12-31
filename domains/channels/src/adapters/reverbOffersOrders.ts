@@ -17,36 +17,6 @@ export const reverbPrice = (cents: number) => ({
   currency: 'USD',
 });
 
-async function listOpenReverbOffers(
-  reverb: ChannelHttpClient,
-  token: string,
-): Promise<NormalizedInboundOffer[]> {
-  const data = await reverb.jsonOrNull<{
-    offers?: {
-      id: number;
-      listing_id: number;
-      buyer_name?: string;
-      price?: { amount_cents?: number };
-      message?: string;
-      expires_at?: string;
-    }[];
-  }>(token, '/my/offers');
-  const normalized: NormalizedInboundOffer[] = [];
-  for (const o of data?.offers ?? []) {
-    const amountCents = o.price?.amount_cents;
-    if (!Number.isSafeInteger(amountCents) || (amountCents as number) < 0) continue;
-    normalized.push({
-      externalOfferId: String(o.id),
-      externalListingId: String(o.listing_id),
-      buyerHandle: o.buyer_name ?? 'reverb_buyer',
-      buyerOfferCents: amountCents as number,
-      buyerMessage: o.message ?? null,
-      expiresAt: parseValidDate(o.expires_at),
-    });
-  }
-  return normalized;
-}
-
 export function buildReverbOfferPort(reverb: ChannelHttpClient): OfferApiPort {
   return {
     listOpenOffers: (token) => listOpenReverbOffers(reverb, token),
@@ -93,4 +63,34 @@ export function buildReverbOrderSyncPort(reverb: ChannelHttpClient): OrderSyncPo
       });
     },
   };
+}
+
+async function listOpenReverbOffers(
+  reverb: ChannelHttpClient,
+  token: string,
+): Promise<NormalizedInboundOffer[]> {
+  const data = await reverb.jsonOrNull<{
+    offers?: {
+      id: number;
+      listing_id: number;
+      buyer_name?: string;
+      price?: { amount_cents?: number };
+      message?: string;
+      expires_at?: string;
+    }[];
+  }>(token, '/my/offers');
+  const normalized: NormalizedInboundOffer[] = [];
+  for (const o of data?.offers ?? []) {
+    const amountCents = o.price?.amount_cents;
+    if (!Number.isSafeInteger(amountCents) || (amountCents as number) < 0) continue;
+    normalized.push({
+      externalOfferId: String(o.id),
+      externalListingId: String(o.listing_id),
+      buyerHandle: o.buyer_name ?? 'reverb_buyer',
+      buyerOfferCents: amountCents as number,
+      buyerMessage: o.message ?? null,
+      expiresAt: parseValidDate(o.expires_at),
+    });
+  }
+  return normalized;
 }

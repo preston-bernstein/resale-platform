@@ -6,20 +6,6 @@ import { ConnectorRateLimitedError } from './errors.js';
 const DISCOGS_LOW_BUDGET_BACKOFF_MS = 10_000;
 const MS_PER_SECOND = 1000;
 
-function parseRetryAfterHeaderMs(headers: Headers): number | null {
-  const retryAfter = headers.get('retry-after')?.trim();
-  if (!retryAfter) return null;
-  const seconds = Number(retryAfter);
-  if (Number.isFinite(seconds) && seconds >= 0) {
-    return Math.round(seconds * MS_PER_SECOND);
-  }
-  const parsedDateMs = Date.parse(retryAfter);
-  if (Number.isFinite(parsedDateMs)) {
-    return Math.max(0, parsedDateMs - Date.now());
-  }
-  return null;
-}
-
 /**
  * Inspects standard `Retry-After` (both delta-seconds and RFC 7231 HTTP-date)
  * or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
@@ -58,4 +44,18 @@ export function isInvalidGrantError(err: unknown): boolean {
     return true;
   }
   return /invalid_grant/i.test(String(err));
+}
+
+function parseRetryAfterHeaderMs(headers: Headers): number | null {
+  const retryAfter = headers.get('retry-after')?.trim();
+  if (!retryAfter) return null;
+  const seconds = Number(retryAfter);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.round(seconds * MS_PER_SECOND);
+  }
+  const parsedDateMs = Date.parse(retryAfter);
+  if (Number.isFinite(parsedDateMs)) {
+    return Math.max(0, parsedDateMs - Date.now());
+  }
+  return null;
 }

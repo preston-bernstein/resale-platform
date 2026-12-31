@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { buildConflict, buildReservation, buildTask } from './testing/fixtures';
-import { mockApi, sentBodies } from './testing/mockApi';
-import { renderApp } from './testing/renderApp';
+import { buildConflict, buildReservation, buildTask } from '../testing/fixtures';
+import { mockApi, sentBodies } from '../testing/mockApi';
+import { renderApp } from '../testing/renderApp';
 
 const writeText = vi.fn(async (_text: string) => undefined);
 

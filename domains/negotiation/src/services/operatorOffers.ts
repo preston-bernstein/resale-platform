@@ -35,22 +35,6 @@ export interface OfferThreadWithCard {
   decisionCard: AssistedDecisionCard | null;
 }
 
-function computeDecisionCard(row: OfferThreadListRow): AssistedDecisionCard | null {
-  if (isNullish(row.latest_buyer_offer_cents) || isNullish(row.listing_price_cents)) return null;
-  const floorCents = row.floor_price_cents ?? row.acquisition_cost_cents;
-  return buildAssistedDecisionCard({
-    channel: row.channel,
-    offerGrossCents: row.latest_buyer_offer_cents,
-    acquisitionCostCents: row.acquisition_cost_cents,
-    bounds: {
-      askCents: row.listing_price_cents,
-      floorCents,
-      autoAcceptCents: row.auto_accept_price_cents ?? row.listing_price_cents,
-    },
-    policy: DEFAULT_CARD_POLICY,
-  });
-}
-
 export async function listActiveOffers(
   tx: DbClient,
   onlyActive = true,
@@ -79,4 +63,20 @@ export function listReservations(tx: DbClient, onlyActive = true): Promise<Reser
 
 export function getNegotiationDashboardCounts(tx: DbClient): Promise<NegotiationDashboardCounts> {
   return queryNegotiationDashboardCounts(tx);
+}
+
+function computeDecisionCard(row: OfferThreadListRow): AssistedDecisionCard | null {
+  if (isNullish(row.latest_buyer_offer_cents) || isNullish(row.listing_price_cents)) return null;
+  const floorCents = row.floor_price_cents ?? row.acquisition_cost_cents;
+  return buildAssistedDecisionCard({
+    channel: row.channel,
+    offerGrossCents: row.latest_buyer_offer_cents,
+    acquisitionCostCents: row.acquisition_cost_cents,
+    bounds: {
+      askCents: row.listing_price_cents,
+      floorCents,
+      autoAcceptCents: row.auto_accept_price_cents ?? row.listing_price_cents,
+    },
+    policy: DEFAULT_CARD_POLICY,
+  });
 }

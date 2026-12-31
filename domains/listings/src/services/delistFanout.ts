@@ -41,6 +41,41 @@ interface AlertContext {
   alertLinks?: AlertLinkBuilder | undefined;
 }
 
+/**
+ * 1-of-1 Anti-Double-Sell Engine:
+ * Atomically locks `inventory.items` to `Sold`, detects cross-channel collisions,
+ * queues priority-1 API delists, and fires urgent ntfy + manual_tasks for assisted channels.
+ */
+export async function recordExternalSaleAndFanout(
+  tx: DbClient,
+  input: ExternalSaleInput,
+  alertSink: AlertSink,
+  alertLinks?: AlertLinkBuilder,
+): Promise<SaleFanoutResult> {
+  if (input.externalOrderRef.trim().length === 0)
+    throw new ValidationError('externalOrderRef must be a non-empty string');
+  const item = await lockItemForSale(tx, input.itemId);
+  if (!item) throw new NotFoundError('Item', input.itemId);
+  const alerts: AlertContext = { alertSink, alertLinks };
+  if (item.status === 'Sold') return handleAlreadySoldCollision(tx, item, input, alerts);
+  if (item.status !== 'Listed' && item.status !== 'Sale Pending')
+    return handleWithdrawnItemSale(tx, item, input, alerts);
+  await transitionToSoldAndMarkWinning(tx, item.status, input);
+  const fanout = await fanoutSiblingDelists(tx, item.title, input);
+  const alertDeliveryError = await notifyAssistedDelists(alertSink, {
+    itemTitle: item.title,
+    winningChannel: input.winningChannel,
+    assistedTargets: fanout.assistedTargets,
+    alertLinks,
+  });
+  return {
+    outcome: 'sold_and_fanned_out',
+    apiDelistQueued: fanout.apiDelistQueued,
+    assistedDelistTasks: fanout.assistedDelistTasks,
+    ...(alertDeliveryError ? { alertDeliveryError } : {}),
+  };
+}
+
 function handleAlreadySoldCollision(
   tx: DbClient,
   item: { title: string; sale_platform: ChannelId | null },
@@ -126,40 +161,5 @@ async function handleWithdrawnItemSale(
     ...conflict,
     apiDelistQueued: fanout.apiDelistQueued,
     assistedDelistTasks: fanout.assistedDelistTasks,
-  };
-}
-
-/**
- * 1-of-1 Anti-Double-Sell Engine (Feature Spec 04):
- * Atomically locks `inventory.items` to `Sold`, detects cross-channel collisions,
- * queues priority-1 API delists, and fires urgent ntfy + manual_tasks for assisted channels.
- */
-export async function recordExternalSaleAndFanout(
-  tx: DbClient,
-  input: ExternalSaleInput,
-  alertSink: AlertSink,
-  alertLinks?: AlertLinkBuilder,
-): Promise<SaleFanoutResult> {
-  if (input.externalOrderRef.trim().length === 0)
-    throw new ValidationError('externalOrderRef must be a non-empty string');
-  const item = await lockItemForSale(tx, input.itemId);
-  if (!item) throw new NotFoundError('Item', input.itemId);
-  const alerts: AlertContext = { alertSink, alertLinks };
-  if (item.status === 'Sold') return handleAlreadySoldCollision(tx, item, input, alerts);
-  if (item.status !== 'Listed' && item.status !== 'Sale Pending')
-    return handleWithdrawnItemSale(tx, item, input, alerts);
-  await transitionToSoldAndMarkWinning(tx, item.status, input);
-  const fanout = await fanoutSiblingDelists(tx, item.title, input);
-  const alertDeliveryError = await notifyAssistedDelists(alertSink, {
-    itemTitle: item.title,
-    winningChannel: input.winningChannel,
-    assistedTargets: fanout.assistedTargets,
-    alertLinks,
-  });
-  return {
-    outcome: 'sold_and_fanned_out',
-    apiDelistQueued: fanout.apiDelistQueued,
-    assistedDelistTasks: fanout.assistedDelistTasks,
-    ...(alertDeliveryError ? { alertDeliveryError } : {}),
   };
 }

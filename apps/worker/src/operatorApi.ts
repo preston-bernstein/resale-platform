@@ -41,6 +41,35 @@ export interface OperatorApiOptions {
   registerMetrics?: (registry: Registry) => void;
 }
 
+/**
+ * Private LAN/Tailscale-only Operator Action Fastify API.
+ * Protected by Authentik forward-auth (+ optional shared proxy secret); exposes `/healthz`, `/readyz`, `/metrics`, and `/openapi.json`.
+ */
+export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOptions = {}) {
+  const app = await createServiceApp({
+    service: 'resale-worker',
+    bodyLimitBytes: MAX_OPERATOR_BODY_BYTES,
+    loggerEnabled: options.loggerEnabled,
+    logLevel: options.logLevel,
+    prettyLogs: options.prettyLogs,
+    logDestination: options.logDestination,
+    logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
+    enableMetrics: true,
+    metricsPrefix: 'resale',
+    registerMetrics: options.registerMetrics,
+    enableOpenApi: true,
+    ...OPERATOR_OPENAPI_META,
+    readinessCheck: async () => {
+      if (options.masterKeyFile && !options.keyRing) {
+        throw new Error('MASTER_KEY_FILE is set but the master key did not load');
+      }
+      await pool.query('SELECT 1');
+    },
+  });
+  registerAllOperatorRoutes(app, pool, options);
+  return app;
+}
+
 function checkProxySecret(
   headers: Record<string, string | string[] | undefined>,
   expectedSecret?: string,
@@ -101,33 +130,4 @@ function registerAllOperatorRoutes(
   };
   registerSignedActionRoute(app, actionCtx);
   registerNotificationTestRoute(app, actionCtx);
-}
-
-/**
- * Private LAN/Tailscale-only Operator Action Fastify API (Prickles A5 Thin Handler).
- * Protected by Authentik forward-auth (+ optional shared proxy secret); exposes `/healthz`, `/readyz`, `/metrics`, and `/openapi.json`.
- */
-export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOptions = {}) {
-  const app = await createServiceApp({
-    service: 'resale-worker',
-    bodyLimitBytes: MAX_OPERATOR_BODY_BYTES,
-    loggerEnabled: options.loggerEnabled,
-    logLevel: options.logLevel,
-    prettyLogs: options.prettyLogs,
-    logDestination: options.logDestination,
-    logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
-    enableMetrics: true,
-    metricsPrefix: 'resale',
-    registerMetrics: options.registerMetrics,
-    enableOpenApi: true,
-    ...OPERATOR_OPENAPI_META,
-    readinessCheck: async () => {
-      if (options.masterKeyFile && !options.keyRing) {
-        throw new Error('MASTER_KEY_FILE is set but the master key did not load');
-      }
-      await pool.query('SELECT 1');
-    },
-  });
-  registerAllOperatorRoutes(app, pool, options);
-  return app;
 }

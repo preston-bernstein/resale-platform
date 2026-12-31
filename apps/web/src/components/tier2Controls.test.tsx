@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Tier2ChannelControls } from './components/Tier2ChannelControls';
-import type { ChannelSummary } from './api/apiClient';
-import { buildChannel } from './testing/fixtures';
-import { mockApi, sentBodies } from './testing/mockApi';
-import { renderWithQuery } from './testing/renderApp';
+import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
+import type { ChannelSummary } from '../api/apiClient';
+import { buildChannel } from '../testing/fixtures';
+import { mockApi, sentBodies } from '../testing/mockApi';
+import { renderWithQuery } from '../testing/renderApp';
 
 afterEach(() => {
   cleanup();

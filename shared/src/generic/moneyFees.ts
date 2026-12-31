@@ -18,20 +18,6 @@ export const DEFAULT_MAX_DISCOUNT_BPS = 9500;
 const CENTS_PER_DOLLAR = 100;
 const TEN_THOUSAND = new Decimal(MAX_BASIS_POINTS);
 
-function assertValidFeeSchedule(fee: FeeSchedule): void {
-  if (
-    !Number.isFinite(fee.feePercentBps) ||
-    fee.feePercentBps < 0 ||
-    fee.feePercentBps >= MAX_BASIS_POINTS
-  ) {
-    throw new Error(`Invalid feePercentBps: ${fee.feePercentBps}`);
-  }
-  assertNonNegativeCents(fee.fixedFeeCents, 'fixedFeeCents');
-  if (!isNullish(fee.flatFeeBelowCents)) {
-    assertNonNegativeCents(fee.flatFeeBelowCents, 'flatFeeBelowCents');
-  }
-}
-
 /**
  * Calculates exact base-10 integer-cent fees on a gross price via `Decimal`.
  */
@@ -108,4 +94,18 @@ export function computeNetParityGrossCents(targetNetCents: number, fee: FeeSched
     candidate = applyRounding(candidate + step, fee.roundingMode);
   }
   return candidate;
+}
+
+function assertValidFeeSchedule(fee: FeeSchedule): void {
+  if (
+    !Number.isFinite(fee.feePercentBps) ||
+    fee.feePercentBps < 0 ||
+    fee.feePercentBps >= MAX_BASIS_POINTS
+  ) {
+    throw new Error(`Invalid feePercentBps: ${fee.feePercentBps}`);
+  }
+  assertNonNegativeCents(fee.fixedFeeCents, 'fixedFeeCents');
+  if (!isNullish(fee.flatFeeBelowCents)) {
+    assertNonNegativeCents(fee.flatFeeBelowCents, 'flatFeeBelowCents');
+  }
 }

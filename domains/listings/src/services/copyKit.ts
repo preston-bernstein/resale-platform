@@ -4,6 +4,23 @@ import type { ChannelId } from '#product/coreTypes.js';
 import { DEFAULT_FEE_PROFILES, translateForChannel } from '../core/translator.js';
 import type { ItemListingSnapshotRow } from '../repo/operatorListingRepo.js';
 
+export function buildPublishCopyKit(item: ItemListingSnapshotRow, channel: ChannelId) {
+  const draft = translateForChannel({
+    item: toCanonicalSnapshot(item),
+    details: { condition: 'Good' },
+    photos: [],
+    channel,
+    feeProfile: DEFAULT_FEE_PROFILES[channel],
+  });
+  return {
+    channel,
+    title: draft.title,
+    description: draft.description,
+    askPriceCents: draft.channelPriceCents,
+    askPriceUsd: formatUsd(draft.channelPriceCents),
+  };
+}
+
 function toCanonicalSnapshot(item: ItemListingSnapshotRow): CanonicalItem {
   return {
     id: item.id,
@@ -28,22 +45,5 @@ function toCanonicalSnapshot(item: ItemListingSnapshotRow): CanonicalItem {
     sale_platform: null,
     sale_date: null,
     notes: null,
-  };
-}
-
-export function buildPublishCopyKit(item: ItemListingSnapshotRow, channel: ChannelId) {
-  const draft = translateForChannel({
-    item: toCanonicalSnapshot(item),
-    details: { condition: 'Good' },
-    photos: [],
-    channel,
-    feeProfile: DEFAULT_FEE_PROFILES[channel],
-  });
-  return {
-    channel,
-    title: draft.title,
-    description: draft.description,
-    askPriceCents: draft.channelPriceCents,
-    askPriceUsd: formatUsd(draft.channelPriceCents),
   };
 }

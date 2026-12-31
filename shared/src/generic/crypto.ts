@@ -19,13 +19,6 @@ export interface EnvelopeCiphertext {
   keyVersion: number;
 }
 
-function buildScopedAad(aadScope: string, purpose: string): Buffer {
-  if (!aadScope.trim()) {
-    throw new Error('Envelope AAD scope must be non-empty');
-  }
-  return Buffer.from(`${purpose}:${aadScope}`, 'utf8');
-}
-
 /**
  * Domain-agnostic Envelope Encryption (AES-256-GCM + fresh 256-bit DEK wrapped by KEK).
  * Binds both ciphertext and wrapped DEK cryptographically to `aadScope` via AEAD AAD.
@@ -123,4 +116,11 @@ export function rewrapEnvelopeDek(
   } finally {
     dek.fill(0);
   }
+}
+
+function buildScopedAad(aadScope: string, purpose: string): Buffer {
+  if (!aadScope.trim()) {
+    throw new Error('Envelope AAD scope must be non-empty');
+  }
+  return Buffer.from(`${purpose}:${aadScope}`, 'utf8');
 }

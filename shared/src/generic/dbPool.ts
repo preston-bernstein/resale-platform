@@ -18,41 +18,6 @@ export interface PgPoolOptions {
   onError?: (err: Error) => void;
 }
 
-function wrapPoolClient(client: PoolClient): DbDedicatedClient {
-  return {
-    async query<R extends QueryResultRow = QueryResultRow>(
-      sql: string,
-      params?: readonly unknown[],
-    ): Promise<QueryResult<R>> {
-      const res = await client.query<R>(sql, params ? [...params] : undefined);
-      return { rows: res.rows, rowCount: res.rowCount };
-    },
-    async exec(sql: string): Promise<void> {
-      await client.query(sql);
-    },
-  };
-}
-
-async function runPgTransaction<T>(pgPool: Pool, fn: (tx: DbClient) => Promise<T>): Promise<T> {
-  const client: PoolClient = await pgPool.connect();
-  let destroyClient = false;
-  try {
-    await client.query('BEGIN');
-    const result = await fn(wrapPoolClient(client));
-    await client.query('COMMIT');
-    return result;
-  } catch (err) {
-    try {
-      await client.query('ROLLBACK');
-    } catch {
-      destroyClient = true;
-    }
-    throw err;
-  } finally {
-    client.release(destroyClient);
-  }
-}
-
 export function wrapPgPool(pgPool: Pool): DbPool {
   return {
     async query<T extends QueryResultRow = QueryResultRow>(
@@ -105,4 +70,39 @@ export function createPgPool(options: PgPoolOptions): DbPool {
     options.onError?.(err);
   });
   return wrapPgPool(pgPool);
+}
+
+function wrapPoolClient(client: PoolClient): DbDedicatedClient {
+  return {
+    async query<R extends QueryResultRow = QueryResultRow>(
+      sql: string,
+      params?: readonly unknown[],
+    ): Promise<QueryResult<R>> {
+      const res = await client.query<R>(sql, params ? [...params] : undefined);
+      return { rows: res.rows, rowCount: res.rowCount };
+    },
+    async exec(sql: string): Promise<void> {
+      await client.query(sql);
+    },
+  };
+}
+
+async function runPgTransaction<T>(pgPool: Pool, fn: (tx: DbClient) => Promise<T>): Promise<T> {
+  const client: PoolClient = await pgPool.connect();
+  let destroyClient = false;
+  try {
+    await client.query('BEGIN');
+    const result = await fn(wrapPoolClient(client));
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      destroyClient = true;
+    }
+    throw err;
+  } finally {
+    client.release(destroyClient);
+  }
 }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createFakeSidecar } from '#test/fakeSidecar.js';
+import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import { withSidecarPage } from '../../src/adapters/sidecarPage.js';
 import {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
   ConnectorRateLimitedError,
-} from '../types.js';
-import { createSidecarClient } from './sidecarClient.js';
-import { withSidecarPage } from './sidecarPage.js';
+} from '../../src/types.js';
 
 const BASE = 'http://sidecar.test';
 

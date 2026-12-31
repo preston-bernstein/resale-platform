@@ -71,39 +71,6 @@ export interface ServiceAppOptions {
 
 export type TypedFastifyInstance = ReturnType<FastifyInstance['withTypeProvider']>;
 
-async function registerOpenApiDocs(
-  app: FastifyInstance,
-  options: ServiceAppOptions,
-): Promise<void> {
-  await app.register(swagger, {
-    openapi: {
-      info: {
-        title: options.openApiTitle ?? options.service,
-        version: '1.0.0',
-        ...(options.openApiDescription ? { description: options.openApiDescription } : {}),
-        ...(options.openApiContact ? { contact: options.openApiContact } : {}),
-      },
-      ...(options.openApiTags ? { tags: options.openApiTags } : {}),
-    },
-    transform: jsonSchemaTransform,
-  });
-  app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
-}
-
-function attachMetrics(app: FastifyInstance, options: ServiceAppOptions): void {
-  if (options.enableMetrics) {
-    const metrics = createPrometheusMetrics(
-      options.service,
-      options.metricsPrefix ?? 'service',
-      options.registerMetrics,
-    );
-    attachRequestCounting(app, metrics);
-    attachMetricsRoute(app, metrics);
-  }
-  if (options.countRequestsInto) attachRequestCounting(app, options.countRequestsInto);
-  if (options.serveMetricsFrom) attachMetricsRoute(app, options.serveMetricsFrom);
-}
-
 /**
  * Builds a standardized Fastify HTTP service with canonical JSON Pino logging, W3C `traceparent`
  * & `x-request-id` tracing, Helmet, Sensible, Zod validation, DomainError mapping, `/healthz`, & `/readyz`.
@@ -140,4 +107,37 @@ export function registerGracefulShutdown(
   return closeWithGrace({ delay: delayMs }, async ({ signal, err }) => {
     await onShutdown(signal, err);
   });
+}
+
+async function registerOpenApiDocs(
+  app: FastifyInstance,
+  options: ServiceAppOptions,
+): Promise<void> {
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: options.openApiTitle ?? options.service,
+        version: '1.0.0',
+        ...(options.openApiDescription ? { description: options.openApiDescription } : {}),
+        ...(options.openApiContact ? { contact: options.openApiContact } : {}),
+      },
+      ...(options.openApiTags ? { tags: options.openApiTags } : {}),
+    },
+    transform: jsonSchemaTransform,
+  });
+  app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+}
+
+function attachMetrics(app: FastifyInstance, options: ServiceAppOptions): void {
+  if (options.enableMetrics) {
+    const metrics = createPrometheusMetrics(
+      options.service,
+      options.metricsPrefix ?? 'service',
+      options.registerMetrics,
+    );
+    attachRequestCounting(app, metrics);
+    attachMetricsRoute(app, metrics);
+  }
+  if (options.countRequestsInto) attachRequestCounting(app, options.countRequestsInto);
+  if (options.serveMetricsFrom) attachMetricsRoute(app, options.serveMetricsFrom);
 }

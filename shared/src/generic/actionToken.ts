@@ -26,33 +26,6 @@ export interface VerifiedActionToken {
   exp: number;
 }
 
-function normalizeSecret(secret: Buffer | string): Buffer {
-  const buf = typeof secret === 'string' ? Buffer.from(secret, 'utf8') : secret;
-  if (buf.length < MIN_SECRET_BYTES) {
-    throw new Error(`Action token secret must be at least ${MIN_SECRET_BYTES} bytes`);
-  }
-  return buf;
-}
-
-function computeHmac(secret: Buffer, data: string): Buffer {
-  return crypto.createHmac('sha256', secret).update(data, 'utf8').digest();
-}
-
-function isNonEmptyStr(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
-}
-
-function parseVerifiedPayload(raw: unknown): VerifiedActionToken | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const record = raw as Record<string, unknown>;
-  const { tid, act, rid, jti, exp } = record;
-  if (!isNonEmptyStr(tid) || !isNonEmptyStr(act) || !isNonEmptyStr(rid) || !isNonEmptyStr(jti)) {
-    return null;
-  }
-  if (typeof exp !== 'number' || !Number.isInteger(exp)) return null;
-  return { tid, act, rid, jti, exp };
-}
-
 /**
  * Derives an isolated 256-bit action-token HMAC subkey from a master KEK via HKDF-SHA256.
  */
@@ -126,4 +99,31 @@ export function verifyActionToken(
   if (!claims) return null;
   const nowSec = Math.floor((nowMs ?? Date.now()) / MS_PER_SECOND);
   return claims.exp > nowSec ? claims : null;
+}
+
+function normalizeSecret(secret: Buffer | string): Buffer {
+  const buf = typeof secret === 'string' ? Buffer.from(secret, 'utf8') : secret;
+  if (buf.length < MIN_SECRET_BYTES) {
+    throw new Error(`Action token secret must be at least ${MIN_SECRET_BYTES} bytes`);
+  }
+  return buf;
+}
+
+function computeHmac(secret: Buffer, data: string): Buffer {
+  return crypto.createHmac('sha256', secret).update(data, 'utf8').digest();
+}
+
+function isNonEmptyStr(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function parseVerifiedPayload(raw: unknown): VerifiedActionToken | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  const { tid, act, rid, jti, exp } = record;
+  if (!isNonEmptyStr(tid) || !isNonEmptyStr(act) || !isNonEmptyStr(rid) || !isNonEmptyStr(jti)) {
+    return null;
+  }
+  if (typeof exp !== 'number' || !Number.isInteger(exp)) return null;
+  return { tid, act, rid, jti, exp };
 }

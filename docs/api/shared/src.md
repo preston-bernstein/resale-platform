@@ -3278,7 +3278,7 @@ Serves `/metrics` for a registry that another app fills, so scraping stays off t
 
 > **Brand**\<`T`, `B`\> = `T` & `object`
 
-Nominal brand wrapper (Prickles T1) preventing accidental mixing of structurally identical primitives.
+Nominal brand wrapper preventing accidental mixing of structurally identical primitives.
 
 #### Type Parameters
 
@@ -4799,6 +4799,24 @@ Validates environment variables declaratively using a Zod schema.
 #### Returns
 
 `Buffer`
+
+***
+
+### parseHttpUrl()
+
+> **parseHttpUrl**(`raw`): \{ `isHttp`: `boolean`; `url`: `URL`; \} \| `null`
+
+The parsed URL with whether it uses http or https, or null when `raw` is not a URL.
+
+#### Parameters
+
+##### raw
+
+`string`
+
+#### Returns
+
+\{ `isHttp`: `boolean`; `url`: `URL`; \} \| `null`
 
 ***
 

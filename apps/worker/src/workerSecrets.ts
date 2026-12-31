@@ -2,33 +2,6 @@ import { open } from 'node:fs/promises';
 import { deriveActionTokenSecret } from '#generic/actionToken.js';
 import { createKeyRing, type KeyRing, parseHexKey } from '#generic/crypto.js';
 
-async function readMasterKeyHex(params: {
-  masterKeyFile?: string | undefined;
-  onUnreadable?: (reason: string) => void;
-}): Promise<string | undefined> {
-  if (!params.masterKeyFile) return undefined;
-  let handle: Awaited<ReturnType<typeof open>>;
-  try {
-    handle = await open(params.masterKeyFile, 'r');
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code;
-    if (code === 'ENOENT' || code === 'EACCES') {
-      params.onUnreadable?.(code);
-      return undefined;
-    }
-    throw err;
-  }
-  try {
-    const info = await handle.stat();
-    if (!info.isFile()) {
-      throw new Error(`MASTER_KEY_FILE is not a regular file: ${params.masterKeyFile}`);
-    }
-    return (await handle.readFile('utf8')).trim();
-  } finally {
-    await handle.close();
-  }
-}
-
 /**
  * Loads the primary AEAD KeyRing (version 1) from `MASTER_KEY_FILE` for credential envelope encryption.
  */
@@ -55,4 +28,31 @@ export async function loadActionTokenSecret(params: {
   const hex = await readMasterKeyHex(params);
   if (!hex) return undefined;
   return deriveActionTokenSecret(parseHexKey(hex, 'MASTER_KEY_FILE'));
+}
+
+async function readMasterKeyHex(params: {
+  masterKeyFile?: string | undefined;
+  onUnreadable?: (reason: string) => void;
+}): Promise<string | undefined> {
+  if (!params.masterKeyFile) return undefined;
+  let handle: Awaited<ReturnType<typeof open>>;
+  try {
+    handle = await open(params.masterKeyFile, 'r');
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'EACCES') {
+      params.onUnreadable?.(code);
+      return undefined;
+    }
+    throw err;
+  }
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) {
+      throw new Error(`MASTER_KEY_FILE is not a regular file: ${params.masterKeyFile}`);
+    }
+    return (await handle.readFile('utf8')).trim();
+  } finally {
+    await handle.close();
+  }
 }

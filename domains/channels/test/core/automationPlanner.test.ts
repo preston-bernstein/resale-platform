@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationError } from '#generic/errors.js';
-import { buildListingVars, planOperation, planSteps, redactStep } from './automationPlanner.js';
-import { decideRunPolicy, stepDisposition } from './automationPolicy.js';
-import type { AutomationRecipe, RecipeStep } from './automationRecipeTypes.js';
-import { ConnectorError } from './errors.js';
+import {
+  buildListingVars,
+  planOperation,
+  planSteps,
+  redactStep,
+} from '../../src/core/automationPlanner.js';
+import { decideRunPolicy, stepDisposition } from '../../src/core/automationPolicy.js';
+import type { AutomationRecipe, RecipeStep } from '../../src/core/automationRecipeTypes.js';
+import { ConnectorError } from '../../src/core/errors.js';
 
 const RECIPE: AutomationRecipe = {
   channel: 'poshmark',

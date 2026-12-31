@@ -4,37 +4,6 @@ import { ALL_ITEM_CATEGORIES, type ChannelId, type ItemCategory } from './coreTy
 
 export type { ChannelCatalogEntry };
 
-function localAssistedChannel(
-  channel: ChannelId,
-  displayName: string,
-  opts: {
-    titleLimit: number;
-    photoLimit: number;
-    supportsPause?: boolean;
-    roundingMode?: RoundingMode;
-  },
-): ChannelCatalogEntry {
-  return {
-    channel,
-    displayName,
-    tier: 2,
-    executionModes: ['assisted'],
-    defaultMode: 'assisted',
-    supportedCategories: ALL_ITEM_CATEGORIES,
-    negotiationLevel: 3,
-    supportsCounter: true,
-    supportsPause: opts.supportsPause ?? false,
-    bindingMode: 'non_binding',
-    titleLimit: opts.titleLimit,
-    photoLimit: opts.photoLimit,
-    defaultFee: {
-      feePercentBps: 0,
-      fixedFeeCents: 0,
-      roundingMode: opts.roundingMode ?? 'nearest_dollar',
-    },
-  };
-}
-
 /**
  * Single source of truth for static marketplace capability, copy-limit,
  * negotiation-level, binding-mode, and default fee metadata.
@@ -118,4 +87,35 @@ export const CHANNEL_CATALOG: Readonly<Record<ChannelId, ChannelCatalogEntry>> =
 
 export function isCategoryEligibleForChannel(channel: ChannelId, category: ItemCategory): boolean {
   return CHANNEL_CATALOG[channel].supportedCategories.includes(category);
+}
+
+function localAssistedChannel(
+  channel: ChannelId,
+  displayName: string,
+  opts: {
+    titleLimit: number;
+    photoLimit: number;
+    supportsPause?: boolean;
+    roundingMode?: RoundingMode;
+  },
+): ChannelCatalogEntry {
+  return {
+    channel,
+    displayName,
+    tier: 2,
+    executionModes: ['assisted'],
+    defaultMode: 'assisted',
+    supportedCategories: ALL_ITEM_CATEGORIES,
+    negotiationLevel: 3,
+    supportsCounter: true,
+    supportsPause: opts.supportsPause ?? false,
+    bindingMode: 'non_binding',
+    titleLimit: opts.titleLimit,
+    photoLimit: opts.photoLimit,
+    defaultFee: {
+      feePercentBps: 0,
+      fixedFeeCents: 0,
+      roundingMode: opts.roundingMode ?? 'nearest_dollar',
+    },
+  };
 }

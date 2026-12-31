@@ -35,32 +35,6 @@ export interface IngestSaleEmailResult {
   fanout?: SaleFanoutResult;
 }
 
-function normalizeTitle(raw: string): string {
-  return raw
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function findMatchingCandidates(
-  items: readonly ActiveItemMatchRow[],
-  titleHint: string,
-  fullText: string,
-): ActiveItemMatchRow[] {
-  const urlMatch = items.filter((item) =>
-    item.external_urls.some((url) => url && fullText.includes(url)),
-  );
-  if (urlMatch.length > 0) return urlMatch;
-  const normHint = normalizeTitle(titleHint);
-  if (!normHint) return [];
-  const exact = items.filter((item) => normalizeTitle(item.title) === normHint);
-  if (exact.length > 0) return exact;
-  return items.filter((item) => {
-    const normTitle = normalizeTitle(item.title);
-    return normTitle.includes(normHint) || normHint.includes(normTitle);
-  });
-}
-
 /**
  * Ingests a user-owned marketplace sale notification email, resolves an unambiguous active item,
  * and triggers the atomic 1-of-1 sale + cross-channel delist fan-out engine.
@@ -96,4 +70,30 @@ export async function ingestSaleNotificationEmail(
     params.alertLinks,
   );
   return { status: fanout.outcome, parsed, matchedItemId: matched.id, fanout };
+}
+
+function normalizeTitle(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function findMatchingCandidates(
+  items: readonly ActiveItemMatchRow[],
+  titleHint: string,
+  fullText: string,
+): ActiveItemMatchRow[] {
+  const urlMatch = items.filter((item) =>
+    item.external_urls.some((url) => url && fullText.includes(url)),
+  );
+  if (urlMatch.length > 0) return urlMatch;
+  const normHint = normalizeTitle(titleHint);
+  if (!normHint) return [];
+  const exact = items.filter((item) => normalizeTitle(item.title) === normHint);
+  if (exact.length > 0) return exact;
+  return items.filter((item) => {
+    const normTitle = normalizeTitle(item.title);
+    return normTitle.includes(normHint) || normHint.includes(normTitle);
+  });
 }

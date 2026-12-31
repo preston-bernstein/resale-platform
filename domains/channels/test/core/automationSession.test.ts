@@ -1,6 +1,10 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { decodeSession, encodeSession, hasVerifiedSession } from './automationSession.js';
+import {
+  decodeSession,
+  encodeSession,
+  hasVerifiedSession,
+} from '../../src/core/automationSession.js';
 
 describe('session payload', () => {
   it('round-trips a login and a verification time', () => {

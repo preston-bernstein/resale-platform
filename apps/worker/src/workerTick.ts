@@ -42,6 +42,47 @@ interface TickContext {
   onError?: TickErrorLogger | undefined;
 }
 
+/**
+ * Thin maintenance tick orchestrator, with no raw SQL in `apps/`:
+ * drains inbound webhooks & inventory outbox events, reconciles manual tasks,
+ * sweeps expired reservations, drains `listings.sync_jobs`, and prunes expired action tokens.
+ */
+export async function runWorkerTick(
+  poolOrPools: DbPool | WorkerPools,
+  alertSink: AlertSink,
+  onError?: TickErrorLogger,
+  linkConfig?: AlertLinkConfig,
+): Promise<WorkerTickSummary> {
+  const pools: WorkerPools =
+    'appPool' in poolOrPools
+      ? poolOrPools
+      : { appPool: poolOrPools, dispatcherPool: poolOrPools, useSetLocalRole: true };
+  const ctx: TickContext = {
+    pools,
+    appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
+    linkConfig,
+    onError,
+    runAsDispatcher: (fn) =>
+      pools.useSetLocalRole
+        ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
+        : pools.dispatcherPool.transaction(fn),
+  };
+  const consumerCtx = { ...ctx, alertSink };
+  const webhooksProcessed = await drainInboundWebhookBatch(consumerCtx);
+  const outboxEventsProcessed = await drainOutboxEventBatch(consumerCtx);
+  const manualTasksReconciled = await reconcileManualTaskBatch(ctx);
+  const expiredReservationsAlerted = await sweepExpiredReservationBatch(ctx, alertSink);
+  const syncJobsProcessed = await drainSyncJobBatch(ctx);
+  await ctx.runAsDispatcher((tx) => pruneExpiredActionTokens(tx));
+  return {
+    manualTasksReconciled,
+    expiredReservationsAlerted,
+    syncJobsProcessed,
+    outboxEventsProcessed,
+    webhooksProcessed,
+  };
+}
+
 async function reconcileManualTaskBatch(ctx: TickContext): Promise<number> {
   const tasks = await ctx.runAsDispatcher((tx) =>
     listUnreconciledCompletedManualTasks(tx, TICK_BATCH_LIMIT),
@@ -118,45 +159,4 @@ async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
     }
   }
   return processed;
-}
-
-/**
- * Thin maintenance tick orchestrator (Prickles A5 — zero raw SQL in `apps/`):
- * drains inbound webhooks & inventory outbox events, reconciles manual tasks,
- * sweeps expired reservations, drains `listings.sync_jobs`, and prunes expired action tokens.
- */
-export async function runWorkerTick(
-  poolOrPools: DbPool | WorkerPools,
-  alertSink: AlertSink,
-  onError?: TickErrorLogger,
-  linkConfig?: AlertLinkConfig,
-): Promise<WorkerTickSummary> {
-  const pools: WorkerPools =
-    'appPool' in poolOrPools
-      ? poolOrPools
-      : { appPool: poolOrPools, dispatcherPool: poolOrPools, useSetLocalRole: true };
-  const ctx: TickContext = {
-    pools,
-    appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
-    linkConfig,
-    onError,
-    runAsDispatcher: (fn) =>
-      pools.useSetLocalRole
-        ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
-        : pools.dispatcherPool.transaction(fn),
-  };
-  const consumerCtx = { ...ctx, alertSink };
-  const webhooksProcessed = await drainInboundWebhookBatch(consumerCtx);
-  const outboxEventsProcessed = await drainOutboxEventBatch(consumerCtx);
-  const manualTasksReconciled = await reconcileManualTaskBatch(ctx);
-  const expiredReservationsAlerted = await sweepExpiredReservationBatch(ctx, alertSink);
-  const syncJobsProcessed = await drainSyncJobBatch(ctx);
-  await ctx.runAsDispatcher((tx) => pruneExpiredActionTokens(tx));
-  return {
-    manualTasksReconciled,
-    expiredReservationsAlerted,
-    syncJobsProcessed,
-    outboxEventsProcessed,
-    webhooksProcessed,
-  };
 }

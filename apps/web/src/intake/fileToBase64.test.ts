@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { fileToBase64 } from "./intake/fileToBase64";
+import { fileToBase64 } from "./fileToBase64";
 
 it("encodes any bytes so that decoding gives the bytes back", async () => {
   await fc.assert(

@@ -109,6 +109,20 @@ export const EBAY_CONDITION_MAP: Readonly<Record<string, string>> = {
   'Non Functioning': 'FOR_PARTS_OR_NOT_WORKING',
 };
 
+export function buildCategoryDetailsBlock(
+  category: ItemCategory,
+  details: SatelliteDetails,
+): string {
+  const rec = details as unknown as Record<string, unknown>;
+  const lines: string[] = [];
+  for (const [key, label, unit] of CATEGORY_FIELD_SPECS[category]) {
+    const formatted = formatDetailValue(rec[key], unit);
+    if (formatted !== null) lines.push(`${label}: ${formatted}`);
+  }
+  appendExtraAttributes(rec['attributes_json'], lines);
+  return lines.join('\n');
+}
+
 function formatDetailValue(value: unknown, unit = ''): string | null {
   if (isNullish(value) || value === false) return null;
   if (value === true) return 'Yes';
@@ -129,18 +143,4 @@ function appendExtraAttributes(extra: unknown, lines: string[]): void {
     const formatted = formatDetailValue(extraRecord[key]);
     if (formatted !== null) lines.push(`${key}: ${formatted}`);
   }
-}
-
-export function buildCategoryDetailsBlock(
-  category: ItemCategory,
-  details: SatelliteDetails,
-): string {
-  const rec = details as unknown as Record<string, unknown>;
-  const lines: string[] = [];
-  for (const [key, label, unit] of CATEGORY_FIELD_SPECS[category]) {
-    const formatted = formatDetailValue(rec[key], unit);
-    if (formatted !== null) lines.push(`${label}: ${formatted}`);
-  }
-  appendExtraAttributes(rec['attributes_json'], lines);
-  return lines.join('\n');
 }

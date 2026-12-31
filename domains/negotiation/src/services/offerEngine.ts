@@ -39,42 +39,6 @@ export interface IngestedOfferResult {
   competingOpenChannels: number;
 }
 
-function toDuplicateResult(thread: ThreadSummaryRow): IngestedOfferResult {
-  return {
-    threadId: thread.id,
-    version: thread.version,
-    roundCount: thread.round_count,
-    duplicate: true,
-    competingOpenChannels: 0,
-  };
-}
-
-function validateInboundOfferInput(input: IngestOfferInput): void {
-  if (input.idempotencyKey.trim().length === 0 || input.externalThreadId.trim().length === 0) {
-    throw new ValidationError('idempotencyKey and externalThreadId must be non-empty');
-  }
-  assertNonNegativeCents(input.buyerOfferCents, 'buyerOfferCents');
-  if (input.expiresAt && Number.isNaN(input.expiresAt.getTime())) {
-    throw new ValidationError('expiresAt must be a valid Date');
-  }
-}
-
-async function insertNewOfferRow(
-  tx: DbClient,
-  input: IngestOfferInput,
-): Promise<ThreadSummaryRow | null> {
-  const row = await upsertOpenThreadRow(tx, input);
-  if (!row) return null;
-  const inserted = await insertBuyerOfferEventRow(tx, {
-    threadId: row.id,
-    idempotencyKey: input.idempotencyKey,
-    buyerOfferCents: input.buyerOfferCents,
-    estimatedNetCents: input.estimatedNetCents,
-    buyerMessage: input.buyerMessage,
-  });
-  return inserted ? row : null;
-}
-
 /**
  * Idempotently ingests an inbound offer into `negotiation.threads` (bumping OCC `version`)
  * and appends an immutable row to `negotiation.offer_events`.
@@ -137,4 +101,40 @@ export async function updateThreadWithOcc(
   if (!updated) return false;
   await insertSellerOfferEventRow(tx, params);
   return true;
+}
+
+function toDuplicateResult(thread: ThreadSummaryRow): IngestedOfferResult {
+  return {
+    threadId: thread.id,
+    version: thread.version,
+    roundCount: thread.round_count,
+    duplicate: true,
+    competingOpenChannels: 0,
+  };
+}
+
+function validateInboundOfferInput(input: IngestOfferInput): void {
+  if (input.idempotencyKey.trim().length === 0 || input.externalThreadId.trim().length === 0) {
+    throw new ValidationError('idempotencyKey and externalThreadId must be non-empty');
+  }
+  assertNonNegativeCents(input.buyerOfferCents, 'buyerOfferCents');
+  if (input.expiresAt && Number.isNaN(input.expiresAt.getTime())) {
+    throw new ValidationError('expiresAt must be a valid Date');
+  }
+}
+
+async function insertNewOfferRow(
+  tx: DbClient,
+  input: IngestOfferInput,
+): Promise<ThreadSummaryRow | null> {
+  const row = await upsertOpenThreadRow(tx, input);
+  if (!row) return null;
+  const inserted = await insertBuyerOfferEventRow(tx, {
+    threadId: row.id,
+    idempotencyKey: input.idempotencyKey,
+    buyerOfferCents: input.buyerOfferCents,
+    estimatedNetCents: input.estimatedNetCents,
+    buyerMessage: input.buyerMessage,
+  });
+  return inserted ? row : null;
 }

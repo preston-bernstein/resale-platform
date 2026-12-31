@@ -19,6 +19,23 @@ const HTTP_NOT_FOUND = 404;
 
 const idVars = (listingId: string): PlanVars => ({ listingId });
 
+/**
+ * ListingPort backed by a stealth-sidecar browser profile. The `accessToken` argument is part
+ * of the shared port shape and is unused: the signed-in session lives in the browser profile.
+ */
+export function createAutomatedListingPort(config: AutomatedConnectorConfig): ListingPort {
+  return {
+    createListing: (_token, payload) => create(config, payload),
+    updateListing: (_token, listingId, patch) => update(config, listingId, patch),
+    pauseListing: (_token, listingId) => runMutation(config, 'pause', listingId),
+    resumeListing: (_token, listingId) => runMutation(config, 'resume', listingId),
+    delist: (_token, listingId) => runMutation(config, 'delist', listingId),
+    getRemoteState: (_token, listingId) => readRemoteState(config, listingId),
+  };
+}
+
+export type { AutomatedConnectorConfig };
+
 function firstStepNotFound(run: StepRunResult): boolean {
   return run.steps[0]?.httpStatus === HTTP_NOT_FOUND;
 }
@@ -105,20 +122,3 @@ async function readRemoteState(
   containsMarkerBlocker(recipe, value.content);
   return classifyRemoteState(recipe, value);
 }
-
-/**
- * ListingPort backed by a stealth-sidecar browser profile. The `accessToken` argument is part
- * of the shared port shape and is unused: the signed-in session lives in the browser profile.
- */
-export function createAutomatedListingPort(config: AutomatedConnectorConfig): ListingPort {
-  return {
-    createListing: (_token, payload) => create(config, payload),
-    updateListing: (_token, listingId, patch) => update(config, listingId, patch),
-    pauseListing: (_token, listingId) => runMutation(config, 'pause', listingId),
-    resumeListing: (_token, listingId) => runMutation(config, 'resume', listingId),
-    delist: (_token, listingId) => runMutation(config, 'delist', listingId),
-    getRemoteState: (_token, listingId) => readRemoteState(config, listingId),
-  };
-}
-
-export type { AutomatedConnectorConfig };
