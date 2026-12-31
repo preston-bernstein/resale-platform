@@ -59,7 +59,7 @@ it('mutates only the changed core files that are not tests', () => {
     'domains/inventory/src/core/c.ts',
   ]);
   expect(run().npxArgs).toBe(
-    'stryker run stryker.changed.config.mjs --mutate domains/inventory/src/core/c.ts,domains/listings/src/core/a.ts',
+    'stryker run scripts/stryker.changed.config.mjs --mutate domains/inventory/src/core/c.ts,domains/listings/src/core/a.ts',
   );
 });
 

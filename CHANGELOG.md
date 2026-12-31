@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
+All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](.github/release-please-config.json) using Conventional Commits.
 
 ## [1.3.1](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.0...resale-platform-v1.3.1) (2026-12-31)
 
