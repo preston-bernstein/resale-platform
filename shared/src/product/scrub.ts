@@ -1,6 +1,6 @@
 import { DEFAULT_SCRUB_MAX_LENGTH, redactSecrets, type SecretPattern } from '../generic/scrub.js';
 
-const MARKETPLACE_SECRET_PATTERNS: readonly SecretPattern[] = [
+export const MARKETPLACE_SECRET_PATTERNS: readonly SecretPattern[] = [
   // WHY: Etsy OAuth uses keystring:shared_secret pairs that generic Bearer redaction misses.
   {
     pattern: /\b[a-z0-9]{20,}:[a-z0-9]{10,}\b/gi,

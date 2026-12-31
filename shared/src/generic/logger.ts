@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import pino, { type DestinationStream, type Logger, type LoggerOptions } from 'pino';
-import { redactSecrets } from './scrub.js';
+import { redactSecrets, type SecretPattern } from './scrub.js';
 
 export const LOG_SCHEMA_VERSION = 1;
 
@@ -51,6 +51,8 @@ export interface CreateLoggerOptions {
   base?: Record<string, unknown>;
   /** Optional custom Pino destination stream (e.g., OTel/file/in-memory sink). */
   destination?: DestinationStream;
+  /** Optional domain-specific secret patterns applied to logged error messages. */
+  extraPatterns?: readonly SecretPattern[] | undefined;
 }
 
 /**
@@ -75,26 +77,40 @@ export function newRunId(envRunId?: string, now = new Date()): string {
   return `run-${stamp}-${randomBytes(RUN_ID_RANDOM_BYTES).toString('hex')}`;
 }
 
-function serializeSanitizedError(err: unknown): Record<string, unknown> {
+interface SanitizedError {
+  type: string;
+  message: string;
+  code?: string;
+}
+
+function serializeSanitizedError(
+  err: unknown,
+  extraPatterns: readonly SecretPattern[],
+): SanitizedError {
+  const sanitize = (text: string) => redactSecrets(stripUrlQueryStrings(text), { extraPatterns });
   if (err instanceof Error) {
     const code = (err as { code?: unknown }).code;
     return {
       type: err.name,
-      message: redactSecrets(stripUrlQueryStrings(err.message)),
+      message: sanitize(err.message),
       ...(typeof code === 'string' ? { code } : {}),
     };
   }
-  return { type: typeof err, message: redactSecrets(stripUrlQueryStrings(String(err))) };
+  return { type: typeof err, message: sanitize(String(err)) };
 }
 
-function normalizeLogFields(obj: Record<string, unknown>): Record<string, unknown> {
+function normalizeLogFields(
+  obj: Record<string, unknown>,
+  extraPatterns: readonly SecretPattern[],
+): Record<string, unknown> {
   const out: Record<string, unknown> = { ...obj };
   if (typeof out['event'] !== 'string' || out['event'].trim() === '') {
     out['event'] = 'app.log';
   }
-  if (out['err'] !== undefined && typeof out['err_type'] !== 'string') {
-    const err = out['err'];
-    out['err_type'] = err instanceof Error ? err.name : typeof err;
+  if (out['err'] !== undefined) {
+    const sanitized = serializeSanitizedError(out['err'], extraPatterns);
+    if (typeof out['err_type'] !== 'string') out['err_type'] = sanitized.type;
+    if (typeof out['err_msg'] !== 'string') out['err_msg'] = sanitized.message;
   }
   return out;
 }
@@ -104,6 +120,7 @@ function normalizeLogFields(obj: Record<string, unknown>): Record<string, unknow
  * `service`, guaranteed `event`, `err_type`, and automatic secret + URL-query redaction).
  */
 export function buildPinoOptions(service: string, options?: CreateLoggerOptions): LoggerOptions {
+  const extraPatterns = options?.extraPatterns ?? [];
   return {
     level: options?.level ?? 'info',
     enabled: options?.enabled ?? true,
@@ -111,10 +128,10 @@ export function buildPinoOptions(service: string, options?: CreateLoggerOptions)
     timestamp: () => `,"ts":"${new Date().toISOString()}"`,
     formatters: {
       level: (label) => ({ level: label }),
-      log: normalizeLogFields,
+      log: (obj) => normalizeLogFields(obj, extraPatterns),
     },
     serializers: {
-      err: serializeSanitizedError,
+      err: (err: unknown) => serializeSanitizedError(err, extraPatterns),
     },
     redact: {
       paths: LOGGER_REDACT_PATHS,

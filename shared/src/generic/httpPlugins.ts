@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { DestinationStream } from 'pino';
 import { HTTP_STATUS } from './errors.js';
 import { buildPinoOptions } from './logger.js';
+import type { SecretPattern } from './scrub.js';
 
 export { attachErrorHandler } from './httpErrorHandler.js';
 
@@ -27,11 +28,13 @@ export function buildPinoConfig(options: {
   logLevel?: string | undefined;
   prettyLogs?: boolean | undefined;
   logDestination?: DestinationStream | undefined;
+  logSecretPatterns?: readonly SecretPattern[] | undefined;
 }) {
   if (options.loggerEnabled === false) return false as const;
   const base = buildPinoOptions(options.service, {
     level: options.logLevel,
     pretty: options.prettyLogs,
+    extraPatterns: options.logSecretPatterns,
   });
   return options.logDestination ? { ...base, stream: options.logDestination } : base;
 }

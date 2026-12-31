@@ -7,6 +7,7 @@ import { createServiceApp } from '#generic/http.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import type { MediaStoragePort } from '#inventory';
 import { DB_ROLES } from '#product/coreTypes.js';
+import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
 import { registerNotificationTestRoute, registerSignedActionRoute } from './actionRoutes.js';
 import {
   MAX_OPERATOR_BODY_BYTES,
@@ -114,6 +115,7 @@ export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOpt
     logLevel: options.logLevel,
     prettyLogs: options.prettyLogs,
     logDestination: options.logDestination,
+    logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     enableMetrics: true,
     metricsPrefix: 'resale',
     registerMetrics: options.registerMetrics,
