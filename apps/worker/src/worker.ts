@@ -27,6 +27,7 @@ if (isMainModule(import.meta.url)) {
   const bootLog = createLogger('resale-worker', {
     level: env.LOG_LEVEL,
     pretty: prettyLogs,
+    runId: env.RUN_ID,
     extraPatterns: MARKETPLACE_SECRET_PATTERNS,
   });
   const appPool = createPgPool({
@@ -72,6 +73,7 @@ if (isMainModule(import.meta.url)) {
     useSetLocalRole: false,
     logLevel: env.LOG_LEVEL,
     prettyLogs,
+    runId: env.RUN_ID,
     internalProxySecret: env.OPERATOR_API_SECRET,
     actionTokenSecret,
     alertSink,
@@ -97,6 +99,7 @@ if (isMainModule(import.meta.url)) {
     alertSink,
     linkConfig,
     metrics: workerMetrics,
+    runId: env.RUN_ID,
     log: app.log,
   });
 

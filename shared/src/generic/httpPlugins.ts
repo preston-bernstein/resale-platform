@@ -20,12 +20,14 @@ export function buildPinoConfig(options: {
   prettyLogs?: boolean | undefined;
   logDestination?: DestinationStream | undefined;
   logSecretPatterns?: readonly SecretPattern[] | undefined;
+  runId?: string | undefined;
 }) {
   if (options.loggerEnabled === false) return false as const;
   const base = buildPinoOptions(options.service, {
     level: options.logLevel,
     pretty: options.prettyLogs,
     extraPatterns: options.logSecretPatterns,
+    runId: options.runId,
   });
   return options.logDestination ? { ...base, stream: options.logDestination } : base;
 }

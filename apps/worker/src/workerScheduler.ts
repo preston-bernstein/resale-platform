@@ -17,6 +17,8 @@ export interface ScheduledTickParams {
   linkConfig?: AlertLinkConfig;
   metrics?: WorkerMetrics | undefined;
   log: TickLogger;
+  /** `RUN_ID` from the environment; each tick mints its own ID when unset. */
+  runId?: string | undefined;
 }
 
 export function startWorkerScheduler(
@@ -51,7 +53,7 @@ export function startWorkerScheduler(
 }
 
 async function executeScheduledTick(params: ScheduledTickParams): Promise<void> {
-  const runId = newRunId();
+  const runId = newRunId(params.runId);
   const startedAt = Date.now();
   let errorCount = 0;
   try {

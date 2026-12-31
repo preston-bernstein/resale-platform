@@ -15,7 +15,7 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 | `event` | string | Stable dot-separated event name for dashboards and alerts (for example, `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
 | `msg` | string | Human-readable summary (never alert on free text) |
 | `request_id` | string | Optional HTTP correlation ID (`x-request-id` header) |
-| `run_id` | string | Process, background tick, or command-line run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
+| `run_id` | string | Process, background tick, or command-line run ID (the `RUN_ID` environment variable or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
 | `trace_id` | string | Optional 32-hex W3C trace ID extracted from incoming `traceparent` |
 | `outcome` | string | On closing lines: `ok`, `partial`, or `failed` |
 | `items_processed` | integer | Work count on worker tick and migration closing lines |

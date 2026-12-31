@@ -15,7 +15,7 @@ import {
 } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
-import { buildCachedEbayPublicKeyResolver } from './ebayKeyCache.js';
+import { buildCachedEbayPublicKeyResolver, configuredEbayKeyResolver } from './ebayKeyCache.js';
 import {
   CHANNEL_SIGNATURE_HEADER,
   logWebhookOutcome,
@@ -41,6 +41,7 @@ export async function createWebhookIngressApp(params: {
   prettyLogs?: boolean;
   logDestination?: DestinationStream;
   metrics?: PrometheusMetrics;
+  runId?: string | undefined;
 }) {
   const app = await createServiceApp({
     service: 'webhook-ingress',
@@ -51,6 +52,7 @@ export async function createWebhookIngressApp(params: {
     logLevel: params.logLevel,
     prettyLogs: params.prettyLogs,
     logDestination: params.logDestination,
+    runId: params.runId,
     logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     rateLimit: { max: WEBHOOK_RATE_LIMIT_MAX, timeWindow: '1 minute' },
     countRequestsInto: params.metrics,
@@ -71,13 +73,14 @@ export async function createWebhookIngressApp(params: {
  */
 export async function createIngressMetricsApp(
   metrics: PrometheusMetrics,
-  params: { loggerEnabled?: boolean; logLevel?: string } = {},
+  params: { loggerEnabled?: boolean; logLevel?: string; runId?: string | undefined } = {},
 ) {
   return createServiceApp({
     service: 'webhook-ingress-metrics',
     bodyLimitBytes: 1024,
     loggerEnabled: params.loggerEnabled,
     logLevel: params.logLevel,
+    runId: params.runId,
     logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     serveMetricsFrom: metrics,
   });
@@ -89,6 +92,7 @@ if (isMainModule(import.meta.url)) {
   const bootLog = createLogger('webhook-ingress', {
     level: env.LOG_LEVEL,
     pretty: prettyLogs,
+    runId: env.RUN_ID,
     extraPatterns: MARKETPLACE_SECRET_PATTERNS,
   });
   const pool = createPgPool({
@@ -97,13 +101,7 @@ if (isMainModule(import.meta.url)) {
     max: WEBHOOK_POOL_MAX,
     onError: (err) => bootLog.error({ event: 'db.pool.error', err }, 'idle webhook pool error'),
   });
-  const resolveEbayPublicKey =
-    env.EBAY_NOTIFICATION_API_BASE && env.EBAY_NOTIFICATION_ACCESS_TOKEN
-      ? buildCachedEbayPublicKeyResolver(
-          env.EBAY_NOTIFICATION_API_BASE,
-          env.EBAY_NOTIFICATION_ACCESS_TOKEN,
-        )
-      : undefined;
+  const resolveEbayPublicKey = configuredEbayKeyResolver(env);
   const metrics = createPrometheusMetrics('webhook-ingress', 'resale_webhook');
   const app = await createWebhookIngressApp({
     pool,
@@ -111,8 +109,12 @@ if (isMainModule(import.meta.url)) {
     logLevel: env.LOG_LEVEL,
     prettyLogs,
     metrics,
+    runId: env.RUN_ID,
   });
-  const metricsApp = await createIngressMetricsApp(metrics, { logLevel: env.LOG_LEVEL });
+  const metricsApp = await createIngressMetricsApp(metrics, {
+    logLevel: env.LOG_LEVEL,
+    runId: env.RUN_ID,
+  });
   await metricsApp.listen({ host: env.HOST, port: env.METRICS_PORT });
   await app.listen({ host: env.HOST, port: env.PORT });
   app.log.info({ event: 'webhook.started', host: env.HOST, port: env.PORT }, 'webhook-ingress up');

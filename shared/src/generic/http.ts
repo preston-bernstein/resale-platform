@@ -39,6 +39,8 @@ export interface ServiceAppOptions {
   prettyLogs?: boolean | undefined;
   /** Optional custom Pino destination stream for logs (e.g., OTel/file/test sink). */
   logDestination?: DestinationStream | undefined;
+  /** Run ID for this process's log lines, read from `RUN_ID` by the entry point. */
+  runId?: string | undefined;
   /** Optional domain-specific secret patterns applied to logged error messages. */
   logSecretPatterns?: readonly SecretPattern[] | undefined;
   trustProxy?: boolean | string | string[];
