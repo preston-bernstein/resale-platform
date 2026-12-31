@@ -19,6 +19,37 @@ export interface ScheduledTickParams {
   log: TickLogger;
 }
 
+export function startWorkerScheduler(
+  pollMs: number,
+  params: ScheduledTickParams,
+): { stop: () => Promise<void> } {
+  let inFlightTick: Promise<unknown> | null = null;
+  const scheduler = new ToadScheduler();
+  const tickTask = new AsyncTask('worker-maintenance-tick', async () => {
+    inFlightTick = executeScheduledTick(params);
+    try {
+      await inFlightTick;
+    } finally {
+      inFlightTick = null;
+    }
+  });
+  scheduler.addSimpleIntervalJob(
+    new SimpleIntervalJob({ milliseconds: pollMs }, tickTask, {
+      id: 'worker-maintenance-tick',
+      preventOverrun: true,
+    }),
+  );
+  return {
+    stop: async () => {
+      scheduler.stop();
+      if (inFlightTick)
+        await inFlightTick.catch(() => {
+          // WHY: stop only waits for the last tick; a failed tick must not fail shutdown.
+        });
+    },
+  };
+}
+
 function logTickOutcome(
   log: TickLogger,
   runId: string,
@@ -79,35 +110,4 @@ async function executeScheduledTick(params: ScheduledTickParams): Promise<void> 
       'worker tick failed',
     );
   }
-}
-
-export function startWorkerScheduler(
-  pollMs: number,
-  params: ScheduledTickParams,
-): { stop: () => Promise<void> } {
-  let inFlightTick: Promise<unknown> | null = null;
-  const scheduler = new ToadScheduler();
-  const tickTask = new AsyncTask('worker-maintenance-tick', async () => {
-    inFlightTick = executeScheduledTick(params);
-    try {
-      await inFlightTick;
-    } finally {
-      inFlightTick = null;
-    }
-  });
-  scheduler.addSimpleIntervalJob(
-    new SimpleIntervalJob({ milliseconds: pollMs }, tickTask, {
-      id: 'worker-maintenance-tick',
-      preventOverrun: true,
-    }),
-  );
-  return {
-    stop: async () => {
-      scheduler.stop();
-      if (inFlightTick)
-        await inFlightTick.catch(() => {
-          // WHY: stop only waits for the last tick; a failed tick must not fail shutdown.
-        });
-    },
-  };
 }

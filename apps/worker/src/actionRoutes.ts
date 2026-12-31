@@ -23,36 +23,6 @@ export interface ActionRoutesContext {
   appPublicUrl?: string | undefined;
 }
 
-function executeActionInTx(
-  tx: DbClient,
-  action: ActionTokenKind,
-  resourceId: string,
-): Promise<unknown> {
-  if (action === 'reservation.release') {
-    return releaseLocalPickupReservation(tx, resourceId, 'released');
-  }
-  return completeAndReconcileManualTask(tx, resourceId);
-}
-
-function consumeAndExecuteInTx(
-  ctx: ActionRoutesContext,
-  claims: VerifiedActionToken,
-  actionKind: ActionTokenKind,
-): Promise<unknown> {
-  return withTenantTx(
-    ctx.pool,
-    claims.tid,
-    async (tx) => {
-      const fresh = await consumeActionToken(tx, claims);
-      if (!fresh) {
-        throw new ConflictError('Action token has already been used', 'TOKEN_REPLAYED');
-      }
-      return executeActionInTx(tx, actionKind, claims.rid);
-    },
-    ctx.appRoleOpt,
-  );
-}
-
 export function registerSignedActionRoute(
   app: Awaited<ReturnType<typeof createServiceApp>>,
   ctx: ActionRoutesContext,
@@ -116,5 +86,35 @@ export function registerNotificationTestRoute(
         topic: ctx.ntfyTopic ?? 'resale-alerts',
       });
     },
+  );
+}
+
+function executeActionInTx(
+  tx: DbClient,
+  action: ActionTokenKind,
+  resourceId: string,
+): Promise<unknown> {
+  if (action === 'reservation.release') {
+    return releaseLocalPickupReservation(tx, resourceId, 'released');
+  }
+  return completeAndReconcileManualTask(tx, resourceId);
+}
+
+function consumeAndExecuteInTx(
+  ctx: ActionRoutesContext,
+  claims: VerifiedActionToken,
+  actionKind: ActionTokenKind,
+): Promise<unknown> {
+  return withTenantTx(
+    ctx.pool,
+    claims.tid,
+    async (tx) => {
+      const fresh = await consumeActionToken(tx, claims);
+      if (!fresh) {
+        throw new ConflictError('Action token has already been used', 'TOKEN_REPLAYED');
+      }
+      return executeActionInTx(tx, actionKind, claims.rid);
+    },
+    ctx.appRoleOpt,
   );
 }

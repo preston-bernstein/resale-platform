@@ -34,6 +34,14 @@ export interface InventoryRoutesContext {
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+export function registerInventoryRoutes(app: ServiceApp, ctx: InventoryRoutesContext): void {
+  registerItemReadRoutes(app, ctx);
+  registerItemWriteRoutes(app, ctx);
+  registerUploadPhotoRoute(app, ctx);
+  registerGetMediaRoute(app, ctx);
+  registerLocationAndLookupRoutes(app, ctx);
+}
+
 function registerItemReadRoutes(app: ServiceApp, ctx: InventoryRoutesContext): void {
   app.get('/api/items', { schema: LIST_ITEMS_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
@@ -147,12 +155,4 @@ function registerLocationAndLookupRoutes(app: ServiceApp, ctx: InventoryRoutesCo
     }
     return reply.badRequest('Provide either isbn or discogsReleaseId query parameter');
   });
-}
-
-export function registerInventoryRoutes(app: ServiceApp, ctx: InventoryRoutesContext): void {
-  registerItemReadRoutes(app, ctx);
-  registerItemWriteRoutes(app, ctx);
-  registerUploadPhotoRoute(app, ctx);
-  registerGetMediaRoute(app, ctx);
-  registerLocationAndLookupRoutes(app, ctx);
 }

@@ -11,15 +11,6 @@ import {
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
-function requireKeyRing(keyRing?: KeyRing): KeyRing {
-  if (!keyRing) {
-    throw new ValidationError(
-      'MASTER_KEY_FILE is not configured; connector storage is unavailable',
-    );
-  }
-  return keyRing;
-}
-
 export function registerExternalConnectorRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.put('/api/channels/:channel/connector', { schema: SAVE_CONNECTOR_SCHEMA }, async (req) =>
     saveExternalConnector({
@@ -51,4 +42,13 @@ export function registerExternalConnectorRoutes(app: ServiceApp, ctx: ChannelsRo
         fetchImpl: ctx.fetchImpl,
       }),
   );
+}
+
+function requireKeyRing(keyRing?: KeyRing): KeyRing {
+  if (!keyRing) {
+    throw new ValidationError(
+      'MASTER_KEY_FILE is not configured; connector storage is unavailable',
+    );
+  }
+  return keyRing;
 }

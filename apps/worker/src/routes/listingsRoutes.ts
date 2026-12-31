@@ -37,6 +37,13 @@ type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 const tenantLinks = (ctx: ListingsRoutesContext, tenantId: string) =>
   ctx.linkConfig ? createTenantAlertLinks(ctx.linkConfig, tenantId) : undefined;
 
+export function registerListingsRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
+  registerTaskRoutes(app, ctx);
+  registerCrossListAndSaleRoutes(app, ctx);
+  registerConflictRoutes(app, ctx);
+  registerExportAndEmailSyncRoutes(app, ctx);
+}
+
 function registerTaskRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
   app.get('/api/tasks', { schema: LIST_TASKS_SCHEMA }, async (req) => ({
     tasks: await withTenantTx(
@@ -151,11 +158,4 @@ function registerExportAndEmailSyncRoutes(app: ServiceApp, ctx: ListingsRoutesCo
       ctx.appRoleOpt,
     );
   });
-}
-
-export function registerListingsRoutes(app: ServiceApp, ctx: ListingsRoutesContext): void {
-  registerTaskRoutes(app, ctx);
-  registerCrossListAndSaleRoutes(app, ctx);
-  registerConflictRoutes(app, ctx);
-  registerExportAndEmailSyncRoutes(app, ctx);
 }

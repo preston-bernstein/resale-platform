@@ -24,6 +24,13 @@ export type { ChannelsRoutesContext };
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+export function registerTier1ChannelAuthRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
+  registerPatAndAppRoutes(app, ctx);
+  registerOAuthStartRoute(app, ctx);
+  registerOAuthCompleteAndTestRoutes(app, ctx);
+  registerOAuthCallbackRoute(app, ctx);
+}
+
 function requireKeyRing(keyRing?: KeyRing): KeyRing {
   if (!keyRing) {
     throw new ValidationError('MASTER_KEY_FILE is not configured; Tier-1 auth is unavailable');
@@ -143,11 +150,4 @@ function registerOAuthCallbackRoute(app: ServiceApp, ctx: ChannelsRoutesContext)
       return reply.redirect(target);
     },
   );
-}
-
-export function registerTier1ChannelAuthRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
-  registerPatAndAppRoutes(app, ctx);
-  registerOAuthStartRoute(app, ctx);
-  registerOAuthCompleteAndTestRoutes(app, ctx);
-  registerOAuthCallbackRoute(app, ctx);
 }

@@ -4,6 +4,15 @@ import { type createServiceApp, HTTP_STATUS } from '#generic/http.js';
 import { releaseLocalPickupReservation, startLocalPickupReservation } from '#negotiation';
 import { LOCAL_PICKUP_ROUTE_SCHEMA, RELEASE_RESERVATION_ROUTE_SCHEMA } from './operatorSchemas.js';
 
+export function registerReservationRoutes(
+  app: Awaited<ReturnType<typeof createServiceApp>>,
+  pool: DbPool,
+  appRoleOpt?: { role: string },
+): void {
+  registerLocalPickupRoute(app, pool, appRoleOpt);
+  registerReleaseReservationRoute(app, pool, appRoleOpt);
+}
+
 async function createLocalPickupInTx(
   pool: DbPool,
   tenantId: string,
@@ -82,13 +91,4 @@ function registerReleaseReservationRoute(
       return reply.code(HTTP_STATUS.OK).send(result);
     },
   );
-}
-
-export function registerReservationRoutes(
-  app: Awaited<ReturnType<typeof createServiceApp>>,
-  pool: DbPool,
-  appRoleOpt?: { role: string },
-): void {
-  registerLocalPickupRoute(app, pool, appRoleOpt);
-  registerReleaseReservationRoute(app, pool, appRoleOpt);
 }

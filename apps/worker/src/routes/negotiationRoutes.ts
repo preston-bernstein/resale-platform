@@ -20,6 +20,20 @@ export interface NegotiationRoutesContext {
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 
+export function registerNegotiationRoutes(app: ServiceApp, ctx: NegotiationRoutesContext): void {
+  registerOfferRoutes(app, ctx);
+  app.get('/api/reservations', { schema: LIST_RESERVATIONS_SCHEMA }, async (req) => {
+    const tenantId = String(req.headers['x-tenant-id']);
+    const reservations = await withTenantTx(
+      ctx.pool,
+      tenantId,
+      (tx) => listReservations(tx, req.query.onlyActive),
+      ctx.appRoleOpt,
+    );
+    return { reservations };
+  });
+}
+
 function registerOfferRoutes(app: ServiceApp, ctx: NegotiationRoutesContext): void {
   app.get('/api/offers', { schema: LIST_OFFERS_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
@@ -50,19 +64,5 @@ function registerOfferRoutes(app: ServiceApp, ctx: NegotiationRoutesContext): vo
       (tx) => respondToOfferThread(tx, { threadId: req.params.threadId, ...req.body }),
       ctx.appRoleOpt,
     );
-  });
-}
-
-export function registerNegotiationRoutes(app: ServiceApp, ctx: NegotiationRoutesContext): void {
-  registerOfferRoutes(app, ctx);
-  app.get('/api/reservations', { schema: LIST_RESERVATIONS_SCHEMA }, async (req) => {
-    const tenantId = String(req.headers['x-tenant-id']);
-    const reservations = await withTenantTx(
-      ctx.pool,
-      tenantId,
-      (tx) => listReservations(tx, req.query.onlyActive),
-      ctx.appRoleOpt,
-    );
-    return { reservations };
   });
 }

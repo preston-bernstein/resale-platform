@@ -32,6 +32,55 @@ const asStr = (val: unknown) =>
 const asCents = (val: unknown) =>
   typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 ? val : undefined;
 
+export async function drainOutboxEventBatch(ctx: ConsumerRunnerContext): Promise<number> {
+  const events = await ctx.runAsDispatcher((tx) =>
+    readUnprocessedOutboxBatch(tx, OUTBOX_CONSUMER_NAME, CONSUMER_BATCH_LIMIT),
+  );
+  let processed = 0;
+  for (const ev of events) {
+    try {
+      await withTenantTx(
+        ctx.pools.appPool,
+        ev.tenant_id,
+        (tx) =>
+          enqueueOutboxSyncForItem(tx, {
+            itemId: ev.aggregate_id,
+            eventId: ev.id,
+            eventType: ev.event_type,
+          }),
+        ctx.appRoleOpt,
+      );
+      await ctx.runAsDispatcher((tx) => advanceOutboxCursor(tx, OUTBOX_CONSUMER_NAME, ev.id));
+      processed++;
+    } catch (err) {
+      ctx.onError?.(err, `outbox_event:${ev.id}`);
+      break;
+    }
+  }
+  return processed;
+}
+
+export async function drainInboundWebhookBatch(ctx: ConsumerRunnerContext): Promise<number> {
+  const webhooks = await ctx.runAsDispatcher((tx) =>
+    listQueuedInboundWebhooks(tx, CONSUMER_BATCH_LIMIT),
+  );
+  let processed = 0;
+  for (const wh of webhooks) {
+    try {
+      await withTenantTx(
+        ctx.pools.appPool,
+        wh.tenant_id,
+        async (tx) => markInboundWebhookStatus(tx, wh.id, await dispatchSingleWebhook(tx, wh, ctx)),
+        ctx.appRoleOpt,
+      );
+      processed++;
+    } catch (err) {
+      ctx.onError?.(err, `inbound_webhook:${wh.id}`);
+    }
+  }
+  return processed;
+}
+
 async function handleOrderSoldWebhook(
   tx: DbClient,
   wh: QueuedInboundWebhookRow,
@@ -105,53 +154,4 @@ function dispatchSingleWebhook(
   if (wh.event_topic === 'offer.received')
     return handleOfferReceivedWebhook(tx, wh, itemId, alertCtx);
   return Promise.resolve('ignored');
-}
-
-export async function drainOutboxEventBatch(ctx: ConsumerRunnerContext): Promise<number> {
-  const events = await ctx.runAsDispatcher((tx) =>
-    readUnprocessedOutboxBatch(tx, OUTBOX_CONSUMER_NAME, CONSUMER_BATCH_LIMIT),
-  );
-  let processed = 0;
-  for (const ev of events) {
-    try {
-      await withTenantTx(
-        ctx.pools.appPool,
-        ev.tenant_id,
-        (tx) =>
-          enqueueOutboxSyncForItem(tx, {
-            itemId: ev.aggregate_id,
-            eventId: ev.id,
-            eventType: ev.event_type,
-          }),
-        ctx.appRoleOpt,
-      );
-      await ctx.runAsDispatcher((tx) => advanceOutboxCursor(tx, OUTBOX_CONSUMER_NAME, ev.id));
-      processed++;
-    } catch (err) {
-      ctx.onError?.(err, `outbox_event:${ev.id}`);
-      break;
-    }
-  }
-  return processed;
-}
-
-export async function drainInboundWebhookBatch(ctx: ConsumerRunnerContext): Promise<number> {
-  const webhooks = await ctx.runAsDispatcher((tx) =>
-    listQueuedInboundWebhooks(tx, CONSUMER_BATCH_LIMIT),
-  );
-  let processed = 0;
-  for (const wh of webhooks) {
-    try {
-      await withTenantTx(
-        ctx.pools.appPool,
-        wh.tenant_id,
-        async (tx) => markInboundWebhookStatus(tx, wh.id, await dispatchSingleWebhook(tx, wh, ctx)),
-        ctx.appRoleOpt,
-      );
-      processed++;
-    } catch (err) {
-      ctx.onError?.(err, `inbound_webhook:${wh.id}`);
-    }
-  }
-  return processed;
 }
