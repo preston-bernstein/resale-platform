@@ -42,6 +42,10 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: 'npm'
+      - name: Check the branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: bash scripts/checkBranchName.sh "$HEAD_REF"
       - run: npm ci
       - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
       - name: Lint the PR title (it becomes the squash commit on main)
@@ -68,12 +72,13 @@ jobs:
       - name: Install Vale (SHA-256 verified release)
         run: |
           VALE_VERSION="3.29.0"
-          BASE_URL="https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}"
-          curl -fsSLO "${BASE_URL}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
-          curl -fsSLO "${BASE_URL}/vale_${VALE_VERSION}_checksums.txt"
-          sha256sum --ignore-missing -c "vale_${VALE_VERSION}_checksums.txt"
-          tar -xzf "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" -C /usr/local/bin vale
-          rm -f "vale_${VALE_VERSION}_Linux_64-bit.tar.gz" "vale_${VALE_VERSION}_checksums.txt"
+          # WHY: pinned here, so a replaced release file cannot bring its own checksum. Update it with the version.
+          VALE_SHA256="00356ae1bacd1160aa415664f3ed0d34ce9ef5319c61d31123a97366ea1a2f64"
+          ARCHIVE="vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          curl -fsSLO "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/${ARCHIVE}"
+          echo "${VALE_SHA256}  ${ARCHIVE}" | sha256sum -c -
+          tar -xzf "${ARCHIVE}" -C /usr/local/bin vale
+          rm -f "${ARCHIVE}"
       - run: npm ci
       - run: npm --prefix apps/web ci
       - run: npm run doctor -- --ci

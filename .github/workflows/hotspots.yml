@@ -1,0 +1,40 @@
+name: Weekly Hotspot Report
+
+# The files that change often and are complex (core-logic pack, cl-hotspots). Report only: read it in the run summary.
+on:
+  schedule:
+    - cron: '30 8 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/hotspots.yml'
+      - 'scripts/hotspotReport.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Report hotspots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+      # The gate bundle installs a pinned lizard.
+      - name: Install lizard
+        run: bash scripts/gates.sh install core
+      - name: Write the report
+        run: |
+          bundle="$(bash scripts/gates.sh path)"
+          PATH="${bundle%/*}/tools-${bundle##*/}/bin:$PATH"
+          {
+            echo '```text'
+            bash scripts/hotspotReport.sh --top 15
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
