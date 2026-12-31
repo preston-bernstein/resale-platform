@@ -21,26 +21,6 @@ const SYNC_PRIORITY_DEFAULT = 10;
 const DEFAULT_LEASE_SECONDS = 120;
 const MAX_CLAIM_RETRIES = 3;
 
-function assertPositiveSafeInt(value: number, label: string): void {
-  if (!Number.isSafeInteger(value) || value < 1) {
-    throw new ValidationError(`${label} must be a positive safe integer, got ${value}`, {
-      [label]: value,
-    });
-  }
-}
-
-function assertValidDate(date: Date, label: string): void {
-  if (Number.isNaN(date.getTime())) {
-    throw new ValidationError(`${label} must be a valid Date`);
-  }
-}
-
-function resolveDefaultSyncPriority(jobType: SyncJobType): number {
-  if (jobType === 'delist' || jobType === 'pause') return SYNC_PRIORITY_DELIST;
-  if (jobType === 'reconcile') return SYNC_PRIORITY_RECONCILE;
-  return SYNC_PRIORITY_DEFAULT;
-}
-
 export function enqueueSyncJob(
   tx: DbClient,
   params: {
@@ -145,4 +125,24 @@ export async function processClaimedSyncJob(
   }
   await completeSyncJob(tx, jobId, 'completed');
   return 'completed';
+}
+
+function assertPositiveSafeInt(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new ValidationError(`${label} must be a positive safe integer, got ${value}`, {
+      [label]: value,
+    });
+  }
+}
+
+function assertValidDate(date: Date, label: string): void {
+  if (Number.isNaN(date.getTime())) {
+    throw new ValidationError(`${label} must be a valid Date`);
+  }
+}
+
+function resolveDefaultSyncPriority(jobType: SyncJobType): number {
+  if (jobType === 'delist' || jobType === 'pause') return SYNC_PRIORITY_DELIST;
+  if (jobType === 'reconcile') return SYNC_PRIORITY_RECONCILE;
+  return SYNC_PRIORITY_DEFAULT;
 }

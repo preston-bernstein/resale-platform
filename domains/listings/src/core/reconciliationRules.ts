@@ -31,20 +31,6 @@ const LIVE_REMOTE_STATUSES: ReadonlySet<RemoteListingState['status']> = new Set(
   'paused',
 ]);
 
-function isPriceDrifted(
-  localItemStatus: ItemStatus,
-  desiredPriceCents: number | null,
-  remote: RemoteListingState,
-): boolean {
-  return (
-    localItemStatus === 'Listed' &&
-    remote.status === 'active' &&
-    !isNullish(desiredPriceCents) &&
-    !isNullish(remote.priceCents) &&
-    remote.priceCents !== desiredPriceCents
-  );
-}
-
 export function classifyDrift(params: {
   localItemStatus: ItemStatus;
   localListingStatus: ChannelListingStatus;
@@ -71,4 +57,18 @@ export function classifyDrift(params: {
   return isPriceDrifted(localItemStatus, desiredPriceCents, remote)
     ? 'enqueued_price_fix'
     : 'in_sync';
+}
+
+function isPriceDrifted(
+  localItemStatus: ItemStatus,
+  desiredPriceCents: number | null,
+  remote: RemoteListingState,
+): boolean {
+  return (
+    localItemStatus === 'Listed' &&
+    remote.status === 'active' &&
+    !isNullish(desiredPriceCents) &&
+    !isNullish(remote.priceCents) &&
+    remote.priceCents !== desiredPriceCents
+  );
 }

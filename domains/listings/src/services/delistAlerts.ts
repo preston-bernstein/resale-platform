@@ -6,32 +6,6 @@ import { insertSaleConflict } from '../repo/listingRepo.js';
 
 const MAX_NTFY_ACTION_BUTTONS = 3;
 
-function notifyDoubleSaleConflict(
-  alertSink: AlertSink,
-  params: {
-    conflictId: string;
-    itemTitle: string;
-    existingPlatform: ChannelId | null;
-    conflictingChannel: ChannelId;
-    externalOrderRef: string;
-    alertLinks?: AlertLinkBuilder | undefined;
-  },
-): Promise<string | undefined> {
-  const conflictUrl = params.alertLinks?.conflictUrl?.(params.conflictId);
-  return trySendAlert(alertSink, {
-    title: `CRITICAL DOUBLE-SALE CONFLICT: ${params.itemTitle}`,
-    body: `Already sold on ${params.existingPlatform ?? 'unknown'}, but a conflicting sale arrived from ${params.conflictingChannel} (ref: ${params.externalOrderRef}). Resolve immediately!`,
-    priority: 'urgent',
-    tags: ['rotating_light', 'warning'],
-    ...(conflictUrl
-      ? {
-          clickUrl: conflictUrl,
-          actions: [{ action: 'view', label: 'Resolve Conflict', url: conflictUrl }],
-        }
-      : {}),
-  });
-}
-
 export interface SaleConflictOutcome {
   outcome: 'conflict_double_sale';
   apiDelistQueued: number;
@@ -150,5 +124,31 @@ export function notifyAssistedDelists(
     tags: ['rotating_light'],
     ...(clickUrl ? { clickUrl } : {}),
     ...(actions.length > 0 ? { actions } : {}),
+  });
+}
+
+function notifyDoubleSaleConflict(
+  alertSink: AlertSink,
+  params: {
+    conflictId: string;
+    itemTitle: string;
+    existingPlatform: ChannelId | null;
+    conflictingChannel: ChannelId;
+    externalOrderRef: string;
+    alertLinks?: AlertLinkBuilder | undefined;
+  },
+): Promise<string | undefined> {
+  const conflictUrl = params.alertLinks?.conflictUrl?.(params.conflictId);
+  return trySendAlert(alertSink, {
+    title: `CRITICAL DOUBLE-SALE CONFLICT: ${params.itemTitle}`,
+    body: `Already sold on ${params.existingPlatform ?? 'unknown'}, but a conflicting sale arrived from ${params.conflictingChannel} (ref: ${params.externalOrderRef}). Resolve immediately!`,
+    priority: 'urgent',
+    tags: ['rotating_light', 'warning'],
+    ...(conflictUrl
+      ? {
+          clickUrl: conflictUrl,
+          actions: [{ action: 'view', label: 'Resolve Conflict', url: conflictUrl }],
+        }
+      : {}),
   });
 }
