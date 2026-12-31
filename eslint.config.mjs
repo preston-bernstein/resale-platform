@@ -162,6 +162,11 @@ export default tseslint.config(
         'error',
         {
           selector:
+            "CallExpression[callee.property.name='query'][callee.object.name!=/^(pgPool|client)$/] > TSTypeParameterInstantiation",
+          message: 'Parse rows with queryRows or queryRow from #product/dbRows.js.',
+        },
+        {
+          selector:
             'Literal[value=/^(resale_app|resale_worker_dispatcher|webhook_ingestor|resale_migrator|23505)$/]',
           message:
             'Use DB_ROLES (#product/coreTypes.js) or PG_ERROR_CODES (#generic/db.js) instead of raw string literals.',
@@ -176,6 +181,11 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': [
         'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='query'][callee.object.name!=/^(pgPool|client)$/] > TSTypeParameterInstantiation",
+          message: 'Parse rows with queryRows or queryRow from #product/dbRows.js.',
+        },
         {
           selector:
             'Literal[value=/^(resale_app|resale_worker_dispatcher|webhook_ingestor|resale_migrator|23505)$/]',
