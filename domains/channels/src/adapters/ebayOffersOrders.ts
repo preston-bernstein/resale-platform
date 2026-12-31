@@ -13,6 +13,7 @@ import {
   parseValidDate,
   toIsoDateOnly,
 } from './httpClient.js';
+import { ebayOffersSchema, ebayOrdersSchema, ebaySentOfferSchema } from './salesSchemas.js';
 
 const EBAY_WATCHER_OFFER_DAYS = 4;
 
@@ -48,16 +49,11 @@ async function listOpenEbayOffers(
   ebay: ChannelHttpClient,
   token: string,
 ): Promise<NormalizedInboundOffer[]> {
-  const data = await ebay.jsonOrNull<{
-    offers?: {
-      offerId: string;
-      listingId: string;
-      buyerUsername?: string;
-      priceCents: number;
-      buyerMessage?: string;
-      expiresAt?: string;
-    }[];
-  }>(token, '/sell/negotiation/v1/offers?status=PENDING');
+  const data = await ebay.jsonOrNull(
+    token,
+    '/sell/negotiation/v1/offers?status=PENDING',
+    ebayOffersSchema,
+  );
   return (data?.offers ?? [])
     .filter((o) => Number.isSafeInteger(o.priceCents) && o.priceCents >= 0)
     .map((o) => ({
@@ -76,14 +72,17 @@ async function sendEbayProactiveOffer(
   listingId: string,
   offerPriceCents: number,
 ) {
-  const json = await ebay.json<{ offers?: { offerId: string }[] }>(
+  const json = await ebay.json(
     token,
-    'POST',
     '/sell/negotiation/v1/send_offer_to_interested_buyers',
+    ebaySentOfferSchema,
     {
-      allowCounterOffer: true,
-      offerDuration: { unit: 'DAY', value: EBAY_WATCHER_OFFER_DAYS },
-      offeredItems: [{ listingId, price: ebayUsdAmount(offerPriceCents), quantity: 1 }],
+      method: 'POST',
+      body: {
+        allowCounterOffer: true,
+        offerDuration: { unit: 'DAY', value: EBAY_WATCHER_OFFER_DAYS },
+        offeredItems: [{ listingId, price: ebayUsdAmount(offerPriceCents), quantity: 1 }],
+      },
     },
   );
   return { externalOfferId: json.offers?.[0]?.offerId ?? `ebay-proactive-${listingId}` };
@@ -120,18 +119,11 @@ export function buildEbayOrderSyncPort(ebay: ChannelHttpClient): OrderSyncPort {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
       const filter = encodeURIComponent(`lastmodifieddate:[${since.toISOString()}..]`);
-      const data = await ebay.jsonOrNull<{
-        orders?: {
-          orderId: string;
-          creationDate?: string;
-          orderPaymentStatus?: string;
-          lineItems?: {
-            lineItemId?: string;
-            legacyItemId?: string;
-            total?: { value?: string };
-          }[];
-        }[];
-      }>(token, `/sell/fulfillment/v1/order?filter=${filter}`);
+      const data = await ebay.jsonOrNull(
+        token,
+        `/sell/fulfillment/v1/order?filter=${filter}`,
+        ebayOrdersSchema,
+      );
       const out: NormalizedOrder[] = [];
       for (const o of data?.orders ?? []) {
         const saleDate = toIsoDateOnly(o.creationDate);

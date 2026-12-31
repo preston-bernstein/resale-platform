@@ -12,6 +12,7 @@ import type { RefreshTokenFn } from '#generic/oauth.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
 import { ConnectorAuthRevokedError } from '../core/errors.js';
 import { buildAadScope, isInvalidGrantError } from '../core/rateLimits.js';
+import { type OAuthTokenPayload, oauthTokenSchema } from '../core/storedSecrets.js';
 import {
   type CredentialEnvelopeRow,
   casUpdateEncryptedCredentials,
@@ -21,12 +22,7 @@ import {
 
 export const APP_TX_OPTIONS = { role: DB_ROLES.APP } as const;
 
-export interface OAuthTokenPayload {
-  accessToken: string;
-  refreshToken?: string | undefined;
-  expiresInSeconds?: number | undefined;
-  scopes?: string[] | undefined;
-}
+export type { OAuthTokenPayload };
 
 export interface CasRefreshParams {
   pool: DbPool;
@@ -63,10 +59,11 @@ export async function loadDecryptedCredentialRow(
       const row = await findCredentialEnvelopeRow(tx, connectionId);
       if (!row) throw new NotFoundError('Credentials', connectionId, 'CREDENTIALS_NOT_FOUND');
       return {
-        payload: decryptEnvelope<OAuthTokenPayload>(
+        payload: decryptEnvelope(
           keyRing,
           buildAadScope(tenantId, connectionId),
           toEnvelope(row),
+          oauthTokenSchema,
         ),
         accessExpiresAt: row.access_expires_at ? new Date(row.access_expires_at) : null,
         tokenVersion: row.token_version,

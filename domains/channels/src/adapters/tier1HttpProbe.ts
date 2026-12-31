@@ -1,4 +1,5 @@
 import type { ProbeOutcome, ProbeSpec } from '../core/tier1ProbeSpecs.js';
+import { jsonObject } from './wireTypes.js';
 
 const PROBE_TIMEOUT_MS = 10_000;
 
@@ -15,7 +16,7 @@ export async function runHttpProbe(
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
     const latencyMs = Date.now() - startedAt;
-    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = jsonObject.parse(await res.json().catch(() => ({})));
     return {
       ok: res.ok,
       httpStatus: res.status,

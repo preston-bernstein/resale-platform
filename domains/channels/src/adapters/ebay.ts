@@ -20,6 +20,11 @@ import {
   createChannelHttpClient,
   NOT_FOUND_REMOTE_STATE,
 } from './httpClient.js';
+import {
+  ebayOfferCreatedSchema,
+  ebayPublishSchema,
+  ebayRemoteOfferSchema,
+} from './listingSchemas.js';
 
 export interface EbayAdapterConfig {
   sandbox?: boolean;
@@ -70,11 +75,9 @@ async function publishEbayOffer(
   offerId: string,
   sandbox: boolean,
 ) {
-  const pub = await ebay.json<{ listingId?: string }>(
-    token,
-    'POST',
-    `${offerPath(offerId)}/publish`,
-  );
+  const pub = await ebay.json(token, `${offerPath(offerId)}/publish`, ebayPublishSchema, {
+    method: 'POST',
+  });
   const listingId = pub.listingId ?? offerId;
   const host = sandbox ? 'sandbox.ebay.com' : 'www.ebay.com';
   return { externalListingId: offerId, externalUrl: `https://${host}/itm/${listingId}` };
@@ -88,17 +91,15 @@ async function createEbayListing(params: CreateEbayListingParams) {
     condition: payload.conditionLabel,
     product: { title: payload.title, description: payload.description },
   });
-  const { offerId } = await ebay.json<{ offerId?: string }>(
-    token,
-    'POST',
-    '/sell/inventory/v1/offer',
-    {
+  const { offerId } = await ebay.json(token, '/sell/inventory/v1/offer', ebayOfferCreatedSchema, {
+    method: 'POST',
+    body: {
       sku,
       marketplaceId,
       format: 'FIXED_PRICE',
       pricingSummary: { price: ebayUsdAmount(payload.priceCents) },
     },
-  );
+  });
   if (!offerId) {
     throw new ConnectorPlatformError(
       'ebay',
@@ -116,11 +117,7 @@ async function fetchEbayRemoteState(
   token: string,
   id: string,
 ): Promise<AdapterRemoteState> {
-  const data = await ebay.jsonOrNull<{
-    status?: string;
-    availableQuantity?: number;
-    pricingSummary?: { price?: { value?: string } };
-  }>(token, offerPath(id));
+  const data = await ebay.jsonOrNull(token, offerPath(id), ebayRemoteOfferSchema);
   if (!data) return { ...NOT_FOUND_REMOTE_STATE };
   let status: AdapterRemoteState['status'] = 'ended';
   if (data.status === 'PUBLISHED') status = data.availableQuantity === 0 ? 'paused' : 'active';

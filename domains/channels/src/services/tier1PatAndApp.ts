@@ -2,6 +2,7 @@ import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.
 import { type DbClient, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { tier1AppConfigSchema } from '../core/storedSecrets.js';
 import {
   assertOAuthChannel,
   assertPatChannel,
@@ -42,10 +43,11 @@ export async function loadDecryptedAppCredentials(
 ): Promise<Tier1AppConfigPayload | null> {
   const row = await findAppCredentialsRow(tx, params.channel, params.environment);
   if (!row) return null;
-  return decryptEnvelope<Tier1AppConfigPayload>(
+  return decryptEnvelope(
     keyRing,
     appCredsAad(params.tenantId, params.channel, params.environment),
     toEnvelope(row),
+    tier1AppConfigSchema,
   );
 }
 

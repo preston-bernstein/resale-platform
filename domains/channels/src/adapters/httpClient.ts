@@ -4,6 +4,7 @@ import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorPlatformError, ConnectorRateLimitedError } from '../core/errors.js';
 import { checkProviderRateLimitHeaders } from '../core/rateLimits.js';
 import type { AdapterRemoteState, ListingMutationResult } from '../types.js';
+import { buildJsonInit, buildJsonReaders, type JsonReaders } from './jsonReaders.js';
 
 const DEFAULT_429_RETRY_AFTER_MS = 60_000;
 const ISO_DATE_LEN = 10;
@@ -40,15 +41,13 @@ export interface ChannelHttpClientOptions {
   fetchImpl?: typeof fetch | undefined;
 }
 
-export interface ChannelHttpClient {
+export interface ChannelHttpClient extends JsonReaders {
   request(
     credential: string,
     path: string,
     init?: RequestInit & { allowNotFound?: boolean },
   ): Promise<Response>;
   send(credential: string, method: string, path: string, body?: unknown): Promise<Response>;
-  json<T>(credential: string, method: string, path: string, body?: unknown): Promise<T>;
-  jsonOrNull<T>(credential: string, path: string, init?: RequestInit): Promise<T | null>;
   mutate(
     credential: string,
     method: string,
@@ -77,12 +76,6 @@ async function assertChannelResponse(
   return res;
 }
 
-const buildJsonInit = (method: string, body?: unknown, allowNotFound = false) => ({
-  method,
-  allowNotFound,
-  ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-});
-
 function buildChannelRequester(options: ChannelHttpClientOptions) {
   const http = createJsonHttpClient({
     baseUrl: options.baseUrl,
@@ -107,19 +100,6 @@ function buildChannelRequester(options: ChannelHttpClientOptions) {
   };
 }
 
-async function parseChannelJson<T>(channel: ChannelId, res: Response): Promise<T> {
-  try {
-    return (await res.json()) as T;
-  } catch (err) {
-    throw new ConnectorPlatformError(
-      channel,
-      'INVALID_JSON',
-      err instanceof Error ? err.message : 'Malformed JSON response',
-      err,
-    );
-  }
-}
-
 /**
  * Marketplace-aware wrapper over generic `createJsonHttpClient` adding per-call auth headers,
  * HTTP 429 & rate-limit header handling, opt-in 404 passthrough (`jsonOrNull`/`mutate` only),
@@ -131,20 +111,7 @@ export function createChannelHttpClient(options: ChannelHttpClientOptions): Chan
     request,
     send: (credential, method, path, body) =>
       request(credential, path, buildJsonInit(method, body, false)),
-    async json<T>(credential: string, method: string, path: string, body?: unknown): Promise<T> {
-      const res = await request(credential, path, buildJsonInit(method, body, false));
-      return parseChannelJson<T>(options.channel, res);
-    },
-    async jsonOrNull<T>(
-      credential: string,
-      path: string,
-      init: RequestInit = { method: 'GET' },
-    ): Promise<T | null> {
-      const res = await request(credential, path, { ...init, allowNotFound: true });
-      return res.status === HTTP_STATUS.NOT_FOUND
-        ? null
-        : parseChannelJson<T>(options.channel, res);
-    },
+    ...buildJsonReaders(options.channel, request),
     async mutate(
       credential: string,
       method: string,

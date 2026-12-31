@@ -4369,13 +4369,13 @@ Signed tokens travel in the JSON POST body (never in URLs or proxy access logs).
 
 ### decryptEnvelope()
 
-> **decryptEnvelope**\<`T`\>(`keyRing`, `aadScope`, `envelope`): `T`
+> **decryptEnvelope**\<`T`\>(`keyRing`, `aadScope`, `envelope`, `schema`): `T`
 
 #### Type Parameters
 
 ##### T
 
-`T` = `unknown`
+`T`
 
 #### Parameters
 
@@ -4390,6 +4390,10 @@ Signed tokens travel in the JSON POST body (never in URLs or proxy access logs).
 ##### envelope
 
 [`EnvelopeCiphertext`](#envelopeciphertext)
+
+##### schema
+
+`ZodType`\<`T`\>
 
 #### Returns
 

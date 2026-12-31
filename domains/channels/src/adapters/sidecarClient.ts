@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { HTTP_STATUS } from '#generic/errors.js';
 import { createJsonHttpClient, parseRetryAfterMs } from '#generic/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
@@ -6,6 +7,7 @@ import {
   ConnectorPlatformError,
   ConnectorRateLimitedError,
 } from '../core/errors.js';
+import { parseWireJson } from './jsonReaders.js';
 
 // WHY: the sidecar caps one operation at about 40s, so the client waits longer than that.
 const DEFAULT_SIDECAR_TIMEOUT_MS = 60_000;
@@ -50,11 +52,18 @@ const SIDECAR_CODE_BY_STATUS: Readonly<Record<number, string>> = {
 
 interface Transport {
   call: (method: string, path: string, body?: unknown) => Promise<Response>;
-  json: <T>(method: string, path: string, body?: unknown) => Promise<T>;
+  json: <T>(method: string, path: string, schema: z.ZodType<T>, body?: unknown) => Promise<T>;
 }
 
 type ContextApi = Pick<SidecarClient, 'createContext' | 'createPage' | 'closeContext'>;
 type PageApi = Omit<SidecarClient, keyof ContextApi>;
+
+const contextSchema = z.object({ context_id: z.string().min(1) });
+const pageSchema = z.object({ page_id: z.string().min(1) });
+const navigatedSchema = z.object({ status: z.number(), url: z.string() });
+const contentSchema = z.object({ content: z.string() });
+const clickedSchema = z.object({ url: z.string() });
+const uploadedSchema = z.object({ uploaded: z.number() });
 
 const contextPath = (contextId: string) => `/v1/contexts/${encodeURIComponent(contextId)}`;
 const pagePath = (pageId: string, action: string) =>
@@ -109,8 +118,8 @@ function createTransport(config: SidecarClientConfig): Transport {
   }
   return {
     call,
-    json: async <T>(method: string, path: string, body?: unknown) =>
-      (await call(method, path, body)).json() as Promise<T>,
+    json: async <T>(method: string, path: string, schema: z.ZodType<T>, body?: unknown) =>
+      parseWireJson(config.channel, await call(method, path, body), schema),
   };
 }
 
@@ -121,10 +130,10 @@ function contextApi({ call, json }: Transport): ContextApi {
         ...(profile.userDataDir ? { user_data_dir: profile.userDataDir } : {}),
         namespace: profile.namespace,
       };
-      return (await json<{ context_id: string }>('POST', '/v1/contexts', body)).context_id;
+      return (await json('POST', '/v1/contexts', contextSchema, body)).context_id;
     },
     async createPage(contextId) {
-      const created = await json<{ page_id: string }>('POST', `${contextPath(contextId)}/pages`);
+      const created = await json('POST', `${contextPath(contextId)}/pages`, pageSchema);
       return created.page_id;
     },
     async closeContext(contextId) {
@@ -143,19 +152,18 @@ function toWireFile(file: SidecarFile) {
 
 function pageApi({ call, json }: Transport): PageApi {
   return {
-    navigate: (pageId, url) =>
-      json<{ status: number; url: string }>('POST', pagePath(pageId, 'navigate'), { url }),
+    navigate: (pageId, url) => json('POST', pagePath(pageId, 'navigate'), navigatedSchema, { url }),
     async content(pageId) {
-      return (await json<{ content: string }>('GET', pagePath(pageId, 'content'))).content;
+      return (await json('GET', pagePath(pageId, 'content'), contentSchema)).content;
     },
     async fill(pageId, selector, value) {
       await call('POST', pagePath(pageId, 'fill'), { selector, value });
     },
     click: (pageId, selector) =>
-      json<{ url: string }>('POST', pagePath(pageId, 'click'), { selector }),
+      json('POST', pagePath(pageId, 'click'), clickedSchema, { selector }),
     async upload(pageId, selector, files) {
       const body = { selector, files: files.map(toWireFile) };
-      return (await json<{ uploaded: number }>('POST', pagePath(pageId, 'upload'), body)).uploaded;
+      return (await json('POST', pagePath(pageId, 'upload'), uploadedSchema, body)).uploaded;
     },
   };
 }

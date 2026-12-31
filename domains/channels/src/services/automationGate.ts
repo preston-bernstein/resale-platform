@@ -6,6 +6,7 @@ import type { AutomatedChannel, AutomationOperation } from '../core/automationRe
 import { type AutomationSession, decodeSession } from '../core/automationSession.js';
 import { ConnectorGatingError, ConnectorPlatformError } from '../core/errors.js';
 import { buildAadScope } from '../core/rateLimits.js';
+import { oauthTokenSchema } from '../core/storedSecrets.js';
 import { findCredentialEnvelopeRow } from '../repo/credentialRepo.js';
 import { recordPacingEvent } from '../repo/pacingRepo.js';
 import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
@@ -15,7 +16,7 @@ import {
   recordCircuitFailure,
   recordCircuitSuccess,
 } from './circuitBreaker.js';
-import { APP_TX_OPTIONS, type OAuthTokenPayload, toEnvelope } from './oauthRefresh.js';
+import { APP_TX_OPTIONS, toEnvelope } from './oauthRefresh.js';
 import { assertPoshmarkRelistAllowed, assertSlidingWindowCap } from './pacing.js';
 
 const AUTOMATION_ENVIRONMENT = 'production';
@@ -49,10 +50,11 @@ export function openAutomationGate(
       const session =
         row && runtime.keyRing
           ? decodeSession(
-              decryptEnvelope<OAuthTokenPayload>(
+              decryptEnvelope(
                 runtime.keyRing,
                 buildAadScope(params.tenantId, conn.id),
                 toEnvelope(row),
+                oauthTokenSchema,
               ).accessToken,
             )
           : null;

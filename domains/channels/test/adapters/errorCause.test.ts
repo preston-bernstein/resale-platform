@@ -1,5 +1,6 @@
 // A rethrown error keeps the original as its cause (typescript pack, ts-error-handling).
 import { expect, it } from 'vitest';
+import { z } from 'zod';
 import { createChannelHttpClient } from '../../src/adapters/httpClient.js';
 import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
 import { parseOAuthCallbackInput } from '../../src/core/tier1AuthConfig.js';
@@ -13,7 +14,9 @@ it('keeps the parse error behind a malformed marketplace reply', async () => {
     buildAuthHeaders: () => ({}),
     fetchImpl: () => Promise.resolve(new Response('not json', { status: 200 })),
   });
-  await expect(client.json('token', 'GET', 'x')).rejects.toMatchObject(CAUSED);
+  await expect(client.json('token', 'x', z.object({}), { method: 'GET' })).rejects.toMatchObject(
+    CAUSED,
+  );
 });
 
 it('keeps the network error behind an unreachable sidecar', async () => {

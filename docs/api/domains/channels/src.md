@@ -2624,11 +2624,15 @@ Directory on the sidecar host that holds one browser profile per tenant and chan
 
 ### ChannelHttpClient
 
+#### Extends
+
+- `JsonReaders`
+
 #### Methods
 
 ##### json()
 
-> **json**\<`T`\>(`credential`, `method`, `path`, `body?`): `Promise`\<`T`\>
+> **json**\<`T`\>(`credential`, `path`, `schema`, `send`): `Promise`\<`T`\>
 
 ###### Type Parameters
 
@@ -2642,25 +2646,35 @@ Directory on the sidecar host that holds one browser profile per tenant and chan
 
 `string`
 
-###### method
-
-`string`
-
 ###### path
 
 `string`
+
+###### schema
+
+`ZodType`\<`T`\>
+
+###### send
 
 ###### body?
 
 `unknown`
 
+###### method
+
+`string`
+
 ###### Returns
 
 `Promise`\<`T`\>
 
+###### Inherited from
+
+`JsonReaders.json`
+
 ##### jsonOrNull()
 
-> **jsonOrNull**\<`T`\>(`credential`, `path`, `init?`): `Promise`\<`T` \| `null`\>
+> **jsonOrNull**\<`T`\>(`credential`, `path`, `schema`): `Promise`\<`T` \| `null`\>
 
 ###### Type Parameters
 
@@ -2678,13 +2692,17 @@ Directory on the sidecar host that holds one browser profile per tenant and chan
 
 `string`
 
-###### init?
+###### schema
 
-`RequestInit`
+`ZodType`\<`T`\>
 
 ###### Returns
 
 `Promise`\<`T` \| `null`\>
+
+###### Inherited from
+
+`JsonReaders.jsonOrNull`
 
 ##### mutate()
 
@@ -4618,6 +4636,12 @@ a browser. Selectors are authored by hand and are NOT verified against the live 
 ### REVERB\_CONDITION\_UUIDS
 
 > `const` **REVERB\_CONDITION\_UUIDS**: `Readonly`\<`Record`\<`string`, `string`\>\>
+
+***
+
+### storedPkceSchema
+
+> `const` **storedPkceSchema**: `z.ZodType`\<[`StoredPkcePayload`](#storedpkcepayload)\>
 
 ***
 

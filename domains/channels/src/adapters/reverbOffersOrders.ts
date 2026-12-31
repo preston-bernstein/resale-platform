@@ -11,6 +11,7 @@ import {
   parseValidDate,
   toIsoDateOnly,
 } from './httpClient.js';
+import { reverbOffersSchema, reverbOrdersSchema } from './salesSchemas.js';
 
 export const reverbPrice = (cents: number) => ({
   amount: formatDollarsPlain(cents),
@@ -38,17 +39,10 @@ export function buildReverbOrderSyncPort(reverb: ChannelHttpClient): OrderSyncPo
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
-      const data = await reverb.jsonOrNull<{
-        orders?: {
-          order_number: string;
-          product_id: number;
-          status: string;
-          created_at: string;
-          amount_product?: { amount_cents?: number };
-        }[];
-      }>(
+      const data = await reverb.jsonOrNull(
         token,
         `/my/orders/selling/all?updated_start_date=${encodeURIComponent(since.toISOString())}`,
+        reverbOrdersSchema,
       );
       return (data?.orders ?? []).map((o) => {
         const rawCents = o.amount_product?.amount_cents;
@@ -69,16 +63,7 @@ async function listOpenReverbOffers(
   reverb: ChannelHttpClient,
   token: string,
 ): Promise<NormalizedInboundOffer[]> {
-  const data = await reverb.jsonOrNull<{
-    offers?: {
-      id: number;
-      listing_id: number;
-      buyer_name?: string;
-      price?: { amount_cents?: number };
-      message?: string;
-      expires_at?: string;
-    }[];
-  }>(token, '/my/offers');
+  const data = await reverb.jsonOrNull(token, '/my/offers', reverbOffersSchema);
   const normalized: NormalizedInboundOffer[] = [];
   for (const o of data?.offers ?? []) {
     const amountCents = o.price?.amount_cents;
