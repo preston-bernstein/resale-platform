@@ -1,5 +1,6 @@
 import { ValidationError } from '#generic/errors.js';
 import { computeNetAfterFeesCents, formatUsd } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { NegotiationPolicy, OfferDecision } from '../types.js';
@@ -99,7 +100,7 @@ function evaluatePreGuards(
 function evaluateAutoAcceptBand(ctx: BandContext): OfferDecision | null {
   const { buyerOfferCents, bounds, policy, estimatedNetCents } = ctx;
   const threshold = bounds.autoAcceptCents;
-  if (threshold == null || buyerOfferCents < threshold || buyerOfferCents < bounds.floorCents) {
+  if (isNullish(threshold) || buyerOfferCents < threshold || buyerOfferCents < bounds.floorCents) {
     return null;
   }
   return policy.autoAcceptEnabled

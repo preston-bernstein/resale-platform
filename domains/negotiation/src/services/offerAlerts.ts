@@ -1,6 +1,7 @@
 import type { DbClient } from '#generic/db.js';
 import { formatUsd } from '#generic/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
+import { isNullish } from '#generic/nullish.js';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { listOpenItemThreads } from '../repo/threadRepo.js';
@@ -44,7 +45,7 @@ export async function countAndNotifyCompetingChannels(
     const body = open
       .map(
         (r) =>
-          `- ${r.channel}: ${r.latest_buyer_offer_cents != null ? formatUsd(r.latest_buyer_offer_cents) : 'N/A'}`,
+          `- ${r.channel}: ${!isNullish(r.latest_buyer_offer_cents) ? formatUsd(r.latest_buyer_offer_cents) : 'N/A'}`,
       )
       .join('\n');
     await trySendAlert(alertSink, {

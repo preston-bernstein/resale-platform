@@ -29,7 +29,9 @@ const boundsArb: fc.Arbitrary<ChannelPriceBounds> = fc
     const askCents = Math.max(a, b, 100);
     const floorCents = Math.min(a, b);
     const autoAcceptCents =
-      rawAuto == null ? null : Math.min(askCents, Math.max(floorCents, rawAuto));
+      rawAuto === null || rawAuto === undefined
+        ? null
+        : Math.min(askCents, Math.max(floorCents, rawAuto));
     return { askCents, floorCents, autoAcceptCents };
   });
 
@@ -158,12 +160,12 @@ it('resolveChannelBounds NEVER clamps floorCents below targetNetFloorCents and k
       const { channel, canonicalFloorCents, targetNetFloorCents } = input;
       const bounds = resolveChannelBounds(input);
       expect(bounds.floorCents).toBeGreaterThanOrEqual(canonicalFloorCents ?? 0);
-      if (targetNetFloorCents != null) {
+      if (targetNetFloorCents !== null && targetNetFloorCents !== undefined) {
         expect(
           computeNetAfterFeesCents(bounds.floorCents, CHANNEL_CATALOG[channel].defaultFee),
         ).toBeGreaterThanOrEqual(targetNetFloorCents);
       }
-      if (bounds.autoAcceptCents != null) {
+      if (bounds.autoAcceptCents !== null && bounds.autoAcceptCents !== undefined) {
         expect(bounds.autoAcceptCents).toBeGreaterThanOrEqual(bounds.floorCents);
         expect(bounds.autoAcceptCents).toBeLessThanOrEqual(bounds.askCents);
       }

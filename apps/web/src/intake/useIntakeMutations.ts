@@ -75,7 +75,7 @@ export function useCatalogLookup(options: {
         options.notify('No catalog match found.');
         return;
       }
-      if (typeof result['title'] === 'string') options.onTitle(result['title']);
+      if (typeof result.title === 'string') options.onTitle(result.title);
       options.notify('Catalog metadata loaded into intake form.');
     },
     onError: (err: Error) => options.notify(`Lookup error: ${err.message}`),

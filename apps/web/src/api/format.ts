@@ -1,5 +1,5 @@
 export function formatCents(cents: number | null | undefined): string {
-  if (cents == null) return '—';
+  if ((cents === null || cents === undefined)) return '—';
   const sign = cents < 0 ? '-' : '';
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
