@@ -16,6 +16,7 @@ export default defineConfig({
       'apps/*/test/**/*.integration.test.ts',
     ],
     sequence: { shuffle: true },
+    clearMocks: true,
     testTimeout: 30000,
     hookTimeout: 30000,
     coverage: {
