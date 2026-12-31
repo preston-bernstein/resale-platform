@@ -1,0 +1,14 @@
+# Third-party actions a workflow may use. Every `uses:` is also pinned to a commit SHA.
+rules:
+  forbidden-uses:
+    config:
+      allow:
+        - actions/*
+        - github/*
+        - gitleaks/*
+        - taiki-e/*
+        - anchore/*
+        - lycheeverse/*
+        - ossf/*
+        - googleapis/*
+        - preston-bernstein/*
