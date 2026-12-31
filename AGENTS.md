@@ -26,7 +26,7 @@ Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engi
   - `domains/negotiation/` → `shared/` + `#inventory` barrel only
   - `apps/worker`, `apps/migrate`, `apps/doctor` → thin SQL-free handlers importing domain public barrels only
   - `apps/webhook-ingress` → `shared` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
-  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). Biome, ESLint, knip and jscpd skip it; the shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
+  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
@@ -42,7 +42,7 @@ Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engi
 
 ## Single Quality Gate ("One Gate" — Prickles `TA1`/`TA2` + Thoughtworks Harness)
 Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
-1. `biome check` (formatting & fast lint)
+1. `biome check` (formatting only; ESLint is the one linter)
 2. `eslint` (type-aware `recommendedTypeChecked`, `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `tsdoc/syntax`, `prickles/why-only-comments`, zero `!` assertions in production code, zero raw `throw new Error` in domains, domain DAG)
 3. `tsc --noEmit` (strict TypeScript)
 4. `dependency-cruiser` (zero circular deps, orphans, cross-domain bypasses, or internal layer leaks)
