@@ -1,3 +1,11 @@
+---
+id: "ADR-0008"
+status: accepted
+reason: Phone workflows need multi-step actions that raw table edits cannot do safely.
+sources:
+  - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
+recheck: 2027-06-01
+---
 # ADR-0008: Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions
 
 - **Status:** Accepted

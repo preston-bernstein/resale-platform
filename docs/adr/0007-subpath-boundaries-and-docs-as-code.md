@@ -1,3 +1,11 @@
+---
+id: "ADR-0007"
+status: accepted
+reason: Native subpaths and generated docs stop import paths and diagrams from drifting.
+sources:
+  - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
+recheck: 2027-06-01
+---
 # ADR-0007: Native `#subpath` Boundaries & Docs-as-Code Living Artifacts
 
 - **Status:** Accepted
