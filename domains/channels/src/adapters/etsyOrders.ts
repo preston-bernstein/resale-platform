@@ -5,11 +5,6 @@ import { assertValidSinceDate, type ChannelHttpClient } from './httpClient.js';
 
 const MS_PER_SECOND = 1000;
 
-function formatReceiptDate(createTimestamp: number): string {
-  const date = Number.isFinite(createTimestamp) ? fromUnixTime(createTimestamp) : new Date();
-  return formatISO(date, { representation: 'date' });
-}
-
 export function buildEtsyOrderSyncPort(etsy: ChannelHttpClient, shopBase: string): OrderSyncPort {
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
@@ -43,4 +38,9 @@ export function buildEtsyOrderSyncPort(etsy: ChannelHttpClient, shopBase: string
       return out;
     },
   };
+}
+
+function formatReceiptDate(createTimestamp: number): string {
+  const date = Number.isFinite(createTimestamp) ? fromUnixTime(createTimestamp) : new Date();
+  return formatISO(date, { representation: 'date' });
 }

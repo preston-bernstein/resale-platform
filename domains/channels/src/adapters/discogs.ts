@@ -46,6 +46,33 @@ const MIN_DISCOGS_USER_AGENT_LEN = 5;
 const listingPath = (id: string) => `/marketplace/listings/${encodeURIComponent(id)}`;
 const goldmineLabel = (raw: string) => GOLDMINE_TO_DISCOGS_LABEL[raw] ?? raw;
 
+export function createDiscogsAdapter(config: DiscogsAdapterConfig): ChannelAdapter {
+  if (!config.userAgent || config.userAgent.trim().length < MIN_DISCOGS_USER_AGENT_LEN) {
+    throw new ConnectorNotConfiguredError('discogs', 'DISCOGS_USER_AGENT');
+  }
+  const discogs = createChannelHttpClient({
+    channel: 'discogs',
+    baseUrl: DISCOGS_API_BASE_URL,
+    buildAuthHeaders: (token) => ({ Authorization: `Discogs token=${token}` }),
+    defaultHeaders: { 'User-Agent': config.userAgent, Accept: 'application/json' },
+    fetchImpl: config.fetchImpl,
+  });
+
+  return {
+    capabilities: CHANNEL_CATALOG.discogs,
+    listingPort: buildDiscogsListingPort(discogs),
+    negotiationRulesPort: {
+      async pushNativeRules(token, id, rules) {
+        const res = await discogs.send(token, 'POST', listingPath(id), {
+          allow_offers: rules.offersEnabled,
+        });
+        return { applied: res.ok };
+      },
+    },
+    orderSyncPort: buildDiscogsOrderSyncPort(discogs),
+  };
+}
+
 function buildDiscogsListingBody(payload: AdapterListingPayload, draftOnly?: boolean) {
   const specs = payload.categorySpecific;
   const releaseNum = Number(specs?.['discogs_release_id']);
@@ -122,32 +149,5 @@ function buildDiscogsListingPort(discogs: ChannelHttpClient): ListingPort {
         priceCents: dollarsToCents(data.price?.value),
       };
     },
-  };
-}
-
-export function createDiscogsAdapter(config: DiscogsAdapterConfig): ChannelAdapter {
-  if (!config.userAgent || config.userAgent.trim().length < MIN_DISCOGS_USER_AGENT_LEN) {
-    throw new ConnectorNotConfiguredError('discogs', 'DISCOGS_USER_AGENT');
-  }
-  const discogs = createChannelHttpClient({
-    channel: 'discogs',
-    baseUrl: DISCOGS_API_BASE_URL,
-    buildAuthHeaders: (token) => ({ Authorization: `Discogs token=${token}` }),
-    defaultHeaders: { 'User-Agent': config.userAgent, Accept: 'application/json' },
-    fetchImpl: config.fetchImpl,
-  });
-
-  return {
-    capabilities: CHANNEL_CATALOG.discogs,
-    listingPort: buildDiscogsListingPort(discogs),
-    negotiationRulesPort: {
-      async pushNativeRules(token, id, rules) {
-        const res = await discogs.send(token, 'POST', listingPath(id), {
-          allow_offers: rules.offersEnabled,
-        });
-        return { applied: res.ok };
-      },
-    },
-    orderSyncPort: buildDiscogsOrderSyncPort(discogs),
   };
 }

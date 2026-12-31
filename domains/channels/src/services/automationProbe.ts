@@ -6,14 +6,6 @@ import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationRuntime, createRuntimeClient } from './automationRuntime.js';
 
-async function visitEachPage(deps: StepRunDeps, pageId: string): Promise<StepOutcome[]> {
-  const steps: StepOutcome[] = [];
-  for (const step of planSteps(deps.recipe, deps.recipe.probe, {})) {
-    steps.push(...(await runSteps(deps, pageId, [step])).steps);
-  }
-  return steps;
-}
-
 /**
  * Reachability check: opens a throwaway context (no profile, no login) and visits the
  * marketplace's public pages. It needs no consent because it touches no account. Each page
@@ -48,4 +40,12 @@ export async function runAutomationProbe(params: {
     cleanupFailed,
   };
   return { report };
+}
+
+async function visitEachPage(deps: StepRunDeps, pageId: string): Promise<StepOutcome[]> {
+  const steps: StepOutcome[] = [];
+  for (const step of planSteps(deps.recipe, deps.recipe.probe, {})) {
+    steps.push(...(await runSteps(deps, pageId, [step])).steps);
+  }
+  return steps;
 }

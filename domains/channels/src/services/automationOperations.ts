@@ -55,6 +55,16 @@ const OPERATION_BY_KIND: Readonly<Record<AutomationRequest['kind'], AutomationOp
   delist: 'delist',
 };
 
+/** Runs one operation under the consent, circuit, pacing and dry-run gates. */
+export function runAutomatedOperation(params: AutomationRunParams): Promise<AutomationRunResult> {
+  return executeGated(params, params.runtime.dryRun);
+}
+
+/** The operator dry run: never submits, whatever the runtime flag says. */
+export function runAutomationDryRun(params: AutomationRunParams): Promise<AutomationRunResult> {
+  return executeGated(params, true);
+}
+
 function dispatch(port: ListingPort, request: AutomationRequest): Promise<unknown> {
   switch (request.kind) {
     case 'create':
@@ -123,14 +133,4 @@ async function executeGated(
     }
     throw failure;
   }
-}
-
-/** Runs one operation under the consent, circuit, pacing and dry-run gates. */
-export function runAutomatedOperation(params: AutomationRunParams): Promise<AutomationRunResult> {
-  return executeGated(params, params.runtime.dryRun);
-}
-
-/** The operator dry run: never submits, whatever the runtime flag says. */
-export function runAutomationDryRun(params: AutomationRunParams): Promise<AutomationRunResult> {
-  return executeGated(params, true);
 }

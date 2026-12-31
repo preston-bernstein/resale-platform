@@ -48,6 +48,36 @@ export interface ReverbAdapterConfig {
   fetchImpl?: typeof fetch | undefined;
 }
 
+export function createReverbAdapter(config: ReverbAdapterConfig = {}): ChannelAdapter {
+  const reverb = createChannelHttpClient({
+    channel: 'reverb',
+    baseUrl:
+      (config.sandbox ?? true) ? REVERB_API_BASE_URLS.sandbox : REVERB_API_BASE_URLS.production,
+    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
+    defaultHeaders: {
+      Accept: 'application/hal+json',
+      'Accept-Version': '3.0',
+      'Content-Type': 'application/hal+json',
+    },
+    fetchImpl: config.fetchImpl,
+  });
+
+  return {
+    capabilities: CHANNEL_CATALOG.reverb,
+    listingPort: buildReverbListingPort(reverb),
+    negotiationRulesPort: {
+      async pushNativeRules(token, id, rules) {
+        const res = await reverb.send(token, 'PUT', listingPath(id), {
+          offers_enabled: rules.offersEnabled,
+        });
+        return { applied: res.ok };
+      },
+    },
+    offerApiPort: buildReverbOfferPort(reverb),
+    orderSyncPort: buildReverbOrderSyncPort(reverb),
+  };
+}
+
 function buildReverbListingBody(payload: AdapterListingPayload, draftOnly?: boolean) {
   const conditionUuid =
     REVERB_CONDITION_UUIDS[payload.conditionLabel] ?? DEFAULT_REVERB_CONDITION_UUID;
@@ -111,35 +141,5 @@ function buildReverbListingPort(reverb: ChannelHttpClient): ListingPort {
         priceCents: data.price?.amount_cents ?? null,
       };
     },
-  };
-}
-
-export function createReverbAdapter(config: ReverbAdapterConfig = {}): ChannelAdapter {
-  const reverb = createChannelHttpClient({
-    channel: 'reverb',
-    baseUrl:
-      (config.sandbox ?? true) ? REVERB_API_BASE_URLS.sandbox : REVERB_API_BASE_URLS.production,
-    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
-    defaultHeaders: {
-      Accept: 'application/hal+json',
-      'Accept-Version': '3.0',
-      'Content-Type': 'application/hal+json',
-    },
-    fetchImpl: config.fetchImpl,
-  });
-
-  return {
-    capabilities: CHANNEL_CATALOG.reverb,
-    listingPort: buildReverbListingPort(reverb),
-    negotiationRulesPort: {
-      async pushNativeRules(token, id, rules) {
-        const res = await reverb.send(token, 'PUT', listingPath(id), {
-          offers_enabled: rules.offersEnabled,
-        });
-        return { applied: res.ok };
-      },
-    },
-    offerApiPort: buildReverbOfferPort(reverb),
-    orderSyncPort: buildReverbOrderSyncPort(reverb),
   };
 }

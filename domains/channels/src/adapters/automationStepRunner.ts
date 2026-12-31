@@ -26,6 +26,40 @@ interface Executed {
   blocker?: Error | undefined;
 }
 
+/**
+ * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, records the
+ * rest as `planned`, and never stores page content: only status, markers hit and the host and path.
+ */
+export async function runSteps(
+  deps: StepRunDeps,
+  pageId: string,
+  plan: readonly PlannedStep[],
+): Promise<StepRunResult> {
+  const result: StepRunResult = { steps: [], submitted: false };
+  let stopped = false;
+  for (const step of plan) {
+    if (stopped) {
+      result.steps.push(describeStep(step, 'planned'));
+      continue;
+    }
+    const disposition = stepDisposition(step, deps.policy);
+    if (disposition !== 'run') {
+      result.steps.push(skipOutcome(step, disposition));
+      stopped = true;
+      continue;
+    }
+    const executed = await executeStep(deps, pageId, step);
+    result.steps.push(executed.outcome);
+    result.finalUrl = executed.url ?? result.finalUrl;
+    result.submitted ||= step.submit && executed.outcome.outcome === 'done';
+    if (executed.blocker) {
+      result.blocker = executed.blocker;
+      stopped = true;
+    }
+  }
+  return result;
+}
+
 async function navigate(deps: StepRunDeps, pageId: string, step: PlannedStep): Promise<Executed> {
   const nav = await deps.client.navigate(pageId, step.url ?? '');
   const content = await deps.client.content(pageId);
@@ -76,38 +110,4 @@ function skipOutcome(
     step,
     disposition === 'skip_submit' ? 'skipped_submit' : 'skipped_no_session',
   );
-}
-
-/**
- * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, records the
- * rest as `planned`, and never stores page content: only status, markers hit and the host and path.
- */
-export async function runSteps(
-  deps: StepRunDeps,
-  pageId: string,
-  plan: readonly PlannedStep[],
-): Promise<StepRunResult> {
-  const result: StepRunResult = { steps: [], submitted: false };
-  let stopped = false;
-  for (const step of plan) {
-    if (stopped) {
-      result.steps.push(describeStep(step, 'planned'));
-      continue;
-    }
-    const disposition = stepDisposition(step, deps.policy);
-    if (disposition !== 'run') {
-      result.steps.push(skipOutcome(step, disposition));
-      stopped = true;
-      continue;
-    }
-    const executed = await executeStep(deps, pageId, step);
-    result.steps.push(executed.outcome);
-    result.finalUrl = executed.url ?? result.finalUrl;
-    result.submitted ||= step.submit && executed.outcome.outcome === 'done';
-    if (executed.blocker) {
-      result.blocker = executed.blocker;
-      stopped = true;
-    }
-  }
-  return result;
 }

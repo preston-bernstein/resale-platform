@@ -25,34 +25,6 @@ export interface AutomatedConnectorConfig {
 export const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-function describePolicy(policy: RunPolicy): { mode: RunMode; reason: DryRunReason } {
-  if (policy.submit) return { mode: 'live', reason: null };
-  return { mode: 'dry_run', reason: policy.interact ? 'flag' : 'no_session' };
-}
-
-function publicUrl(raw: string | undefined): string | undefined {
-  if (!raw) return undefined;
-  const url = new URL(raw);
-  return `${url.origin}${url.pathname}`;
-}
-
-function buildReport(
-  config: AutomatedConnectorConfig,
-  operation: AutomationOperation,
-  run: StepRunResult,
-  cleanupFailed: boolean,
-): AutomationReport {
-  return {
-    channel: config.channel,
-    operation,
-    ...describePolicy(config.policy),
-    steps: run.steps,
-    submitted: run.submitted,
-    cleanupFailed,
-    finalUrl: publicUrl(run.finalUrl),
-  };
-}
-
 export interface OperationRun {
   run: StepRunResult;
   report: AutomationReport;
@@ -84,4 +56,32 @@ export async function runOperation(
   // WHY: a dry run reports a blocked page and carries on; only a live run must fail loudly.
   if (run.blocker && config.policy.submit) throw run.blocker;
   return { run, report };
+}
+
+function describePolicy(policy: RunPolicy): { mode: RunMode; reason: DryRunReason } {
+  if (policy.submit) return { mode: 'live', reason: null };
+  return { mode: 'dry_run', reason: policy.interact ? 'flag' : 'no_session' };
+}
+
+function publicUrl(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const url = new URL(raw);
+  return `${url.origin}${url.pathname}`;
+}
+
+function buildReport(
+  config: AutomatedConnectorConfig,
+  operation: AutomationOperation,
+  run: StepRunResult,
+  cleanupFailed: boolean,
+): AutomationReport {
+  return {
+    channel: config.channel,
+    operation,
+    ...describePolicy(config.policy),
+    steps: run.steps,
+    submitted: run.submitted,
+    cleanupFailed,
+    finalUrl: publicUrl(run.finalUrl),
+  };
 }
