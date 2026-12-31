@@ -1,15 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../api/apiClient';
+import { getDashboardQueryOptions, getOffersQueryOptions, getOpenTasksQueryOptions } from '../api/queries';
 
 export function useActionQueue() {
   const [pushStatus, setPushStatus] = useState<string | null>(null);
-  const { data: counts, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: api.getDashboard });
-  const { data: tasksData } = useQuery({
-    queryKey: ['tasks', 'open'],
-    queryFn: () => api.listTasks('open'),
-  });
-  const { data: offersData } = useQuery({ queryKey: ['offers'], queryFn: api.listOffers });
+  const { data: counts, isLoading } = useQuery(getDashboardQueryOptions());
+  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
+  const { data: offersData } = useQuery(getOffersQueryOptions());
   const testPush = useMutation({
     mutationFn: api.sendTestNotification,
     onSuccess: (res) => setPushStatus(`Test push delivered to topic "${res.topic}"`),

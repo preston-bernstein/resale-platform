@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { getOffersQueryOptions } from '../api/queries';
 import { writeClipboard } from '../components/clipboard';
 
 const COPIED_RESET_MS = 2000;
@@ -41,7 +42,7 @@ export function useOffersPage() {
   const [counterInputs, setCounterInputs] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ['offers'], queryFn: api.listOffers });
+  const { data, isLoading } = useQuery(getOffersQueryOptions());
   const respondMut = useRespondToOffer(setBanner);
 
   async function copyReply(id: string, text: string) {
