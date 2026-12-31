@@ -1,4 +1,12 @@
-# ADR-0001: PostgreSQL 16 `FORCE RLS` & Disposable NocoDB UI Skin
+---
+id: "ADR-0001"
+status: accepted
+reason: PostgreSQL enforces tenant isolation itself, so the UI skin stays replaceable.
+sources:
+  - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
+recheck: 2027-06-01
+---
+# ADR-0001: PostgreSQL 18 `FORCE RLS` & Disposable NocoDB UI Skin
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
@@ -13,7 +21,7 @@ We need a multi-tenant inventory, cross-listing, and negotiation system for `< 1
 
 ## Decision
 
-1. **PostgreSQL 16+ is the single canonical source of truth**, partitioned into 5 domain schemas (`core`, `inventory`, `listings`, `negotiation`, `channels`).
+1. **PostgreSQL 18 is the single canonical source of truth**, partitioned into 5 domain schemas (`core`, `inventory`, `listings`, `negotiation`, `channels`).
 2. Every tenant-scoped table enables **both** `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` scoped by `core.current_tenant_id()`.
 3. **NocoDB is strictly a disposable UI skin**:
    - NocoDB stores all its own UI metadata in a separate `nocodb_meta` database (`nocodb_meta_user`).

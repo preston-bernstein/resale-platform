@@ -2,7 +2,7 @@
 
 **Domain:** `inventory`
 **Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Stack:** PostgreSQL 16+ (`core` + `inventory` schemas) + NocoDB (external UI skin)
+**Stack:** PostgreSQL 18 (`core` + `inventory` schemas) + NocoDB (external UI skin)
 
 ---
 

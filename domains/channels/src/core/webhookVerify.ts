@@ -46,6 +46,7 @@ export async function verifyEbayEcdsaSignature(
     verify.end();
     return verify.verify(pem, Buffer.from(parsed.data.signature, 'base64'));
   } catch {
+    // WHY: a bad key or signature encoding must reject the webhook like any other bad signature.
     return false;
   }
 }

@@ -47,6 +47,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/testSetup.ts'],
     sequence: { shuffle: true },
+    clearMocks: true,
     coverage: {
       enabled: true,
       provider: 'v8',

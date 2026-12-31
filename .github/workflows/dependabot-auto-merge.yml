@@ -16,8 +16,48 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # The base branch only, so this write-token job never runs code from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Read the risk tier of the changed files
+        id: risk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          checker="$(bash scripts/gates.sh path git-workflow/gw-check.py)"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' >"${RUNNER_TEMP}/changed-files"
+          python3 -I - "$checker" "${RUNNER_TEMP}/changed-files" >>"$GITHUB_OUTPUT" <<'PY'
+          import importlib.util
+          import pathlib
+          import sys
+
+          spec = importlib.util.spec_from_file_location("gw_check", sys.argv[1])
+          gw = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(gw)
+          zones, error = gw.parse_zones(pathlib.Path(gw.ZONES_FILE).read_text())
+          if error or not zones.get("high"):
+              sys.exit(f"cannot read {gw.ZONES_FILE}: {error or 'no high zone'}")
+          paths = pathlib.Path(sys.argv[2]).read_text().splitlines()
+          high = any(gw.tier_of(p, zones) == "high" for p in paths)
+          print(f"high={str(high).lower()}")
+          PY
       - name: Enable squash auto-merge (gated by main ruleset)
+        if: steps.risk.outputs.high == 'false'
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh pr merge --auto --squash --delete-branch "$PR_URL"
+      # A later push can add a high zone file to a pull request that already has auto-merge on.
+      - name: Leave high zone changes for a human review
+        if: steps.risk.outputs.high == 'true'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge --disable-auto "$PR_URL" || true
+          echo "::notice::This change touches a high risk zone, so it needs a human merge."

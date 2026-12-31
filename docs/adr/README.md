@@ -4,7 +4,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](./0001-postgresql-force-rls-and-disposable-nocodb.md) | PostgreSQL 16 `FORCE RLS` & Disposable NocoDB UI Skin | Accepted |
+| [0001](./0001-postgresql-force-rls-and-disposable-nocodb.md) | PostgreSQL 18 `FORCE RLS` & Disposable NocoDB UI Skin | Accepted |
 | [0002](./0002-1-of-1-saga-reservation-mutex-and-delist-fanout.md) | 1-of-1 Saga Reservation Mutex & Preemptive Delist Fan-Out | Accepted |
 | [0003](./0003-isolated-public-webhook-ingestor.md) | Isolated Public Webhook Ingestor Role & Container | Accepted |
 | [0004](./0004-postgres-sync-queue-vs-external-broker.md) | PostgreSQL `SKIP LOCKED` Sync Queue over External Brokers | Accepted |

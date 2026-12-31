@@ -41,6 +41,6 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 
 ## Plugging into Your Stack
 
-- **Grafana Alloy + Loki + Prometheus (e.g. `observability-commons`):** Every service in [docker-compose.yml](../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
+- **Grafana Alloy + Loki + Prometheus (e.g. `observability-commons`):** Every service in [docker-compose.yml](../../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
 - **OpenTelemetry (OTLP / Jaeger / Tempo / Grafana Cloud):** Services propagate W3C `traceparent` headers automatically. To export full spans with zero code changes, mount `@opentelemetry/auto-instrumentations-node` via `NODE_OPTIONS=--import @opentelemetry/auto-instrumentations-node/register` and standard `OTEL_EXPORTER_OTLP_ENDPOINT` environment variables.
 - **Datadog / Vector / Fluent Bit / CloudWatch:** Point your container log collector at Docker JSON `stdout` — every line parses cleanly without custom regex grok rules.

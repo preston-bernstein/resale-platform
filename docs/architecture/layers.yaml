@@ -9,3 +9,8 @@ layers:
   - name: domain-core
     mark: build
     adr: "0002"
+  - name: object-storage
+    mark: adopt
+    adr: "0003"
+    sdk: '@aws-sdk/client-s3'
+    adapter: shared/src/generic/images/s3ImageStorage.ts

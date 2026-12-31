@@ -44,6 +44,10 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+      - name: Lint the PR title (it becomes the squash commit on main)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
 
   quality-gate:
     name: One Gate (static + coverage + Stryker + audit)
@@ -59,7 +63,7 @@ jobs:
           cache: 'npm'
       - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
         with:
-          tool: lychee
+          tool: lychee@0.24.2
       - name: Install Vale (SHA-256 verified release)
         run: |
           VALE_VERSION="3.29.0"
@@ -100,7 +104,7 @@ jobs:
           NOCODB_JWT_SECRET: ci-placeholder
           OPERATOR_API_SECRET: ci-placeholder
         run: docker compose config --quiet
-      - name: Run live PostgreSQL 16 + Compose stack smoke test
+      - name: Run live PostgreSQL 18 + Compose stack smoke test
         run: bash scripts/smokeCompose.sh
 
   dependency-review:

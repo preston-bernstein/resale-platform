@@ -1,3 +1,11 @@
+---
+id: "ADR-0004"
+status: accepted
+reason: A queue in PostgreSQL avoids a second stateful service on one homelab host.
+sources:
+  - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
+recheck: 2027-06-01
+---
 # ADR-0004: PostgreSQL `SKIP LOCKED` Sync Queue over External Brokers
 
 - **Status:** Accepted

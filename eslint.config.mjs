@@ -109,6 +109,7 @@ export default tseslint.config(
   { ignores: ['apps/web/**', 'dist/**', 'coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     languageOptions: {
       parserOptions: {
@@ -121,6 +122,7 @@ export default tseslint.config(
       // Prickles TA1 — Linter as Law (every rule is a hard error, never a warning)
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/ban-ts-comment': ['error', { minimumDescriptionLength: 10 }],
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': [
         'error',

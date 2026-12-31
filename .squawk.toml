@@ -4,7 +4,7 @@
 # renaming-column/table, ban-drop-column/table, constraint-missing-not-valid, etc.)
 # while excluding baseline-schema and Goose-transaction noise.
 
-pg_version = "16.0"
+pg_version = "18.0"
 
 excluded_rules = [
   # Goose runs each migration inside an explicit transaction block, where

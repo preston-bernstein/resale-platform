@@ -14,11 +14,11 @@ This repository follows **Thoughtworks Trunk-Based Development (TBD)**, **Kent B
 Every commit message is validated by **Commitlint** (`commitlint.config.cjs`) in `commit-msg` and in CI:
 
 ```text
-<type>(<scope>): <lowercase imperative summary (max 100 chars, no trailing period)>
+<type>(<scope>): <lowercase imperative summary (header max 72 chars, no trailing period)>
 ```
 
-- **Types:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`
-- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `repo` (use `repo` for root docs, `docs/adr/`, scripts, and `apps/doctor`)
+- **Types:** `feat`, `fix`, `style`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`
+- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo` (use `repo` for root docs, `docs/adr/`, scripts, and `apps/doctor`)
 - **Tidy First? Rule:** Never mix structural cleanups with behavioral changes in the same commit:
   1. Commit 1: `refactor(negotiation): extract shared reservation mutex` (zero behavior change)
   2. Commit 2: `feat(negotiation): add mercari counter-offer band` (pure behavior change)
@@ -40,11 +40,11 @@ Install Git hooks once (also runs automatically on `npm install`):
 
 ```bash
 npx lefthook install
-brew install gitleaks   # Optional locally for staged secret scanning (always enforced in CI)
+brew install gitleaks   # Required: the pre-commit secret scan fails without it
 ```
 
 - **`pre-commit` (parallel, fast):** Biome check, ESLint on staged `.ts`, `tsc --noEmit`, and Gitleaks staged secret scan.
 - **`commit-msg`:** Commitlint Conventional Commits + domain-scope enforcement.
-- **`pre-push`:** PR-only TBD branch guard, linear-history (no merge commits) guard, and full 10-gate `npm run check` (including `npm run docs:check`).
+- **`pre-push`:** PR-only TBD branch guard, linear-history (no merge commits) guard, and full 11-gate `npm run check` (including `npm run docs:check`).
 - **Preflight check:** Run `npm run doctor` locally (or `npm run doctor -- --ci` in CI) to verify Node version, secrets, and Postgres/Compose readiness.
-- **GitHub Actions CI (`.github/workflows/ci.yml` & `codeql.yml`):** Gitleaks secret scan, Commitlint across PR commits, `npm run doctor -- --ci`, all 10 `npm run check` gates + V8 coverage + Stryker mutation gate + `npm audit --omit=dev`, Hadolint + `docker compose config` + Docker image builds, Dependency Review, Trivy scan + CycloneDX SBOM, and CodeQL SAST.
+- **GitHub Actions CI (`.github/workflows/ci.yml` & `codeql.yml`):** Gitleaks secret scan, Commitlint across PR commits, `npm run doctor -- --ci`, all `npm run check` gates + V8 coverage + Stryker mutation gate + `npm audit --omit=dev`, `docker compose config` + Compose smoke test (which builds the images), the shared stack gates (Hadolint among them), Dependency Review, Trivy scan + CycloneDX SBOM, and CodeQL SAST.

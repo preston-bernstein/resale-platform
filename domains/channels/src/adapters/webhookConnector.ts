@@ -57,6 +57,7 @@ export async function postSignedConnectorEvent(
     body: rawBody,
     signal: AbortSignal.timeout(timeoutMs),
   });
+  // WHY: a connector may answer with an empty or non-JSON body; the status code still decides the result.
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return { ok: res.ok, status: res.status, body, latencyMs: Date.now() - startedAt };
 }

@@ -1,3 +1,11 @@
+---
+id: "ADR-0003"
+status: accepted
+reason: The public webhook endpoint must not reach credentials or inventory.
+sources:
+  - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
+recheck: 2027-06-01
+---
 # ADR-0003: Isolated Public Webhook Ingestor Role & Container
 
 - **Status:** Accepted

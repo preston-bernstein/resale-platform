@@ -4,7 +4,7 @@
 [![CodeQL](https://img.shields.io/badge/Security-CodeQL_%2B_Trivy-blue)](.github/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node 24+](https://img.shields.io/badge/Node-%3E%3D24-339933?logo=node.js&logoColor=white)](.node-version)
-[![PostgreSQL 16+](https://img.shields.io/badge/PostgreSQL-16%2B_FORCE_RLS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
+[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18_FORCE_RLS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
 
 Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketplace listing sync, and negotiation engine for `<100` active **1-of-1 unique items** on an always-on homelab.
 
@@ -13,7 +13,7 @@ Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketp
 ## Why Resale Platform?
 
 - **Stop double-selling 1-of-1 items:** Atomic PostgreSQL `reservations` mutex, priority-1 delist fan-out, `sale_conflicts` guard, and anti-entropy drift reconciliation.
-- **Own your data with zero SaaS lock-in:** Canonical PostgreSQL 16+ schemas with `FORCE ROW LEVEL SECURITY` and **NocoDB (AGPLv3)** mounted as a disposable UI skin ([ADR-0001](docs/adr/0001-postgresql-force-rls-and-disposable-nocodb.md)).
+- **Own your data with zero SaaS lock-in:** Canonical PostgreSQL 18 schemas with `FORCE ROW LEVEL SECURITY` and **NocoDB (AGPLv3)** mounted as a disposable UI skin ([ADR-0001](docs/adr/0001-postgresql-force-rls-and-disposable-nocodb.md)).
 - **Negotiate closest to each marketplace:** Push native auto-rules first, official offer APIs second, and **ntfy** assisted decision cards for manual platforms — never below your net floor.
 - **Non-goals:** Built for solo/small homelab resellers (`<100` active unique items), not high-SKU warehouse ERPs or multi-quantity dropshipping.
 
@@ -21,7 +21,7 @@ Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketp
 
 ```mermaid
 flowchart LR
-  UI["NocoDB UI (Disposable)"] -->|tenant FORCE RLS| PG[("PostgreSQL 16+")]
+  UI["NocoDB UI (Disposable)"] -->|tenant FORCE RLS| PG[("PostgreSQL 18")]
   W["Worker + Operator API"] -->|SKIP LOCKED + Outbox| PG
   W -->|ACL Adapters + OAuth| MKT["11+ Marketplaces"]
   MKT -->|Signed Webhooks| WH["Isolated Webhook Ingress"]
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 - **4 Vertical Domains (`domains/*`):** [inventory](domains/inventory/SPEC.md) · [listings](domains/listings/SPEC.md) · [negotiation](domains/negotiation/SPEC.md) · [channels](domains/channels/SPEC.md)
-- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](docs/ARCHITECTURE.md) · [Observability](docs/observability.md) · [ADRs](docs/adr/README.md)
+- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](docs/ARCHITECTURE.md) · [Observability](docs/runbooks/observability.md) · [ADRs](docs/adr/README.md)
 
 ## Supported Marketplaces
 
@@ -50,7 +50,7 @@ bash scripts/upLocal.sh            # Or: npm run up:local (add --with-ntfy for l
 
 Generates random local passwords in `.env` and `secrets/master_key.hex` if missing (without overwriting existing files), builds all images locally, and waits until `/healthz` is ready.
 
-- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/nocodb-setup.md)).
+- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/runbooks/nocodb-setup.md)).
 - **Companion Operator PWA** (`http://127.0.0.1:8083`, LAN/Tailscale): mobile intake, EXIF-stripped photos, offer decision cards, Tier-2 Copy Kits, and OAuth ([ADR-0008](docs/adr/0008-companion-pwa-and-signed-ntfy-actions.md)).
 - **Operator Action API** (`http://127.0.0.1:8081`, LAN/Tailscale): `/api/*`, HMAC-signed 1-tap `POST /api/actions`, `/metrics`, and `/openapi.json` ([Reverse Proxy Templates](deploy/reverse-proxy/Caddyfile.example)).
 - **Public Webhook Ingress** (`http://127.0.0.1:8082`, Tunnel/Funnel): isolated read-only container with zero access to `master_key`.

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createOAuth2RefreshFn } from './oauth.js';
+import { createOAuth2RefreshFn, exchangeOAuth2AuthorizationCode } from './oauth.js';
 
 function stubTokenEndpoint() {
   const authHeaders: Array<string | null> = [];
@@ -63,4 +63,23 @@ it('executes a refresh-token grant for a public client with no client auth', asy
   });
   await refresh('rt_3');
   expect(stub.authHeaders[0]).toBeNull();
+});
+
+it('uses the provider error_description when an authorization-code exchange is rejected', async () => {
+  const fetchImpl: typeof fetch = async () =>
+    new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'code expired' }), {
+      status: 400,
+    });
+
+  await expect(
+    exchangeOAuth2AuthorizationCode({
+      tokenEndpoint: 'https://example.test/token',
+      clientId: 'client',
+      redirectUri: 'https://example.test/callback',
+      code: 'code',
+      codeVerifier: 'verifier',
+      authMethod: 'none',
+      fetchImpl,
+    }),
+  ).rejects.toThrow('OAuth token exchange failed: code expired');
 });

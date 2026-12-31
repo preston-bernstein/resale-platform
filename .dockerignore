@@ -1,6 +1,10 @@
 # Dependencies & build artifacts
 node_modules
+**/node_modules
+**/node_modules
 dist
+**/dist
+**/dist
 coverage
 reports
 .stryker-tmp
@@ -10,6 +14,10 @@ reports
 .github
 .env
 .env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
 secrets
 backups
 *.log
@@ -17,6 +25,7 @@ backups
 
 # Tests, docs & editor configs
 **/*.test.ts
+**/*.test.tsx
 shared/test
 domains/*/test
 apps/*/test

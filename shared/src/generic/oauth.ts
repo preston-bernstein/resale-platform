@@ -104,9 +104,9 @@ function buildExchangeBody(config: OAuth2CodeExchangeConfig): URLSearchParams {
   return form;
 }
 
-function extractOAuthErrorDetail(data: Record<string, unknown>, status: number): string {
-  if (typeof data['error_description'] === 'string') return data['error_description'];
-  if (typeof data['error'] === 'string') return data['error'];
+function extractOAuthErrorDetail(body: Record<string, unknown>, status: number): string {
+  if (typeof body['error_description'] === 'string') return body['error_description'];
+  if (typeof body['error'] === 'string') return body['error'];
   return `HTTP ${status}`;
 }
 
@@ -125,21 +125,21 @@ export async function exchangeOAuth2AuthorizationCode(
     body: buildExchangeBody(config).toString(),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok || typeof data['access_token'] !== 'string') {
+  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok || typeof body['access_token'] !== 'string') {
     throw new Error(
-      `OAuth token exchange failed: ${extractOAuthErrorDetail(data, response.status)}`,
+      `OAuth token exchange failed: ${extractOAuthErrorDetail(body, response.status)}`,
     );
   }
-  const rawExpires = data['expires_in'];
+  const rawExpires = body['expires_in'];
   const expiresInSeconds =
     typeof rawExpires === 'number' && Number.isFinite(rawExpires) && rawExpires > 0
       ? Math.floor(rawExpires)
       : DEFAULT_TOKEN_TTL_SECONDS;
   return {
-    accessToken: data['access_token'],
-    refreshToken: typeof data['refresh_token'] === 'string' ? data['refresh_token'] : undefined,
+    accessToken: body['access_token'],
+    refreshToken: typeof body['refresh_token'] === 'string' ? body['refresh_token'] : undefined,
     expiresInSeconds,
-    scope: typeof data['scope'] === 'string' ? data['scope'] : undefined,
+    scope: typeof body['scope'] === 'string' ? body['scope'] : undefined,
   };
 }

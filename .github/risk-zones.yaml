@@ -14,6 +14,19 @@ high:
   - "shared/src/generic/db*.ts"           # tenant roles and row-level security
   - "domains/channels/src/adapters/**"    # marketplace credentials and webhooks
   - "apps/webhook-ingress/**"             # the one public entry point
+  - ".gates-pin"                          # which gate scripts CI runs
+  - "shared/migrations/**"                # roles and row-level security
+  - "shared/src/generic/money*.ts"        # money
+  - "shared/src/product/actionTokens.ts"  # single-use action tokens
+  - "apps/worker/src/workerSecrets.ts"
+  - "apps/worker/src/routes/channelsAuthRoutes.ts"
+  - "domains/channels/src/repo/credentialRepo.ts"
+  - "domains/channels/src/repo/tier1AuthRepo.ts"
+  - "domains/channels/src/services/oauth*.ts"
+  - "domains/channels/src/services/tier1*.ts"
+  - "domains/channels/src/core/webhookVerify.ts"
+  - "domains/negotiation/src/core/policy*.ts"    # price floors
+  - "domains/negotiation/src/services/saga*.ts"  # 1-of-1 sale locking
 medium:
   - "docs/**"
   - "scripts/**"

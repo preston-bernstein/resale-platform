@@ -21,36 +21,6 @@ Options:
 USAGE
 }
 
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --with-ntfy)
-      WITH_NTFY=1
-      shift
-      ;;
-    --init-only)
-      INIT_ONLY=1
-      shift
-      ;;
-    --root)
-      if [ "$#" -lt 2 ]; then
-        printf 'error: --root requires a directory path\n' >&2
-        exit 2
-      fi
-      ROOT_DIR="$2"
-      shift 2
-      ;;
-    -h | --help)
-      usage
-      exit 0
-      ;;
-    *)
-      printf 'error: unknown option: %s\n' "$1" >&2
-      usage >&2
-      exit 2
-      ;;
-  esac
-done
-
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
     printf 'error: required command not found: %s\n' "$1" >&2
@@ -127,32 +97,66 @@ wait_healthy() {
   return 1
 }
 
-init_secrets
+main() {
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --with-ntfy)
+        WITH_NTFY=1
+        shift
+        ;;
+      --init-only)
+        INIT_ONLY=1
+        shift
+        ;;
+      --root)
+        if [ "$#" -lt 2 ]; then
+          printf 'error: --root requires a directory path\n' >&2
+          exit 2
+        fi
+        ROOT_DIR="$2"
+        shift 2
+        ;;
+      -h | --help)
+        usage
+        exit 0
+        ;;
+      *)
+        printf 'error: unknown option: %s\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+    esac
+  done
 
-if [ "${INIT_ONLY}" -eq 1 ]; then
-  exit 0
-fi
+  init_secrets
 
-require_cmd docker
-require_cmd curl
+  if [ "${INIT_ONLY}" -eq 1 ]; then
+    exit 0
+  fi
 
-compose_args=(compose up -d --build)
-if [ "${WITH_NTFY}" -eq 1 ]; then
-  compose_args=(compose --profile local-ntfy up -d --build)
-fi
+  require_cmd docker
+  require_cmd curl
 
-(
-  cd "${ROOT_DIR}"
-  docker "${compose_args[@]}"
-)
+  compose_args=(compose up -d --build)
+  if [ "${WITH_NTFY}" -eq 1 ]; then
+    compose_args=(compose --profile local-ntfy up -d --build)
+  fi
 
-wait_healthy "Worker API" "http://127.0.0.1:8081/healthz"
-wait_healthy "Operator PWA" "http://127.0.0.1:8083/healthz"
+  (
+    cd "${ROOT_DIR}"
+    docker "${compose_args[@]}"
+  )
 
-printf '\nResale Platform is running locally:\n'
-printf '  Operator PWA: http://127.0.0.1:8083\n'
-printf '  NocoDB UI:    http://127.0.0.1:8080\n'
-printf '  Worker API:   http://127.0.0.1:8081/healthz\n'
-if [ "${WITH_NTFY}" -eq 1 ]; then
-  printf '  Local ntfy:   http://127.0.0.1:8090\n'
-fi
+  wait_healthy "Worker API" "http://127.0.0.1:8081/healthz"
+  wait_healthy "Operator PWA" "http://127.0.0.1:8083/healthz"
+
+  printf '\nResale Platform is running locally:\n'
+  printf '  Operator PWA: http://127.0.0.1:8083\n'
+  printf '  NocoDB UI:    http://127.0.0.1:8080\n'
+  printf '  Worker API:   http://127.0.0.1:8081/healthz\n'
+  if [ "${WITH_NTFY}" -eq 1 ]; then
+    printf '  Local ntfy:   http://127.0.0.1:8090\n'
+  fi
+}
+
+main "$@"
