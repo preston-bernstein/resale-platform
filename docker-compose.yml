@@ -6,7 +6,7 @@ x-service-defaults: &service-defaults
       max-size: "10m"
       max-file: "3"
   labels:
-    observability.logs: "${OBSERVABILITY_LOGS:-true}"
+    observability.logs: "${OBSERVABILITY_LOGS:-}"
 
 services:
   postgres:

@@ -10,14 +10,17 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 | :--- | :--- | :--- |
 | `schema_version` | integer | Always `1` (bumped only on breaking shape changes) |
 | `ts` | string | UTC ISO-8601 timestamp (`2026-12-01T16:00:00.000Z`) |
-| `level` | string | `debug`, `info`, `warn`, `error`, or `fatal` |
+| `level` | string | `debug`, `info`, `warn`, `error`, or `critical` |
 | `service` | string | Service name (`resale-worker`, `webhook-ingress`, `migrate`) |
 | `event` | string | Stable dot-separated event name for dashboards and alerts (for example, `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
 | `msg` | string | Human-readable summary (never alert on free text) |
 | `request_id` | string | Optional HTTP correlation ID (`x-request-id` header) |
-| `run_id` | string | Optional background tick or command-line run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
+| `run_id` | string | Process, background tick, or command-line run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
 | `trace_id` | string | Optional 32-hex W3C trace ID extracted from incoming `traceparent` |
-| `err_type` | string | Error class name when `err` is logged (secrets and URL query strings scrubbed) |
+| `outcome` | string | On closing lines: `ok`, `partial`, or `failed` |
+| `items_processed` | integer | Work count on worker tick and migration closing lines |
+| `err_msg` | string | Error message, secrets scrubbed, when a line has an error or a non-`ok` outcome |
+| `err_type` | string | Error class name or short code (secrets and URL query strings scrubbed) |
 
 - Set `LOG_LEVEL=debug` for verbose idle worker tick telemetry, or `LOG_PRETTY=true` for colorized local development logs.
 - Secret fields (`authorization`, `api_key`, `access_token`, `refresh_token`, `password`, `secret`, `token`, `cookie`, `session`, `x-internal-proxy-secret`) and URL query strings are redacted before serialization.
@@ -41,6 +44,6 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 
 ## Plugging into Your Stack
 
-- **Grafana Alloy + Loki + Prometheus (for example, `observability-commons`):** Every service in [docker-compose.yml](../../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
-- **OpenTelemetry (OTLP / Jaeger / Tempo / Grafana Cloud):** Services propagate W3C `traceparent` headers automatically. To export full spans with zero code changes, mount `@opentelemetry/auto-instrumentations-node` via `NODE_OPTIONS=--import @opentelemetry/auto-instrumentations-node/register` and standard `OTEL_EXPORTER_OTLP_ENDPOINT` environment variables.
+- **Grafana Alloy + Loki + Prometheus (for example, `observability-commons`):** Every service in [docker-compose.yml](../../docker-compose.yml) relies on the collector shipping every container by default, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
+- **OpenTelemetry (OTLP / Jaeger / Tempo / Grafana Cloud):** Services echo a valid incoming W3C `traceparent` on the response and do not forward it on outbound calls. To export full spans with zero code changes, mount `@opentelemetry/auto-instrumentations-node` via `NODE_OPTIONS=--import @opentelemetry/auto-instrumentations-node/register` and standard `OTEL_EXPORTER_OTLP_ENDPOINT` environment variables.
 - **Datadog / Vector / Fluent Bit / CloudWatch:** Point your container log collector at Docker JSON `stdout` — every line parses cleanly without custom regex grok rules.
