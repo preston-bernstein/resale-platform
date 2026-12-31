@@ -19,7 +19,12 @@ async function createLocalPickupInTx(
     );
   } catch (err) {
     if (isPgErrorCode(err, PG_ERROR_CODES.UNIQUE_VIOLATION)) {
-      throw new ConflictError('Item already has an active reservation', 'RESERVATION_CONFLICT');
+      throw new ConflictError(
+        'Item already has an active reservation',
+        'RESERVATION_CONFLICT',
+        undefined,
+        err,
+      );
     }
     throw err;
   }

@@ -17,8 +17,11 @@ async function parsePublicKeyPem(res: Response): Promise<string> {
   let raw: unknown;
   try {
     raw = await res.json();
-  } catch {
-    throw new UpstreamError('eBay', 'public key response was not valid JSON', { retryable: false });
+  } catch (err) {
+    throw new UpstreamError('eBay', 'public key response was not valid JSON', {
+      retryable: false,
+      cause: err,
+    });
   }
   const key =
     raw && typeof raw === 'object' && typeof (raw as { key?: unknown }).key === 'string'

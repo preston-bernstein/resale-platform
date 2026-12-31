@@ -65,8 +65,13 @@ export class NotFoundError extends DomainError {
 }
 
 export class ConflictError extends DomainError {
-  constructor(message: string, code = 'CONFLICT', details?: Record<string, unknown>) {
-    super(message, { code, httpStatus: HTTP_STATUS.CONFLICT, details });
+  constructor(
+    message: string,
+    code = 'CONFLICT',
+    details?: Record<string, unknown>,
+    cause?: unknown,
+  ) {
+    super(message, { code, httpStatus: HTTP_STATUS.CONFLICT, details, cause });
   }
 }
 

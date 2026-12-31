@@ -50,5 +50,6 @@ describe('shared/generic/errors', () => {
     expect(upstream.retryable).toBe(true);
     expect(upstream.cause).toBe(cause);
     expect(upstream.details).toEqual({ service: 'Open Library', status: 503 });
+    expect(new ConflictError('taken', 'TAKEN', undefined, cause).cause).toBe(cause);
   });
 });
