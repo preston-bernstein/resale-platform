@@ -53,11 +53,19 @@ export function logWebhookOutcome(
 ): void {
   if (result.httpStatus === HTTP_STATUS.ACCEPTED) {
     const event = result.deduplicated ? 'webhook.deduplicated' : 'webhook.accepted';
-    log.info({ event, channel, http_status: result.httpStatus }, 'webhook ingested');
+    log.info({ event, channel, outcome: 'ok', http_status: result.httpStatus }, 'webhook ingested');
     return;
   }
   log.warn(
-    { event: 'webhook.rejected', channel, http_status: result.httpStatus, reason: result.reason },
+    {
+      event: 'webhook.rejected',
+      channel,
+      outcome: 'failed',
+      err_type: 'WebhookRejected',
+      err_msg: result.reason ?? 'Rejected',
+      http_status: result.httpStatus,
+      reason: result.reason,
+    },
     'webhook rejected',
   );
 }

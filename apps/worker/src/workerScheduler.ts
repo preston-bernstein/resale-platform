@@ -31,7 +31,15 @@ function logTickOutcome(
     event: 'worker.tick.completed',
     run_id: runId,
     duration_ms: stats.durationMs,
-    outcome: stats.errorCount > 0 ? 'degraded' : 'ok',
+    // WHY: the log uses the shared vocabulary; the metric label stays `degraded`.
+    ...(stats.errorCount > 0
+      ? {
+          outcome: 'partial',
+          err_type: 'TickItemFailed',
+          err_msg: `${stats.errorCount} tick item(s) failed`,
+        }
+      : { outcome: 'ok' }),
+    items_processed: worked,
     error_count: stats.errorCount,
     manual_tasks_reconciled: summary.manualTasksReconciled,
     expired_reservations_alerted: summary.expiredReservationsAlerted,
@@ -61,7 +69,13 @@ async function executeScheduledTick(params: ScheduledTickParams): Promise<void> 
     const durationMs = Date.now() - startedAt;
     params.metrics?.recordTickFailure(durationMs);
     params.log.error(
-      { event: 'worker.tick.failed', run_id: runId, duration_ms: durationMs, err },
+      {
+        event: 'worker.tick.failed',
+        run_id: runId,
+        outcome: 'failed',
+        duration_ms: durationMs,
+        err,
+      },
       'worker tick failed',
     );
   }

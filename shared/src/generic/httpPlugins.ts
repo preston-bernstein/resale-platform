@@ -39,6 +39,11 @@ export function buildPinoConfig(options: {
   return options.logDestination ? { ...base, stream: options.logDestination } : base;
 }
 
+function accessOutcome(statusCode: number): Record<string, string> {
+  if (statusCode < HTTP_STATUS.BAD_REQUEST) return { outcome: 'ok' };
+  return { outcome: 'failed', err_type: 'HttpError', err_msg: `HTTP ${statusCode}` };
+}
+
 function emitAccessLog(
   log: {
     info: (o: object, m: string) => void;
@@ -82,6 +87,7 @@ export function attachCanonicalRequestLogging(
       url: redactRequestUrl ? redactRequestUrl(rawUrl) : rawUrl,
       status_code: reply.statusCode,
       duration_ms: Math.round(reply.elapsedTime),
+      ...accessOutcome(reply.statusCode),
       ...(traceId ? { trace_id: traceId } : {}),
     });
   });

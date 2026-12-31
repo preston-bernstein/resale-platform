@@ -37,6 +37,8 @@ try {
     {
       event: 'migration.completed',
       run_id: runId,
+      outcome: 'ok',
+      items_processed: applied.length,
       applied_count: applied.length,
       applied,
       duration_ms: Date.now() - startedAt,
@@ -45,7 +47,13 @@ try {
   );
 } catch (err) {
   log.error(
-    { event: 'migration.failed', run_id: runId, duration_ms: Date.now() - startedAt, err },
+    {
+      event: 'migration.failed',
+      run_id: runId,
+      outcome: 'failed',
+      duration_ms: Date.now() - startedAt,
+      err,
+    },
     'migrations failed',
   );
   process.exitCode = 1;
