@@ -50,7 +50,9 @@ function fakeDb() {
   const fakePgPool = {
     query: vi.fn(async () => ({ rows: [{ ok: true }], rowCount: 1 })),
     connect: vi.fn(async () => fakeClient),
-    end: vi.fn(async () => {}),
+    end: vi.fn(async () => {
+      /* no-op */
+    }),
   } as unknown as Pool;
   return { db: wrapPgPool(fakePgPool), release, control, fakePgPool };
 }

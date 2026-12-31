@@ -61,7 +61,7 @@ export interface ServiceAppOptions {
   /** OpenAPI contact metadata. */
   openApiContact?: { name: string; url?: string; email?: string };
   /** OpenAPI top-level tag definitions. */
-  openApiTags?: Array<{ name: string; description?: string }>;
+  openApiTags?: { name: string; description?: string }[];
   /** Optional dependency readiness probe powering `GET /readyz` (`200` healthy / `503` degraded). */
   readinessCheck?: () => Promise<void>;
 }

@@ -159,7 +159,9 @@ it('emits canonical wide-event JSON request logs with request_id and W3C trace_i
     expect(okRes.statusCode).toBe(200);
     expect(okRes.headers['traceparent']).toBe(TRACEPARENT);
 
-    const closeHandle = registerGracefulShutdown(async () => {}, 50);
+    const closeHandle = registerGracefulShutdown(async () => {
+      /* no-op */
+    }, 50);
     closeHandle.uninstall();
 
     expect(entries.some((e) => e['route'] === '/healthz')).toBe(false);
@@ -199,11 +201,11 @@ it('maps zod and upstream failures to JSON errors and logs domain errors', async
   await withApp(await observedApp(entries), async (app) => {
     const zodRes = await app.inject({ method: 'GET', url: '/zod-fail' });
     expect(zodRes.statusCode).toBe(400);
-    expect(zodRes.json().code).toBe('VALIDATION_ERROR');
+    expect(zodRes.json<{ code: string }>().code).toBe('VALIDATION_ERROR');
 
     const depRes = await app.inject({ method: 'GET', url: '/dep-fail' });
     expect(depRes.statusCode).toBe(502);
-    expect(depRes.json().code).toBe('UPSTREAM_TIMEOUT');
+    expect(depRes.json<{ code: string }>().code).toBe('UPSTREAM_TIMEOUT');
 
     const depLog = entries.find((e) => e['event'] === 'http.error.domain');
     expect(depLog).toMatchObject({ level: 'error', code: 'UPSTREAM_TIMEOUT' });

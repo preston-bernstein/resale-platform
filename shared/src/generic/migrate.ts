@@ -42,7 +42,7 @@ export async function discoverDomainMigrationDirs(repoRoot: string): Promise<str
   return dirs;
 }
 
-function assertUniqueMigrationNames(files: ReadonlyArray<{ filename: string }>): void {
+function assertUniqueMigrationNames(files: readonly { filename: string }[]): void {
   const seen = new Set<string>();
   for (const m of files) {
     if (seen.has(m.filename)) {
@@ -54,8 +54,8 @@ function assertUniqueMigrationNames(files: ReadonlyArray<{ filename: string }>):
 
 async function collectOrderedMigrations(
   dirs: readonly string[],
-): Promise<Array<{ filename: string; fullPath: string }>> {
-  const discovered: Array<{ filename: string; fullPath: string }> = [];
+): Promise<{ filename: string; fullPath: string }[]> {
+  const discovered: { filename: string; fullPath: string }[] = [];
   for (const dir of dirs) {
     const sqlFiles = (await readdir(dir)).filter((file) => file.endsWith('.sql'));
     for (const file of sqlFiles) {

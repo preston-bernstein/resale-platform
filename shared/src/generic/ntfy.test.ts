@@ -17,7 +17,7 @@ const ACTIONS_INPUT = [
 const ACTIONS_WIRE = [ACTIONS_INPUT[0], { ...ACTIONS_INPUT[1], method: 'POST' }, ACTIONS_INPUT[2]];
 
 it('publishes ntfy JSON notifications with Unicode titles, auth, priority, tags, and actions', async () => {
-  const captured: Array<{ url: string; headers: Headers; json: Record<string, unknown> }> = [];
+  const captured: { url: string; headers: Headers; json: Record<string, unknown> }[] = [];
   const stubFetch: typeof fetch = async (input) => {
     const req = input as Request;
     captured.push({

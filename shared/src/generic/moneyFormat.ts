@@ -1,4 +1,5 @@
 import { Decimal } from 'decimal.js';
+import { isNullish } from '#generic/nullish.js';
 
 export type RoundingMode = 'nearest_dollar' | 'dot_99' | 'exact';
 
@@ -35,7 +36,7 @@ export function centsToDollarsNumber(cents: number): number {
  * integer minor units using base-10 `Decimal`. Returns `null` when missing or non-finite.
  */
 export function dollarsToCents(value: string | number | null | undefined): number | null {
-  if (value == null) return null;
+  if (isNullish(value)) return null;
   const normalized = typeof value === 'string' ? value.trim() : value;
   if (normalized === '') return null;
   try {
