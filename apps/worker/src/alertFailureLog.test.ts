@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryAlertSink, trySendAlert } from './ntfy.js';
-import { withAlertFailureLog } from './ntfyFailureLog.js';
+import { InMemoryAlertSink, trySendAlert } from '#generic/ntfy.js';
+import { withAlertFailureLog } from './alertFailureLog.js';
 
 const MESSAGE = { title: 't', body: 'b', priority: 'high' as const };
 
@@ -9,7 +9,7 @@ function capturingLog() {
   return { warnings, warn: (fields: object) => void warnings.push(fields) };
 }
 
-describe('shared/generic/withAlertFailureLog', () => {
+describe('apps/worker/withAlertFailureLog', () => {
   it('warns once when a send fails, and still reports the failure to the caller', async () => {
     const failure = new Error('ntfy publish failed with status 500');
     const log = capturingLog();

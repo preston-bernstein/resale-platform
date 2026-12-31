@@ -1,4 +1,4 @@
-import type { AlertSink } from './ntfy.js';
+import type { AlertSink } from '#generic/ntfy.js';
 
 export interface AlertFailureLog {
   warn(fields: object, msg: string): void;
