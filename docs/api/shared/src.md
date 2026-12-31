@@ -2238,6 +2238,12 @@ Optional custom Pino destination stream (e.g., OTel/file/in-memory sink).
 
 > `optional` **enabled?**: `boolean`
 
+##### extraPatterns?
+
+> `optional` **extraPatterns?**: readonly [`SecretPattern`](#secretpattern)[]
+
+Optional domain-specific secret patterns applied to logged error messages.
+
 ##### level?
 
 > `optional` **level?**: `string`
@@ -3058,6 +3064,12 @@ Optional custom Pino destination stream for logs (e.g., OTel/file/test sink).
 
 > `optional` **logLevel?**: `string`
 
+##### logSecretPatterns?
+
+> `optional` **logSecretPatterns?**: readonly [`SecretPattern`](#secretpattern)[]
+
+Optional domain-specific secret patterns applied to logged error messages.
+
 ##### metricsPrefix?
 
 > `optional` **metricsPrefix?**: `string`
@@ -3557,6 +3569,12 @@ Accepts optional domain-specific `extraPatterns` and enforces a `maxLength` cap.
 ### LOGGER\_REDACT\_PATHS
 
 > `const` **LOGGER\_REDACT\_PATHS**: `string`[]
+
+***
+
+### MARKETPLACE\_SECRET\_PATTERNS
+
+> `const` **MARKETPLACE\_SECRET\_PATTERNS**: readonly [`SecretPattern`](#secretpattern)[]
 
 ***
 
