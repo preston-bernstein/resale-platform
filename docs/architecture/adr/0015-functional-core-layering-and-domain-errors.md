@@ -1,12 +1,12 @@
 ---
-id: "ADR-0006"
+id: "0015"
 status: accepted
 reason: Pure rules stay easy to test when queries and HTTP calls live in outer layers.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
 recheck: 2027-06-01
 ---
-# ADR-0006: Functional Core / Imperative Shell Layering & Typed `DomainError` Hierarchy
+# 0015: Functional Core / Imperative Shell Layering & Typed `DomainError` Hierarchy
 
 - **Status:** Accepted
 - **Date:** 2026-12-01

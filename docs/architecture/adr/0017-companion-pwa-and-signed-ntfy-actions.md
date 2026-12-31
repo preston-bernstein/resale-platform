@@ -1,12 +1,12 @@
 ---
-id: "ADR-0008"
+id: "0017"
 status: accepted
 reason: Phone workflows need multi-step actions that raw table edits cannot do safely.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
 recheck: 2027-06-01
 ---
-# ADR-0008: Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions
+# 0017: Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions
 
 - **Status:** Accepted
 - **Date:** 2026-12-01
@@ -14,7 +14,7 @@ recheck: 2027-06-01
 
 ## Context
 
-[ADR-0001](./0001-postgresql-force-rls-and-disposable-nocodb.md) established NocoDB as a disposable spreadsheet/gallery UI skin over PostgreSQL. In daily mobile operation, some workflows cannot run cleanly through raw table edits:
+[ADR-0010](./0010-postgresql-force-rls-and-disposable-nocodb.md) established NocoDB as a disposable spreadsheet/gallery UI skin over PostgreSQL. In daily mobile operation, some workflows cannot run cleanly through raw table edits:
 
 1. Mobile camera photo upload with mandatory server-side Sharp EXIF/GPS stripping.
 2. Multi-table atomic actions (1-of-1 local pickup holds, OCC-guarded offer Accept/Counter/Decline with fee/profit cards, double-sale conflict resolution, OAuth PKCE connect).

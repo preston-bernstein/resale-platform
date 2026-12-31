@@ -1,12 +1,12 @@
 ---
-id: "ADR-0001"
+id: "0010"
 status: accepted
 reason: PostgreSQL enforces tenant isolation itself, so the UI skin stays replaceable.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
 recheck: 2027-06-01
 ---
-# ADR-0001: PostgreSQL 18 `FORCE RLS` & Disposable NocoDB UI Skin
+# 0010: PostgreSQL 18 `FORCE RLS` & Disposable NocoDB UI Skin
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
