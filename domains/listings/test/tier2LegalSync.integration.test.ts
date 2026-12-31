@@ -59,8 +59,9 @@ it('parses sale emails from Poshmark, Mercari, Depop, and ignores marketing mail
     new Date(),
   );
   expect(promo).toBeNull();
+});
 
-  // Spoofed sender domains MUST be rejected
+it('rejects sale emails from spoofed sender domains', () => {
   expect(
     parseSaleNotificationEmail(
       {
