@@ -2,6 +2,7 @@ import { configure } from 'safe-stable-stringify';
 import { sha256Hex } from '#generic/crypto.js';
 import { PreconditionError, ValidationError } from '#generic/errors.js';
 import { assertNonNegativeCents, computeNetParityGrossCents } from '#generic/money.js';
+import { isNullish, orIfEmpty } from '#generic/nullish.js';
 import type { CanonicalItem, ItemPhoto, SatelliteDetails } from '#inventory';
 import { CHANNEL_CATALOG, isCategoryEligibleForChannel } from '#product/channelCatalog.js';
 import type { ChannelId, ItemCategory } from '#product/coreTypes.js';
@@ -46,7 +47,7 @@ export function computeChannelAskPriceCents(
   item: Pick<CanonicalItem, 'listing_price_cents' | 'target_net_floor_cents'>,
   profile: ChannelFeeProfile,
 ): number {
-  if (item.listing_price_cents == null) {
+  if (isNullish(item.listing_price_cents)) {
     throw new PreconditionError(
       'Cannot translate listing price when canonical listing_price_cents is null',
       'MISSING_LISTING_PRICE',
@@ -89,7 +90,10 @@ export function translateForChannel(params: TranslateChannelInput): ChannelDraft
   }
   const entry = CHANNEL_CATALOG[channel];
   const profile = params.feeProfile ?? DEFAULT_FEE_PROFILES[channel];
-  const title = truncateOnWordBoundary(titleOverride?.trim() || item.title, entry.titleLimit);
+  const title = truncateOnWordBoundary(
+    orIfEmpty(titleOverride?.trim(), item.title),
+    entry.titleLimit,
+  );
   const detailBlock = buildCategoryDetailsBlock(item.category, details);
   const description = [item.description?.trim(), detailBlock].filter(Boolean).join('\n\n');
   const conditionLabel = mapConditionForChannel(item.category, details.condition, channel);

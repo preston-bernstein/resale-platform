@@ -28,9 +28,9 @@ interface DiscogsApiRelease {
   id: number;
   title?: string;
   year?: number;
-  artists?: Array<{ name?: string }>;
-  formats?: Array<{ name?: string }>;
-  labels?: Array<{ name?: string; catno?: string }>;
+  artists?: { name?: string }[];
+  formats?: { name?: string }[];
+  labels?: { name?: string; catno?: string }[];
 }
 
 function firstTrimmed(value: string | undefined): string | null {
@@ -38,7 +38,7 @@ function firstTrimmed(value: string | undefined): string | null {
   return trimmed && trimmed.length > 0 ? trimmed : null;
 }
 
-function firstNamed(items?: ReadonlyArray<{ name?: string }>): string | null {
+function firstNamed(items?: readonly { name?: string }[]): string | null {
   return firstTrimmed(items?.[0]?.name);
 }
 
@@ -62,8 +62,8 @@ function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult
       string,
       {
         title?: string;
-        authors?: Array<{ name?: string }>;
-        publishers?: Array<{ name?: string }>;
+        authors?: { name?: string }[];
+        publishers?: { name?: string }[];
       }
     >
   )[`ISBN:${isbn}`];

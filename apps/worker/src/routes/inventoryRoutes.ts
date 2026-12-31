@@ -28,8 +28,8 @@ const DISCOGS_USER_AGENT = 'ResalePlatform/1.0 (+homelab)';
 
 export interface InventoryRoutesContext {
   pool: DbPool;
-  appRoleOpt?: { role: string };
-  mediaStorage?: MediaStoragePort;
+  appRoleOpt?: { role: string } | undefined;
+  mediaStorage?: MediaStoragePort | undefined;
 }
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;

@@ -1,4 +1,5 @@
 import { centsToDollarsNumber, dollarsToCents } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import {
   type AdapterListingPayload,
@@ -17,7 +18,7 @@ import {
 
 export interface DiscogsAdapterConfig {
   userAgent: string;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 const GOLDMINE_TO_DISCOGS_LABEL: Readonly<Record<string, string>> = {
@@ -82,7 +83,7 @@ async function createDiscogsListing(
     '/marketplace/listings',
     body,
   );
-  if (data.listing_id == null) {
+  if (isNullish(data.listing_id)) {
     throw new ConnectorPlatformError(
       'discogs',
       'MISSING_LISTING_ID',
@@ -101,7 +102,7 @@ function buildDiscogsListingPort(discogs: ChannelHttpClient): ListingPort {
       createDiscogsListing(discogs, token, payload, options?.draftOnly),
     updateListing: (token, id, patch) =>
       discogs.mutate(token, 'POST', listingPath(id), {
-        ...(patch.priceCents != null ? { price: centsToDollarsNumber(patch.priceCents) } : {}),
+        ...(!isNullish(patch.priceCents) ? { price: centsToDollarsNumber(patch.priceCents) } : {}),
         ...(patch.description ? { comments: patch.description } : {}),
       }),
     pauseListing: (token, id) =>

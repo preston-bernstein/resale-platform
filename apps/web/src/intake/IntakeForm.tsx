@@ -23,22 +23,7 @@ interface IntakeFormProps {
 export function IntakeForm({ fields, setField, locations, saving, onSubmit }: IntakeFormProps) {
   return (
     <form onSubmit={onSubmit} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <TextField
-          label="Title *"
-          required
-          value={fields.title}
-          onChange={(v) => setField('title', v)}
-          placeholder="e.g., Roland Juno-106 Analog Synth"
-        />
-        <SelectField label="Category" value={fields.category} onChange={(v) => setField('category', v)}>
-          {CATEGORIES.map(([val, label]) => (
-            <option key={val} value={val}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-      </div>
+      <TitleAndCategoryFields fields={fields} setField={setField} />
       <TextAreaField
         label="Description"
         value={fields.description}
@@ -54,6 +39,27 @@ export function IntakeForm({ fields, setField, locations, saving, onSubmit }: In
         {saving ? 'Saving...' : 'Save Item'}
       </button>
     </form>
+  );
+}
+
+function TitleAndCategoryFields({ fields, setField }: Pick<IntakeFormProps, 'fields' | 'setField'>) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <TextField
+        label="Title *"
+        required
+        value={fields.title}
+        onChange={(v) => setField('title', v)}
+        placeholder="e.g., Roland Juno-106 Analog Synth"
+      />
+      <SelectField label="Category" value={fields.category} onChange={(v) => setField('category', v)}>
+        {CATEGORIES.map(([val, label]) => (
+          <option key={val} value={val}>
+            {label}
+          </option>
+        ))}
+      </SelectField>
+    </div>
   );
 }
 

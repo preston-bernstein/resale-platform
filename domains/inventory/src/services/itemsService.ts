@@ -45,7 +45,12 @@ const DEFAULT_OUTBOX_BATCH = 20;
 
 export function listInventoryItems(
   tx: DbClient,
-  filter?: { status?: ItemStatus; category?: ItemCategory; search?: string; limit?: number },
+  filter?: {
+    status?: ItemStatus | undefined;
+    category?: ItemCategory | undefined;
+    search?: string | undefined;
+    limit?: number | undefined;
+  },
 ): Promise<InventoryItemRow[]> {
   const limit = Math.min(Math.max(filter?.limit ?? DEFAULT_LIST_LIMIT, 1), MAX_LIST_LIMIT);
   return listItemRows(tx, { ...filter, limit });
@@ -86,7 +91,12 @@ export async function updateInventoryItem(
 export async function uploadItemPhoto(
   tx: DbClient,
   storage: MediaStoragePort,
-  params: { tenantId: string; itemId: string; rawBytes: Buffer; altTag?: string | null },
+  params: {
+    tenantId: string;
+    itemId: string;
+    rawBytes: Buffer;
+    altTag?: string | null | undefined;
+  },
 ): Promise<ItemPhotoRow> {
   if (params.rawBytes.length === 0 || params.rawBytes.length > MAX_PHOTO_BYTES) {
     throw new ValidationError(`Photo size must be between 1 byte and ${MAX_PHOTO_BYTES} bytes`);

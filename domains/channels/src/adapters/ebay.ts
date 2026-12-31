@@ -1,4 +1,5 @@
 import { dollarsToCents } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import {
   type AdapterListingPayload,
@@ -23,7 +24,7 @@ import {
 export interface EbayAdapterConfig {
   sandbox?: boolean;
   marketplaceId?: string;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 interface CreateEbayListingParams {
@@ -32,7 +33,7 @@ interface CreateEbayListingParams {
   marketplaceId: string;
   token: string;
   payload: AdapterListingPayload;
-  draftOnly?: boolean;
+  draftOnly?: boolean | undefined;
 }
 
 const EBAY_API_BASE_URLS = {
@@ -123,7 +124,7 @@ function buildEbayListingPort(
       }),
     updateListing: (token, id, patch) =>
       ebay.mutate(token, 'PUT', offerPath(id), {
-        ...(patch.priceCents != null
+        ...(!isNullish(patch.priceCents)
           ? { pricingSummary: { price: ebayUsdAmount(patch.priceCents) } }
           : {}),
         ...(patch.description ? { listingDescription: patch.description } : {}),

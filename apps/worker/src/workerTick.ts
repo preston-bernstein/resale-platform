@@ -37,9 +37,9 @@ type TickErrorLogger = (err: unknown, context: string) => void;
 interface TickContext {
   pools: WorkerPools;
   runAsDispatcher: DispatcherRunner;
-  appRoleOpt?: { role: string };
-  linkConfig?: AlertLinkConfig;
-  onError?: TickErrorLogger;
+  appRoleOpt?: { role: string } | undefined;
+  linkConfig?: AlertLinkConfig | undefined;
+  onError?: TickErrorLogger | undefined;
 }
 
 async function reconcileManualTaskBatch(ctx: TickContext): Promise<number> {

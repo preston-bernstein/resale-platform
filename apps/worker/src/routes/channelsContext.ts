@@ -5,11 +5,11 @@ import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 
 export interface ChannelsRoutesContext {
   pool: DbPool;
-  appRoleOpt?: { role: string };
-  appPublicUrl?: string;
-  keyRing?: KeyRing;
-  fetchImpl?: typeof fetch;
+  appRoleOpt?: { role: string } | undefined;
+  appPublicUrl?: string | undefined;
+  keyRing?: KeyRing | undefined;
+  fetchImpl?: typeof fetch | undefined;
   /** Sidecar-backed automation. Absent when `STEALTH_SIDECAR_URL` is not set. */
-  automation?: AutomationSettings;
-  mediaStorage?: ImageStoragePort;
+  automation?: AutomationSettings | undefined;
+  mediaStorage?: ImageStoragePort | undefined;
 }

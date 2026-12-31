@@ -2,13 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { getOpenTasksQueryOptions } from '../api/queries';
+import { writeClipboard } from '../components/clipboard';
 
 type Notify = (message: string) => void;
 
 function useCompleteTask(setToast: Notify) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (params: { taskId: string; url?: string }) => api.completeTask(params.taskId, params.url),
+    mutationFn: (params: { taskId: string; url?: string | undefined }) => api.completeTask(params.taskId, params.url),
     onSuccess: () => {
       setToast('Task completed and reconciled.');
       void qc.invalidateQueries({ queryKey: ['tasks'] });
@@ -55,7 +57,7 @@ export function useTasksAndHolds() {
   const urls = useKeyedText();
   const notes = useKeyedText();
   const [toast, setToast] = useState<string | null>(null);
-  const { data: tasksData } = useQuery({ queryKey: ['tasks', 'open'], queryFn: () => api.listTasks('open') });
+  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
   const { data: resData } = useQuery({ queryKey: ['reservations'], queryFn: api.listReservations });
   const { data: confData } = useQuery({ queryKey: ['conflicts'], queryFn: api.listConflicts });
   const completeMut = useCompleteTask(setToast);
@@ -75,10 +77,11 @@ export function useTasksAndHolds() {
     releasing: releaseMut.isPending,
     resolveConflict: resolveMut.mutate,
     copyText: async (label: string, value: string) => {
-      await navigator.clipboard?.writeText(value);
+      await writeClipboard(value);
       setToast(`Copied ${label} to clipboard`);
     },
   };
 }
 
+/** @public */
 export type TasksAndHolds = ReturnType<typeof useTasksAndHolds>;

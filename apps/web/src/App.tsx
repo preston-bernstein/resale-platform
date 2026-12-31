@@ -7,6 +7,7 @@ import { IntakePage } from './pages/IntakePage';
 import { OffersPage } from './pages/OffersPage';
 import { TasksAndHoldsPage } from './pages/TasksAndHoldsPage';
 
+/** @public */
 export function AppRoutes() {
   return (
     <AppShell>

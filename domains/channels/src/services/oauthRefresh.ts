@@ -23,22 +23,22 @@ export const APP_TX_OPTIONS = { role: DB_ROLES.APP } as const;
 
 export interface OAuthTokenPayload {
   accessToken: string;
-  refreshToken?: string;
-  expiresInSeconds?: number;
-  scopes?: string[];
+  refreshToken?: string | undefined;
+  expiresInSeconds?: number | undefined;
+  scopes?: string[] | undefined;
 }
 
 export interface CasRefreshParams {
   pool: DbPool;
   keyRing: KeyRing;
-  alertSink?: AlertSink;
-  reconnectUrl?: string;
+  alertSink?: AlertSink | undefined;
+  reconnectUrl?: string | undefined;
   tenantId: string;
   connectionId: string;
   channel: ChannelId;
   expectedVersion: number;
   refreshToken: string;
-  scopes?: string[];
+  scopes?: string[] | undefined;
   refreshFn: RefreshTokenFn;
 }
 
@@ -108,7 +108,7 @@ function assertPositiveExpiresInSeconds(seconds: number): void {
 
 async function persistCasRefresh(
   params: CasRefreshParams,
-  refreshed: { accessToken: string; refreshToken?: string; expiresInSeconds: number },
+  refreshed: { accessToken: string; refreshToken?: string | undefined; expiresInSeconds: number },
 ): Promise<string> {
   const envelope = encryptEnvelope(
     params.keyRing,

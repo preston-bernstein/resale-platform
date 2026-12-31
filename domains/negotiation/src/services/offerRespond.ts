@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { DbClient } from '#generic/db.js';
 import { ConflictError, NotFoundError, ValidationError } from '#generic/errors.js';
+import { isNullish } from '#generic/nullish.js';
 import { findOfferThreadDetailRow, type OfferThreadListRow } from '../repo/operatorOfferRepo.js';
 import { updateThreadWithOcc } from './offerEngine.js';
 import { startLocalPickupReservation } from './reservations.js';
@@ -9,8 +10,8 @@ export interface RespondOfferInput {
   threadId: string;
   expectedVersion: number;
   decision: 'accept' | 'counter' | 'decline';
-  counterCents?: number;
-  rationale?: string;
+  counterCents?: number | undefined;
+  rationale?: string | undefined;
 }
 
 async function applyCounterOffer(
@@ -20,7 +21,7 @@ async function applyCounterOffer(
   idempotencyKey: string,
 ): Promise<{ updated: boolean }> {
   const floor = thread.floor_price_cents ?? 0;
-  if (input.counterCents == null || input.counterCents < floor) {
+  if (isNullish(input.counterCents) || input.counterCents < floor) {
     throw new ValidationError(`Counter price must be at least floor (${floor} cents)`);
   }
   const updated = await updateThreadWithOcc(tx, {

@@ -1,3 +1,4 @@
+import { isNullish } from '#generic/nullish.js';
 import type { SatelliteDetails } from '#inventory';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId, ItemCategory } from '#product/coreTypes.js';
@@ -109,7 +110,7 @@ export const EBAY_CONDITION_MAP: Readonly<Record<string, string>> = {
 };
 
 function formatDetailValue(value: unknown, unit = ''): string | null {
-  if (value == null || value === false) return null;
+  if (isNullish(value) || value === false) return null;
   if (value === true) return 'Yes';
   if (typeof value === 'string') {
     const trimmed = value.trim();

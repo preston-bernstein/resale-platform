@@ -185,7 +185,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Marks a Tier-2 manual task completed (with optional live URL) and reconciles atomically. */
+        /** @description Completes a Tier-2 manual task (with optional live URL) and reconciles atomically. */
         post: operations["completeManualTask"];
         delete?: never;
         options?: never;
@@ -253,7 +253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Marks a double-sale conflict resolved with an audit resolution note. */
+        /** @description Resolves a double-sale conflict with an audit resolution note. */
         post: operations["resolveSaleConflict"];
         delete?: never;
         options?: never;
@@ -545,6 +545,58 @@ export interface paths {
         put?: never;
         /** @description Sends an HMAC-SHA256 signed ping event to verify an external webhook connector. */
         post: operations["testExternalConnector"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/channels/{channel}/automation/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Encrypts and stores the marketplace login used for sidecar automation. The password is never returned. */
+        put: operations["saveChannelAutomationLogin"];
+        /** @description Signs in once through the stealth sidecar so its browser profile keeps the session. Needs automation consent. Under dry run it stops before the sign-in click. */
+        post: operations["runChannelAutomationLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/channels/{channel}/automation/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Opens the marketplace's public pages through the sidecar and reports the status code and whether a bot wall showed. No login, no consent needed, nothing is submitted. */
+        post: operations["probeChannelAutomation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/channels/{channel}/automation/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Plans and runs a create-listing recipe through the sidecar without ever clicking the final submit, and returns what each step did. Needs automation consent. */
+        post: operations["dryRunChannelAutomationListing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1446,6 +1498,106 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveChannelAutomationLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "poshmark" | "mercari" | "depop" | "grailed";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    runChannelAutomationLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "poshmark" | "mercari" | "depop" | "grailed";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    probeChannelAutomation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "poshmark" | "mercari" | "depop" | "grailed";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dryRunChannelAutomationListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "poshmark" | "mercari" | "depop" | "grailed";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    itemId: string;
+                    title: string;
+                    description: string;
+                    conditionLabel: string;
+                    priceCents: number;
+                    /** @default [] */
+                    photoKeys?: string[];
+                };
+            };
+        };
         responses: {
             /** @description Default Response */
             200: {

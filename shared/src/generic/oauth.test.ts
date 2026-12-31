@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createOAuth2RefreshFn, exchangeOAuth2AuthorizationCode } from './oauth.js';
 
 function stubTokenEndpoint() {
-  const authHeaders: Array<string | null> = [];
+  const authHeaders: (string | null)[] = [];
   const bodies: string[] = [];
   const fetchImpl: typeof fetch = async (_url, init) => {
     const headers = new Headers(init?.headers);

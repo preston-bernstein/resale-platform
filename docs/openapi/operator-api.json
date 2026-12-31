@@ -555,7 +555,7 @@
         "tags": [
           "Listings"
         ],
-        "description": "Marks a Tier-2 manual task completed (with optional live URL) and reconciles atomically.",
+        "description": "Completes a Tier-2 manual task (with optional live URL) and reconciles atomically.",
         "requestBody": {
           "required": true,
           "content": {
@@ -733,7 +733,7 @@
         "tags": [
           "Listings"
         ],
-        "description": "Marks a double-sale conflict resolved with an audit resolution note.",
+        "description": "Resolves a double-sale conflict with an audit resolution note.",
         "requestBody": {
           "required": true,
           "content": {

@@ -15,7 +15,7 @@ export interface LockedManualTaskRow {
 export async function listUnreconciledCompletedManualTasks(
   tx: DbClient,
   limit = DEFAULT_MANUAL_TASK_LIMIT,
-): Promise<Array<{ id: string; tenant_id: string }>> {
+): Promise<{ id: string; tenant_id: string }[]> {
   const res = await tx.query<{ id: string; tenant_id: string }>(
     `SELECT id, tenant_id FROM listings.manual_tasks
      WHERE status = 'completed' AND reconciled_at IS NULL

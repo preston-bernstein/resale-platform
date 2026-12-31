@@ -24,31 +24,37 @@ export function TasksAndHoldsPage() {
           onResolve={page.resolveConflict}
         />
       )}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-800">Manual Tasks & Tier-2 Copy Kits</h2>
-        {page.tasks.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-5 text-sm text-slate-500">
-            No open manual tasks.
-          </div>
-        ) : (
-          page.tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              urlValue={page.urls.values[task.id] ?? ''}
-              onUrlChange={(value) => page.urls.setValue(task.id, value)}
-              onCopy={(label, value) => void page.copyText(label, value)}
-              onComplete={page.completeTask}
-              completing={page.completing}
-            />
-          ))
-        )}
-      </section>
+      <ManualTasks page={page} />
       <ReservationsSection
         reservations={page.reservations}
         onRelease={page.releaseReservation}
         releasing={page.releasing}
       />
     </div>
+  );
+}
+
+function ManualTasks({ page }: { page: ReturnType<typeof useTasksAndHolds> }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-semibold text-slate-800">Manual Tasks & Tier-2 Copy Kits</h2>
+      {page.tasks.length === 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-5 text-sm text-slate-500">
+          No open manual tasks.
+        </div>
+      ) : (
+        page.tasks.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            urlValue={page.urls.values[task.id] ?? ''}
+            onUrlChange={(value) => page.urls.setValue(task.id, value)}
+            onCopy={(label, value) => void page.copyText(label, value)}
+            onComplete={page.completeTask}
+            completing={page.completing}
+          />
+        ))
+      )}
+    </section>
   );
 }

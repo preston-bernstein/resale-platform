@@ -1,3 +1,4 @@
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type {
   AdapterListingPayload,
@@ -44,7 +45,7 @@ const endPath = (id: string) => `/my/listings/${encodeURIComponent(id)}/state/en
 
 export interface ReverbAdapterConfig {
   sandbox?: boolean;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 function buildReverbListingBody(payload: AdapterListingPayload, draftOnly?: boolean) {
@@ -72,7 +73,7 @@ async function createReverbListing(
   const data = await reverb.json<{
     listing?: { id?: number; _links?: { web?: { href?: string } } };
   }>(token, 'POST', '/listings', buildReverbListingBody(payload, draftOnly));
-  if (data.listing?.id == null) {
+  if (isNullish(data.listing?.id)) {
     throw new ConnectorPlatformError(
       'reverb',
       'MISSING_LISTING_ID',
@@ -93,7 +94,7 @@ function buildReverbListingPort(reverb: ChannelHttpClient): ListingPort {
       reverb.mutate(token, 'PUT', listingPath(id), {
         ...(patch.title ? { title: patch.title } : {}),
         ...(patch.description ? { description: patch.description } : {}),
-        ...(patch.priceCents != null ? { price: reverbPrice(patch.priceCents) } : {}),
+        ...(!isNullish(patch.priceCents) ? { price: reverbPrice(patch.priceCents) } : {}),
       }),
     pauseListing: (token, id) => reverb.mutate(token, 'PUT', endPath(id), { reason: 'not_sold' }),
     resumeListing: (token, id) => reverb.mutate(token, 'PUT', listingPath(id), { publish: true }),

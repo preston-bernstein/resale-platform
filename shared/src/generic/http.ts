@@ -33,11 +33,11 @@ const DEFAULT_SHUTDOWN_DELAY_MS = 10_000;
 export interface ServiceAppOptions {
   service: string;
   bodyLimitBytes: number;
-  logLevel?: string;
-  loggerEnabled?: boolean;
-  prettyLogs?: boolean;
+  logLevel?: string | undefined;
+  loggerEnabled?: boolean | undefined;
+  prettyLogs?: boolean | undefined;
   /** Optional custom Pino destination stream for logs (e.g., OTel/file/test sink). */
-  logDestination?: DestinationStream;
+  logDestination?: DestinationStream | undefined;
   trustProxy?: boolean | string | string[];
   /** Optional URL redactor for canonical request logs (e.g., masking secret webhook path tokens). */
   redactRequestUrl?: (url: string) => string;
@@ -47,9 +47,9 @@ export interface ServiceAppOptions {
   /** Metric name prefix (defaults to `'service'`). */
   metricsPrefix?: string;
   /** Optional callback to register domain-specific Prometheus collectors on the shared `/metrics` registry. */
-  registerMetrics?: (registry: Registry) => void;
+  registerMetrics?: ((registry: Registry) => void) | undefined;
   /** Counts this app's requests into a shared registry without serving `/metrics` on it (public ingress). */
-  countRequestsInto?: PrometheusMetrics;
+  countRequestsInto?: PrometheusMetrics | undefined;
   /** Serves `/metrics` for a registry that another app fills, so scraping stays off the public port. */
   serveMetricsFrom?: PrometheusMetrics;
   /** Exposes auto-generated OpenAPI 3.1 JSON at `/openapi.json` (via `@fastify/swagger` + Zod). */
@@ -61,7 +61,7 @@ export interface ServiceAppOptions {
   /** OpenAPI contact metadata. */
   openApiContact?: { name: string; url?: string; email?: string };
   /** OpenAPI top-level tag definitions. */
-  openApiTags?: Array<{ name: string; description?: string }>;
+  openApiTags?: { name: string; description?: string }[];
   /** Optional dependency readiness probe powering `GET /readyz` (`200` healthy / `503` degraded). */
   readinessCheck?: () => Promise<void>;
 }

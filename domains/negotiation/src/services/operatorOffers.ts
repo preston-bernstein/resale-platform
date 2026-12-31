@@ -1,5 +1,6 @@
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
+import { isNullish } from '#generic/nullish.js';
 import { type AssistedDecisionCard, buildAssistedDecisionCard } from '../core/assistedCards.js';
 import {
   findOfferThreadDetailRow,
@@ -35,7 +36,7 @@ export interface OfferThreadWithCard {
 }
 
 function computeDecisionCard(row: OfferThreadListRow): AssistedDecisionCard | null {
-  if (row.latest_buyer_offer_cents == null || row.listing_price_cents == null) return null;
+  if (isNullish(row.latest_buyer_offer_cents) || isNullish(row.listing_price_cents)) return null;
   const floorCents = row.floor_price_cents ?? row.acquisition_cost_cents;
   return buildAssistedDecisionCard({
     channel: row.channel,

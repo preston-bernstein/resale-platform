@@ -69,7 +69,7 @@ describe('createListing', () => {
     expect(result.externalListingId).toBe(`dryrun:${PAYLOAD.itemId}`);
     const submitSelector = recipe.operations.create?.find((s) => s.submit)?.selector;
     expect(clicks(fake)).not.toContain(submitSelector);
-    const report = reports[0] as AutomationReport;
+    const report = reports[0]!;
     expect(report).toMatchObject({ mode: 'dry_run', submitted: false });
     expect(report.steps.filter((s) => s.outcome === 'skipped_submit')).toHaveLength(1);
     expect(report.steps.at(-1)?.outcome).toBe('skipped_submit');
@@ -80,7 +80,7 @@ describe('createListing', () => {
     const { fake, port, reports } = setup('mercari', NAV_ONLY);
     await port.createListing('', PAYLOAD);
     expect(fake.calls.some((c) => /\/(fill|click|upload)$/.test(c.path))).toBe(false);
-    const steps = (reports[0] as AutomationReport).steps;
+    const steps = reports[0]!.steps;
     expect(steps[0]?.outcome).toBe('done');
     expect(steps.slice(1).every((s) => s.outcome !== 'done')).toBe(true);
     expect(steps.some((s) => s.outcome === 'skipped_no_session')).toBe(true);
@@ -93,7 +93,7 @@ describe('createListing failures', () => {
     const titleSelector = recipe.operations.create?.find((s) => s.action === 'fill')?.selector;
     const { port, reports } = setup('depop', DRY, { missingSelectors: [titleSelector ?? ''] });
     await port.createListing('', PAYLOAD);
-    const failed = (reports[0] as AutomationReport).steps.filter((s) => s.outcome === 'failed');
+    const failed = reports[0]!.steps.filter((s) => s.outcome === 'failed');
     expect(failed).toHaveLength(1);
     expect(failed[0]?.error).toBeDefined();
   });
@@ -133,11 +133,9 @@ describe('bot walls and blocks', () => {
       pages: { [home]: { status: 403, content: 'Access Denied' } },
     });
     await port.createListing('', PAYLOAD);
-    const first = (reports[0] as AutomationReport).steps[0];
+    const first = reports[0]!.steps[0];
     expect(first).toMatchObject({ outcome: 'done', httpStatus: 403, botWall: true });
-    expect(
-      (reports[0] as AutomationReport).steps.slice(1).every((s) => s.outcome === 'planned'),
-    ).toBe(true);
+    expect(reports[0]!.steps.slice(1).every((s) => s.outcome === 'planned')).toBe(true);
   });
 
   it('maps HTTP 429 to a rate-limit error in live mode', async () => {
@@ -239,7 +237,7 @@ describe.each(AUTOMATED_CHANNELS)('%s dry run end to end', (channel) => {
       (s) => s.submit,
     )?.selector;
     expect(clicks(fake)).not.toContain(submitSelector);
-    expect((reports[0] as AutomationReport).submitted).toBe(false);
+    expect(reports[0]!.submitted).toBe(false);
     expect(fake.openContexts.size).toBe(0);
   });
 });
@@ -254,7 +252,7 @@ describe.each(AUTOMATED_CHANNELS)('%s public page with captcha script text', (ch
       pages: { [firstUrl]: { status: 200, content: markup } },
     });
     await port.createListing('', PAYLOAD);
-    const first = (reports[0] as AutomationReport).steps[0];
+    const first = reports[0]!.steps[0];
     expect(first).toMatchObject({ outcome: 'done', botWall: false, challenge: false });
   });
 });

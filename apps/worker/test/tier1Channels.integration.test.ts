@@ -78,7 +78,7 @@ async function configureEbayApp(app: OperatorApp, headers: Headers) {
   const listRes = await app.inject({ method: 'GET', url: '/api/channels', headers });
   expect(listRes.statusCode).toBe(200);
   const ebayEntry = listRes
-    .json<{ channels: Array<{ id: string; authMethod: string; hasAppCredentials: boolean }> }>()
+    .json<{ channels: { id: string; authMethod: string; hasAppCredentials: boolean }[] }>()
     .channels.find((c) => c.id === 'ebay');
   expect(ebayEntry).toMatchObject({ authMethod: 'oauth2_pkce', hasAppCredentials: true });
 }

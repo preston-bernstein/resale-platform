@@ -16,7 +16,7 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 
 ##### Constructor
 
-> **new ConflictError**(`message`, `code?`, `details?`): [`ConflictError`](#conflicterror)
+> **new ConflictError**(`message`, `code?`, `details?`, `cause?`): [`ConflictError`](#conflicterror)
 
 ###### Parameters
 
@@ -31,6 +31,10 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 ###### details?
 
 `Record`\<`string`, `unknown`\>
+
+###### cause?
+
+`unknown`
 
 ###### Returns
 

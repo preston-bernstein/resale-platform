@@ -1,3 +1,4 @@
+import { isNullish } from '#generic/nullish.js';
 import type { ItemStatus } from '#product/coreTypes.js';
 import type { ChannelListingStatus, RemoteListingState } from '../types.js';
 
@@ -38,8 +39,8 @@ function isPriceDrifted(
   return (
     localItemStatus === 'Listed' &&
     remote.status === 'active' &&
-    desiredPriceCents != null &&
-    remote.priceCents != null &&
+    !isNullish(desiredPriceCents) &&
+    !isNullish(remote.priceCents) &&
     remote.priceCents !== desiredPriceCents
   );
 }

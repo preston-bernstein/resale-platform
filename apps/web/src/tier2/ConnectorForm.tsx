@@ -7,6 +7,7 @@ interface ConnectorFormProps {
   saving: boolean;
 }
 
+const MIN_SECRET_LENGTH = 8;
 const INPUT_CLASS = 'w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs';
 
 export function ConnectorForm(props: ConnectorFormProps) {
@@ -30,7 +31,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
       <button
         type="button"
         onClick={props.onSave}
-        disabled={!endpointUrl.trim() || signingSecret.trim().length < 8 || saving}
+        disabled={!endpointUrl.trim() || signingSecret.trim().length < MIN_SECRET_LENGTH || saving}
         className="px-3 py-1 rounded bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-50"
       >
         {saving ? 'Saving...' : 'Save Bridge'}

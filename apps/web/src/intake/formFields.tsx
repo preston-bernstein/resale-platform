@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 const INPUT_CLASS = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm';
 
+/** @public */
 export function FieldShell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">

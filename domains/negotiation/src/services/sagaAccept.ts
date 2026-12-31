@@ -44,8 +44,7 @@ export interface SagaAcceptParams {
 async function acquireSagaReservationTx(tx: DbClient, params: SagaAcceptParams) {
   const row = await lockThreadForSaga(tx, params.threadId);
   if (
-    !row ||
-    row.version !== params.expectedVersion ||
+    row?.version !== params.expectedVersion ||
     (row.status !== 'open' && row.status !== 'awaiting_review')
   ) {
     throw new ConflictError('Negotiation thread version conflict', 'OCC_CONFLICT', {

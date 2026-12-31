@@ -33,7 +33,7 @@ describe.each(AUTOMATED_CHANNELS)('%s recipe', (channel) => {
   });
 
   it('plans every operation within its own origin', () => {
-    for (const op of Object.keys(recipe.operations) as Array<keyof typeof recipe.operations>) {
+    for (const op of Object.keys(recipe.operations) as (keyof typeof recipe.operations)[]) {
       expect(() => planOperation(recipe, op, VARS)).not.toThrow();
     }
     expect(() => planSteps(recipe, recipe.login, VARS)).not.toThrow();
@@ -53,7 +53,7 @@ describe.each(AUTOMATED_CHANNELS)('%s recipe flows', (channel) => {
   const recipe = AUTOMATION_RECIPES[channel];
 
   it('starts every operation and the probe with a navigation', () => {
-    for (const op of Object.keys(recipe.operations) as Array<keyof typeof recipe.operations>) {
+    for (const op of Object.keys(recipe.operations) as (keyof typeof recipe.operations)[]) {
       expect(planOperation(recipe, op, VARS)[0]?.action).toBe('navigate');
     }
     expect(planSteps(recipe, recipe.probe, VARS)[0]?.action).toBe('navigate');

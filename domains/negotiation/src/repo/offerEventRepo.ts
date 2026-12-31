@@ -18,7 +18,7 @@ export async function insertBuyerOfferEventRow(
     idempotencyKey: string;
     buyerOfferCents: number;
     estimatedNetCents: number;
-    buyerMessage?: string | null;
+    buyerMessage?: string | null | undefined;
   },
 ): Promise<boolean> {
   const evt = await tx.query(

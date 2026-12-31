@@ -18,7 +18,7 @@ export function normalizeIsbn(raw: string): string {
 /**
  * Parses an inventory CSV import string safely using `csv-parse` (MIT).
  */
-export function parseInventoryCsv(csvText: string): Array<Record<string, string>> {
+export function parseInventoryCsv(csvText: string): Record<string, string>[] {
   return parseCsv<Record<string, string>>(csvText, {
     columns: true,
     skip_empty_lines: true,
@@ -39,7 +39,7 @@ function sanitizeCsvCell(value: unknown): unknown {
  * Exports canonical inventory rows to RFC 4180 CSV using `csv-stringify` (MIT),
  * neutralizing leading spreadsheet formula triggers (`=`, `+`, `-`, `@`, tab, CR).
  */
-export function exportInventoryCsv(rows: ReadonlyArray<Record<string, unknown>>): string {
+export function exportInventoryCsv(rows: readonly Record<string, unknown>[]): string {
   const safeRows = rows.map((row) =>
     Object.fromEntries(Object.entries(row).map(([k, v]) => [k, sanitizeCsvCell(v)])),
   );

@@ -54,6 +54,7 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.{ts,tsx}', 'src/testing/**', 'src/api/openapiTypes.ts'],
       reporter: ['text-summary', 'json'],
+      thresholds: { lines: 80, functions: 80, branches: 75, statements: 80 },
     },
   },
 });

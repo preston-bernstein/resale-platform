@@ -9,13 +9,13 @@ import { claimNextSyncJob, enqueueSyncJob, failOrRescheduleSyncJob } from './syn
 
 function makeMockTx(): {
   tx: DbClient;
-  calls: Array<{ sql: string; params: readonly unknown[] }>;
+  calls: { sql: string; params: readonly unknown[] }[];
 } {
-  const calls: Array<{ sql: string; params: readonly unknown[] }> = [];
+  const calls: { sql: string; params: readonly unknown[] }[] = [];
   const tx: DbClient = {
     async query(sql: string, params: readonly unknown[] = []) {
       calls.push({ sql, params });
-      return { rows: [{ id: 'job-1' } as never], rowCount: 1 };
+      return { rows: [{ id: 'job-1' }] as never[], rowCount: 1 };
     },
   };
   return { tx, calls };
@@ -161,8 +161,8 @@ it('records a conflict when a withdrawn item sells on channel other', async () =
               title: 'Withdrawn Item',
               status: 'Donated',
               sale_platform: null,
-            } as never,
-          ],
+            },
+          ] as never[],
           rowCount: 1,
         };
       }
@@ -207,14 +207,14 @@ it('reconciles stale manual tasks accurately across publish-on-withdrawn and non
                 submitted_external_url: submittedUrl,
                 status: 'completed',
                 reconciled_at: null,
-              } as never,
-            ],
+              },
+            ] as never[],
             rowCount: 1,
           };
         }
         if (sql.includes('FROM listings.channel_listings')) {
           return {
-            rows: [{ listing_status: listingStatus, item_status: itemStatus } as never],
+            rows: [{ listing_status: listingStatus, item_status: itemStatus }] as never[],
             rowCount: 1,
           };
         }

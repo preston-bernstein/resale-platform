@@ -1,4 +1,5 @@
 import { Decimal } from 'decimal.js';
+import { isNullish } from '#generic/nullish.js';
 import { applyRounding, assertNonNegativeCents, type RoundingMode } from './moneyFormat.js';
 
 export interface FeeSchedule {
@@ -26,7 +27,7 @@ function assertValidFeeSchedule(fee: FeeSchedule): void {
     throw new Error(`Invalid feePercentBps: ${fee.feePercentBps}`);
   }
   assertNonNegativeCents(fee.fixedFeeCents, 'fixedFeeCents');
-  if (fee.flatFeeBelowCents != null) {
+  if (!isNullish(fee.flatFeeBelowCents)) {
     assertNonNegativeCents(fee.flatFeeBelowCents, 'flatFeeBelowCents');
   }
 }
@@ -37,7 +38,7 @@ function assertValidFeeSchedule(fee: FeeSchedule): void {
 export function computeChannelFeeCents(grossCents: number, fee: FeeSchedule): number {
   assertNonNegativeCents(grossCents, 'grossCents');
   assertValidFeeSchedule(fee);
-  if (fee.flatFeeBelowCents != null && grossCents < fee.flatFeeBelowCents) {
+  if (!isNullish(fee.flatFeeBelowCents) && grossCents < fee.flatFeeBelowCents) {
     return fee.fixedFeeCents;
   }
   const pctFee = new Decimal(grossCents)
@@ -45,7 +46,7 @@ export function computeChannelFeeCents(grossCents: number, fee: FeeSchedule): nu
     .div(TEN_THOUSAND)
     .toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
     .toNumber();
-  return pctFee + (fee.flatFeeBelowCents != null ? 0 : fee.fixedFeeCents);
+  return pctFee + (!isNullish(fee.flatFeeBelowCents) ? 0 : fee.fixedFeeCents);
 }
 
 export function computeNetAfterFeesCents(grossCents: number, fee: FeeSchedule): number {
@@ -72,7 +73,7 @@ export function computeDiscountBps(
 
 function computeRawNetParityGross(targetNetCents: number, fee: FeeSchedule): number {
   const keepBps = TEN_THOUSAND.minus(fee.feePercentBps);
-  if (fee.flatFeeBelowCents != null) {
+  if (!isNullish(fee.flatFeeBelowCents)) {
     const flatCandidate = targetNetCents + fee.fixedFeeCents;
     if (flatCandidate < fee.flatFeeBelowCents) {
       return flatCandidate;

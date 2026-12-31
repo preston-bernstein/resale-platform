@@ -83,7 +83,7 @@ export async function upsertOpenThreadRow(
 export async function listOpenItemThreads(
   tx: DbClient,
   itemId: string,
-): Promise<Array<{ channel: string; latest_buyer_offer_cents: number | null }>> {
+): Promise<{ channel: string; latest_buyer_offer_cents: number | null }[]> {
   const res = await tx.query<{ channel: string; latest_buyer_offer_cents: number | null }>(
     `SELECT channel, latest_buyer_offer_cents FROM negotiation.threads
      WHERE item_id = $1 AND status IN ('open','awaiting_review')`,
@@ -134,7 +134,7 @@ export async function lockCompetingOpenThreads(
   tx: DbClient,
   itemId: string,
   excludeThreadId: string,
-): Promise<Array<{ id: string; version: number }>> {
+): Promise<{ id: string; version: number }[]> {
   const res = await tx.query<{ id: string; version: number }>(
     `SELECT id, version FROM negotiation.threads
      WHERE item_id = $1 AND id <> $2 AND status IN ('open','awaiting_review')

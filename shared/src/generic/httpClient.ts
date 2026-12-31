@@ -18,9 +18,9 @@ const RETRYABLE_STATUS_CODES = [
 export interface JsonHttpClientOptions {
   baseUrl?: string;
   defaultHeaders?: Record<string, string>;
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
   retryLimit?: number;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export type JsonHttpFetch = (pathOrUrl: string, init?: RequestInit) => Promise<Response>;

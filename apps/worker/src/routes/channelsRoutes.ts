@@ -52,9 +52,10 @@ function buildChannelCatalogEntries(
   const byChannel = new Map(connections.map((c) => [c.channel, c]));
   const connectorByChannel = new Map(connectors.map((c) => [c.channel, c]));
   const configuredApps = new Set(appCredChannels);
-  const entries = Object.entries(CHANNEL_CATALOG) as Array<
-    [ChannelId, (typeof CHANNEL_CATALOG)[ChannelId]]
-  >;
+  const entries = Object.entries(CHANNEL_CATALOG) as [
+    ChannelId,
+    (typeof CHANNEL_CATALOG)[ChannelId],
+  ][];
   return entries.map(([id, entry]) => {
     const connection = byChannel.get(id) ?? null;
     return {

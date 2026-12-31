@@ -8,6 +8,12 @@ interface ConflictsSectionProps {
   onResolve: (params: { id: string; note: string }) => void;
 }
 
+function resolutionNote(raw: string | undefined): string {
+  const note = raw?.trim();
+  if (note) return note;
+  return 'Resolved by operator';
+}
+
 export function ConflictsSection({ conflicts, notes, onNoteChange, onResolve }: ConflictsSectionProps) {
   return (
     <section className="space-y-3">
@@ -30,7 +36,7 @@ export function ConflictsSection({ conflicts, notes, onNoteChange, onResolve }: 
             />
             <button
               type="button"
-              onClick={() => onResolve({ id: c.id, note: notes[c.id]?.trim() || 'Resolved by operator' })}
+              onClick={() => onResolve({ id: c.id, note: resolutionNote(notes[c.id]) })}
               className="px-3.5 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-semibold"
             >
               Resolve

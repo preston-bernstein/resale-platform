@@ -15,7 +15,7 @@ export type { StepRunDeps };
 export interface StepRunResult {
   steps: StepOutcome[];
   submitted: boolean;
-  finalUrl?: string;
+  finalUrl?: string | undefined;
   /** Why the run stopped early: a failed step, a bot wall or an error status. */
   blocker?: Error;
 }
@@ -23,7 +23,7 @@ export interface StepRunResult {
 interface Executed {
   outcome: StepOutcome;
   url?: string;
-  blocker?: Error;
+  blocker?: Error | undefined;
 }
 
 async function navigate(deps: StepRunDeps, pageId: string, step: PlannedStep): Promise<Executed> {
@@ -79,8 +79,8 @@ function skipOutcome(
 }
 
 /**
- * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, marks the
- * rest `planned`, and never stores page content: only status, markers hit and the host and path.
+ * Runs a plan step by step. It stops at the first failure, bot wall or skipped step, records the
+ * rest as `planned`, and never stores page content: only status, markers hit and the host and path.
  */
 export async function runSteps(
   deps: StepRunDeps,

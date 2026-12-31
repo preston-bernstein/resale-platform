@@ -16,9 +16,9 @@ export interface IngestSaleEmailParams {
   from: string;
   subject: string;
   text: string;
-  receivedAt?: string;
+  receivedAt?: string | undefined;
   alertSink: AlertSink;
-  alertLinks?: AlertLinkBuilder;
+  alertLinks?: AlertLinkBuilder | undefined;
 }
 
 export interface IngestSaleEmailResult {

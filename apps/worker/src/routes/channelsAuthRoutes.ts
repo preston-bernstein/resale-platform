@@ -136,7 +136,7 @@ function registerOAuthCallbackRoute(app: ServiceApp, ctx: ChannelsRoutesContext)
         state: req.query.state,
         fetchImpl: ctx.fetchImpl,
       });
-      if (String(req.headers['accept'] ?? '').includes('application/json')) return result;
+      if (String(req.headers.accept ?? '').includes('application/json')) return result;
       const target =
         buildAppDeepLink(ctx.appPublicUrl, `/channels/${req.params.channel}?connected=1`) ??
         `/channels/${req.params.channel}?connected=1`;

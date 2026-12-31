@@ -15,8 +15,8 @@ export function isActionTokenKind(value: string): value is ActionTokenKind {
 }
 
 export interface AlertLinkConfig {
-  appPublicUrl?: string;
-  actionTokenSecret?: Buffer;
+  appPublicUrl?: string | undefined;
+  actionTokenSecret?: Buffer | undefined;
   actionTtlSeconds?: number;
 }
 

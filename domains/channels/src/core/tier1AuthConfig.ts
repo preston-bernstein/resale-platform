@@ -7,11 +7,11 @@ export type ChannelAuthMethod = 'pat' | 'oauth2_pkce' | 'assisted';
 
 export interface Tier1AppConfigPayload {
   clientId: string;
-  clientSecret?: string;
-  ruName?: string;
-  shopId?: string;
-  scopes?: string;
-  userAgent?: string;
+  clientSecret?: string | undefined;
+  ruName?: string | undefined;
+  shopId?: string | undefined;
+  scopes?: string | undefined;
+  userAgent?: string | undefined;
 }
 
 export interface Tier1OAuthEndpointSpec {
@@ -111,9 +111,9 @@ function assertNoOAuthErrorParam(params: URLSearchParams | null): void {
 }
 
 export function parseOAuthCallbackInput(input: {
-  code?: string;
-  state?: string;
-  callbackUrl?: string;
+  code?: string | undefined;
+  state?: string | undefined;
+  callbackUrl?: string | undefined;
 }): { code: string; state: string } {
   const params = input.callbackUrl ? parseUrlQueryParams(input.callbackUrl.trim()) : null;
   assertNoOAuthErrorParam(params);

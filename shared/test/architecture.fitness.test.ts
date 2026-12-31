@@ -274,7 +274,7 @@ it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only 
 });
 
 it('Law 7 (Anti-Bloat Docs Budget): caps all root hand-written docs individually & in aggregate and requires @generated markers', async () => {
-  const caps: ReadonlyArray<readonly [string, number]> = [
+  const caps: readonly (readonly [string, number])[] = [
     ['README.md', 120],
     ['AGENTS.md', 150],
     ['docs/ARCHITECTURE.md', 100],

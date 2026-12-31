@@ -72,7 +72,7 @@ export async function upgradeReservationRow(
 export async function listExpiredActiveReservations(
   tx: DbClient,
   limit = DEFAULT_EXPIRED_RESERVATIONS_LIMIT,
-): Promise<Array<{ id: string; tenant_id: string; kind: ReservationKind }>> {
+): Promise<{ id: string; tenant_id: string; kind: ReservationKind }[]> {
   const res = await tx.query<{ id: string; tenant_id: string; kind: ReservationKind }>(
     `SELECT id, tenant_id, kind FROM negotiation.reservations
      WHERE status = 'active'

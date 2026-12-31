@@ -26,11 +26,11 @@ export interface StepOutcome {
   readonly httpStatus?: number;
   readonly botWall?: boolean;
   readonly challenge?: boolean;
-  readonly selector?: string;
+  readonly selector?: string | undefined;
   /** Typed text. Credential values show as `<redacted>`. */
-  readonly value?: string;
+  readonly value?: string | undefined;
   /** Host and path only. The query string is dropped. */
-  readonly url?: string;
+  readonly url?: string | undefined;
   readonly error?: string;
 }
 
@@ -42,7 +42,7 @@ export interface AutomationReport {
   readonly steps: readonly StepOutcome[];
   readonly submitted: boolean;
   readonly cleanupFailed: boolean;
-  readonly finalUrl?: string;
+  readonly finalUrl?: string | undefined;
 }
 
 /**

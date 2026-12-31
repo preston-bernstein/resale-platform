@@ -13,21 +13,21 @@ const TENANT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 
 export interface SidecarSettings {
   baseUrl: string;
-  token?: string;
-  timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  token?: string | undefined;
+  timeoutMs?: number | undefined;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 /** Everything the automation services need from the host process. All of it comes from env. */
 export interface AutomationRuntime {
   pool: DbPool;
-  keyRing?: KeyRing;
+  keyRing?: KeyRing | undefined;
   sidecar: SidecarSettings;
   /** Global dry-run flag. A run without a verified session is a dry run whatever this says. */
   dryRun: boolean;
   /** Directory on the sidecar host that holds one browser profile per tenant and channel. */
   profileRoot: string;
-  photos?: ImageStoragePort;
+  photos?: ImageStoragePort | undefined;
   sleep?: (ms: number) => Promise<void>;
 }
 

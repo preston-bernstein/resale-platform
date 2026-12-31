@@ -37,7 +37,7 @@ export interface ChannelHttpClientOptions {
   buildAuthHeaders: (credential: string) => Record<string, string>;
   defaultHeaders?: Record<string, string>;
   timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export interface ChannelHttpClient {

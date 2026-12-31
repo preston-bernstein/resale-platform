@@ -1,4 +1,5 @@
 import { dollarsToCents, formatDollarsPlain } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import type {
   NegotiationRulesPort,
   NormalizedInboundOffer,
@@ -29,10 +30,10 @@ export function buildEbayRulesPort(ebay: ChannelHttpClient): NegotiationRulesPor
         listingPolicies: {
           bestOfferTerms: {
             bestOfferEnabled: rules.offersEnabled,
-            ...(rules.autoAcceptCents != null
+            ...(!isNullish(rules.autoAcceptCents)
               ? { autoAcceptPrice: ebayUsdAmount(rules.autoAcceptCents) }
               : {}),
-            ...(rules.autoDeclineCents != null
+            ...(!isNullish(rules.autoDeclineCents)
               ? { autoDeclinePrice: ebayUsdAmount(rules.autoDeclineCents) }
               : {}),
           },
@@ -48,14 +49,14 @@ async function listOpenEbayOffers(
   token: string,
 ): Promise<NormalizedInboundOffer[]> {
   const data = await ebay.jsonOrNull<{
-    offers?: Array<{
+    offers?: {
       offerId: string;
       listingId: string;
       buyerUsername?: string;
       priceCents: number;
       buyerMessage?: string;
       expiresAt?: string;
-    }>;
+    }[];
   }>(token, '/sell/negotiation/v1/offers?status=PENDING');
   return (data?.offers ?? [])
     .filter((o) => Number.isSafeInteger(o.priceCents) && o.priceCents >= 0)
@@ -75,7 +76,7 @@ async function sendEbayProactiveOffer(
   listingId: string,
   offerPriceCents: number,
 ) {
-  const json = await ebay.json<{ offers?: Array<{ offerId: string }> }>(
+  const json = await ebay.json<{ offers?: { offerId: string }[] }>(
     token,
     'POST',
     '/sell/negotiation/v1/send_offer_to_interested_buyers',
@@ -120,16 +121,16 @@ export function buildEbayOrderSyncPort(ebay: ChannelHttpClient): OrderSyncPort {
       assertValidSinceDate(since);
       const filter = encodeURIComponent(`lastmodifieddate:[${since.toISOString()}..]`);
       const data = await ebay.jsonOrNull<{
-        orders?: Array<{
+        orders?: {
           orderId: string;
           creationDate?: string;
           orderPaymentStatus?: string;
-          lineItems?: Array<{
+          lineItems?: {
             lineItemId?: string;
             legacyItemId?: string;
             total?: { value?: string };
-          }>;
-        }>;
+          }[];
+        }[];
       }>(token, `/sell/fulfillment/v1/order?filter=${filter}`);
       const out: NormalizedOrder[] = [];
       for (const o of data?.orders ?? []) {

@@ -7,8 +7,11 @@ it('serves the ingress request counters on the metrics app', async () => {
   const app = await createIngressMetricsApp(metrics, { loggerEnabled: false });
   try {
     await metrics.onResponse(
-      { method: 'POST', routeOptions: { url: '/webhooks/:channel/:pathToken' } } as never,
-      { statusCode: 202, elapsedTime: 12 } as never,
+      {
+        method: 'POST',
+        routeOptions: { url: '/webhooks/:channel/:pathToken' },
+      } as unknown as never,
+      { statusCode: 202, elapsedTime: 12 } as unknown as never,
     );
     const scrape = await app.inject({ method: 'GET', url: '/metrics' });
     expect(scrape.statusCode).toBe(200);

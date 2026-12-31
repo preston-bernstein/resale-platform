@@ -5,7 +5,7 @@ export interface SaleNotificationEmailInput {
   from: string;
   subject: string;
   text: string;
-  receivedAt?: string;
+  receivedAt?: string | undefined;
 }
 
 export interface ParsedSaleNotification {
@@ -16,7 +16,7 @@ export interface ParsedSaleNotification {
   saleDate: string;
 }
 
-const SENDER_DOMAIN_CHANNELS: ReadonlyArray<readonly [string, ChannelId]> = [
+const SENDER_DOMAIN_CHANNELS: readonly (readonly [string, ChannelId])[] = [
   ['poshmark.com', 'poshmark'],
   ['mercari.com', 'mercari'],
   ['depop.com', 'depop'],

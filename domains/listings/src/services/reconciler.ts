@@ -1,6 +1,7 @@
 import { formatISO } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
 import type { AlertSink } from '#generic/ntfy.js';
+import { isNullish } from '#generic/nullish.js';
 import type { ChannelId, ItemStatus } from '#product/coreTypes.js';
 import { classifyDrift, type ReconcileActionResult } from '../core/reconciliationRules.js';
 import {
@@ -53,11 +54,15 @@ function resolveHealedSalePriceCents(
   remotePriceCents: number | null,
   desiredPriceCents: number | null,
 ): number {
-  if (remotePriceCents != null && Number.isSafeInteger(remotePriceCents) && remotePriceCents >= 0) {
+  if (
+    !isNullish(remotePriceCents) &&
+    Number.isSafeInteger(remotePriceCents) &&
+    remotePriceCents >= 0
+  ) {
     return remotePriceCents;
   }
   if (
-    desiredPriceCents != null &&
+    !isNullish(desiredPriceCents) &&
     Number.isSafeInteger(desiredPriceCents) &&
     desiredPriceCents >= 0
   ) {

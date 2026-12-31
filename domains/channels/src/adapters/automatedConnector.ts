@@ -64,7 +64,7 @@ async function update(
   if (hasText && (patch.title === undefined || patch.description === undefined)) {
     throw new ValidationError('Automated updates need both title and description together');
   }
-  const steps: Array<[AutomationOperation, PlanVars]> = [];
+  const steps: [AutomationOperation, PlanVars][] = [];
   if (patch.priceCents !== undefined) {
     const vars = buildListingVars({
       itemId: listingId,

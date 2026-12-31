@@ -69,7 +69,7 @@ function registerWebhookRoute(
  */
 export async function createWebhookIngressApp(params: {
   pool: DbPool;
-  resolveEbayPublicKey?: PublicKeyResolver;
+  resolveEbayPublicKey?: PublicKeyResolver | undefined;
   loggerEnabled?: boolean;
   logLevel?: string;
   prettyLogs?: boolean;

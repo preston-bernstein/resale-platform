@@ -2,12 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { getOffersQueryOptions } from '../api/queries';
+import { writeClipboard } from '../components/clipboard';
+
+const COPIED_RESET_MS = 2000;
 
 export interface RespondParams {
   threadId: string;
   expectedVersion: number;
   decision: 'accept' | 'counter' | 'decline';
-  counterCents?: number;
+  counterCents?: number | undefined;
 }
 
 function useRespondToOffer(setBanner: (message: string) => void) {
@@ -38,13 +42,13 @@ export function useOffersPage() {
   const [counterInputs, setCounterInputs] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ['offers'], queryFn: api.listOffers });
+  const { data, isLoading } = useQuery(getOffersQueryOptions());
   const respondMut = useRespondToOffer(setBanner);
 
   async function copyReply(id: string, text: string) {
-    await navigator.clipboard?.writeText(text);
+    await writeClipboard(text);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    setTimeout(() => setCopiedId(null), COPIED_RESET_MS);
   }
 
   return {

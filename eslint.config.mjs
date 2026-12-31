@@ -106,9 +106,10 @@ function domainBoundaryRule(domain, extraPatterns) {
 }
 
 export default tseslint.config(
-  { ignores: ['apps/web/**', 'dist/**', 'coverage/**'] },
+  { ignores: ['**/dist/**', '**/coverage/**', 'apps/web/src/api/openapiTypes.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     languageOptions: {
@@ -152,7 +153,17 @@ export default tseslint.config(
       'jsdoc/no-blank-blocks': 'error',
       'jsdoc/check-alignment': 'error',
       'jsdoc/informative-docs': 'error',
-      eqeqeq: ['error', 'smart'],
+      eqeqeq: ['error', 'always'],
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' },
+      ],
+      'no-shadow': 'error',
+      'no-new-func': 'error',
+      'no-cond-assign': ['error', 'always'],
+      'no-return-assign': 'error',
+      'array-callback-return': 'error',
+      'no-template-curly-in-string': 'error',
       'max-depth': ['error', 3],
       complexity: ['error', 10],
       'sonarjs/cognitive-complexity': ['error', 8],
@@ -181,8 +192,8 @@ export default tseslint.config(
   },
   // Prickles TA1 + Thoughtworks Fitness Functions — ultra-strict production caps, readability & constant hygiene
   {
-    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
-    ignores: ['**/*.test.ts'],
+    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 35, skipBlankLines: true, skipComments: false }],
@@ -190,6 +201,8 @@ export default tseslint.config(
       'prickles/why-only-comments': 'error',
       'prickles/max-comment-bloat': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
+      // WHY: this preset rule asks for the `!` that the line above bans in production code.
+      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'error',
       'no-magic-numbers': 'off',
       '@typescript-eslint/no-magic-numbers': [
@@ -209,14 +222,9 @@ export default tseslint.config(
   },
   // Relax strict test-stub ergonomics on test files while keeping all security/promise rules active
   {
-    files: ['**/*.test.ts', 'shared/test/**/*.ts'],
+    files: ['**/*.test.{ts,tsx}', 'shared/test/**/*.ts'],
     rules: {
       'sonarjs/cognitive-complexity': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/unbound-method': 'off',
     },
   },
@@ -414,12 +422,14 @@ export default tseslint.config(
   },
   // 7. Tool configs and scripts at the repo root sit outside every tsconfig project, so they get no type-aware rules.
   {
-    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs'],
+    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs', 'apps/web/*.{cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: { process: 'readonly' } },
   },
+  // WHY: these JS config files type themselves with JSDoc `@type {import()}`, which is not TSDoc.
+  { files: ['apps/web/*.cjs'], rules: { 'tsdoc/syntax': 'off' } },
   {
-    files: ['*.cjs'],
+    files: ['*.cjs', 'apps/web/*.cjs'],
     languageOptions: { globals: { module: 'writable' } },
   },
 );

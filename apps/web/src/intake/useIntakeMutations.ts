@@ -46,7 +46,7 @@ export function useCrossList(options: {
 }) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.crossListItem(options.currentId!, options.selectedChannels),
+    mutationFn: () => api.crossListItem(String(options.currentId), options.selectedChannels),
     onSuccess: (res) => {
       options.notify(
         `Cross-listed! ${res.queuedApiJobs} API job(s) queued, ${res.createdManualTasks.length} Tier-2 Copy Kit(s) created.`,
@@ -75,7 +75,7 @@ export function useCatalogLookup(options: {
         options.notify('No catalog match found.');
         return;
       }
-      if (typeof result['title'] === 'string') options.onTitle(result['title']);
+      if (typeof result.title === 'string') options.onTitle(result.title);
       options.notify('Catalog metadata loaded into intake form.');
     },
     onError: (err: Error) => options.notify(`Lookup error: ${err.message}`),

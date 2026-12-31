@@ -9,13 +9,13 @@ const STAT_CARDS = [
   { to: '/offers', label: 'Open Offers', key: 'openOffers', alert: 'warn', Icon: Inbox },
   { to: '/tasks', label: 'Expired Holds', key: 'expiredReservations', alert: 'warn', Icon: Clock },
   { to: '/channels', label: 'Degraded Channels', key: 'degradedChannels', alert: 'danger', Icon: CheckCircle2 },
-] as const satisfies ReadonlyArray<{
+] as const satisfies readonly {
   to: string;
   label: string;
   key: keyof DashboardCounts;
   alert: Tone;
   Icon: typeof Inbox;
-}>;
+}[];
 
 const TONE_CLASS: Record<Tone, string> = {
   danger: 'border-rose-200 bg-rose-50 text-rose-900',

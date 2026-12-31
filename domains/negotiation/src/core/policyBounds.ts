@@ -3,6 +3,7 @@ import {
   computeNetParityGrossCents,
   type FeeSchedule,
 } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { ChannelNegotiationProfile, NegotiationPolicy } from '../types.js';
@@ -32,23 +33,23 @@ export interface ChannelPriceBounds {
 export interface EvaluateOfferInput {
   channel: ChannelId;
   buyerOfferCents: number;
-  buyerMessage?: string | null;
+  buyerMessage?: string | null | undefined;
   roundCount: number;
   bounds: ChannelPriceBounds;
   policy: NegotiationPolicy;
   feeProfile?: FeeSchedule;
-  itemHasActiveReservation?: boolean;
+  itemHasActiveReservation?: boolean | undefined;
 }
 
 const FIXED_STEP_KEEP_PCT = 95;
 
 function assertOptionalNonNegativeCents(value: number | null, label: string): void {
-  if (value != null) assertNonNegativeCents(value, label);
+  if (!isNullish(value)) assertNonNegativeCents(value, label);
 }
 
 /**
  * Derives fee-adjusted channel floor & auto-accept thresholds from canonical
- * inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees!
+ * inventory bounds + channel fee profile. Never drops below targetNetFloorCents after fees.
  */
 export function resolveChannelBounds(params: {
   channel: ChannelId;
@@ -64,15 +65,14 @@ export function resolveChannelBounds(params: {
   assertOptionalNonNegativeCents(params.targetNetFloorCents, 'targetNetFloorCents');
 
   const fee = params.feeProfile ?? CHANNEL_CATALOG[params.channel].defaultFee;
-  const netDerivedFloor =
-    params.targetNetFloorCents != null
-      ? computeNetParityGrossCents(params.targetNetFloorCents, fee)
-      : null;
+  const netDerivedFloor = !isNullish(params.targetNetFloorCents)
+    ? computeNetParityGrossCents(params.targetNetFloorCents, fee)
+    : null;
 
   const floorCents = Math.max(params.canonicalFloorCents ?? 0, netDerivedFloor ?? 0);
 
   let autoAcceptCents: number | null = params.canonicalAutoAcceptCents;
-  if (autoAcceptCents != null) {
+  if (!isNullish(autoAcceptCents)) {
     autoAcceptCents =
       floorCents > params.channelAskCents
         ? null

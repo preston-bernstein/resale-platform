@@ -6,7 +6,7 @@ export interface TaskCardProps {
   urlValue: string;
   onUrlChange: (value: string) => void;
   onCopy: (label: string, value: string) => void;
-  onComplete: (params: { taskId: string; url?: string }) => void;
+  onComplete: (params: { taskId: string; url?: string | undefined }) => void;
   completing: boolean;
 }
 

@@ -3,6 +3,8 @@ import { formatCents, type ManualTask, type OfferWithCard } from '../api/apiClie
 
 const SECTION_CLASS = 'bg-white rounded-xl border border-slate-200 p-4 space-y-3';
 
+const OFFER_PREVIEW_LIMIT = 5;
+
 function SectionHeader(props: { title: string; to: string; linkLabel: string }) {
   return (
     <div className="flex items-center justify-between">
@@ -52,7 +54,7 @@ export function ActiveOffersSection({ offers }: { offers: OfferWithCard[] }) {
         <p className="text-sm text-slate-500">No active buyer offers waiting for review.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
-          {offers.slice(0, 5).map((offer) => (
+          {offers.slice(0, OFFER_PREVIEW_LIMIT).map((offer) => (
             <OfferRow key={offer.thread.id} offer={offer} />
           ))}
         </ul>

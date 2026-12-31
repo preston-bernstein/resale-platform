@@ -9,11 +9,15 @@ const OUTPUT_PATH = path.join(REPO_ROOT, 'docs', 'openapi', 'operator-api.json')
 
 const noopPool = {
   query: async () => ({ rows: [], rowCount: 0 }),
-  exec: async () => {},
+  exec: async () => {
+    /* no-op: the spec is built without a database */
+  },
   transaction: async () => {
     throw new Error('Not used during OpenAPI generation');
   },
-  close: async () => {},
+  close: async () => {
+    /* no-op */
+  },
 };
 
 const app = await createOperatorApiApp(noopPool, { loggerEnabled: false });

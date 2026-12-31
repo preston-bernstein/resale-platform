@@ -12,12 +12,12 @@ export function buildDiscogsOrderSyncPort(discogs: ChannelHttpClient): OrderSync
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
       const data = await discogs.jsonOrNull<{
-        orders?: Array<{
+        orders?: {
           id: string;
           status: string;
           last_activity: string;
-          items?: Array<{ id: number; price?: { value?: number } }>;
-        }>;
+          items?: { id: number; price?: { value?: number } }[];
+        }[];
       }>(token, '/marketplace/orders?sort=last_activity&sort_order=desc');
       const out: NormalizedOrder[] = [];
       for (const o of data?.orders ?? []) {

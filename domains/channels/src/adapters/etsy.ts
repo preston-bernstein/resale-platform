@@ -1,5 +1,6 @@
 import { createPkcePair } from '#generic/crypto.js';
 import { centsToDollarsNumber, fractionToCents } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import {
   type AdapterListingPayload,
@@ -22,7 +23,7 @@ export interface EtsyAdapterConfig {
   apiKey: string;
   shopId: string;
   draftOnlyDefault?: boolean;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 const ETSY_STATUS_MAP: Readonly<Record<string, AdapterRemoteState['status']>> = {
@@ -68,7 +69,7 @@ async function createEtsyListing(
       state: forceDraft ? 'draft' : 'active',
     },
   );
-  if (data.listing_id == null) {
+  if (isNullish(data.listing_id)) {
     throw new ConnectorPlatformError(
       'etsy',
       'MISSING_LISTING_ID',
@@ -114,7 +115,7 @@ function buildEtsyListingPort(
       etsy.mutate(token, 'PATCH', shopListing(id), {
         ...(patch.title ? { title: patch.title } : {}),
         ...(patch.description ? { description: patch.description } : {}),
-        ...(patch.priceCents != null ? { price: centsToDollarsNumber(patch.priceCents) } : {}),
+        ...(!isNullish(patch.priceCents) ? { price: centsToDollarsNumber(patch.priceCents) } : {}),
       }),
     pauseListing: (token, id) =>
       etsy.mutate(token, 'PATCH', shopListing(id), { state: 'inactive' }),

@@ -27,8 +27,8 @@ import {
 
 export interface ListingsRoutesContext {
   pool: DbPool;
-  appRoleOpt?: { role: string };
-  alertSink?: AlertSink;
+  appRoleOpt?: { role: string } | undefined;
+  alertSink?: AlertSink | undefined;
   linkConfig?: AlertLinkConfig;
 }
 

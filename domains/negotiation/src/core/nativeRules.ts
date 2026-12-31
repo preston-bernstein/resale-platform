@@ -1,5 +1,6 @@
 import { configure } from 'safe-stable-stringify';
 import { computeDiscountBps, DEFAULT_MAX_DISCOUNT_BPS } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { ChannelPriceBounds } from './policyBounds.js';
 
@@ -100,7 +101,7 @@ export function areRulesInSync(
   desired: DesiredNativeRules,
 ): boolean {
   return (
-    applied != null &&
+    !isNullish(applied) &&
     stableStringify(toRuleSnapshot(applied)) === stableStringify(toRuleSnapshot(desired))
   );
 }

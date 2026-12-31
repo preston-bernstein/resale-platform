@@ -15,7 +15,7 @@ export interface ExternalWebhookAdapterConfig {
   endpointUrl: string;
   signingSecret: string;
   timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 const DEFAULT_CONNECTOR_TIMEOUT_MS = 15_000;

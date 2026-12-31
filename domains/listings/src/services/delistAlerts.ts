@@ -14,7 +14,7 @@ function notifyDoubleSaleConflict(
     existingPlatform: ChannelId | null;
     conflictingChannel: ChannelId;
     externalOrderRef: string;
-    alertLinks?: AlertLinkBuilder;
+    alertLinks?: AlertLinkBuilder | undefined;
   },
 ): Promise<string | undefined> {
   const conflictUrl = params.alertLinks?.conflictUrl?.(params.conflictId);
@@ -106,7 +106,7 @@ export interface AssistedDelistTarget {
 }
 
 function buildAssistedDelistActions(
-  targets: ReadonlyArray<AssistedDelistTarget>,
+  targets: readonly AssistedDelistTarget[],
   alertLinks?: AlertLinkBuilder,
 ): NtfyAction[] {
   const firstTask = targets[0];
@@ -131,8 +131,8 @@ export function notifyAssistedDelists(
   params: {
     itemTitle: string;
     winningChannel: ChannelId;
-    assistedTargets: ReadonlyArray<AssistedDelistTarget>;
-    alertLinks?: AlertLinkBuilder;
+    assistedTargets: readonly AssistedDelistTarget[];
+    alertLinks?: AlertLinkBuilder | undefined;
   },
 ): Promise<string | undefined> {
   const { itemTitle, winningChannel, assistedTargets, alertLinks } = params;

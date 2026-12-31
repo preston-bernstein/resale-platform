@@ -159,7 +159,9 @@ it('saves and loads a connector, and pings it on success and network failure', a
   const ping = await testExternalConnector({
     ...connectorStore('vinted'),
     fetchImpl: async (_input, init) => {
-      const body = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+      const body = (typeof init?.body === 'string' ? JSON.parse(init.body) : {}) as {
+        action?: string;
+      };
       expect(body.action).toBe('ping');
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
     },

@@ -4,6 +4,7 @@ import {
   DEFAULT_MAX_DISCOUNT_BPS,
   MAX_BASIS_POINTS,
 } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 
 const DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS = 212;
 const POSHMARK_OTL_KEEP_NUMERATOR = 9;
@@ -23,13 +24,13 @@ interface PoshmarkOtlInput {
   historicalMinOfferedCents: number | null;
   currentAskCents: number;
   channelFloorCents: number;
-  shippingDiscountCents?: number;
+  shippingDiscountCents?: number | undefined;
 }
 
 function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
   assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
   assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
-  if (params.historicalMinOfferedCents != null) {
+  if (!isNullish(params.historicalMinOfferedCents)) {
     assertNonNegativeCents(params.historicalMinOfferedCents, 'historicalMinOfferedCents');
   }
   const shippingDiscountCents =
@@ -44,10 +45,9 @@ function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
  */
 export function evaluatePoshmarkOtl(params: PoshmarkOtlInput): ProactiveOfferCalculation {
   const shippingDiscountCents = resolveValidatedShippingDiscount(params);
-  const referenceCents =
-    params.historicalMinOfferedCents != null
-      ? Math.min(params.historicalMinOfferedCents, params.currentAskCents)
-      : params.currentAskCents;
+  const referenceCents = !isNullish(params.historicalMinOfferedCents)
+    ? Math.min(params.historicalMinOfferedCents, params.currentAskCents)
+    : params.currentAskCents;
   const candidateCents =
     Math.floor((referenceCents * POSHMARK_OTL_KEEP_NUMERATOR) / POSHMARK_OTL_WHOLE_DOLLAR_DIVISOR) *
     100;
@@ -96,7 +96,7 @@ interface EbayWatcherInput {
   hasActiveOffer: boolean;
   currentAskCents: number;
   channelFloorCents: number;
-  targetDiscountBps?: number;
+  targetDiscountBps?: number | undefined;
 }
 
 /**

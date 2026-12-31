@@ -6,6 +6,7 @@ import {
   computeDiscountBps,
   DEFAULT_MAX_DISCOUNT_BPS,
 } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   evaluateEbayWatcherOffer,
@@ -78,7 +79,7 @@ function validateOutboundOfferInput(params: RecordOutboundOfferInput): number {
   assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
   const shippingDiscountCents = params.shippingDiscountCents ?? 0;
   assertNonNegativeCents(shippingDiscountCents, 'shippingDiscountCents');
-  if (params.ttlHours != null && (!Number.isFinite(params.ttlHours) || params.ttlHours <= 0)) {
+  if (!isNullish(params.ttlHours) && (!Number.isFinite(params.ttlHours) || params.ttlHours <= 0)) {
     throw new ValidationError(`ttlHours must be a positive finite number, got ${params.ttlHours}`);
   }
   return shippingDiscountCents;
@@ -94,8 +95,9 @@ export function recordOutboundOffer(
     params.offeredPriceCents,
     DEFAULT_MAX_DISCOUNT_BPS,
   );
-  const expiresAtIso =
-    params.ttlHours != null ? addHours(new Date(), params.ttlHours).toISOString() : null;
+  const expiresAtIso = !isNullish(params.ttlHours)
+    ? addHours(new Date(), params.ttlHours).toISOString()
+    : null;
   const sentAtIso = params.status === 'sent' ? new Date().toISOString() : null;
 
   return insertOutboundOfferRow(tx, {

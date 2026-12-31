@@ -48,7 +48,7 @@ const SAMPLE_PAYLOAD: AdapterListingPayload = {
   locationCode: 'BIN-A1',
 };
 
-const EBAY_ROUTES: ReadonlyArray<[string, () => Response]> = [
+const EBAY_ROUTES: readonly [string, () => Response][] = [
   ['/inventory_item/', () => new Response(null, { status: 204 })],
   ['/publish', () => jsonRes({ listingId: 'itm-99' })],
   ['/offer/missing', () => jsonRes({}, 404)],

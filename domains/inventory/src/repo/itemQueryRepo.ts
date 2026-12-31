@@ -43,7 +43,12 @@ export interface LocationRow {
 
 export async function listItemRows(
   tx: DbClient,
-  filter?: { status?: ItemStatus; category?: ItemCategory; search?: string; limit?: number },
+  filter?: {
+    status?: ItemStatus | undefined;
+    category?: ItemCategory | undefined;
+    search?: string | undefined;
+    limit?: number;
+  },
 ): Promise<InventoryItemRow[]> {
   const limit = filter?.limit ?? DEFAULT_ITEM_LIMIT;
   const searchPattern = filter?.search?.trim() ? `%${filter.search.trim()}%` : null;

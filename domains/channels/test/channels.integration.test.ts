@@ -492,7 +492,7 @@ it('defaults Etsy listings to draft and sends the API key header', async () => {
         input instanceof Request
           ? await input.clone().text()
           : await new Response(init?.body ?? '').text();
-      etsyStateSent = JSON.parse(bodyText).state;
+      etsyStateSent = (JSON.parse(bodyText) as { state: string }).state;
       return new Response(JSON.stringify({ listing_id: 4242 }), { status: 200 });
     },
   });

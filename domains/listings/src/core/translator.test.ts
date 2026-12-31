@@ -133,13 +133,13 @@ it('computes canonical_gross and net_parity ask prices and rejects null listing_
   ).toBe(6300);
 });
 
-const CASES: Array<{
+const CASES: {
   category: CanonicalItem['category'];
   channel: 'ebay' | 'discogs' | 'reverb';
   details: SatelliteDetails;
   expectedLines: string[];
   absentSubstrings?: string[];
-}> = [
+}[] = [
   {
     category: 'book',
     channel: 'ebay',
@@ -375,7 +375,7 @@ it('applies titleOverride, a null description, and the Depop photo cap of 8', ()
 it('omits "Includes Case" when includes_case is false', () => {
   const noCaseGear = translateForChannel({
     item: makeItem({ category: 'music_gear' }),
-    details: { ...CASES[4]!.details, includes_case: false } as SatelliteDetails,
+    details: { ...CASES[4]!.details, includes_case: false } as unknown as SatelliteDetails,
     photos: [],
     channel: 'reverb',
   });

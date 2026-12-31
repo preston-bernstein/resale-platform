@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { api } from '../api/apiClient';
+import { getDashboardQueryOptions } from '../api/queries';
 import { BottomNav, MobileHeader } from '../shell/MobileChrome';
 import { Sidebar } from '../shell/Sidebar';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { data: counts } = useQuery({
-    queryKey: ['dashboard'],
-    queryFn: api.getDashboard,
+    ...getDashboardQueryOptions(),
     refetchInterval: 30_000,
   });
 

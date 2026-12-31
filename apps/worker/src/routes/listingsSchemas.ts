@@ -31,8 +31,7 @@ export const GET_TASK_SCHEMA = {
 export const COMPLETE_TASK_SCHEMA = {
   operationId: 'completeManualTask',
   tags: ['Listings'],
-  description:
-    'Marks a Tier-2 manual task completed (with optional live URL) and reconciles atomically.',
+  description: 'Completes a Tier-2 manual task (with optional live URL) and reconciles atomically.',
   params: z.object({ taskId: z.string().uuid() }),
   body: z
     .object({
@@ -77,7 +76,7 @@ export const LIST_CONFLICTS_SCHEMA = {
 export const RESOLVE_CONFLICT_SCHEMA = {
   operationId: 'resolveSaleConflict',
   tags: ['Listings'],
-  description: 'Marks a double-sale conflict resolved with an audit resolution note.',
+  description: 'Resolves a double-sale conflict with an audit resolution note.',
   params: z.object({ id: z.string().uuid() }),
   body: z.object({
     resolutionNote: z.string().trim().min(1).max(MAX_NOTE_LEN),

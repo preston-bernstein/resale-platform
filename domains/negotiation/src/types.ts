@@ -30,7 +30,7 @@ export type OfferDecision =
       action: 'manual_review';
       rationale: string;
       estimatedNetCents: number;
-      suggestedCounterCents?: number;
+      suggestedCounterCents?: number | undefined;
     };
 
 export type ReservationKind = 'api_accept_inflight' | 'payment_pending' | 'local_pickup';

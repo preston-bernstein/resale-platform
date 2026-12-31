@@ -1,26 +1,53 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "apps/worker/src/worker.ts!",
-    "apps/webhook-ingress/src/webhookIngressServer.ts!",
-    "apps/migrate/src/migrateCli.ts!",
-    "apps/doctor/src/doctorCli.ts!",
-    "domains/inventory/src/index.ts!",
-    "domains/listings/src/index.ts!",
-    "domains/negotiation/src/index.ts!",
-    "domains/channels/src/index.ts!",
-    "shared/src/index.ts!"
+  "workspaces": {
+    ".": {
+      "entry": [
+        "apps/worker/src/worker.ts!",
+        "apps/webhook-ingress/src/webhookIngressServer.ts!",
+        "apps/migrate/src/migrateCli.ts!",
+        "apps/doctor/src/doctorCli.ts!",
+        "domains/inventory/src/index.ts!",
+        "domains/listings/src/index.ts!",
+        "domains/negotiation/src/index.ts!",
+        "domains/channels/src/index.ts!",
+        "shared/src/index.ts!"
+      ],
+      "project": [
+        "shared/src/**/*.ts!",
+        "domains/*/src/**/*.ts!",
+        "apps/*/src/**/*.ts!",
+        "shared/test/**/*.ts",
+        "domains/*/test/**/*.ts",
+        "apps/*/test/**/*.ts",
+        "!**/*.test.ts!",
+        "!apps/web/**"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "src/main.tsx!",
+        ".dependency-cruiser.cjs"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}!",
+        "!src/**/*.test.{ts,tsx}!",
+        "!src/testing/**!",
+        "!src/testSetup.ts!"
+      ],
+      "ignore": [
+        "src/api/openapiTypes.ts"
+      ],
+      "ignoreDependencies": [
+        "tailwindcss"
+      ]
+    }
+  },
+  "ignoreDependencies": [
+    "pino-pretty"
   ],
-  "project": [
-    "shared/src/**/*.ts!",
-    "domains/*/src/**/*.ts!",
-    "apps/*/src/**/*.ts!",
-    "shared/test/**/*.ts",
-    "domains/*/test/**/*.ts",
-    "apps/*/test/**/*.ts",
-    "!apps/web/**",
-    "!**/*.test.ts!"
-  ],
-  "ignoreDependencies": ["pino-pretty"],
-  "ignoreBinaries": ["vale", "lychee"]
+  "ignoreBinaries": [
+    "vale",
+    "lychee"
+  ]
 }
