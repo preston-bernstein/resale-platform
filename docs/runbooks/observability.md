@@ -22,7 +22,8 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 | `err_msg` | string | Error message, secrets scrubbed, when a line has an error or a non-`ok` outcome |
 | `err_type` | string | Error class name or short code (secrets and URL query strings scrubbed) |
 
-- Set `LOG_LEVEL=debug` for verbose idle worker tick telemetry, or `LOG_PRETTY=true` for colorized local development logs.
+- Every worker tick logs one `worker.tick.completed` line, idle ones included. A failed ntfy send logs `alert.send.failed` at `warn`.
+- Set `LOG_PRETTY=true` for colorized local development logs.
 - Secret fields (`authorization`, `api_key`, `access_token`, `refresh_token`, `password`, `secret`, `token`, `cookie`, `session`, `x-internal-proxy-secret`) and URL query strings are redacted before serialization.
 
 ## Prometheus Metrics
