@@ -55,8 +55,8 @@ function runtime(sidecar: FakeSidecarOptions = {}, overrides: Partial<Automation
     profileRoot: '/profiles',
     sleep: () => Promise.resolve(),
     photos: {
-      put: async () => ({ sizeBytes: 0 }),
-      get: async () => Buffer.from('jpeg-bytes'),
+      put: () => Promise.resolve({ sizeBytes: 0 }),
+      get: () => Promise.resolve(Buffer.from('jpeg-bytes')),
       delete: () => Promise.resolve(),
     },
     ...overrides,

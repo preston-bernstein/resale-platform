@@ -20,12 +20,14 @@ it('pushes eBay Level 0 rules and sends proactive offers against the sandbox hos
   const ebayCalls: string[] = [];
   const ebay = createEbayAdapter({
     sandbox: true,
-    fetchImpl: async (input, init) => {
+    fetchImpl: (input, init) => {
       const method = input instanceof Request ? input.method : (init?.method ?? 'GET');
       ebayCalls.push(`${method} ${requestUrl(input)}`);
-      return new Response(
-        JSON.stringify({ offerId: 'OF-1', listingId: 'LI-1', offers: [{ offerId: 'WO-1' }] }),
-        { status: 200 },
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ offerId: 'OF-1', listingId: 'LI-1', offers: [{ offerId: 'WO-1' }] }),
+          { status: 200 },
+        ),
       );
     },
   });
@@ -56,19 +58,21 @@ it('lists Reverb offers with HAL+JSON headers', async () => {
   let sawHalHeader = false;
   const reverb = createReverbAdapter({
     sandbox: true,
-    fetchImpl: async (input, init) => {
+    fetchImpl: (input, init) => {
       const accept =
         input instanceof Request
           ? input.headers.get('accept')
           : (init?.headers as Record<string, string> | undefined)?.['Accept'];
       if (accept === 'application/hal+json') sawHalHeader = true;
-      return new Response(
-        JSON.stringify({
-          offers: [
-            { id: 77, listing_id: 55, buyer_name: 'gearhead', price: { amount_cents: 85000 } },
-          ],
-        }),
-        { status: 200 },
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            offers: [
+              { id: 77, listing_id: 55, buyer_name: 'gearhead', price: { amount_cents: 85000 } },
+            ],
+          }),
+          { status: 200 },
+        ),
       );
     },
   });
@@ -83,11 +87,13 @@ const DISCOGS_UA = 'ResalePlatform/1.0 (+https://homelab.local)';
 it('applies the Discogs 429 rate-limit guard but never discards 201 writes on low budget', async () => {
   const discogs429 = createDiscogsAdapter({
     userAgent: DISCOGS_UA,
-    fetchImpl: async () =>
-      new Response(JSON.stringify({ message: 'rate limited' }), {
-        status: 429,
-        headers: { 'X-Discogs-Ratelimit-Remaining': '0' },
-      }),
+    fetchImpl: () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ message: 'rate limited' }), {
+          status: 429,
+          headers: { 'X-Discogs-Ratelimit-Remaining': '0' },
+        }),
+      ),
   });
   await expect(
     discogs429.negotiationRulesPort!.pushNativeRules('pat', '901', {
@@ -99,11 +105,13 @@ it('applies the Discogs 429 rate-limit guard but never discards 201 writes on lo
 
   const discogsLowBudgetWrite = createDiscogsAdapter({
     userAgent: DISCOGS_UA,
-    fetchImpl: async () =>
-      new Response(JSON.stringify({ listing_id: 901 }), {
-        status: 201,
-        headers: { 'X-Discogs-Ratelimit-Remaining': '1' },
-      }),
+    fetchImpl: () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ listing_id: 901 }), {
+          status: 201,
+          headers: { 'X-Discogs-Ratelimit-Remaining': '1' },
+        }),
+      ),
   });
   const dgCreated = await discogsLowBudgetWrite.listingPort!.createListing('pat', {
     itemId: TEST_ITEM_ID,
@@ -125,15 +133,17 @@ it('creates PKCE pairs and refreshes OAuth2 tokens through oauth4webapi', async 
     tokenEndpoint: 'https://api.etsy.com/v3/public/oauth/token',
     clientId: 'etsy-client',
     authMethod: 'none',
-    fetchImpl: async () =>
-      new Response(
-        JSON.stringify({
-          access_token: 'oauth4webapi_access',
-          token_type: 'Bearer',
-          refresh_token: 'oauth4webapi_refresh',
-          expires_in: 3600,
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
+    fetchImpl: () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            access_token: 'oauth4webapi_access',
+            token_type: 'Bearer',
+            refresh_token: 'oauth4webapi_refresh',
+            expires_in: 3600,
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
       ),
   });
   const refreshed = await oauthRefresh('old_rt');

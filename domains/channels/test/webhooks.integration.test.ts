@@ -78,7 +78,7 @@ it('verifies eBay ECDSA webhooks, deduplicates deliveries, and rejects tampered 
       pathToken: EBAY_PATH_TOKEN,
       rawBody: body,
       signatureHeader: header,
-      resolveEbayPublicKey: async () => pubPem,
+      resolveEbayPublicKey: () => Promise.resolve(pubPem),
     });
 
   expect(await deliver(rawBody)).toEqual({ httpStatus: 202, deduplicated: false });

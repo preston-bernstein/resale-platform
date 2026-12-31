@@ -82,8 +82,8 @@ async function expectInvalidGrantFlipsConnection(
       connectionId: connId,
       channel: 'etsy',
       refreshAheadSeconds: 99999,
-      refreshFn: async () => {
-        throw new Error('OAuth 400 invalid_grant: token family revoked');
+      refreshFn: () => {
+        return Promise.reject(new Error('OAuth 400 invalid_grant: token family revoked'));
       },
     }),
   ).rejects.toThrow(ConnectorAuthRevokedError);

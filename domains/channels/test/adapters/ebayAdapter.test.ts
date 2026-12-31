@@ -154,7 +154,8 @@ it('fetches recent eBay orders, skipping line items without a legacy id', async 
 });
 
 it('rejects malformed upstream JSON and invalid dates on eBay', async () => {
-  const htmlFetch: typeof fetch = async () => new Response('<html>502</html>', { status: 200 });
+  const htmlFetch: typeof fetch = () =>
+    Promise.resolve(new Response('<html>502</html>', { status: 200 }));
   const badJsonEbay = createEbayAdapter({ fetchImpl: htmlFetch });
   await expect(badJsonEbay.listingPort!.getRemoteState('tok', 'off-1')).rejects.toThrow(
     ConnectorPlatformError,

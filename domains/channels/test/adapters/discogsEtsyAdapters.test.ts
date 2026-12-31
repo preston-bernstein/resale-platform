@@ -156,17 +156,19 @@ it('rejects an invalid Etsy taxonomy id and tolerates a NaN receipt timestamp', 
   const etsyBadTax = createEtsyAdapter({
     apiKey: 'k:s',
     shopId: '1',
-    fetchImpl: async () =>
-      jsonRes({
-        results: [
-          {
-            receipt_id: 1,
-            is_paid: true,
-            create_timestamp: Number.NaN,
-            transactions: [{ listing_id: 9 }],
-          },
-        ],
-      }),
+    fetchImpl: () =>
+      Promise.resolve(
+        jsonRes({
+          results: [
+            {
+              receipt_id: 1,
+              is_paid: true,
+              create_timestamp: Number.NaN,
+              transactions: [{ listing_id: 9 }],
+            },
+          ],
+        }),
+      ),
   });
   await expect(
     etsyBadTax.listingPort!.createListing('tok', {

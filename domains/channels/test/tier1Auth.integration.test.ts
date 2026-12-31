@@ -80,9 +80,9 @@ async function probeHeaders(
     tenantId: ctx.tenantA,
     channel,
     ...(environment ? { environment } : {}),
-    fetchImpl: async (input, init) => {
+    fetchImpl: (input, init) => {
       seen = new Headers(input instanceof Request ? input.headers : init?.headers);
-      return new Response(JSON.stringify(reply), { status: 200 });
+      return Promise.resolve(new Response(JSON.stringify(reply), { status: 200 }));
     },
   });
   return { headers: seen, probe };
@@ -161,18 +161,20 @@ async function completeEbayOAuth(state: string) {
     channel: 'ebay',
     code: 'ebay-auth-code-abc',
     state,
-    fetchImpl: async (_input, init) => {
+    fetchImpl: (_input, init) => {
       const headers = new Headers(init?.headers);
       sawBasicAuth = headers.get('authorization') ?? '';
       const rawBody = typeof init?.body === 'string' ? init.body : '';
       sawVerifier = new URLSearchParams(rawBody).get('code_verifier') ?? '';
-      return new Response(
-        JSON.stringify({
-          access_token: 'ebay_access_1',
-          refresh_token: 'ebay_refresh_1',
-          expires_in: 7200,
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            access_token: 'ebay_access_1',
+            refresh_token: 'ebay_refresh_1',
+            expires_in: 7200,
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
       );
     },
   });
@@ -206,7 +208,7 @@ it('completes eBay BYO OAuth PKCE via direct callback and rejects replay', async
     tenantId: ctx.tenantA,
     channel: 'ebay',
     environment: 'sandbox',
-    fetchImpl: async () => new Response('Unauthorized', { status: 401 }),
+    fetchImpl: () => Promise.resolve(new Response('Unauthorized', { status: 401 })),
   });
   expect(failedProbe.ok).toBe(false);
   expect(failedProbe.httpStatus).toBe(401);
@@ -236,14 +238,16 @@ async function connectEtsyViaPastedUrl() {
     tenantId: ctx.tenantA,
     channel: 'etsy',
     callbackUrl: pastedUrl,
-    fetchImpl: async () =>
-      new Response(
-        JSON.stringify({
-          access_token: '12345.etsy_tok',
-          refresh_token: 'etsy_ref',
-          expires_in: 3600,
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
+    fetchImpl: () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            access_token: '12345.etsy_tok',
+            refresh_token: 'etsy_ref',
+            expires_in: 3600,
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
       ),
   });
 }
@@ -257,10 +261,12 @@ it('completes Etsy OAuth via pasted redirect URL and probes with the x-api-key h
     tenantId: ctx.tenantA,
     channel: 'etsy',
     environment: 'production',
-    fetchImpl: async (input, init) => {
+    fetchImpl: (input, init) => {
       const headers = new Headers(input instanceof Request ? input.headers : init?.headers);
       sawApiKey = headers.get('x-api-key') ?? '';
-      return new Response(JSON.stringify({ user_id: 12345, shop_id: 551122 }), { status: 200 });
+      return Promise.resolve(
+        new Response(JSON.stringify({ user_id: 12345, shop_id: 551122 }), { status: 200 }),
+      );
     },
   });
   expect(sawApiKey).toBe('etsy-keystring-99');
