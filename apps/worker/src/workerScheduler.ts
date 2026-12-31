@@ -15,7 +15,7 @@ export interface ScheduledTickParams {
   pools: WorkerPools;
   alertSink: AlertSink;
   linkConfig?: AlertLinkConfig;
-  metrics?: WorkerMetrics;
+  metrics?: WorkerMetrics | undefined;
   log: TickLogger;
 }
 

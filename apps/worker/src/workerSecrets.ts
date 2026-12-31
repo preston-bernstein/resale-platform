@@ -3,7 +3,7 @@ import { deriveActionTokenSecret } from '#generic/actionToken.js';
 import { createKeyRing, type KeyRing, parseHexKey } from '#generic/crypto.js';
 
 async function readMasterKeyHex(params: {
-  masterKeyFile?: string;
+  masterKeyFile?: string | undefined;
   onUnreadable?: (reason: string) => void;
 }): Promise<string | undefined> {
   if (!params.masterKeyFile) return undefined;
@@ -33,7 +33,7 @@ async function readMasterKeyHex(params: {
  * Loads the primary AEAD KeyRing (version 1) from `MASTER_KEY_FILE` for credential envelope encryption.
  */
 export async function loadMasterKeyRing(params: {
-  masterKeyFile?: string;
+  masterKeyFile?: string | undefined;
   onUnreadable?: (reason: string) => void;
 }): Promise<KeyRing | undefined> {
   const hex = await readMasterKeyHex(params);
@@ -47,8 +47,8 @@ export async function loadMasterKeyRing(params: {
  * HKDF-SHA256 subkey from `MASTER_KEY_FILE` using a single file descriptor.
  */
 export async function loadActionTokenSecret(params: {
-  explicitSecret?: string;
-  masterKeyFile?: string;
+  explicitSecret?: string | undefined;
+  masterKeyFile?: string | undefined;
   onUnreadable?: (reason: string) => void;
 }): Promise<Buffer | undefined> {
   if (params.explicitSecret) return Buffer.from(params.explicitSecret, 'utf8');

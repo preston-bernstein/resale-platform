@@ -15,7 +15,7 @@ import {
 
 export interface NegotiationRoutesContext {
   pool: DbPool;
-  appRoleOpt?: { role: string };
+  appRoleOpt?: { role: string } | undefined;
 }
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;

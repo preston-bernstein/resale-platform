@@ -21,10 +21,10 @@ const CONSUMER_BATCH_LIMIT = 20;
 export interface ConsumerRunnerContext {
   pools: { appPool: DbPool };
   runAsDispatcher: <T>(fn: (tx: DbClient) => Promise<T>) => Promise<T>;
-  appRoleOpt?: { role: string };
+  appRoleOpt?: { role: string } | undefined;
   alertSink: AlertSink;
-  linkConfig?: AlertLinkConfig;
-  onError?: (err: unknown, context: string) => void;
+  linkConfig?: AlertLinkConfig | undefined;
+  onError?: ((err: unknown, context: string) => void) | undefined;
 }
 
 const asStr = (val: unknown) =>
@@ -36,7 +36,7 @@ async function handleOrderSoldWebhook(
   tx: DbClient,
   wh: QueuedInboundWebhookRow,
   itemId: string,
-  alertCtx: { alertSink: AlertSink; links?: AlertLinkBuilder },
+  alertCtx: { alertSink: AlertSink; links?: AlertLinkBuilder | undefined },
 ): Promise<'processed' | 'ignored'> {
   const salePriceCents = asCents(wh.raw_payload['salePriceCents']);
   const saleDate = asStr(wh.raw_payload['saleDate']);
@@ -70,7 +70,7 @@ async function handleOfferReceivedWebhook(
   tx: DbClient,
   wh: QueuedInboundWebhookRow,
   itemId: string,
-  alertCtx: { alertSink: AlertSink; links?: AlertLinkBuilder },
+  alertCtx: { alertSink: AlertSink; links?: AlertLinkBuilder | undefined },
 ): Promise<'processed' | 'ignored'> {
   const offerInput = parseOfferInput(wh, itemId);
   if (!offerInput) return 'ignored';
