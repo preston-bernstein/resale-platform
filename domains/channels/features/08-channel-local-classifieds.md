@@ -1,7 +1,7 @@
 # Feature Spec 08 — Local Classifieds (Facebook Marketplace, OfferUp, Craigslist)
 
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 2 — **Strictly `assisted` only** (zero scraping / zero ban risk)
 **Negotiation Level:** **Level 3** (Native Free-Text Local Chat + Time-Boxed `local_pickup` Reservations)
 
@@ -28,7 +28,7 @@ Facebook Marketplace, OfferUp, and Craigslist aggressively block automation (CAP
 3. **Buyer En Route (`negotiation.reservations`):** Tap **"Start 2h Local Pickup Reservation"** → atomically locks the 1-of-1 item (`Sale Pending`) and pauses eBay/Reverb/Discogs/Etsy so nobody buys it online while the buyer drives over.
 4. **Sold or Ghosted:**
    - **Cash in hand:** Tap **"Mark Sold"** (`sale_platform = 'fb_marketplace' | 'offerup' | 'craigslist'`) → immediately delists eBay/Reverb/Discogs/Etsy and fires urgent `ntfy` checklist for any remaining local posts.
-   - **No-show:** 2-hour reservation expiry fires `ntfy` nudge → 1-tap **"Release & Resume"** restores online listings automatically!
+   - **No-show:** 2-hour reservation expiry fires `ntfy` nudge → 1-tap **"Release & Resume"** restores online listings automatically.
 
 ---
 

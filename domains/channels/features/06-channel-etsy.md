@@ -1,7 +1,9 @@
 # Feature Spec 06 — Etsy Channel Adapter (Tier 1 API, Draft-First)
 
+This spec defines the Etsy adapter, so the `channels` domain can publish and manage listings on Etsy.
+
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 1 (`api`, `draft_only` default → opt-in `production`)
 
 ---
@@ -18,7 +20,7 @@
 
 | Responsibility | Etsy v3 API Surface | Details |
 | :--- | :--- | :--- |
-| **Auth** | **OAuth 2.0 Authorization Code + PKCE** + mandatory `x-api-key: <keystring>:<shared_secret>` header | **1-hour access token TTL** — Feature 02's **proactive 80% refresh-ahead** (minute 48) + singleflight + CAS `token_version` is critical here! |
+| **Auth** | **OAuth 2.0 Authorization Code + PKCE** + mandatory `x-api-key: <keystring>:<shared_secret>` header | **1-hour access token TTL** — Feature 02's **proactive 80% refresh-ahead** (minute 48) + singleflight + CAS `token_version` is critical here. |
 | **Listing CRUD (Draft-First)** | `POST /v3/application/shops/{shop_id}/listings`, `PATCH .../listings/{listing_id}`, `DELETE` | Safety default: creates listings in `state = 'draft'` until connection `environment = 'production'` is explicitly enabled (avoids accidental `$0.20` listing fees during testing!). |
 | **Photos** | `POST /v3/application/shops/{shop_id}/listings/{listing_id}/images` | Uploads ordered master photos from `inventory.item_photos` (up to 10 photos) |
 | **Order & Sale Sync** | `GET /v3/application/shops/{shop_id}/receipts` (5-min poll) | Detects completed receipts, reconciles `listing_id`, triggers atomic `Sold` lock + cross-channel delist fan-out |

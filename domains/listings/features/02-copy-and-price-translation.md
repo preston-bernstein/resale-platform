@@ -1,7 +1,7 @@
 # Feature Spec 02 — Copy, Condition & Fee-Aware Price Translation
 
 **Domain:** `listings`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** Pure deterministic translation module + `listings.channel_fee_profiles` table
 
 ---
@@ -19,7 +19,7 @@ translateForChannel(item, satelliteDetails, photos, channelProfile, overrides?) 
 ```
 
 ### 2.1 Title & Description Templates
-- **Title truncation & rules:** Enforces per-channel character limits cleanly on word boundaries (e.g., eBay `80` chars, Poshmark `80`, Mercari `80`, Etsy `140`, Reverb `100`, Craigslist `70`).
+- **Title truncation & rules:** Enforces per-channel character limits cleanly on word boundaries (for example, eBay `80` chars, Poshmark `80`, Mercari `80`, Etsy `140`, Reverb `100`, Craigslist `70`).
 - **Category-aware body synthesis:**
   - `book` → Author, Publisher, ISBN, Condition.
   - `clothing` → Brand, Size (raw `size_label`), Color, Material, Measurements (non-null only), Condition.
@@ -30,10 +30,10 @@ translateForChannel(item, satelliteDetails, photos, channelProfile, overrides?) 
 - Canonical `items.description` is prepended; private `items.notes` is **never** included.
 
 ### 2.2 Condition Grade Crosswalk
-Maps each category's canonical condition enum to the target channel's expected vocabulary (e.g., Clothing `'NWT'` → eBay `NEW_WITH_TAGS`, Mercari `New`, Facebook `New`; Electronics `'For Parts'` → eBay `FOR_PARTS_OR_NOT_WORKING`, Reverb `Non Functioning`). Where a channel has its own native scale (Discogs Goldmine, Reverb scale), `music_media` and `music_gear` pass through **1:1 natively** with zero lossy translation!
+Maps each category's canonical condition enum to the target channel's expected vocabulary (for example, Clothing `'NWT'` → eBay `NEW_WITH_TAGS`, Mercari `New`, Facebook `New`; Electronics `'For Parts'` → eBay `FOR_PARTS_OR_NOT_WORKING`, Reverb `Non Functioning`). Where a channel has its own native scale (Discogs Goldmine, Reverb scale), `music_media` and `music_gear` pass through **1:1 natively** with zero lossy translation.
 
 ### 2.3 Photo Ordering & Cap
-Preserves `inventory.item_photos.sort_order`, trims to the channel's maximum photo count (e.g., Mercari 12, Poshmark 16, eBay 24, Discogs/Reverb/FB limits), and attaches the channel's target image preset hint (handled at upload time by `channels/`).
+Preserves `inventory.item_photos.sort_order`, trims to the channel's maximum photo count (for example, Mercari 12, Poshmark 16, eBay 24, Discogs/Reverb/FB limits), and attaches the channel's target image preset hint (handled at upload time by `channels/`).
 
 ---
 
@@ -45,8 +45,8 @@ Because fees vary from `0%` (local pickup) to `20%` (Poshmark), tenants can conf
 | :--- | :--- | :--- |
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
 | `channel` | `TEXT` | `NOT NULL` (`PRIMARY KEY (tenant_id, channel)`) |
-| `fee_percent_bps` | `INTEGER` | Basis points (e.g., `2000` = 20.00% Poshmark, `1325` = 13.25% eBay, `800` = 8.00% Discogs, `0` = local) |
-| `fixed_fee_cents` | `INTEGER` | Flat fee component (e.g., `30` or `40` cents payment fee, `295` Poshmark under-$15 flat fee rule) |
+| `fee_percent_bps` | `INTEGER` | Basis points (for example, `2000` = 20.00% Poshmark, `1325` = 13.25% eBay, `800` = 8.00% Discogs, `0` = local) |
+| `fixed_fee_cents` | `INTEGER` | Flat fee component (for example, `30` or `40` cents payment fee, `295` Poshmark under-$15 flat fee rule) |
 | `rounding_mode` | `TEXT` | `'nearest_dollar'`, `'dot_99'`, `'exact'` |
 | `pricing_strategy` | `TEXT` | `'canonical_gross'` (use `listing_price_cents` as-is) OR `'net_parity'` (gross-up to protect net payout) |
 
@@ -70,5 +70,5 @@ Enforced before creating a draft or job (`UnsupportedCategoryError`):
 ## 5. Acceptance Criteria
 - [ ] Pure `translateForChannel()` unit tests cover all 6 item categories and all target marketplaces with zero DB or network dependencies.
 - [ ] `items.notes` is provably excluded from all generated channel copy.
-- [ ] `0`-valued numeric fields (e.g., `battery_cycle_count = 0`) render accurately and are never dropped by falsy checks.
+- [ ] `0`-valued numeric fields (for example, `battery_cycle_count = 0`) render accurately and are never dropped by falsy checks.
 - [ ] `net_parity` price calculation is exact in integer cents and verified against fee edge cases (`0%` local, `20%` Poshmark, low-price flat fees).

@@ -1,7 +1,9 @@
 # Feature Spec 05 — Discogs Channel Adapter (Tier 1 API)
 
+This spec defines the Discogs adapter, so the `channels` domain can publish and manage listings on Discogs.
+
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 1 (`api`)
 **Target Vertical:** `music_media` (vinyl LPs, 7", CDs, cassettes)
 

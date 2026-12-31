@@ -1,7 +1,7 @@
 # Feature Spec 03 — Publish, Update & Hybrid Reconciliation Pipeline
 
 **Domain:** `listings`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`listings.sync_jobs` with `SKIP LOCKED` + `locked_until` lease) + Lightweight Homelab Worker
 **Goal:** Reliably publish drafts, propagate inventory edits with low latency, and **self-heal marketplace drift** via a periodic level-triggered reconciliation loop—without double-running concurrent jobs for the same listing or stranding work after worker crashes.
 
@@ -12,7 +12,7 @@
 Pure edge-triggered sync silently drifts whenever a webhook drops, a homelab restarts, or you tweak a listing manually in the eBay/Reverb/Discogs app. Following established multi-channel sync architecture (control-theory / Kubernetes reconciliation pattern), `listings` combines two paths:
 
 1. **Edge-Triggered Fast Path (Speed):** `inventory.outbox_events` and inbound webhooks enqueue a **deduplicated reconciliation job** for `(channel_listing_id)` immediately—collapsing 5 rapid price tweaks into 1 outbound push.
-2. **Level-Triggered Anti-Entropy Loop (Correctness):** A periodic reconciliation sweep (e.g., every 30–60 min for Tier 1 APIs) compares **`desired_state`** (computed from `inventory` + `listings`) against **`actual_remote_state`** on eBay, Reverb, Discogs, and Etsy—catching missed sales, externally ended listings, or out-of-band price drift automatically.
+2. **Level-Triggered Anti-Entropy Loop (Correctness):** A periodic reconciliation sweep (for example, every 30–60 min for Tier 1 APIs) compares **`desired_state`** (computed from `inventory` + `listings`) against **`actual_remote_state`** on eBay, Reverb, Discogs, and Etsy—catching missed sales, externally ended listings, or out-of-band price drift automatically.
 
 ```text
 inventory.outbox_events ──(edge fast path)──┐
@@ -38,7 +38,7 @@ Periodic Anti-Entropy Sweep ──(level diff)──▶ listings.sync_jobs (dedu
 | `priority` | `INTEGER` | `NOT NULL DEFAULT 10` (`1` = urgent `delist`/`pause`, `5` = `reconcile` price/details, `10` = `publish`) |
 | `status` | `TEXT` | `CHECK (status IN ('pending','running','completed','awaiting_manual','dead_letter'))` |
 | `idempotency_key` | `TEXT` | `UNIQUE` — prevents duplicate queued jobs for the same event/key |
-| `locked_until` | `TIMESTAMPTZ` | **Visibility lease** (e.g., `now() + interval '2 minutes'`) — if a worker crashes mid-API call, the job becomes reclaimable automatically! |
+| `locked_until` | `TIMESTAMPTZ` | **Visibility lease** (for example, `now() + interval '2 minutes'`) — if a worker crashes mid-API call, the job becomes reclaimable automatically. |
 | `run_after` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` (supports exponential backoff & channel cooldowns) |
 | `attempts` / `max_attempts` | `INTEGER` | Default `0` / `5`; exceeding `max_attempts` moves job to `dead_letter` + alerts via `ntfy` |
 | `last_error` | `TEXT` | Secret-scrubbed error summary |
@@ -46,7 +46,7 @@ Periodic Anti-Entropy Sweep ──(level diff)──▶ listings.sync_jobs (dedu
 
 ### Critical Queue Indexes, Lease Reaper & Entity Serialization
 - **Hot partial index:** `CREATE INDEX idx_sync_jobs_runnable ON listings.sync_jobs (priority ASC, run_after ASC) WHERE status IN ('pending','running');`
-- **Per-listing serialization (Prevents Out-of-Order Races):** Partial unique index `UNIQUE (tenant_id, channel_listing_id) WHERE status = 'running'` ensures two workers **never** execute concurrent API writes against the exact same marketplace listing!
+- **Per-listing serialization (Prevents Out-of-Order Races):** Partial unique index `UNIQUE (tenant_id, channel_listing_id) WHERE status = 'running'` ensures two workers **never** execute concurrent API writes against the exact same marketplace listing.
 - **Expired-Lease Reaper (Prevents Crashed Jobs Blocking Urgent Delists):** At the start of each worker tick, reap expired leases first:
   ```sql
   UPDATE listings.sync_jobs

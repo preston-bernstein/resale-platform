@@ -1,7 +1,7 @@
 # Inventory Domain — Concept Spec
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Reference — live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
+**Status:** Implemented (Design Reference: live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
 **Scope:** Multi-tenant canonical source of truth for `<100` active **1-of-1 unique resale items** per tenant running on an always-on local homelab.
 
 ---
@@ -42,7 +42,7 @@ Managing 1-of-1 resale items across 11+ marketplaces requires a neutral source o
 
 ## 4. Core Design Principles
 1. **Base `items` + Category Satellite Tables:** Keeps shared fields clean while letting each vertical (`book`, `clothing`, `electronics`, `music_media` for Discogs, `music_gear` for Reverb, and `general`) enforce its own domain-accurate condition enum and attributes.
-2. **Integer Cents + DB Invariants:** All monetary amounts stored as `INTEGER` cents with `>= 0` checks; DB-enforced state invariants (e.g., `Sold` requires `sale_price_cents`, `sale_date`, `sale_platform`; `category` immutable after insert).
+2. **Integer Cents + DB Invariants:** All monetary amounts stored as `INTEGER` cents with `>= 0` checks; DB-enforced state invariants (for example, `Sold` requires `sale_price_cents`, `sale_date`, `sale_platform`; `category` immutable after insert).
 3. **Proven 1-of-1 Lifecycle States:** `Unlisted`, `Listed`, `Sale Pending`, `Sold`, `Removed`, `Donated`, `Discarded` with explicit allowed transitions.
 4. **Price History Audit Trail:** Append-only `price_history` table recording every `listing_price_cents` / `floor_price_cents` change.
 5. **Seeded Controlled Vocabularies:** Lookup tables for brands, colors, materials, and departments so NocoDB forms stay clean and cross-listing maps cleanly.

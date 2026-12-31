@@ -1,7 +1,7 @@
 # Feature Spec 07 — Tier 2 Fashion & General Marketplaces (Poshmark, Mercari, Depop, Grailed)
 
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 2 — **`assisted` default** (zero ban risk, native app) | **opt-in `automated`** (Playwright behind consent and pacing gates)
 
 ---
@@ -26,7 +26,7 @@ Poshmark, Mercari, Depop, and Grailed *(plus optional Swappa for electronics & V
 ## 3. Execution Mode Switch (Zero Schema Impact)
 Switching any of these channels between `assisted` and `automated` is a single column toggle on `channels.connections.execution_mode` (requiring a valid row in `channels.automation_consents` before enabling `automated`):
 - **`assisted` (Recommended Default):** `listings` generates copy-packs (`translateForChannel`) + urgent `ntfy` delist tasks; `negotiation` provides fee-adjusted Decision Cards (20% Poshmark, ~10% Mercari/Depop/Grailed) and Poshmark's 90-day OTL math.
-- **`automated` (Opt-in):** Delegates `ListingPort` (`create`, `update`, `pause`/`Not For Sale`, `delist`) to Playwright connectors with `dry-run` safety when uncredentialed and strict `channels.pacing_events` enforcement. Negotiation stays native in the app! Section 5 describes how these connectors drive the stealth sidecar.
+- **`automated` (Opt-in):** Delegates `ListingPort` (`create`, `update`, `pause`/`Not For Sale`, `delist`) to Playwright connectors with `dry-run` safety when uncredentialed and strict `channels.pacing_events` enforcement. Negotiation stays native in the app. Section 5 describes how these connectors drive the stealth sidecar.
 
 ---
 

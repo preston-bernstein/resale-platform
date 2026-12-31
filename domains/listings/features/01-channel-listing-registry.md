@@ -1,7 +1,7 @@
 # Feature Spec 01 — Channel Listing Registry
 
 **Domain:** `listings`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`listings.channel_listings`) + NocoDB Read-Only Status View
 
 ---
@@ -18,7 +18,7 @@ Track the exact state of every marketplace listing derived from a canonical `inv
 | `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` |
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
 | `item_id` | `UUID` | `NOT NULL` — composite FK `(tenant_id, item_id) REFERENCES inventory.items(tenant_id, id) ON DELETE RESTRICT` (prevents accidental item deletion from orphaning live marketplace listings!) |
-| `channel` | `TEXT` | `NOT NULL` (e.g., `ebay`, `reverb`, `discogs`, `etsy`, `fb_marketplace`, `mercari`, `poshmark`, `depop`, `grailed`, `offerup`, `craigslist`) |
+| `channel` | `TEXT` | `NOT NULL` (for example, `ebay`, `reverb`, `discogs`, `etsy`, `fb_marketplace`, `mercari`, `poshmark`, `depop`, `grailed`, `offerup`, `craigslist`) |
 | `execution_mode` | `TEXT` | `NOT NULL CHECK (execution_mode IN ('api','assisted','automated'))` |
 | `status` | `TEXT` | `NOT NULL DEFAULT 'draft'` (see §3) |
 | `external_listing_id` | `TEXT` | Nullable until published; trimmed length `1..255` |
