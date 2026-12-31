@@ -35,33 +35,6 @@ export type {
 const appCredsAad = (tenantId: string, channel: ChannelId, env: ChannelEnvironment) =>
   `${tenantId}:app:${channel}:${env}`;
 
-function trimOptional(raw?: string): string | undefined {
-  const trimmed = raw?.trim();
-  return trimmed === '' ? undefined : trimmed;
-}
-
-function normalizeAppConfig(
-  channel: 'ebay' | 'etsy',
-  config: Tier1AppConfigPayload,
-): Tier1AppConfigPayload {
-  const clientId = trimOptional(config.clientId);
-  if (!clientId) throw new ValidationError('clientId is required');
-  const clientSecret = trimOptional(config.clientSecret);
-  if (TIER1_OAUTH_SPECS[channel].requiresClientSecret && !clientSecret) {
-    throw new ValidationError(`${channel} requires a clientSecret`);
-  }
-  const ruName = trimOptional(config.ruName);
-  const shopId = trimOptional(config.shopId);
-  const scopes = trimOptional(config.scopes);
-  return {
-    clientId,
-    ...(clientSecret ? { clientSecret } : {}),
-    ...(ruName ? { ruName } : {}),
-    ...(shopId ? { shopId } : {}),
-    ...(scopes ? { scopes } : {}),
-  };
-}
-
 export async function loadDecryptedAppCredentials(
   tx: DbClient,
   keyRing: KeyRing,
@@ -140,5 +113,32 @@ export async function saveChannelAppCredentials(
     hasClientSecret: Boolean(normalized.clientSecret),
     ruName: normalized.ruName ?? null,
     shopId: normalized.shopId ?? null,
+  };
+}
+
+function trimOptional(raw?: string): string | undefined {
+  const trimmed = raw?.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
+
+function normalizeAppConfig(
+  channel: 'ebay' | 'etsy',
+  config: Tier1AppConfigPayload,
+): Tier1AppConfigPayload {
+  const clientId = trimOptional(config.clientId);
+  if (!clientId) throw new ValidationError('clientId is required');
+  const clientSecret = trimOptional(config.clientSecret);
+  if (TIER1_OAUTH_SPECS[channel].requiresClientSecret && !clientSecret) {
+    throw new ValidationError(`${channel} requires a clientSecret`);
+  }
+  const ruName = trimOptional(config.ruName);
+  const shopId = trimOptional(config.shopId);
+  const scopes = trimOptional(config.scopes);
+  return {
+    clientId,
+    ...(clientSecret ? { clientSecret } : {}),
+    ...(ruName ? { ruName } : {}),
+    ...(shopId ? { shopId } : {}),
+    ...(scopes ? { scopes } : {}),
   };
 }

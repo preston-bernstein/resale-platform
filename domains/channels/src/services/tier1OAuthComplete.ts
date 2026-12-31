@@ -25,6 +25,29 @@ import { loadDecryptedAppCredentials } from './tier1PatAndApp.js';
 
 export type { CompleteChannelOAuthParams, CompleteChannelOAuthResult };
 
+export async function completeChannelOAuth(
+  params: CompleteChannelOAuthParams,
+): Promise<CompleteChannelOAuthResult> {
+  const channel = assertOAuthChannel(params.channel);
+  const { code, state } = parseOAuthCallbackInput(params);
+  const oauthCtx = await consumeAndLoadOAuthContext(params, channel, state);
+  const tokens = await runTokenExchange(channel, oauthCtx, code, params.fetchImpl);
+  const environment = oauthCtx.consumed.environment;
+  const saved = await storeOAuthTokens(
+    params.pool,
+    params.keyRing,
+    { tenantId: params.tenantId, channel, environment },
+    tokens,
+  );
+  return {
+    connectionId: saved.connectionId,
+    channel,
+    environment,
+    status: 'active',
+    expiresAt: saved.expiresAt,
+  };
+}
+
 function decryptPkceRow(
   keyRing: KeyRing,
   tenantId: string,
@@ -123,27 +146,4 @@ async function storeOAuthTokens(
     accessExpiresAt: expiresAt,
   });
   return { connectionId, expiresAt: expiresAt.toISOString() };
-}
-
-export async function completeChannelOAuth(
-  params: CompleteChannelOAuthParams,
-): Promise<CompleteChannelOAuthResult> {
-  const channel = assertOAuthChannel(params.channel);
-  const { code, state } = parseOAuthCallbackInput(params);
-  const oauthCtx = await consumeAndLoadOAuthContext(params, channel, state);
-  const tokens = await runTokenExchange(channel, oauthCtx, code, params.fetchImpl);
-  const environment = oauthCtx.consumed.environment;
-  const saved = await storeOAuthTokens(
-    params.pool,
-    params.keyRing,
-    { tenantId: params.tenantId, channel, environment },
-    tokens,
-  );
-  return {
-    connectionId: saved.connectionId,
-    channel,
-    environment,
-    status: 'active',
-    expiresAt: saved.expiresAt,
-  };
 }

@@ -16,14 +16,6 @@ export interface RegistryOptions {
   fetchImpl?: typeof fetch;
 }
 
-function registerTier2CatalogAdapters(map: Map<ChannelId, ChannelAdapter>): void {
-  for (const entry of Object.values(CHANNEL_CATALOG)) {
-    if (entry.tier === 2 && !map.has(entry.channel)) {
-      map.set(entry.channel, createCatalogOnlyAdapter(entry.channel));
-    }
-  }
-}
-
 export function createChannelRegistry(
   options: RegistryOptions = {},
 ): ReadonlyMap<ChannelId, ChannelAdapter> {
@@ -56,4 +48,12 @@ export function createChannelRegistry(
   }
   registerTier2CatalogAdapters(map);
   return map;
+}
+
+function registerTier2CatalogAdapters(map: Map<ChannelId, ChannelAdapter>): void {
+  for (const entry of Object.values(CHANNEL_CATALOG)) {
+    if (entry.tier === 2 && !map.has(entry.channel)) {
+      map.set(entry.channel, createCatalogOnlyAdapter(entry.channel));
+    }
+  }
 }

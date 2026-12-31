@@ -32,6 +32,39 @@ export interface StoredPkcePayload {
 export const buildOAuthStateAad = (tenantId: string, stateHash: string) =>
   `${tenantId}:oauth_state:${stateHash}`;
 
+export async function startPersistedOAuthConnect(
+  params: StartPersistedOAuthParams,
+): Promise<StartPersistedOAuthResult> {
+  const channel = assertOAuthChannel(params.channel);
+  const environment = params.environment ?? 'production';
+  const saved = await withTenantTx(
+    params.pool,
+    params.tenantId,
+    (tx) =>
+      loadDecryptedAppCredentials(tx, params.keyRing, {
+        tenantId: params.tenantId,
+        channel,
+        environment,
+      }),
+    APP_TX_OPTIONS,
+  );
+  const resolved = resolveStartParameters(channel, saved, params);
+  const { state, codeChallenge, expiresAt } = await persistPkceState(
+    params,
+    channel,
+    environment,
+    resolved,
+  );
+  const authorizeUrl = buildAuthorizeUrl({
+    channel,
+    environment,
+    ...resolved,
+    state,
+    codeChallenge,
+  });
+  return { channel, environment, authorizeUrl, state, codeChallenge, expiresAt };
+}
+
 function resolveStartParameters(
   channel: 'ebay' | 'etsy',
   saved: Tier1AppConfigPayload | null,
@@ -101,37 +134,4 @@ async function persistPkceState(
     APP_TX_OPTIONS,
   );
   return { state, codeChallenge, expiresAt };
-}
-
-export async function startPersistedOAuthConnect(
-  params: StartPersistedOAuthParams,
-): Promise<StartPersistedOAuthResult> {
-  const channel = assertOAuthChannel(params.channel);
-  const environment = params.environment ?? 'production';
-  const saved = await withTenantTx(
-    params.pool,
-    params.tenantId,
-    (tx) =>
-      loadDecryptedAppCredentials(tx, params.keyRing, {
-        tenantId: params.tenantId,
-        channel,
-        environment,
-      }),
-    APP_TX_OPTIONS,
-  );
-  const resolved = resolveStartParameters(channel, saved, params);
-  const { state, codeChallenge, expiresAt } = await persistPkceState(
-    params,
-    channel,
-    environment,
-    resolved,
-  );
-  const authorizeUrl = buildAuthorizeUrl({
-    channel,
-    environment,
-    ...resolved,
-    state,
-    codeChallenge,
-  });
-  return { channel, environment, authorizeUrl, state, codeChallenge, expiresAt };
 }

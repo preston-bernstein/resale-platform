@@ -34,33 +34,6 @@ export {
   type WebhookIngestResult,
 };
 
-async function persistVerifiedPayload(
-  pool: DbPool,
-  endpoint: { tenant_id: string; connection_id: string; channel: ChannelId },
-  rawBody: Buffer,
-  body: {
-    event_id?: string | undefined;
-    notification?: { notificationId?: string | undefined } | undefined;
-    metadata?: { topic?: string | undefined } | undefined;
-    topic?: string | undefined;
-    event_type?: string | undefined;
-  },
-): Promise<WebhookIngestResult> {
-  const externalEventId = body.event_id ?? body.notification?.notificationId ?? sha256Hex(rawBody);
-  const topic = body.metadata?.topic ?? body.topic ?? body.event_type ?? 'unknown';
-  const { deduplicated } = await withRoleTx(pool, DB_ROLES.WEBHOOK_INGESTOR, (tx) =>
-    insertInboundWebhookRow(tx, {
-      tenantId: endpoint.tenant_id,
-      connectionId: endpoint.connection_id,
-      channel: endpoint.channel,
-      externalEventId,
-      topic,
-      payload: body,
-    }),
-  );
-  return { httpStatus: HTTP_STATUS.ACCEPTED, deduplicated };
-}
-
 /**
  * Isolated public webhook ingestion handler (runs strictly under `webhook_ingestor` role!).
  */
@@ -94,4 +67,31 @@ export async function ingestVerifiedWebhook(params: {
   const payload = parseInboundWebhookPayload(params.rawBody);
   if (!payload.ok) return { httpStatus: HTTP_STATUS.BAD_REQUEST, reason: payload.reason };
   return persistVerifiedPayload(params.pool, endpoint, params.rawBody, payload.body);
+}
+
+async function persistVerifiedPayload(
+  pool: DbPool,
+  endpoint: { tenant_id: string; connection_id: string; channel: ChannelId },
+  rawBody: Buffer,
+  body: {
+    event_id?: string | undefined;
+    notification?: { notificationId?: string | undefined } | undefined;
+    metadata?: { topic?: string | undefined } | undefined;
+    topic?: string | undefined;
+    event_type?: string | undefined;
+  },
+): Promise<WebhookIngestResult> {
+  const externalEventId = body.event_id ?? body.notification?.notificationId ?? sha256Hex(rawBody);
+  const topic = body.metadata?.topic ?? body.topic ?? body.event_type ?? 'unknown';
+  const { deduplicated } = await withRoleTx(pool, DB_ROLES.WEBHOOK_INGESTOR, (tx) =>
+    insertInboundWebhookRow(tx, {
+      tenantId: endpoint.tenant_id,
+      connectionId: endpoint.connection_id,
+      channel: endpoint.channel,
+      externalEventId,
+      topic,
+      payload: body,
+    }),
+  );
+  return { httpStatus: HTTP_STATUS.ACCEPTED, deduplicated };
 }

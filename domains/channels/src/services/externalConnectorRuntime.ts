@@ -28,27 +28,6 @@ export interface ConnectorLookupParams {
   fetchImpl?: typeof fetch | undefined;
 }
 
-async function resolveConnectorConfig(
-  params: ConnectorLookupParams,
-  requireEnabled: boolean,
-): Promise<ExternalWebhookAdapterConfig | null> {
-  const row = await withTenantTx(
-    params.pool,
-    params.tenantId,
-    (tx) => findExternalConnectorRow(tx, params.channel),
-    APP_TX_OPTIONS,
-  );
-  if (!row || (requireEnabled && !row.is_enabled)) return null;
-  const { signingSecret } = decryptConnectorSecret(params.keyRing, params.tenantId, row);
-  return {
-    channel: params.channel,
-    endpointUrl: row.endpoint_url,
-    signingSecret,
-    timeoutMs: row.timeout_ms,
-    fetchImpl: params.fetchImpl,
-  };
-}
-
 export async function loadExternalWebhookAdapter(
   params: ConnectorLookupParams,
 ): Promise<ChannelAdapter | null> {
@@ -80,4 +59,25 @@ export async function testExternalConnector(
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+async function resolveConnectorConfig(
+  params: ConnectorLookupParams,
+  requireEnabled: boolean,
+): Promise<ExternalWebhookAdapterConfig | null> {
+  const row = await withTenantTx(
+    params.pool,
+    params.tenantId,
+    (tx) => findExternalConnectorRow(tx, params.channel),
+    APP_TX_OPTIONS,
+  );
+  if (!row || (requireEnabled && !row.is_enabled)) return null;
+  const { signingSecret } = decryptConnectorSecret(params.keyRing, params.tenantId, row);
+  return {
+    channel: params.channel,
+    endpointUrl: row.endpoint_url,
+    signingSecret,
+    timeoutMs: row.timeout_ms,
+    fetchImpl: params.fetchImpl,
+  };
 }
