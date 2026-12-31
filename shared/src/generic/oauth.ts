@@ -1,4 +1,5 @@
 import * as oauth from 'oauth4webapi';
+import { z } from 'zod';
 
 const DEFAULT_TOKEN_TTL_SECONDS = 3600;
 const DEFAULT_OAUTH_TIMEOUT_MS = 15_000;
@@ -8,6 +9,9 @@ export type RefreshTokenFn = (refreshToken: string) => Promise<{
   refreshToken?: string | undefined;
   expiresInSeconds: number;
 }>;
+
+// WHY: a token endpoint may answer `null` or a list; both must read as a reply with no fields.
+const jsonObject = z.record(z.string(), z.unknown()).catch({});
 
 /**
  * Product-agnostic RFC 6749 OAuth 2.0 refresh-token grant helper backed by `oauth4webapi` (MIT).
@@ -116,7 +120,7 @@ export async function exchangeOAuth2AuthorizationCode(
     body: buildExchangeBody(config).toString(),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = jsonObject.parse(await response.json().catch(() => ({})));
   if (!response.ok || typeof body['access_token'] !== 'string') {
     throw new Error(
       `OAuth token exchange failed: ${extractOAuthErrorDetail(body, response.status)}`,

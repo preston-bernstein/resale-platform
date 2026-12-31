@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import type { z } from 'zod';
 import { aesGcmDecrypt, aesGcmEncrypt, type KeyRing } from './cryptoPrimitives.js';
 
 export {
@@ -55,10 +56,11 @@ export function encryptEnvelope(
   }
 }
 
-export function decryptEnvelope<T = unknown>(
+export function decryptEnvelope<T>(
   keyRing: KeyRing,
   aadScope: string,
   envelope: EnvelopeCiphertext,
+  schema: z.ZodType<T>,
 ): T {
   const kek = keyRing.keys.get(envelope.keyVersion);
   if (!kek) {
@@ -75,10 +77,17 @@ export function decryptEnvelope<T = unknown>(
       envelope.encryptedPayload,
       buildScopedAad(aadScope, 'payload'),
     );
-    return JSON.parse(plaintext.toString('utf8')) as T;
+    return parseDecrypted(plaintext, schema);
   } finally {
     dek.fill(0);
   }
+}
+
+// WHY: the message carries no field names or values, since the payload is a secret.
+function parseDecrypted<T>(plaintext: Buffer, schema: z.ZodType<T>): T {
+  const parsed = schema.safeParse(JSON.parse(plaintext.toString('utf8')));
+  if (!parsed.success) throw new Error('Decrypted payload does not match the expected shape');
+  return parsed.data;
 }
 
 /**
