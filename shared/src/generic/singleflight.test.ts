@@ -12,13 +12,13 @@ describe('shared/generic/singleflight', () => {
         await new Promise((r) => setTimeout(r, 15));
         return 'ok';
       }),
-      sf.run('k1', async () => {
+      sf.run('k1', () => {
         runs++;
-        return 'duplicate';
+        return Promise.resolve('duplicate');
       }),
-      sf.run('k1', async () => {
+      sf.run('k1', () => {
         runs++;
-        return 'duplicate2';
+        return Promise.resolve('duplicate2');
       }),
     ]);
     expect([a, b, c]).toEqual(['ok', 'ok', 'ok']);
@@ -26,20 +26,20 @@ describe('shared/generic/singleflight', () => {
     expect(sf.activeCount).toBe(0);
 
     expect(
-      await sf.run('k1', async () => {
+      await sf.run('k1', () => {
         runs++;
-        return 'fresh';
+        return Promise.resolve('fresh');
       }),
     ).toBe('fresh');
     expect(runs).toBe(2);
 
     await expect(
-      sf.run('k2', async () => {
-        throw new Error('boom');
+      sf.run('k2', () => {
+        return Promise.reject(new Error('boom'));
       }),
     ).rejects.toThrow('boom');
     expect(sf.activeCount).toBe(0);
-    expect(await sf.run('k2', async () => 'recovered')).toBe('recovered');
+    expect(await sf.run('k2', () => Promise.resolve('recovered'))).toBe('recovered');
 
     // Synchronous throw inside fn converts to rejected Promise and cleans up map
     await expect(

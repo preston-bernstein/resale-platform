@@ -23,12 +23,14 @@ async function readinessApp(isReady: () => boolean, rateLimitMax: number) {
     bodyLimitBytes: 1024,
     loggerEnabled: false,
     rateLimit: { max: rateLimitMax, timeWindow: '1 minute' },
-    readinessCheck: async () => {
-      if (!isReady()) throw new Error('db down');
+    readinessCheck: () => {
+      if (!isReady()) return Promise.reject(new Error('db down'));
+
+      return Promise.resolve();
     },
   });
-  app.get('/ping', async () => ({ pong: true }));
-  app.get('/conflict', { config: { rateLimit: false } }, async () => {
+  app.get('/ping', () => ({ pong: true }));
+  app.get('/conflict', { config: { rateLimit: false } }, () => {
     throw new ConflictError('Already reserved', 'ITEM_RESERVED', { itemId: 'item-1' });
   });
   return app;
@@ -128,18 +130,18 @@ async function observedApp(entries: LogEntry[]) {
     openApiTags: [{ name: 'test', description: 'Test tag' }],
     redactRequestUrl: (url) => url.replace('/secret-tok', '/[REDACTED]'),
   });
-  app.get('/items/:tok', async () => ({ ok: true }));
-  app.get('/zod-fail', async () => {
+  app.get('/items/:tok', () => ({ ok: true }));
+  app.get('/zod-fail', () => {
     z.object({ count: z.number() }).parse({ count: 'nope' });
     return { ok: true };
   });
-  app.get('/dep-fail', async () => {
+  app.get('/dep-fail', () => {
     throw new DomainError('Upstream timeout', {
       code: 'UPSTREAM_TIMEOUT',
       httpStatus: HTTP_STATUS.BAD_GATEWAY,
     });
   });
-  app.get('/boom', async () => {
+  app.get('/boom', () => {
     throw new Error('boom');
   });
   return app;
@@ -244,7 +246,7 @@ it('counts requests into a shared registry that a separate metrics app serves, n
     loggerEnabled: false,
     serveMetricsFrom: metrics,
   });
-  publicApp.get('/ping', async () => ({ pong: true }));
+  publicApp.get('/ping', () => ({ pong: true }));
   try {
     await publicApp.inject({ method: 'GET', url: '/ping' });
     expect((await publicApp.inject({ method: 'GET', url: '/metrics' })).statusCode).toBe(404);

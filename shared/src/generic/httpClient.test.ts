@@ -7,12 +7,12 @@ describe('shared/generic/httpClient', () => {
     let capturedUrl = '';
     let capturedAuth = '';
     let capturedAccept = '';
-    const stubFetch: typeof fetch = async (input) => {
+    const stubFetch: typeof fetch = (input) => {
       const req = input as Request;
       capturedUrl = req.url;
       capturedAuth = req.headers.get('authorization') ?? '';
       capturedAccept = req.headers.get('accept') ?? '';
-      return new Response(JSON.stringify({ ok: true }), { status: 404 });
+      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 404 }));
     };
 
     const http = createJsonHttpClient({

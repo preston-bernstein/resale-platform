@@ -99,8 +99,10 @@ export class NtfyClient implements AlertSink {
 
 export class InMemoryAlertSink implements AlertSink {
   readonly messages: NtfyMessage[] = [];
-  async send(message: NtfyMessage): Promise<void> {
+  send(message: NtfyMessage): Promise<void> {
     this.messages.push(message);
+
+    return Promise.resolve();
   }
 }
 

@@ -53,7 +53,7 @@ it('publishes ntfy JSON notifications with Unicode titles, auth, priority, tags,
 });
 
 it('fails fast without backoff on a non-retryable 400 and rejects a blank topic', async () => {
-  const errFetch: typeof fetch = async () => new Response('fail', { status: 400 });
+  const errFetch: typeof fetch = () => Promise.resolve(new Response('fail', { status: 400 }));
   const errClient = new NtfyClient('http://ntfy.local', 'alerts', undefined, errFetch);
   await expect(errClient.send({ title: 'Hi', body: 'Body' })).rejects.toThrow(
     /ntfy publish failed with status 400/,
@@ -74,14 +74,14 @@ it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAl
   expect(mem.messages).toHaveLength(1);
 
   const failing = {
-    async send() {
-      throw new Error('ntfy offline');
+    send() {
+      return Promise.reject(new Error('ntfy offline'));
     },
   };
   expect(await trySendAlert(failing, { title: 't', body: 'b' })).toBe('ntfy offline');
 
   const nonErrFailing = {
-    async send() {
+    send(): Promise<void> {
       const notAnError: unknown = 'string_err';
       throw notAnError;
     },
@@ -90,20 +90,21 @@ it('records alerts in InMemoryAlertSink and swallows errors cleanly in trySendAl
 });
 
 it('checks ntfy /v1/health endpoint cleanly for healthy, HTTP error, and network failure', async () => {
-  const okFetch: typeof fetch = async () => new Response('{"healthy":true}', { status: 200 });
+  const okFetch: typeof fetch = () =>
+    Promise.resolve(new Response('{"healthy":true}', { status: 200 }));
   expect(await checkNtfyHealth('https://ntfy.homelab/', 'tk_1', okFetch)).toMatchObject({
     ok: true,
     status: 200,
   });
 
-  const failFetch: typeof fetch = async () => new Response('unauth', { status: 401 });
+  const failFetch: typeof fetch = () => Promise.resolve(new Response('unauth', { status: 401 }));
   expect(await checkNtfyHealth('https://ntfy.homelab', undefined, failFetch)).toMatchObject({
     ok: false,
     status: 401,
   });
 
-  const netErrFetch: typeof fetch = async () => {
-    throw new Error('ECONNREFUSED');
+  const netErrFetch: typeof fetch = () => {
+    return Promise.reject(new Error('ECONNREFUSED'));
   };
   expect(await checkNtfyHealth('https://ntfy.homelab', undefined, netErrFetch)).toMatchObject({
     ok: false,

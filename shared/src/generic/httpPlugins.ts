@@ -89,7 +89,7 @@ export function attachProbeEndpoints(
   service: string,
   readinessCheck?: () => Promise<void>,
 ): void {
-  app.get('/healthz', { config: { rateLimit: false }, schema: { hide: true } }, async () => ({
+  app.get('/healthz', { config: { rateLimit: false }, schema: { hide: true } }, () => ({
     ok: true,
     service,
   }));

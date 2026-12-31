@@ -39,17 +39,17 @@ function fakeDb() {
   const release = vi.fn();
   const control = { failRollback: false };
   const fakeClient = {
-    query: vi.fn(async (sql: string) => {
+    query: vi.fn((sql: string) => {
       if (sql === 'ROLLBACK' && control.failRollback) {
-        throw new Error('socket closed during rollback');
+        return Promise.reject(new Error('socket closed during rollback'));
       }
-      return { rows: [{ ok: true }], rowCount: 1 };
+      return Promise.resolve({ rows: [{ ok: true }], rowCount: 1 });
     }),
     release,
   } as unknown as PoolClient;
   const fakePgPool = {
-    query: vi.fn(async () => ({ rows: [{ ok: true }], rowCount: 1 })),
-    connect: vi.fn(async () => fakeClient),
+    query: vi.fn(() => Promise.resolve({ rows: [{ ok: true }], rowCount: 1 })),
+    connect: vi.fn(() => Promise.resolve(fakeClient)),
     end: vi.fn(async () => {
       /* no-op */
     }),
@@ -67,8 +67,8 @@ it('runs plain queries and dedicated clients, evicting a client that fails', asy
   });
   expect(release).toHaveBeenLastCalledWith(false);
   await expect(
-    db.withDedicatedClient!(async () => {
-      throw new Error('advisory failure');
+    db.withDedicatedClient!(() => {
+      return Promise.reject(new Error('advisory failure'));
     }),
   ).rejects.toThrow('advisory failure');
   expect(release).toHaveBeenLastCalledWith(true);
@@ -92,16 +92,16 @@ it('commits tenant and role-only transactions', async () => {
 it('keeps the client when ROLLBACK is healthy and destroys it when ROLLBACK also throws', async () => {
   const { db, release, control, fakePgPool } = fakeDb();
   await expect(
-    db.transaction(async () => {
-      throw new Error('domain failure');
+    db.transaction(() => {
+      return Promise.reject(new Error('domain failure'));
     }),
   ).rejects.toThrow('domain failure');
   expect(release).toHaveBeenLastCalledWith(false);
 
   control.failRollback = true;
   await expect(
-    db.transaction(async () => {
-      throw new Error('original db failure');
+    db.transaction(() => {
+      return Promise.reject(new Error('original db failure'));
     }),
   ).rejects.toThrow('original db failure');
   expect(release).toHaveBeenLastCalledWith(true);
