@@ -229,8 +229,8 @@ async function expectSagaCompensatesOnExternalFailure(offers: CompetingOffers) {
     agreedPriceCents: 206000,
     bindingMode: 'binding_payment_pending',
     idempotencyKey: 'accept-fail-1',
-    externalAcceptFn: async () => {
-      throw new Error('Buyer retracted offer 1 second ago');
+    externalAcceptFn: () => {
+      return Promise.reject(new Error('Buyer retracted offer 1 second ago'));
     },
   });
   expect(failedSaga.outcome).toBe('compensated_external_failure');
@@ -263,8 +263,10 @@ async function expectConcurrentAcceptOneWins(offers: CompetingOffers) {
       agreedPriceCents: cents,
       bindingMode: 'binding_payment_pending',
       idempotencyKey: key,
-      externalAcceptFn: async () => {
+      externalAcceptFn: () => {
         externalAcceptCalls++;
+
+        return Promise.resolve();
       },
     });
   const [resReverb, resEbay] = await Promise.all([

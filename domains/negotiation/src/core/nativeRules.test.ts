@@ -111,8 +111,8 @@ it('guards proactive rules against invalid inputs', () => {
 });
 
 const noopTx: DbClient = {
-  async query() {
-    return { rows: [], rowCount: 0 };
+  query() {
+    return Promise.resolve({ rows: [], rowCount: 0 });
   },
 };
 

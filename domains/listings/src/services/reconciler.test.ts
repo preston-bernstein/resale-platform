@@ -13,9 +13,9 @@ function makeMockTx(): {
 } {
   const calls: { sql: string; params: readonly unknown[] }[] = [];
   const tx: DbClient = {
-    async query(sql: string, params: readonly unknown[] = []) {
+    query(sql: string, params: readonly unknown[] = []) {
       calls.push({ sql, params });
-      return { rows: [{ id: 'job-1' }] as never[], rowCount: 1 };
+      return Promise.resolve({ rows: [{ id: 'job-1' }] as never[], rowCount: 1 });
     },
   };
   return { tx, calls };
@@ -151,10 +151,10 @@ it('validates sync queue inputs', async () => {
 it('records a conflict when a withdrawn item sells on channel other', async () => {
   const withdrawnCalls: string[] = [];
   const withdrawnTx: DbClient = {
-    async query(sql: string) {
+    query(sql: string) {
       withdrawnCalls.push(sql);
       if (sql.includes('FROM inventory.items')) {
-        return {
+        return Promise.resolve({
           rows: [
             {
               id: base.itemId,
@@ -164,9 +164,9 @@ it('records a conflict when a withdrawn item sells on channel other', async () =
             },
           ] as never[],
           rowCount: 1,
-        };
+        });
       }
-      return { rows: [] as never[], rowCount: 0 };
+      return Promise.resolve({ rows: [] as never[], rowCount: 0 });
     },
   };
   const alerts = new InMemoryAlertSink();
@@ -195,10 +195,10 @@ it('reconciles stale manual tasks accurately across publish-on-withdrawn and non
   ) => {
     const sqls: string[] = [];
     const tx: DbClient = {
-      async query(sql: string) {
+      query(sql: string) {
         sqls.push(sql);
         if (sql.includes('FROM listings.manual_tasks')) {
-          return {
+          return Promise.resolve({
             rows: [
               {
                 id: 't1',
@@ -210,15 +210,15 @@ it('reconciles stale manual tasks accurately across publish-on-withdrawn and non
               },
             ] as never[],
             rowCount: 1,
-          };
+          });
         }
         if (sql.includes('FROM listings.channel_listings')) {
-          return {
+          return Promise.resolve({
             rows: [{ listing_status: listingStatus, item_status: itemStatus }] as never[],
             rowCount: 1,
-          };
+          });
         }
-        return { rows: [] as never[], rowCount: 1 };
+        return Promise.resolve({ rows: [] as never[], rowCount: 1 });
       },
     };
     return { tx, sqls };
