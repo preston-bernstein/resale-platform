@@ -37,7 +37,9 @@ describe('shared/generic/scrub', () => {
       { numRuns: 200 },
     );
   });
+});
 
+describe('shared/generic/redactSecrets scheme values', () => {
   it('keeps plain words that follow a scheme name', () => {
     for (const text of [
       'OAuth credentials revoked',
