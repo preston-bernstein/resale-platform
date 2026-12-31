@@ -54,36 +54,6 @@ export interface AlertSink {
   send(message: NtfyMessage): Promise<void>;
 }
 
-function serializeAction(a: NtfyAction): Record<string, unknown> {
-  const entry: Record<string, unknown> = {
-    action: a.action,
-    label: a.label,
-    url: a.url,
-  };
-  if (a.action === 'http') {
-    entry['method'] = a.method ?? 'POST';
-    if (a.headers && Object.keys(a.headers).length > 0) entry['headers'] = a.headers;
-    if (a.body !== undefined) entry['body'] = a.body;
-  }
-  if (a.clear !== undefined) entry['clear'] = a.clear;
-  return entry;
-}
-
-function buildNtfyPayload(topic: string, message: NtfyMessage): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    topic,
-    title: message.title,
-    message: message.body,
-    priority: NTFY_PRIORITY_NUM[message.priority ?? 'default'],
-  };
-  if (message.tags && message.tags.length > 0) payload['tags'] = message.tags;
-  if (message.clickUrl) payload['click'] = message.clickUrl;
-  if (message.actions && message.actions.length > 0) {
-    payload['actions'] = message.actions.map(serializeAction);
-  }
-  return payload;
-}
-
 /**
  * Publishes alerts via ntfy's JSON API (`POST <baseUrl>`) so Unicode characters,
  * em-dashes, newlines, or commas/semicolons in item titles and action URLs never
@@ -149,4 +119,34 @@ export async function trySendAlert(
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
+}
+
+function serializeAction(a: NtfyAction): Record<string, unknown> {
+  const entry: Record<string, unknown> = {
+    action: a.action,
+    label: a.label,
+    url: a.url,
+  };
+  if (a.action === 'http') {
+    entry['method'] = a.method ?? 'POST';
+    if (a.headers && Object.keys(a.headers).length > 0) entry['headers'] = a.headers;
+    if (a.body !== undefined) entry['body'] = a.body;
+  }
+  if (a.clear !== undefined) entry['clear'] = a.clear;
+  return entry;
+}
+
+function buildNtfyPayload(topic: string, message: NtfyMessage): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
+    topic,
+    title: message.title,
+    message: message.body,
+    priority: NTFY_PRIORITY_NUM[message.priority ?? 'default'],
+  };
+  if (message.tags && message.tags.length > 0) payload['tags'] = message.tags;
+  if (message.clickUrl) payload['click'] = message.clickUrl;
+  if (message.actions && message.actions.length > 0) {
+    payload['actions'] = message.actions.map(serializeAction);
+  }
+  return payload;
 }

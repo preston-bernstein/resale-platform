@@ -13,15 +13,6 @@ const ZERO_TRACE_ID = '0'.repeat(W3C_TRACE_ID_HEX_LEN);
 const ZERO_PARENT_ID = '0'.repeat(W3C_PARENT_ID_HEX_LEN);
 const SILENT_PROBE_ROUTES: ReadonlySet<string> = new Set(['/healthz', '/readyz']);
 
-function extractW3cTraceId(header: unknown): string | undefined {
-  if (typeof header !== 'string') return undefined;
-  const match = TRACEPARENT_RE.exec(header.trim());
-  if (!match) return undefined;
-  const [, traceId, parentId] = match;
-  if (!traceId || traceId === ZERO_TRACE_ID || parentId === ZERO_PARENT_ID) return undefined;
-  return traceId;
-}
-
 export function buildPinoConfig(options: {
   service: string;
   loggerEnabled?: boolean | undefined;
@@ -120,4 +111,13 @@ export function attachProbeEndpoints(
       }
     },
   );
+}
+
+function extractW3cTraceId(header: unknown): string | undefined {
+  if (typeof header !== 'string') return undefined;
+  const match = TRACEPARENT_RE.exec(header.trim());
+  if (!match) return undefined;
+  const [, traceId, parentId] = match;
+  if (!traceId || traceId === ZERO_TRACE_ID || parentId === ZERO_PARENT_ID) return undefined;
+  return traceId;
 }

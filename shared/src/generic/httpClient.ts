@@ -25,25 +25,6 @@ export interface JsonHttpClientOptions {
 
 export type JsonHttpFetch = (pathOrUrl: string, init?: RequestInit) => Promise<Response>;
 
-function resolveRequestUrl(base: string, pathOrUrl: string): string {
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
-  if (!base) return pathOrUrl;
-  return pathOrUrl.startsWith('/') ? `${base}${pathOrUrl}` : `${base}/${pathOrUrl}`;
-}
-
-function mergeRequestHeaders(
-  defaults: Record<string, string> | undefined,
-  override: RequestInit['headers'],
-): Headers {
-  const merged = new Headers(defaults);
-  if (override) {
-    new Headers(override).forEach((value, key) => {
-      merged.set(key, value);
-    });
-  }
-  return merged;
-}
-
 /**
  * Product-agnostic resilient HTTP client wrapper powered by `ky` (MIT).
  * Keeps `throwHttpErrors: true` internally so `ky` executes configured status-code retries,
@@ -95,4 +76,23 @@ export function parseRetryAfterMs(headers: Headers): number | null {
         Math.max(MIN_RETRY_AFTER_MS, differenceInMilliseconds(new Date(dateMs), new Date())),
       )
     : DEFAULT_RETRY_AFTER_FALLBACK_MS;
+}
+
+function resolveRequestUrl(base: string, pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  if (!base) return pathOrUrl;
+  return pathOrUrl.startsWith('/') ? `${base}${pathOrUrl}` : `${base}/${pathOrUrl}`;
+}
+
+function mergeRequestHeaders(
+  defaults: Record<string, string> | undefined,
+  override: RequestInit['headers'],
+): Headers {
+  const merged = new Headers(defaults);
+  if (override) {
+    new Headers(override).forEach((value, key) => {
+      merged.set(key, value);
+    });
+  }
+  return merged;
 }
