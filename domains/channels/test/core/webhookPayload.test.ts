@@ -4,7 +4,7 @@ import {
   isTimestampWithinReplayWindow,
   parseInboundWebhookPayload,
   REPLAY_TOLERANCE_SECONDS,
-} from './webhookPayload.js';
+} from '../../src/core/webhookPayload.js';
 
 it('accepts a timestamp exactly when it is within the tolerance', async () => {
   await fc.assert(

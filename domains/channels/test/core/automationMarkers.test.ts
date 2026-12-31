@@ -1,7 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { classifyRemoteState, containsMarker, extractListingId } from './automationMarkers.js';
-import { AUTOMATION_RECIPES } from './automationRecipes.js';
+import {
+  classifyRemoteState,
+  containsMarker,
+  extractListingId,
+} from '../../src/core/automationMarkers.js';
+import { AUTOMATION_RECIPES } from '../../src/core/automationRecipes.js';
 
 const recipe = AUTOMATION_RECIPES.mercari;
 
