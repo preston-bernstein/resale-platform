@@ -1,7 +1,7 @@
 # Squawk PostgreSQL migration linter configuration. Every rule applies to new migrations.
 # A new migration that must break a rule uses a "-- squawk-ignore <rule>" comment with the reason.
 
-pg_version = "18.0"
+pg_version = "17.0"
 
 excluded_rules = []
 

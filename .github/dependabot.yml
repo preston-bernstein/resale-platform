@@ -27,6 +27,9 @@ updates:
       - dependency-name: "typescript"
         update-types:
           - "version-update:semver-major"
+      # PGlite 0.5 and later run a newer PostgreSQL major than production (17).
+      - dependency-name: "@electric-sql/pglite"
+        versions: [">= 0.5.0"]
 
   - package-ecosystem: npm
     directory: /apps/web
