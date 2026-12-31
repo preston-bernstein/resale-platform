@@ -1792,7 +1792,7 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 
 ##### Constructor
 
-> **new ValidationError**(`message`, `details?`, `code?`): [`ValidationError`](#validationerror)
+> **new ValidationError**(`message`, `details?`, `code?`, `cause?`): [`ValidationError`](#validationerror)
 
 ###### Parameters
 
@@ -1807,6 +1807,10 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 ###### code?
 
 `string` = `'VALIDATION_ERROR'`
+
+###### cause?
+
+`unknown`
 
 ###### Returns
 

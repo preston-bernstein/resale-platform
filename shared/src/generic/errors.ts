@@ -49,8 +49,13 @@ export class DomainError extends Error {
 }
 
 export class ValidationError extends DomainError {
-  constructor(message: string, details?: Record<string, unknown>, code = 'VALIDATION_ERROR') {
-    super(message, { code, httpStatus: HTTP_STATUS.BAD_REQUEST, details });
+  constructor(
+    message: string,
+    details?: Record<string, unknown>,
+    code = 'VALIDATION_ERROR',
+    cause?: unknown,
+  ) {
+    super(message, { code, httpStatus: HTTP_STATUS.BAD_REQUEST, details, cause });
   }
 }
 

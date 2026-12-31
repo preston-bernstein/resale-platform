@@ -10,6 +10,7 @@ export class ConnectorError extends DomainError {
       httpStatus: number;
       retryable?: boolean;
       details?: Record<string, unknown>;
+      cause?: unknown;
     },
   ) {
     super(scrubSecrets(message), options);
@@ -117,8 +118,10 @@ export class ConnectorPlatformError extends ConnectorError {
     readonly channel: ChannelId,
     readonly platformCode: string,
     rawMessage: string,
+    cause?: unknown,
   ) {
     super(`[${channel}] ${platformCode}: ${scrubSecrets(rawMessage)}`, {
+      cause,
       code: platformCode,
       httpStatus: HTTP_STATUS.BAD_GATEWAY,
       retryable: true,

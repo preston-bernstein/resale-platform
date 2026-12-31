@@ -489,6 +489,10 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 
 ###### options
 
+###### cause?
+
+`unknown`
+
 ###### code
 
 `string`
@@ -1151,7 +1155,7 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 
 ##### Constructor
 
-> **new ConnectorPlatformError**(`channel`, `platformCode`, `rawMessage`): [`ConnectorPlatformError`](#connectorplatformerror)
+> **new ConnectorPlatformError**(`channel`, `platformCode`, `rawMessage`, `cause?`): [`ConnectorPlatformError`](#connectorplatformerror)
 
 ###### Parameters
 
@@ -1166,6 +1170,10 @@ Automatically translated by Fastify's `attachErrorHandler` into the standard
 ###### rawMessage
 
 `string`
+
+###### cause?
+
+`unknown`
 
 ###### Returns
 

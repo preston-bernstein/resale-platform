@@ -97,8 +97,13 @@ export function resolveOAuthEndpointUrl(
 function parseUrlQueryParams(rawUrl: string): URLSearchParams {
   try {
     return new URL(rawUrl).searchParams;
-  } catch {
-    throw new ValidationError('callbackUrl must be a valid URL containing code and state');
+  } catch (err) {
+    throw new ValidationError(
+      'callbackUrl must be a valid URL containing code and state',
+      undefined,
+      undefined,
+      err,
+    );
   }
 }
 

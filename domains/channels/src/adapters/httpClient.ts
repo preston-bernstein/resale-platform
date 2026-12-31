@@ -115,6 +115,7 @@ async function parseChannelJson<T>(channel: ChannelId, res: Response): Promise<T
       channel,
       'INVALID_JSON',
       err instanceof Error ? err.message : 'Malformed JSON response',
+      err,
     );
   }
 }
