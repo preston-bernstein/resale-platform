@@ -9,7 +9,7 @@
 ## Verification ("One Gate")
 - [ ] `npm run check` passed locally (Biome, ESLint `TA1`/`F5`, `tsc`, `dependency-cruiser`, Knip, `jscpd` 0%, Squawk SQL, `docs:check`, Vitest + 7 Fitness Laws, build)
 - [ ] If exports, module boundaries, or HTTP routes changed: ran `npm run docs:generate` and committed updated artifacts
-- [ ] If architecturally significant: added or superseded an ADR in `docs/adr/` (`P8`)
+- [ ] If architecturally significant: added or superseded an ADR in `docs/architecture/adr/` (`P8`)
 - [ ] No secrets or `.env` values committed (Gitleaks clean)
 - [ ] Commit messages follow Conventional Commits with domain scope (`type(scope): subject`)
 - [ ] PostgreSQL `FORCE RLS`, `security_invoker`, and least-privilege role invariants preserved

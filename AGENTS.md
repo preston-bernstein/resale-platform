@@ -38,7 +38,7 @@ Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engi
   - Public API docblocks must be valid TSDoc (`tsdoc/syntax`) with zero duplicate JSDoc types (`jsdoc/no-types`) and zero `TODO`/`FIXME`/`HACK` comments (`no-warning-comments`).
   - Never hand-edit generated artifacts under `docs/architecture/`, `docs/api/`, or `docs/openapi/`; regenerate with `npm run docs:generate` and verify with `npm run docs:check`.
   - Keep `AGENTS.md <= 150` lines and `README.md <= 120` lines (enforced by Law 7).
-- Document irreversible architectural decisions as MADRs under `docs/adr/`.
+- Document irreversible architectural decisions as MADRs under `docs/architecture/adr/`.
 
 ## Single Quality Gate ("One Gate" — Prickles `TA1`/`TA2` + Thoughtworks Harness)
 Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:

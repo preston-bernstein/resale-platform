@@ -18,21 +18,21 @@ Every commit message is validated by **Commitlint** (`commitlint.config.cjs`) in
 ```
 
 - **Types:** `feat`, `fix`, `style`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`
-- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo` (use `repo` for root docs, `docs/adr/`, scripts, and `apps/doctor`)
+- **Required Domain Scopes:** `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo` (use `repo` for root docs, `docs/architecture/adr/`, scripts, and `apps/doctor`)
 - **Tidy First? Rule:** Never mix structural cleanups with behavioral changes in the same commit:
   1. Commit 1: `refactor(negotiation): extract shared reservation mutex` (zero behavior change)
   2. Commit 2: `feat(negotiation): add mercari counter-offer band` (pure behavior change)
 
 ## 3. Architecture, Code, Comments & Living Docs Rules
 
-- **Functional Core / Imperative Shell ([ADR-0006](docs/adr/0006-functional-core-layering-and-domain-errors.md)):** Put pure rules in `core/`, PostgreSQL queries in `repo/`, external marketplace HTTP in `adapters/`, and orchestration in `services/`. Throw typed `DomainError` subclasses in `domains/*/src/**` (never raw `throw new Error(...)`).
+- **Functional Core / Imperative Shell ([ADR-0015](docs/architecture/adr/0015-functional-core-layering-and-domain-errors.md)):** Put pure rules in `core/`, PostgreSQL queries in `repo/`, external marketplace HTTP in `adapters/`, and orchestration in `services/`. Throw typed `DomainError` subclasses in `domains/*/src/**` (never raw `throw new Error(...)`).
 - **Living Tests (Prickles `TS1`):** Every behavioral change (`feat` / `fix`) must ship with a unit, property (`fast-check`), or PGlite integration test proving the behavior.
 - **Comments, Prose & TSDoc (Prickles `F5`):**
   - Inline `//` and non-TSDoc `/* */` comments must explain **why** (`WHY:`, `SAFETY:`, `INVARIANT:`, `NOTE:`), never restate *what* the code does (`prickles/why-only-comments`). Commented-out code (`sonarjs/no-commented-code`), `TODO`/`FIXME` (`no-warning-comments`), and comment walls (`prickles/max-comment-bloat`) fail CI.
   - Public API docblocks must be valid, informative TSDoc (`tsdoc/syntax`, `jsdoc/no-types`, `jsdoc/no-defaults`, `jsdoc/informative-docs`).
   - Docs and TSDoc prose are checked for filler/wordiness by **Vale** (`npm run lint:prose`), deduplicated by `npm run dup:docs`, and link-checked by **Lychee** (`npm run lint:links`).
-- **ADRs in the Same PR (Prickles `P8`):** Any architecturally significant or hard-to-reverse decision (schema boundary, security invariant, new runtime service, or structural convention) **must** add or supersede a numbered MADR file in [docs/adr/](docs/adr/README.md) in the same PR.
-- **Docs-as-Code Regeneration ([ADR-0007](docs/adr/0007-subpath-boundaries-and-docs-as-code.md)):** Never hand-edit `@generated` files (`docs/architecture/dependency-graph.md`, `docs/api/**`, `docs/openapi/operator-api.json`). After changing exports, module imports, or Fastify routes, run `npm run docs:generate` and commit the regenerated output.
+- **ADRs in the Same PR (Prickles `P8`):** Any architecturally significant or hard-to-reverse decision (schema boundary, security invariant, new runtime service, or structural convention) **must** add or supersede a numbered MADR file in `docs/architecture/adr/` in the same PR, and list it in [the decision index](docs/architecture/decisions.md).
+- **Docs-as-Code Regeneration ([ADR-0016](docs/architecture/adr/0016-subpath-boundaries-and-docs-as-code.md)):** Never hand-edit `@generated` files (`docs/architecture/dependency-graph.md`, `docs/api/**`, `docs/openapi/operator-api.json`). After changing exports, module imports, or Fastify routes, run `npm run docs:generate` and commit the regenerated output.
 
 ## 4. Layered Automated Hooks ("One Gate")
 
