@@ -1,8 +1,4 @@
-import { ChannelCard } from '../channels/ChannelCard';
-import { ChannelsHeader } from '../channels/ChannelsHeader';
-import { CsvExports } from '../channels/CsvExports';
-import { SaleEmailForm } from '../channels/SaleEmailForm';
-import { useChannelsPage } from '../channels/useChannelsPage';
+import { ChannelCard, ChannelsHeader, CsvExports, SaleEmailForm, useChannelsPage } from '../channels';
 import { LoadError } from '../ui/LoadError';
 import { Alert } from '@/ui/alert';
 

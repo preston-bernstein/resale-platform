@@ -1,8 +1,4 @@
-import { IntakeForm } from '../intake/IntakeForm';
-import { LookupPanel } from '../intake/LookupPanel';
-import { RecentInventory } from '../intake/RecentInventory';
-import { SelectedItemPanel } from '../intake/SelectedItemPanel';
-import { useIntakePage } from '../intake/useIntakePage';
+import { IntakeForm, LookupPanel, RecentInventory, SelectedItemPanel, useIntakePage } from '../intake';
 import { LoadError } from '../ui/LoadError';
 import { PageHeader } from '../ui/PageHeader';
 import { Alert } from '@/ui/alert';

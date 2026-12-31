@@ -1,8 +1,4 @@
-import { ConflictBanner } from '../queue/ConflictBanner';
-import { QueueHeader } from '../queue/QueueHeader';
-import { ActiveOffersSection, UrgentTasksSection } from '../queue/QueueSections';
-import { StatCards } from '../queue/StatCards';
-import { useActionQueue } from '../queue/useActionQueue';
+import { ActiveOffersSection, ConflictBanner, QueueHeader, StatCards, UrgentTasksSection, useActionQueue } from '../queue';
 import { LoadError } from '../ui/LoadError';
 import { Alert } from '@/ui/alert';
 
