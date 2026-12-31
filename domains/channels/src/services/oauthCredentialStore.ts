@@ -26,16 +26,6 @@ export { createOAuth2RefreshFn, type OAuthTokenPayload, type RefreshTokenFn };
 // WHY: Refresh at 80% of 1h OAuth access-token TTL (12 min ahead) to avoid mid-request expiry races.
 const DEFAULT_REFRESH_AHEAD_SECONDS = 720;
 
-function resolveRefreshAheadSec(raw?: number): number {
-  const value = raw ?? DEFAULT_REFRESH_AHEAD_SECONDS;
-  if (!Number.isFinite(value) || value < 0) {
-    throw new ValidationError(
-      `refreshAheadSeconds must be a non-negative finite number, got ${value}`,
-    );
-  }
-  return value;
-}
-
 /**
  * 4-Tier Multi-Tenant OAuth2 Token Manager (singleflight + 80% refresh-ahead + CAS + AEAD envelope).
  */
@@ -141,4 +131,14 @@ export class OAuthCredentialManager {
       APP_TX_OPTIONS,
     );
   }
+}
+
+function resolveRefreshAheadSec(raw?: number): number {
+  const value = raw ?? DEFAULT_REFRESH_AHEAD_SECONDS;
+  if (!Number.isFinite(value) || value < 0) {
+    throw new ValidationError(
+      `refreshAheadSeconds must be a non-negative finite number, got ${value}`,
+    );
+  }
+  return value;
 }
