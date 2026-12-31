@@ -32,7 +32,7 @@ describe('scripts/restoreSmoke.sh', () => {
     expect(res.stderr).toContain('not a directory');
   });
 
-  // WHY: the image starts a socket-only server while it initialises, then restarts it. Only TCP
+  // WHY: the image starts a socket-only server while it initializes, then restarts it. Only TCP
   // readiness means the final server is up.
   it('waits for the server over TCP before it restores', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'restore-tcp-'));
