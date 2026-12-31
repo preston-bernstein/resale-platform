@@ -1,6 +1,7 @@
 import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.js';
 import { type DbClient, type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
+import { parseHttpUrl } from '#generic/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   deleteExternalConnectorRow,
@@ -62,13 +63,11 @@ export function decryptConnectorSecret(
 
 function assertValidEndpointUrl(raw: string): string {
   const trimmed = raw.trim();
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
+  const parsed = parseHttpUrl(trimmed);
+  if (!parsed) {
     throw new ValidationError('endpointUrl must be a valid http or https URL');
   }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+  if (!parsed.isHttp) {
     throw new ValidationError('endpointUrl must use http or https protocol');
   }
   return trimmed;

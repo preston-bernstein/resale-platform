@@ -96,3 +96,13 @@ function mergeRequestHeaders(
   }
   return merged;
 }
+
+/** The parsed URL with whether it uses http or https, or null when `raw` is not a URL. */
+export function parseHttpUrl(raw: string): { url: URL; isHttp: boolean } | null {
+  try {
+    const url = new URL(raw);
+    return { url, isHttp: url.protocol === 'http:' || url.protocol === 'https:' };
+  } catch {
+    return null;
+  }
+}

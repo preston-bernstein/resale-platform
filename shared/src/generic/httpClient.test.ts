@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { createJsonHttpClient, parseRetryAfterMs } from './httpClient.js';
+import { createJsonHttpClient, parseHttpUrl, parseRetryAfterMs } from './httpClient.js';
 
 describe('shared/generic/httpClient', () => {
   it('merges baseUrl, default headers, and per-call headers without throwing on HTTP errors', async () => {
@@ -48,4 +48,14 @@ it('clamps any Retry-After header to null or the range of one second to one day'
       expect(ms === null || (ms >= 1000 && ms <= 86_400_000)).toBe(true);
     }),
   );
+});
+
+describe('parseHttpUrl', () => {
+  it('tells http and https apart from other protocols and from non-URLs', () => {
+    expect(parseHttpUrl('https://example.test/x')?.isHttp).toBe(true);
+    expect(parseHttpUrl('http://example.test')?.isHttp).toBe(true);
+    expect(parseHttpUrl('ftp://example.test')).toMatchObject({ isHttp: false });
+    expect(parseHttpUrl('ftp://example.test')?.url.protocol).toBe('ftp:');
+    expect(parseHttpUrl('not a url')).toBeNull();
+  });
 });

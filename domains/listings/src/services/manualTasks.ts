@@ -1,5 +1,6 @@
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
+import { parseHttpUrl } from '#generic/httpClient.js';
 import { orIfEmpty } from '#generic/nullish.js';
 import { insertUrgentManualDelistTask } from '../repo/listingRepo.js';
 import {
@@ -88,12 +89,7 @@ export async function completeAndReconcileManualTask(
 }
 
 function isValidHttpUrl(candidate: string): boolean {
-  try {
-    const parsed = new URL(candidate);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
+  return parseHttpUrl(candidate)?.isHttp ?? false;
 }
 
 async function handleStaleTaskReconciliation(

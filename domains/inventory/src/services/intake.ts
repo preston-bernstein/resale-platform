@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { generateOpaqueToken, sha256Hex } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
+import { parseHttpUrl } from '#generic/httpClient.js';
 import { endActivePairingTokens, insertPairingToken, lockItemExists } from '../repo/itemRepo.js';
 
 export {
@@ -55,14 +56,12 @@ export async function createPhonePairingToken(
  * Restricts URLs strictly to `http:` / `https:` to prevent unsafe URI schemes in rendered QR codes.
  */
 export async function renderPairingQrSvg(pairingUrl: string): Promise<string> {
-  let parsed: URL;
-  try {
-    parsed = new URL(pairingUrl);
-  } catch {
+  const parsed = parseHttpUrl(pairingUrl);
+  if (!parsed) {
     throw new ValidationError('Invalid pairing URL');
   }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new ValidationError(`Unsupported pairing URL protocol: ${parsed.protocol}`);
+  if (!parsed.isHttp) {
+    throw new ValidationError(`Unsupported pairing URL protocol: ${parsed.url.protocol}`);
   }
-  return QRCode.toString(parsed.toString(), { type: 'svg', margin: 1 });
+  return QRCode.toString(parsed.url.toString(), { type: 'svg', margin: 1 });
 }

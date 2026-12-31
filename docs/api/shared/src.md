@@ -4802,6 +4802,24 @@ Validates environment variables declaratively using a Zod schema.
 
 ***
 
+### parseHttpUrl()
+
+> **parseHttpUrl**(`raw`): \{ `isHttp`: `boolean`; `url`: `URL`; \} \| `null`
+
+The parsed URL with whether it uses http or https, or null when `raw` is not a URL.
+
+#### Parameters
+
+##### raw
+
+`string`
+
+#### Returns
+
+\{ `isHttp`: `boolean`; `url`: `URL`; \} \| `null`
+
+***
+
 ### parseRetryAfterMs()
 
 > **parseRetryAfterMs**(`headers`): `number` \| `null`
