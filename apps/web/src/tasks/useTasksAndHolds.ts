@@ -2,7 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
-import { getOpenTasksQueryOptions } from '../api/queries';
+import {
+  getConflictsQueryOptions,
+  getOpenTasksQueryOptions,
+  getReservationsQueryOptions,
+} from '../api/queries';
 import { writeClipboard } from '../components/clipboard';
 
 type Notify = (message: string) => void;
@@ -12,20 +16,21 @@ export function useTasksAndHolds() {
   const urls = useKeyedText();
   const notes = useKeyedText();
   const [toast, setToast] = useState<string | null>(null);
-  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
-  const { data: resData } = useQuery({ queryKey: ['reservations'], queryFn: api.listReservations });
-  const { data: confData } = useQuery({ queryKey: ['conflicts'], queryFn: api.listConflicts });
+  const tasks = useQuery(getOpenTasksQueryOptions());
+  const reservations = useQuery(getReservationsQueryOptions());
+  const conflicts = useQuery(getConflictsQueryOptions());
   const completeMut = useCompleteTask(setToast);
   const releaseMut = useReleaseReservation(setToast);
   const resolveMut = useResolveConflict(setToast);
 
   return {
     toast,
+    loadError: tasks.error ?? reservations.error ?? conflicts.error,
     urls,
     notes,
-    tasks: (tasksData?.tasks ?? []).filter((t) => !taskId || t.id === taskId),
-    reservations: (resData?.reservations ?? []).filter((r) => !id || r.id === id),
-    conflicts: confData?.conflicts ?? [],
+    tasks: (tasks.data?.tasks ?? []).filter((t) => !taskId || t.id === taskId),
+    reservations: (reservations.data?.reservations ?? []).filter((r) => !id || r.id === id),
+    conflicts: conflicts.data?.conflicts ?? [],
     completeTask: completeMut.mutate,
     completing: completeMut.isPending,
     releaseReservation: releaseMut.mutate,

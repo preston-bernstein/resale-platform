@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
+import { Input } from '@/ui/input';
+import { NativeSelect } from '@/ui/native-select';
+import { Textarea } from '@/ui/textarea';
 
-const INPUT_CLASS = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm';
-
-/** @public */
-export function FieldShell({ label, children }: { label: string; children: ReactNode }) {
+function FieldShell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-medium text-slate-700">{label}</span>
+      <span className="text-xs font-medium text-foreground-soft">{label}</span>
       {children}
     </label>
   );
@@ -24,7 +24,7 @@ interface TextFieldProps {
 export function TextField({ label, onChange, ...input }: TextFieldProps) {
   return (
     <FieldShell label={label}>
-      <input {...input} onChange={(e) => onChange(e.target.value)} className={INPUT_CLASS} />
+      <Input {...input} onChange={(e) => onChange(e.target.value)} />
     </FieldShell>
   );
 }
@@ -32,12 +32,11 @@ export function TextField({ label, onChange, ...input }: TextFieldProps) {
 export function TextAreaField({ label, value, onChange, placeholder }: TextFieldProps) {
   return (
     <FieldShell label={label}>
-      <textarea
+      <Textarea
         rows={3}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={INPUT_CLASS}
       />
     </FieldShell>
   );
@@ -53,13 +52,9 @@ interface SelectFieldProps {
 export function SelectField({ label, value, onChange, children }: SelectFieldProps) {
   return (
     <FieldShell label={label}>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${INPUT_CLASS} bg-white`}
-      >
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
-      </select>
+      </NativeSelect>
     </FieldShell>
   );
 }

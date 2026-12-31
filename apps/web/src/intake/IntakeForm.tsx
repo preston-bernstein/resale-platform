@@ -1,4 +1,6 @@
 import type { FormEvent } from 'react';
+import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
 import type { LocationEntry } from '../api/apiClient';
 import { SelectField, TextAreaField, TextField } from './formFields';
 import type { IntakeFields } from './useIntakeFields';
@@ -22,7 +24,8 @@ interface IntakeFormProps {
 
 export function IntakeForm({ fields, setField, locations, saving, onSubmit }: IntakeFormProps) {
   return (
-    <form onSubmit={onSubmit} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+    <Card asChild arrange="stack-lg">
+      <form onSubmit={onSubmit}>
       <TitleAndCategoryFields fields={fields} setField={setField} />
       <TextAreaField
         label="Description"
@@ -31,14 +34,11 @@ export function IntakeForm({ fields, setField, locations, saving, onSubmit }: In
         placeholder="Condition, accessories, serial/model details..."
       />
       <PriceAndLocationFields fields={fields} setField={setField} locations={locations} />
-      <button
-        type="submit"
-        disabled={saving}
-        className="w-full md:w-auto px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
-      >
+      <Button type="submit" variant="success" size="lg" disabled={saving} className="w-full md:w-auto">
         {saving ? 'Saving...' : 'Save Item'}
-      </button>
+      </Button>
     </form>
+    </Card>
   );
 }
 
