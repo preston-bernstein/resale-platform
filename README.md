@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 - **4 Vertical Domains (`domains/*`):** [inventory](domains/inventory/SPEC.md) · [listings](domains/listings/SPEC.md) · [negotiation](domains/negotiation/SPEC.md) · [channels](domains/channels/SPEC.md)
-- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](docs/ARCHITECTURE.md) · [Observability](docs/observability.md) · [ADRs](docs/adr/README.md)
+- **Living Docs (generated from code):** [Architecture Graph](docs/architecture/dependency-graph.md) · [Public API](docs/api/README.md) · [OpenAPI Contract](docs/openapi/operator-api.json) · [Architecture](docs/ARCHITECTURE.md) · [Observability](docs/runbooks/observability.md) · [ADRs](docs/adr/README.md)
 
 ## Supported Marketplaces
 
@@ -50,7 +50,7 @@ bash scripts/upLocal.sh            # Or: npm run up:local (add --with-ntfy for l
 
 Generates random local passwords in `.env` and `secrets/master_key.hex` if missing (without overwriting existing files), builds all images locally, and waits until `/healthz` is ready.
 
-- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/nocodb-setup.md)).
+- **NocoDB UI** (`http://127.0.0.1:8080`, LAN/Tailscale): bulk inventory CRUD via `nocodb_tenant_<slug>` ([NocoDB Setup Guide](docs/runbooks/nocodb-setup.md)).
 - **Companion Operator PWA** (`http://127.0.0.1:8083`, LAN/Tailscale): mobile intake, EXIF-stripped photos, offer decision cards, Tier-2 Copy Kits, and OAuth ([ADR-0008](docs/adr/0008-companion-pwa-and-signed-ntfy-actions.md)).
 - **Operator Action API** (`http://127.0.0.1:8081`, LAN/Tailscale): `/api/*`, HMAC-signed 1-tap `POST /api/actions`, `/metrics`, and `/openapi.json` ([Reverse Proxy Templates](deploy/reverse-proxy/Caddyfile.example)).
 - **Public Webhook Ingress** (`http://127.0.0.1:8082`, Tunnel/Funnel): isolated read-only container with zero access to `master_key`.
