@@ -46,7 +46,7 @@ export function useCrossList(options: {
 }) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.crossListItem(options.currentId!, options.selectedChannels),
+    mutationFn: () => api.crossListItem(String(options.currentId), options.selectedChannels),
     onSuccess: (res) => {
       options.notify(
         `Cross-listed! ${res.queuedApiJobs} API job(s) queued, ${res.createdManualTasks.length} Tier-2 Copy Kit(s) created.`,

@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { writeClipboard } from '../components/clipboard';
+
+const COPIED_RESET_MS = 2000;
 
 export interface RespondParams {
   threadId: string;
@@ -42,9 +45,9 @@ export function useOffersPage() {
   const respondMut = useRespondToOffer(setBanner);
 
   async function copyReply(id: string, text: string) {
-    await navigator.clipboard?.writeText(text);
+    await writeClipboard(text);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    setTimeout(() => setCopiedId(null), COPIED_RESET_MS);
   }
 
   return {

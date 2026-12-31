@@ -17,7 +17,7 @@ function useIntakeQueries(currentId: string | undefined) {
   const { data: itemsData } = useQuery({ queryKey: ['items'], queryFn: () => api.listItems() });
   const { data: itemDetail } = useQuery({
     queryKey: ['item', currentId],
-    queryFn: () => api.getItem(currentId!),
+    queryFn: () => api.getItem(String(currentId)),
     enabled: Boolean(currentId),
   });
   return { locations: locData?.locations ?? [], items: itemsData?.items ?? [], itemDetail };
@@ -48,14 +48,11 @@ function useSelectedItemActions(options: {
   };
 }
 
-export function useIntakePage() {
+function useDraftItem() {
   const { id } = useParams();
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | undefined>(id);
-  const [lookupCode, setLookupCode] = useState('');
   const { fields, setField } = useIntakeFields();
-  const channels = useChannelSelection();
-  const currentId = id ?? activeItemId;
   const createMut = useCreateItem({
     fields,
     notify: setFeedback,
@@ -65,11 +62,37 @@ export function useIntakePage() {
       setField('description', '');
     },
   });
-  const lookupMut = useCatalogLookup({
-    code: lookupCode,
-    notify: setFeedback,
-    onTitle: (title) => setField('title', title),
-  });
+  return {
+    feedback,
+    setFeedback,
+    fields,
+    setField,
+    currentId: id ?? activeItemId,
+    selectItem: setActiveItemId,
+    saving: createMut.isPending,
+    submit: (e: FormEvent) => {
+      e.preventDefault();
+      if (!fields.title.trim()) return;
+      createMut.mutate();
+    },
+  };
+}
+
+function useLookup(notify: (message: string) => void, onTitle: (title: string) => void) {
+  const [lookupCode, setLookupCode] = useState('');
+  const lookupMut = useCatalogLookup({ code: lookupCode, notify, onTitle });
+  return {
+    lookupCode,
+    setLookupCode,
+    lookup: () => lookupMut.mutate(),
+    lookupDisabled: !lookupCode.trim() || lookupMut.isPending,
+  };
+}
+
+export function useIntakePage() {
+  const { setFeedback, currentId, ...draft } = useDraftItem();
+  const channels = useChannelSelection();
+  const lookup = useLookup(setFeedback, (title) => draft.setField('title', title));
   const itemActions = useSelectedItemActions({
     currentId,
     selectedChannels: channels.selected,
@@ -79,21 +102,9 @@ export function useIntakePage() {
   return {
     ...useIntakeQueries(currentId),
     ...itemActions,
-    feedback,
-    fields,
-    setField,
-    lookupCode,
-    setLookupCode,
-    lookup: () => lookupMut.mutate(),
-    lookupDisabled: !lookupCode.trim() || lookupMut.isPending,
-    saving: createMut.isPending,
-    submit: (e: FormEvent) => {
-      e.preventDefault();
-      if (!fields.title.trim()) return;
-      createMut.mutate();
-    },
+    ...draft,
+    ...lookup,
     selectedItemId: currentId,
-    selectItem: setActiveItemId,
     channels,
   };
 }

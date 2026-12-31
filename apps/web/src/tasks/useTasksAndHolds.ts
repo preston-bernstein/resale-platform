@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { writeClipboard } from '../components/clipboard';
 
 type Notify = (message: string) => void;
 
@@ -75,10 +76,11 @@ export function useTasksAndHolds() {
     releasing: releaseMut.isPending,
     resolveConflict: resolveMut.mutate,
     copyText: async (label: string, value: string) => {
-      await navigator.clipboard?.writeText(value);
+      await writeClipboard(value);
       setToast(`Copied ${label} to clipboard`);
     },
   };
 }
 
+/** @public */
 export type TasksAndHolds = ReturnType<typeof useTasksAndHolds>;

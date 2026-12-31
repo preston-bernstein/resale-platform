@@ -106,7 +106,7 @@ function domainBoundaryRule(domain, extraPatterns) {
 }
 
 export default tseslint.config(
-  { ignores: ['apps/web/**', 'dist/**', 'coverage/**'] },
+  { ignores: ['**/dist/**', '**/coverage/**', 'apps/web/src/api/openapiTypes.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
@@ -181,8 +181,8 @@ export default tseslint.config(
   },
   // Prickles TA1 + Thoughtworks Fitness Functions — ultra-strict production caps, readability & constant hygiene
   {
-    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
-    ignores: ['**/*.test.ts'],
+    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 35, skipBlankLines: true, skipComments: false }],
@@ -209,7 +209,7 @@ export default tseslint.config(
   },
   // Relax strict test-stub ergonomics on test files while keeping all security/promise rules active
   {
-    files: ['**/*.test.ts', 'shared/test/**/*.ts'],
+    files: ['**/*.test.{ts,tsx}', 'shared/test/**/*.ts'],
     rules: {
       'sonarjs/cognitive-complexity': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
@@ -414,12 +414,14 @@ export default tseslint.config(
   },
   // 7. Tool configs and scripts at the repo root sit outside every tsconfig project, so they get no type-aware rules.
   {
-    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs'],
+    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs', 'apps/web/*.{cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: { process: 'readonly' } },
   },
+  // WHY: these JS config files type themselves with JSDoc `@type {import()}`, which is not TSDoc.
+  { files: ['apps/web/*.cjs'], rules: { 'tsdoc/syntax': 'off' } },
   {
-    files: ['*.cjs'],
+    files: ['*.cjs', 'apps/web/*.cjs'],
     languageOptions: { globals: { module: 'writable' } },
   },
 );
