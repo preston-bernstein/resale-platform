@@ -33,12 +33,12 @@ export interface ChannelPriceBounds {
 export interface EvaluateOfferInput {
   channel: ChannelId;
   buyerOfferCents: number;
-  buyerMessage?: string | null;
+  buyerMessage?: string | null | undefined;
   roundCount: number;
   bounds: ChannelPriceBounds;
   policy: NegotiationPolicy;
   feeProfile?: FeeSchedule;
-  itemHasActiveReservation?: boolean;
+  itemHasActiveReservation?: boolean | undefined;
 }
 
 const FIXED_STEP_KEEP_PCT = 95;

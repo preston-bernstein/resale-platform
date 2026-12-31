@@ -24,7 +24,7 @@ interface PoshmarkOtlInput {
   historicalMinOfferedCents: number | null;
   currentAskCents: number;
   channelFloorCents: number;
-  shippingDiscountCents?: number;
+  shippingDiscountCents?: number | undefined;
 }
 
 function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
@@ -96,7 +96,7 @@ interface EbayWatcherInput {
   hasActiveOffer: boolean;
   currentAskCents: number;
   channelFloorCents: number;
-  targetDiscountBps?: number;
+  targetDiscountBps?: number | undefined;
 }
 
 /**

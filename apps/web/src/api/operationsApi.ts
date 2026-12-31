@@ -22,7 +22,7 @@ export const operationsApi = {
     body: {
       expectedVersion: number;
       decision: 'accept' | 'counter' | 'decline';
-      counterCents?: number;
+      counterCents?: number | undefined;
       rationale?: string;
     },
   ) =>

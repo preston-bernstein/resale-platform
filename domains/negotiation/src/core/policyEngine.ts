@@ -77,7 +77,7 @@ function buildMessageEscalation(ctx: BandContext): OfferDecision {
 }
 
 function evaluatePreGuards(
-  ctx: BandContext & { buyerMessage?: string | null; itemHasActiveReservation?: boolean },
+  ctx: BandContext & Pick<EvaluateOfferInput, 'buyerMessage' | 'itemHasActiveReservation'>,
 ): OfferDecision | null {
   if (ctx.itemHasActiveReservation) {
     return {

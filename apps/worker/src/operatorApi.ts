@@ -26,17 +26,17 @@ export interface OperatorApiOptions {
   logLevel?: string;
   prettyLogs?: boolean;
   logDestination?: DestinationStream;
-  internalProxySecret?: string;
-  actionTokenSecret?: Buffer;
+  internalProxySecret?: string | undefined;
+  actionTokenSecret?: Buffer | undefined;
   alertSink?: AlertSink;
   ntfyTopic?: string;
-  appPublicUrl?: string;
-  keyRing?: KeyRing;
+  appPublicUrl?: string | undefined;
+  keyRing?: KeyRing | undefined;
   /** Configured `MASTER_KEY_FILE` path; when set but `keyRing` is absent, `/readyz` reports 503. */
-  masterKeyFile?: string;
+  masterKeyFile?: string | undefined;
   fetchImpl?: typeof fetch;
   mediaStorage?: MediaStoragePort;
-  automation?: AutomationSettings;
+  automation?: AutomationSettings | undefined;
   registerMetrics?: (registry: Registry) => void;
 }
 

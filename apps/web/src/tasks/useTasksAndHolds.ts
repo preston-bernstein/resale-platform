@@ -9,7 +9,7 @@ type Notify = (message: string) => void;
 function useCompleteTask(setToast: Notify) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (params: { taskId: string; url?: string }) => api.completeTask(params.taskId, params.url),
+    mutationFn: (params: { taskId: string; url?: string | undefined }) => api.completeTask(params.taskId, params.url),
     onSuccess: () => {
       setToast('Task completed and reconciled.');
       void qc.invalidateQueries({ queryKey: ['tasks'] });

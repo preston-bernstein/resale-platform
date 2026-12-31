@@ -16,11 +16,11 @@ import { NOTIFICATION_TEST_ROUTE_SCHEMA, SIGNED_ACTION_ROUTE_SCHEMA } from './op
 
 export interface ActionRoutesContext {
   pool: DbPool;
-  appRoleOpt?: { role: string };
-  actionTokenSecret?: Buffer;
-  alertSink?: AlertSink;
-  ntfyTopic?: string;
-  appPublicUrl?: string;
+  appRoleOpt?: { role: string } | undefined;
+  actionTokenSecret?: Buffer | undefined;
+  alertSink?: AlertSink | undefined;
+  ntfyTopic?: string | undefined;
+  appPublicUrl?: string | undefined;
 }
 
 function executeActionInTx(

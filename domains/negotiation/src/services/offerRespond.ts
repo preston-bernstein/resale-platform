@@ -10,8 +10,8 @@ export interface RespondOfferInput {
   threadId: string;
   expectedVersion: number;
   decision: 'accept' | 'counter' | 'decline';
-  counterCents?: number;
-  rationale?: string;
+  counterCents?: number | undefined;
+  rationale?: string | undefined;
 }
 
 async function applyCounterOffer(

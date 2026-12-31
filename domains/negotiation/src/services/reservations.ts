@@ -95,7 +95,7 @@ export async function startLocalPickupReservation(
     channel: ChannelId;
     agreedPriceCents: number;
     buyerLabel: string;
-    holdMinutes?: number;
+    holdMinutes?: number | undefined;
   },
 ): Promise<{ reservationId: string; expiresAt: Date }> {
   const buyerLabel = params.buyerLabel.trim();

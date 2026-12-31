@@ -10,7 +10,7 @@ export interface RespondParams {
   threadId: string;
   expectedVersion: number;
   decision: 'accept' | 'counter' | 'decline';
-  counterCents?: number;
+  counterCents?: number | undefined;
 }
 
 function useRespondToOffer(setBanner: (message: string) => void) {
