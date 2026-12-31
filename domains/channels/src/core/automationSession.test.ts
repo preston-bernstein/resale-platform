@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { decodeSession, encodeSession, hasVerifiedSession } from './automationSession.js';
 
@@ -45,4 +46,21 @@ describe('session payload', () => {
       decodeSession('{"v":1,"username":"u","password":"p","verifiedAt":"yesterday"}'),
     ).toBeNull();
   });
+});
+
+it('round-trips any credentials and never throws on arbitrary input', async () => {
+  await fc.assert(
+    fc.property(fc.string({ minLength: 1 }), fc.string({ minLength: 1 }), (username, password) => {
+      expect(decodeSession(encodeSession({ username, password }))).toEqual({
+        v: 1,
+        username,
+        password,
+      });
+    }),
+  );
+  await fc.assert(
+    fc.property(fc.string(), (raw) => {
+      expect(() => decodeSession(raw)).not.toThrow();
+    }),
+  );
 });

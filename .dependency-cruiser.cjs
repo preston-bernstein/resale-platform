@@ -101,6 +101,19 @@ module.exports = {
       },
     },
     {
+      name: 'cl-core-no-io',
+      severity: 'error',
+      comment: 'The core imports no I/O, framework or SDK module; only the pure libraries listed here.',
+      from: { path: '^domains/[^/]+/src/core/', pathNot: '\\.test\\.ts$' },
+      to: {
+        dependencyTypesNot: ['local', 'localmodule', 'aliased', 'aliased-subpath-import', 'aliased-workspace'],
+        pathNot: [
+          '^(node:)?crypto$',
+          '(^|/)node_modules/(zod|safe-stable-stringify|csv-stringify|csv-parse|isbn3)(/|$)',
+        ],
+      },
+    },
+    {
       name: 'domain-repo-is-persistence-only',
       severity: 'error',
       comment: 'Repository layer: domains/*/src/repo/** may only handle PostgreSQL persistence (no services, adapters, HTTP, or ntfy).',

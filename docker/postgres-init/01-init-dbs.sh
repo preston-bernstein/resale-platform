@@ -32,8 +32,21 @@ psql -v ON_ERROR_STOP=1 \
   GRANT USAGE, CREATE ON SCHEMA public TO resale_migrator;
   GRANT CONNECT ON DATABASE :"postgres_db" TO resale_app, resale_worker_dispatcher, webhook_ingestor, nocodb_tenant_group;
   GRANT ALL PRIVILEGES ON DATABASE nocodb_meta TO nocodb_meta_user;
+
+  -- Only the roles granted above may connect. PUBLIC otherwise reaches both databases.
+  REVOKE CONNECT ON DATABASE :"postgres_db", nocodb_meta FROM PUBLIC;
+  REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+  -- Server-side limits for the service roles. The migrator has none: it may wait on its advisory lock.
+  ALTER ROLE resale_app SET lock_timeout = '10s';
+  ALTER ROLE resale_app SET statement_timeout = '30s';
+  ALTER ROLE resale_worker_dispatcher SET lock_timeout = '10s';
+  ALTER ROLE resale_worker_dispatcher SET statement_timeout = '30s';
+  ALTER ROLE webhook_ingestor SET lock_timeout = '10s';
+  ALTER ROLE webhook_ingestor SET statement_timeout = '30s';
 EOSQL
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "nocodb_meta" <<-'EOSQL'
   ALTER SCHEMA public OWNER TO nocodb_meta_user;
+  REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 EOSQL

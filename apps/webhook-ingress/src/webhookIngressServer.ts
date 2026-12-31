@@ -14,6 +14,7 @@ import {
   registerGracefulShutdown,
 } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
+import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
 import { buildCachedEbayPublicKeyResolver } from './ebayKeyCache.js';
 import {
   CHANNEL_SIGNATURE_HEADER,
@@ -85,6 +86,7 @@ export async function createWebhookIngressApp(params: {
     logLevel: params.logLevel,
     prettyLogs: params.prettyLogs,
     logDestination: params.logDestination,
+    logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     rateLimit: { max: WEBHOOK_RATE_LIMIT_MAX, timeWindow: '1 minute' },
     countRequestsInto: params.metrics,
     readinessCheck: async () => {
@@ -111,6 +113,7 @@ export async function createIngressMetricsApp(
     bodyLimitBytes: 1024,
     loggerEnabled: params.loggerEnabled,
     logLevel: params.logLevel,
+    logSecretPatterns: MARKETPLACE_SECRET_PATTERNS,
     serveMetricsFrom: metrics,
   });
 }
@@ -118,7 +121,11 @@ export async function createIngressMetricsApp(
 if (isMainModule(import.meta.url)) {
   const env = parseEnv(webhookEnvSchema);
   const prettyLogs = env.LOG_PRETTY === 'true';
-  const bootLog = createLogger('webhook-ingress', { level: env.LOG_LEVEL, pretty: prettyLogs });
+  const bootLog = createLogger('webhook-ingress', {
+    level: env.LOG_LEVEL,
+    pretty: prettyLogs,
+    extraPatterns: MARKETPLACE_SECRET_PATTERNS,
+  });
   const pool = createPgPool({
     connectionString: env.WEBHOOK_INGESTOR_DATABASE_URL,
     applicationName: 'resale-webhook-ingress',

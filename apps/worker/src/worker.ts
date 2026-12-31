@@ -5,6 +5,7 @@ import { createLogger } from '#generic/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
 import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
+import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
 import { createOperatorApiApp } from './operatorApi.js';
 import { buildAutomationSettings, workerEnvSchema } from './workerEnv.js';
 import { createWorkerMetrics, type WorkerMetrics } from './workerMetrics.js';
@@ -22,7 +23,11 @@ const DISPATCHER_POOL_MAX = 4;
 if (isMainModule(import.meta.url)) {
   const env = parseEnv(workerEnvSchema);
   const prettyLogs = env.LOG_PRETTY === 'true';
-  const bootLog = createLogger('resale-worker', { level: env.LOG_LEVEL, pretty: prettyLogs });
+  const bootLog = createLogger('resale-worker', {
+    level: env.LOG_LEVEL,
+    pretty: prettyLogs,
+    extraPatterns: MARKETPLACE_SECRET_PATTERNS,
+  });
   const appPool = createPgPool({
     connectionString: env.DATABASE_URL,
     applicationName: 'resale-worker',

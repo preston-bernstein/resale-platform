@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { classifyRemoteState, containsMarker, extractListingId } from './automationMarkers.js';
 import { AUTOMATION_RECIPES } from './automationRecipes.js';
@@ -49,4 +50,17 @@ describe('extractListingId', () => {
   it('returns null when the url is not a listing', () => {
     expect(extractListingId(recipe, 'https://www.mercari.com/sell/')).toBeNull();
   });
+});
+
+it('finds a lowercase marker anywhere in a page, whatever the page casing', async () => {
+  await fc.assert(
+    fc.property(
+      fc.string(),
+      fc.stringMatching(/^[a-z ]{1,20}$/),
+      fc.string(),
+      (before, marker, after) => {
+        expect(containsMarker(`${before}${marker.toUpperCase()}${after}`, [marker])).toBe(true);
+      },
+    ),
+  );
 });

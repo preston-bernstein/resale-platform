@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { DestinationStream } from 'pino';
 import { HTTP_STATUS } from './errors.js';
 import { buildPinoOptions } from './logger.js';
+import type { SecretPattern } from './scrub.js';
 
 export { attachErrorHandler } from './httpErrorHandler.js';
 
@@ -27,13 +28,20 @@ export function buildPinoConfig(options: {
   logLevel?: string | undefined;
   prettyLogs?: boolean | undefined;
   logDestination?: DestinationStream | undefined;
+  logSecretPatterns?: readonly SecretPattern[] | undefined;
 }) {
   if (options.loggerEnabled === false) return false as const;
   const base = buildPinoOptions(options.service, {
     level: options.logLevel,
     pretty: options.prettyLogs,
+    extraPatterns: options.logSecretPatterns,
   });
   return options.logDestination ? { ...base, stream: options.logDestination } : base;
+}
+
+function accessOutcome(statusCode: number): Record<string, string> {
+  if (statusCode < HTTP_STATUS.BAD_REQUEST) return { outcome: 'ok' };
+  return { outcome: 'failed', err_type: 'HttpError', err_msg: `HTTP ${statusCode}` };
 }
 
 function emitAccessLog(
@@ -79,6 +87,7 @@ export function attachCanonicalRequestLogging(
       url: redactRequestUrl ? redactRequestUrl(rawUrl) : rawUrl,
       status_code: reply.statusCode,
       duration_ms: Math.round(reply.elapsedTime),
+      ...accessOutcome(reply.statusCode),
       ...(traceId ? { trace_id: traceId } : {}),
     });
   });
