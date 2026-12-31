@@ -14,29 +14,6 @@ export interface RespondParams {
   counterCents?: number | undefined;
 }
 
-function useRespondToOffer(setBanner: (message: string) => void) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (params: RespondParams) =>
-      api.respondOffer(params.threadId, {
-        expectedVersion: params.expectedVersion,
-        decision: params.decision,
-        counterCents: params.counterCents,
-      }),
-    onSuccess: (res) => {
-      setBanner(
-        res.reservationId
-          ? `Offer accepted! Acquired 1-of-1 hold (${res.reservationId}).`
-          : `Offer decision "${res.decision}" recorded.`,
-      );
-      void qc.invalidateQueries({ queryKey: ['offers'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
-      void qc.invalidateQueries({ queryKey: ['reservations'] });
-    },
-    onError: (err: Error) => setBanner(`Error: ${err.message}`),
-  });
-}
-
 export function useOffersPage() {
   const { threadId } = useParams();
   const [counterInputs, setCounterInputs] = useState<Record<string, string>>({});
@@ -63,4 +40,27 @@ export function useOffersPage() {
     respond: respondMut.mutate,
     responding: respondMut.isPending,
   };
+}
+
+function useRespondToOffer(setBanner: (message: string) => void) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: RespondParams) =>
+      api.respondOffer(params.threadId, {
+        expectedVersion: params.expectedVersion,
+        decision: params.decision,
+        counterCents: params.counterCents,
+      }),
+    onSuccess: (res) => {
+      setBanner(
+        res.reservationId
+          ? `Offer accepted! Acquired 1-of-1 hold (${res.reservationId}).`
+          : `Offer decision "${res.decision}" recorded.`,
+      );
+      void qc.invalidateQueries({ queryKey: ['offers'] });
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: ['reservations'] });
+    },
+    onError: (err: Error) => setBanner(`Error: ${err.message}`),
+  });
 }

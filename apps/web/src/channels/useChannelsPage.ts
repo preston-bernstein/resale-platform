@@ -5,6 +5,25 @@ import { api } from '../api/apiClient';
 
 const EMPTY_EMAIL = { from: '', subject: '', text: '' };
 
+export function useChannelsPage() {
+  const { channel: focusChannel } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialNotice =
+    searchParams.get('connected') === '1' && focusChannel
+      ? `${focusChannel} OAuth connection completed.`
+      : null;
+  const [notice, setNotice] = useState<string | null>(initialNotice);
+  const { data, isLoading } = useQuery({ queryKey: ['channels'], queryFn: api.listChannels });
+  const testPush = useMutation({
+    mutationFn: api.sendTestNotification,
+    onSuccess: (res) => setNotice(`Test ntfy push sent to topic "${res.topic}".`),
+    onError: (err: Error) => setNotice(`ntfy error: ${err.message}`),
+  });
+  const saleEmail = useSaleEmailIngest(setNotice);
+  const channels = (data?.channels ?? []).filter((c) => !focusChannel || c.id === focusChannel);
+  return { notice, setNotice, isLoading, channels, testPush, saleEmail };
+}
+
 function useSaleEmailIngest(setNotice: (message: string) => void) {
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState(EMPTY_EMAIL);
@@ -31,23 +50,4 @@ function useSaleEmailIngest(setNotice: (message: string) => void) {
       setEmail((prev) => ({ ...prev, [key]: value })),
     ingest,
   };
-}
-
-export function useChannelsPage() {
-  const { channel: focusChannel } = useParams();
-  const [searchParams] = useSearchParams();
-  const initialNotice =
-    searchParams.get('connected') === '1' && focusChannel
-      ? `${focusChannel} OAuth connection completed.`
-      : null;
-  const [notice, setNotice] = useState<string | null>(initialNotice);
-  const { data, isLoading } = useQuery({ queryKey: ['channels'], queryFn: api.listChannels });
-  const testPush = useMutation({
-    mutationFn: api.sendTestNotification,
-    onSuccess: (res) => setNotice(`Test ntfy push sent to topic "${res.topic}".`),
-    onError: (err: Error) => setNotice(`ntfy error: ${err.message}`),
-  });
-  const saleEmail = useSaleEmailIngest(setNotice);
-  const channels = (data?.channels ?? []).filter((c) => !focusChannel || c.id === focusChannel);
-  return { notice, setNotice, isLoading, channels, testPush, saleEmail };
 }

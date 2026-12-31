@@ -12,6 +12,26 @@ import { useIntakeFields } from './useIntakeFields';
 
 const DEFAULT_CHANNELS = ['ebay', 'fb_marketplace'];
 
+export function useIntakePage() {
+  const { setFeedback, currentId, ...draft } = useDraftItem();
+  const channels = useChannelSelection();
+  const lookup = useLookup(setFeedback, (title) => draft.setField('title', title));
+  const itemActions = useSelectedItemActions({
+    currentId,
+    selectedChannels: channels.selected,
+    notify: setFeedback,
+  });
+
+  return {
+    ...useIntakeQueries(currentId),
+    ...itemActions,
+    ...draft,
+    ...lookup,
+    selectedItemId: currentId,
+    channels,
+  };
+}
+
 function useIntakeQueries(currentId: string | undefined) {
   const { data: locData } = useQuery({ queryKey: ['locations'], queryFn: api.listLocations });
   const { data: itemsData } = useQuery({ queryKey: ['items'], queryFn: () => api.listItems() });
@@ -86,25 +106,5 @@ function useLookup(notify: (message: string) => void, onTitle: (title: string) =
     setLookupCode,
     lookup: () => lookupMut.mutate(),
     lookupDisabled: !lookupCode.trim() || lookupMut.isPending,
-  };
-}
-
-export function useIntakePage() {
-  const { setFeedback, currentId, ...draft } = useDraftItem();
-  const channels = useChannelSelection();
-  const lookup = useLookup(setFeedback, (title) => draft.setField('title', title));
-  const itemActions = useSelectedItemActions({
-    currentId,
-    selectedChannels: channels.selected,
-    notify: setFeedback,
-  });
-
-  return {
-    ...useIntakeQueries(currentId),
-    ...itemActions,
-    ...draft,
-    ...lookup,
-    selectedItemId: currentId,
-    channels,
   };
 }

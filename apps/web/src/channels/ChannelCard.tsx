@@ -4,20 +4,6 @@ import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
 
 type Connection = ChannelSummary['connection'];
 
-function isDegraded(conn: Connection): boolean {
-  return conn?.status === 'action_required' || conn?.circuit_state === 'open';
-}
-
-function statusClass(degraded: boolean, conn: Connection): string {
-  if (degraded) return 'bg-rose-200 text-rose-900';
-  return conn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
-}
-
-function statusLabel(degraded: boolean, conn: Connection): string {
-  if (degraded) return 'Action Required';
-  return conn ? conn.status : 'Not Connected';
-}
-
 export function ChannelCard({ channel, onNotice }: { channel: ChannelSummary; onNotice: (msg: string) => void }) {
   const conn = channel.connection;
   const degraded = isDegraded(conn);
@@ -69,4 +55,18 @@ function ChannelBadges({ channel, degraded }: { channel: ChannelSummary; degrade
       </span>
     </div>
   );
+}
+
+function isDegraded(conn: Connection): boolean {
+  return conn?.status === 'action_required' || conn?.circuit_state === 'open';
+}
+
+function statusClass(degraded: boolean, conn: Connection): string {
+  if (degraded) return 'bg-rose-200 text-rose-900';
+  return conn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+}
+
+function statusLabel(degraded: boolean, conn: Connection): string {
+  if (degraded) return 'Action Required';
+  return conn ? conn.status : 'Not Connected';
 }
