@@ -15,7 +15,7 @@ interface Props {
   onNotice: (msg: string) => void;
 }
 
-export function Tier2ChannelControls({ channel, onNotice }: Props) {
+function useBridge({ channel, onNotice }: Props) {
   const existingConnector = channel.externalConnector ?? null;
   const [showForm, setShowForm] = useState(false);
   const [endpointUrl, setEndpointUrl] = useState(existingConnector?.endpointUrl ?? '');
@@ -32,6 +32,15 @@ export function Tier2ChannelControls({ channel, onNotice }: Props) {
   });
   const testMut = useTestConnector(channel, onNotice);
   const deleteMut = useDeleteConnector({ channel, onNotice, onDeleted: () => setEndpointUrl('') });
+  const form = { endpointUrl, onEndpointChange: setEndpointUrl, signingSecret, onSecretChange: setSigningSecret };
+  return { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut };
+}
+
+export function Tier2ChannelControls({ channel, onNotice }: Props) {
+  const { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut } = useBridge({
+    channel,
+    onNotice,
+  });
 
   return (
     <div className="space-y-2 pt-1">
@@ -53,14 +62,7 @@ export function Tier2ChannelControls({ channel, onNotice }: Props) {
         </p>
       )}
       {showForm && (
-        <ConnectorForm
-          endpointUrl={endpointUrl}
-          onEndpointChange={setEndpointUrl}
-          signingSecret={signingSecret}
-          onSecretChange={setSigningSecret}
-          onSave={() => saveMut.mutate()}
-          saving={saveMut.isPending}
-        />
+        <ConnectorForm {...form} onSave={() => saveMut.mutate()} saving={saveMut.isPending} />
       )}
     </div>
   );

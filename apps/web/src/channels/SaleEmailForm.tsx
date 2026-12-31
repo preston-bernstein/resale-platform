@@ -11,6 +11,22 @@ export function SaleEmailForm({ saleEmail }: { saleEmail: SaleEmail }) {
         Paste a sale confirmation email to match an active listing and trigger delist fan-out, or forward emails from n8n/IMAP to{' '}
         <code className="px-1 py-0.5 rounded bg-slate-100">POST /api/listings/email-sale-ingest</code>.
       </p>
+      <EmailFields email={email} setEmailField={setEmailField} />
+      <button
+        type="button"
+        onClick={() => ingest.mutate()}
+        disabled={!email.from.trim() || !email.subject.trim() || ingest.isPending}
+        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-50"
+      >
+        {ingest.isPending ? 'Processing...' : 'Process Sale Email'}
+      </button>
+    </div>
+  );
+}
+
+function EmailFields({ email, setEmailField }: Pick<SaleEmail, 'email' | 'setEmailField'>) {
+  return (
+    <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         <input
           type="text"
@@ -34,14 +50,6 @@ export function SaleEmailForm({ saleEmail }: { saleEmail: SaleEmail }) {
         placeholder="Paste sale email body (order #, title, sale price)..."
         className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
       />
-      <button
-        type="button"
-        onClick={() => ingest.mutate()}
-        disabled={!email.from.trim() || !email.subject.trim() || ingest.isPending}
-        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-50"
-      >
-        {ingest.isPending ? 'Processing...' : 'Process Sale Email'}
-      </button>
-    </div>
+    </>
   );
 }
