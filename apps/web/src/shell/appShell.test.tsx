@@ -8,13 +8,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const counts = { urgentDelistTasks: 1, openConflicts: 1, expiredReservations: 2, openOffers: 3 };
+const counts = {
+  openManualTasks: 0,
+  urgentDelistTasks: 1,
+  openConflicts: 1,
+  pendingSyncJobs: 0,
+  openOffers: 3,
+  activeReservations: 0,
+  expiredReservations: 2,
+  degradedChannels: 0,
+};
 
 it('sums urgent counts on Queue and shows open offers on Offers', async () => {
   mockApi([['/api/dashboard', counts]]);
   renderApp('/intake');
-  expect(await screen.findByText('4')).toHaveClass('bg-rose-500');
-  expect(screen.getByText('3')).toHaveClass('bg-amber-500');
+  expect(await screen.findByText('4')).toHaveClass('bg-destructive-highlight');
+  expect(screen.getByText('3')).toHaveClass('bg-warning-highlight');
 });
 
 it('shows no badges without counts and links every destination twice', async () => {
