@@ -1,5 +1,6 @@
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
+import { orIfEmpty } from '#generic/nullish.js';
 import { insertUrgentManualDelistTask } from '../repo/listingRepo.js';
 import {
   applyManualTaskToListing,
@@ -64,7 +65,8 @@ async function resolveSubmittedPublishUrl(
   tx: DbClient,
   task: { id: string; task_type: ManualTaskType; submitted_external_url: string | null },
 ): Promise<{ valid: boolean; url: string | null }> {
-  const url = task.task_type === 'publish' ? task.submitted_external_url?.trim() || null : null;
+  const url =
+    task.task_type === 'publish' ? orIfEmpty(task.submitted_external_url?.trim(), null) : null;
   if (url && !isValidHttpUrl(url)) {
     await reopenManualTask(tx, task.id);
     return { valid: false, url: null };

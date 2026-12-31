@@ -1,5 +1,6 @@
 import { stringify } from 'csv-stringify/sync';
 import { centsToDollarsNumber, computeNetParityGrossCents } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ItemCategory, ItemStatus } from '#product/coreTypes.js';
 import { truncateOnWordBoundary } from './translator.js';
@@ -24,13 +25,13 @@ const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
 const USD_DECIMALS = 2;
 
 export function neutralizeCsvCell(value: string | number | null | undefined): string {
-  if (value == null) return '';
+  if (isNullish(value)) return '';
   const text = String(value);
   return FORMULA_PREFIX_RE.test(text) ? `'${text}` : text;
 }
 
 function formatUsd(cents: number | null): string {
-  if (cents == null) return '';
+  if (isNullish(cents)) return '';
   return centsToDollarsNumber(cents).toFixed(USD_DECIMALS);
 }
 
@@ -62,6 +63,15 @@ function buildGenericRows(items: readonly ExportableInventoryItem[]) {
   return { columns, rows };
 }
 
+function poshmarkPrice(
+  listingCents: ExportableInventoryItem['listing_price_cents'],
+  fee: Parameters<typeof computeNetParityGrossCents>[1],
+): string {
+  if (isNullish(listingCents)) return '';
+  const grossCents = computeNetParityGrossCents(listingCents, fee);
+  return String(Math.round(centsToDollarsNumber(grossCents)));
+}
+
 function buildPoshmarkRows(items: readonly ExportableInventoryItem[]) {
   const catalog = CHANNEL_CATALOG.poshmark;
   const columns = [
@@ -77,11 +87,7 @@ function buildPoshmarkRows(items: readonly ExportableInventoryItem[]) {
     'SKU',
   ];
   const rows = items.map((item) => {
-    const grossCents =
-      item.listing_price_cents != null
-        ? computeNetParityGrossCents(item.listing_price_cents, catalog.defaultFee)
-        : null;
-    const price = grossCents != null ? String(Math.round(centsToDollarsNumber(grossCents))) : '';
+    const price = poshmarkPrice(item.listing_price_cents, catalog.defaultFee);
     return [
       neutralizeCsvCell(truncateOnWordBoundary(item.title, catalog.titleLimit)),
       neutralizeCsvCell(item.description),
@@ -117,7 +123,9 @@ function buildFbCommerceRows(items: readonly ExportableInventoryItem[]) {
     neutralizeCsvCell(item.description ?? item.title),
     item.status === 'Sold' ? 'out of stock' : 'in stock',
     'used',
-    item.listing_price_cents != null ? `${formatUsd(item.listing_price_cents)} USD` : '0.00 USD',
+    !isNullish(item.listing_price_cents)
+      ? `${formatUsd(item.listing_price_cents)} USD`
+      : '0.00 USD',
     '',
     '',
     'Unbranded',

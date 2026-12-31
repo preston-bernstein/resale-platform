@@ -106,7 +106,7 @@ export interface AssistedDelistTarget {
 }
 
 function buildAssistedDelistActions(
-  targets: ReadonlyArray<AssistedDelistTarget>,
+  targets: readonly AssistedDelistTarget[],
   alertLinks?: AlertLinkBuilder,
 ): NtfyAction[] {
   const firstTask = targets[0];
@@ -131,7 +131,7 @@ export function notifyAssistedDelists(
   params: {
     itemTitle: string;
     winningChannel: ChannelId;
-    assistedTargets: ReadonlyArray<AssistedDelistTarget>;
+    assistedTargets: readonly AssistedDelistTarget[];
     alertLinks?: AlertLinkBuilder;
   },
 ): Promise<string | undefined> {

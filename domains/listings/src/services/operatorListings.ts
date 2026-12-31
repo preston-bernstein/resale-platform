@@ -1,6 +1,7 @@
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError, PreconditionError } from '#generic/errors.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
+import { isNullish } from '#generic/nullish.js';
 import { transitionItemStatus } from '#inventory';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
@@ -114,7 +115,7 @@ export async function crossListItem(
 ): Promise<{ queuedApiJobs: number; createdManualTasks: string[] }> {
   const item = await findItemListingSnapshot(tx, params.itemId);
   if (!item) throw new NotFoundError('Item', params.itemId);
-  if (item.listing_price_cents == null) {
+  if (isNullish(item.listing_price_cents)) {
     throw new PreconditionError(
       'Set a listing price before cross-listing',
       'MISSING_LISTING_PRICE',

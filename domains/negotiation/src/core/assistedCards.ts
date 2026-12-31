@@ -4,6 +4,7 @@ import {
   type FeeSchedule,
   formatUsd,
 } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { BindingMode, NegotiationPolicy } from '../types.js';
@@ -44,7 +45,7 @@ function buildCannedLocalReply(params: {
   if (params.recommendedAction === 'ACCEPT') {
     return `Deal at ${formatUsd(params.offerGrossCents)} cash! When can you meet for pickup?`;
   }
-  if (params.suggestedCounterCents != null) {
+  if (!isNullish(params.suggestedCounterCents)) {
     return `Thanks for reaching out! Lowest I can do for local cash pickup today is ${formatUsd(params.suggestedCounterCents)}.`;
   }
   return `Thanks for the offer, but I can't go below ${formatUsd(params.floorCents)} on this one.`;

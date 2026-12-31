@@ -415,7 +415,7 @@ it('stores photos safely in memory, S3 and local filesystem storage', async () =
         sentCommands.push(cmd);
         return {};
       },
-    } as never,
+    } as unknown as never,
   });
   await s3.put('tenant/item/p.jpg', jpegWithExif, 'image/jpeg');
   await s3.delete('tenant/item/p.jpg');
