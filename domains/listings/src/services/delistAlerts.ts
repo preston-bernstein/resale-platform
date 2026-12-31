@@ -14,7 +14,7 @@ function notifyDoubleSaleConflict(
     existingPlatform: ChannelId | null;
     conflictingChannel: ChannelId;
     externalOrderRef: string;
-    alertLinks?: AlertLinkBuilder;
+    alertLinks?: AlertLinkBuilder | undefined;
   },
 ): Promise<string | undefined> {
   const conflictUrl = params.alertLinks?.conflictUrl?.(params.conflictId);
@@ -132,7 +132,7 @@ export function notifyAssistedDelists(
     itemTitle: string;
     winningChannel: ChannelId;
     assistedTargets: readonly AssistedDelistTarget[];
-    alertLinks?: AlertLinkBuilder;
+    alertLinks?: AlertLinkBuilder | undefined;
   },
 ): Promise<string | undefined> {
   const { itemTitle, winningChannel, assistedTargets, alertLinks } = params;

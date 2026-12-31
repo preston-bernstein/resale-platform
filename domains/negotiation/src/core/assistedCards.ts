@@ -20,9 +20,9 @@ export interface AssistedDecisionCard {
   estimatedNetCents: number;
   estimatedProfitCents: number;
   recommendedAction: 'ACCEPT' | 'COUNTER' | 'DECLINE' | 'REVIEW';
-  suggestedCounterCents?: number;
+  suggestedCounterCents?: number | undefined;
   rationale: string;
-  cannedLocalReply?: string;
+  cannedLocalReply?: string | undefined;
 }
 
 const LOCAL_NEGOTIATION_LEVEL = 3;
@@ -39,7 +39,7 @@ function buildCannedLocalReply(params: {
   recommendedAction: AssistedDecisionCard['recommendedAction'];
   offerGrossCents: number;
   floorCents: number;
-  suggestedCounterCents?: number;
+  suggestedCounterCents?: number | undefined;
 }): string | undefined {
   if (params.level !== LOCAL_NEGOTIATION_LEVEL) return undefined;
   if (params.recommendedAction === 'ACCEPT') {

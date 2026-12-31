@@ -5,7 +5,7 @@ export interface SaleNotificationEmailInput {
   from: string;
   subject: string;
   text: string;
-  receivedAt?: string;
+  receivedAt?: string | undefined;
 }
 
 export interface ParsedSaleNotification {

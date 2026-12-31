@@ -38,7 +38,7 @@ export interface SaleFanoutResult {
 
 interface AlertContext {
   alertSink: AlertSink;
-  alertLinks?: AlertLinkBuilder;
+  alertLinks?: AlertLinkBuilder | undefined;
 }
 
 function handleAlreadySoldCollision(

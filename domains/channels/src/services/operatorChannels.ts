@@ -33,7 +33,7 @@ export function listChannelConnections(tx: DbClient): Promise<ChannelConnectionS
 
 export async function setChannelAutomationConsent(
   tx: DbClient,
-  params: { channel: ChannelId; enabled: boolean; disclosureVersion?: string },
+  params: { channel: ChannelId; enabled: boolean; disclosureVersion?: string | undefined },
 ): Promise<{ connectionId: string; channel: ChannelId; enabled: boolean }> {
   const catalog = CHANNEL_CATALOG[params.channel];
   const connectionId = await upsertChannelConnectionRow(tx, {
@@ -52,7 +52,7 @@ export async function setChannelAutomationConsent(
 export async function startChannelOAuthConnect(params: {
   channel: ChannelId;
   callbackUrl: string;
-  clientId?: string;
+  clientId?: string | undefined;
 }): Promise<{ channel: ChannelId; authorizeUrl: string; state: string; codeChallenge: string }> {
   const baseAuthUrl = TIER1_AUTHORIZE_URLS[params.channel];
   if (!baseAuthUrl) {

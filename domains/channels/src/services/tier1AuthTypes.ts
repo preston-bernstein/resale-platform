@@ -9,8 +9,8 @@ export interface ConnectChannelPatParams {
   tenantId: string;
   channel: ChannelId;
   token: string;
-  environment?: ChannelEnvironment;
-  userAgent?: string;
+  environment?: ChannelEnvironment | undefined;
+  userAgent?: string | undefined;
 }
 
 export interface ConnectChannelPatResult {
@@ -26,7 +26,7 @@ export interface SaveAppCredentialsParams {
   keyRing: KeyRing;
   tenantId: string;
   channel: ChannelId;
-  environment?: ChannelEnvironment;
+  environment?: ChannelEnvironment | undefined;
   config: Tier1AppConfigPayload;
 }
 
@@ -45,8 +45,8 @@ export interface StartPersistedOAuthParams {
   tenantId: string;
   channel: ChannelId;
   callbackUrl: string;
-  environment?: ChannelEnvironment;
-  clientId?: string;
+  environment?: ChannelEnvironment | undefined;
+  clientId?: string | undefined;
 }
 
 export interface StartPersistedOAuthResult {
@@ -63,10 +63,10 @@ export interface CompleteChannelOAuthParams {
   keyRing: KeyRing;
   tenantId: string;
   channel: ChannelId;
-  code?: string;
-  state?: string;
-  callbackUrl?: string;
-  fetchImpl?: typeof fetch;
+  code?: string | undefined;
+  state?: string | undefined;
+  callbackUrl?: string | undefined;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export interface CompleteChannelOAuthResult {
@@ -82,8 +82,8 @@ export interface TestChannelConnectionParams {
   keyRing: KeyRing;
   tenantId: string;
   channel: ChannelId;
-  environment?: ChannelEnvironment;
-  fetchImpl?: typeof fetch;
+  environment?: ChannelEnvironment | undefined;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export interface ChannelConnectionTestResult {

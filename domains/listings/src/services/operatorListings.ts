@@ -50,7 +50,7 @@ export async function getManualTaskDetail(
 
 async function notifyCopyKitReady(
   params: { channel: ChannelId; itemTitle: string; askPriceUsd: string; taskId: string },
-  notify: { alertSink?: AlertSink; alertLinks?: AlertLinkBuilder },
+  notify: { alertSink?: AlertSink | undefined; alertLinks?: AlertLinkBuilder | undefined },
 ): Promise<void> {
   const taskUrl = notify.alertLinks?.taskUrl?.(params.taskId);
   await trySendAlert(notify.alertSink, {
@@ -68,7 +68,7 @@ async function crossListSingleChannel(
   tx: DbClient,
   item: ItemListingSnapshotRow,
   channel: ChannelId,
-  notify: { alertSink?: AlertSink; alertLinks?: AlertLinkBuilder },
+  notify: { alertSink?: AlertSink | undefined; alertLinks?: AlertLinkBuilder | undefined },
 ): Promise<{ apiQueued: boolean; taskId?: string }> {
   const mode = CHANNEL_CATALOG[channel].defaultMode;
   const copyKit = buildPublishCopyKit(item, channel);
@@ -109,8 +109,8 @@ export async function crossListItem(
   params: {
     itemId: string;
     channels: readonly ChannelId[];
-    alertSink?: AlertSink;
-    alertLinks?: AlertLinkBuilder;
+    alertSink?: AlertSink | undefined;
+    alertLinks?: AlertLinkBuilder | undefined;
   },
 ): Promise<{ queuedApiJobs: number; createdManualTasks: string[] }> {
   const item = await findItemListingSnapshot(tx, params.itemId);

@@ -47,7 +47,7 @@ export interface ListingPort {
     accessToken: string,
     payload: AdapterListingPayload,
     options?: { draftOnly?: boolean; sandbox?: boolean },
-  ): Promise<{ externalListingId: string; externalUrl?: string }>;
+  ): Promise<{ externalListingId: string; externalUrl?: string | undefined }>;
   updateListing(
     accessToken: string,
     externalListingId: string,

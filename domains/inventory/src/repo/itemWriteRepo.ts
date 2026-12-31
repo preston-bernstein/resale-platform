@@ -43,24 +43,24 @@ const INSERT_PHOTO_SQL = `
 export interface InsertItemInput {
   title: string;
   category: ItemCategory;
-  description?: string | null;
-  internalSku?: string | null;
-  locationId?: string | null;
-  acquisitionCostCents?: number;
-  listingPriceCents?: number | null;
-  floorPriceCents?: number | null;
-  autoAcceptPriceCents?: number | null;
-  status?: ItemStatus;
+  description?: string | null | undefined;
+  internalSku?: string | null | undefined;
+  locationId?: string | null | undefined;
+  acquisitionCostCents?: number | undefined;
+  listingPriceCents?: number | null | undefined;
+  floorPriceCents?: number | null | undefined;
+  autoAcceptPriceCents?: number | null | undefined;
+  status?: ItemStatus | undefined;
 }
 
 export interface UpdateItemPatch {
-  title?: string;
-  description?: string | null;
-  status?: ItemStatus;
-  locationId?: string | null;
-  listingPriceCents?: number | null;
-  floorPriceCents?: number | null;
-  autoAcceptPriceCents?: number | null;
+  title?: string | undefined;
+  description?: string | null | undefined;
+  status?: ItemStatus | undefined;
+  locationId?: string | null | undefined;
+  listingPriceCents?: number | null | undefined;
+  floorPriceCents?: number | null | undefined;
+  autoAcceptPriceCents?: number | null | undefined;
 }
 
 export async function insertItemRow(
@@ -115,7 +115,7 @@ export async function insertItemPhotoRow(
     widthPx?: number | null;
     heightPx?: number | null;
     sizeBytes: number;
-    altTag?: string | null;
+    altTag?: string | null | undefined;
   },
 ): Promise<ItemPhotoRow> {
   const res = await tx.query<ItemPhotoRow>(INSERT_PHOTO_SQL, [

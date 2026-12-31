@@ -35,7 +35,7 @@ export const buildOAuthStateAad = (tenantId: string, stateHash: string) =>
 function resolveStartParameters(
   channel: 'ebay' | 'etsy',
   saved: Tier1AppConfigPayload | null,
-  fallback: { callbackUrl: string; clientId?: string },
+  fallback: { callbackUrl: string; clientId?: string | undefined },
 ): { clientId: string; redirectUri: string; scope: string } {
   const spec = TIER1_OAUTH_SPECS[channel];
   const clientId = saved?.clientId ?? fallback.clientId?.trim();

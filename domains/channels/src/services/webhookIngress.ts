@@ -39,11 +39,11 @@ async function persistVerifiedPayload(
   endpoint: { tenant_id: string; connection_id: string; channel: ChannelId },
   rawBody: Buffer,
   body: {
-    event_id?: string;
-    notification?: { notificationId?: string };
-    metadata?: { topic?: string };
-    topic?: string;
-    event_type?: string;
+    event_id?: string | undefined;
+    notification?: { notificationId?: string | undefined } | undefined;
+    metadata?: { topic?: string | undefined } | undefined;
+    topic?: string | undefined;
+    event_type?: string | undefined;
   },
 ): Promise<WebhookIngestResult> {
   const externalEventId = body.event_id ?? body.notification?.notificationId ?? sha256Hex(rawBody);
@@ -71,7 +71,7 @@ export async function ingestVerifiedWebhook(params: {
   rawBody: Buffer;
   signatureHeader: string | undefined;
   timestampHeader?: string | undefined;
-  resolveEbayPublicKey?: PublicKeyResolver;
+  resolveEbayPublicKey?: PublicKeyResolver | undefined;
 }): Promise<WebhookIngestResult> {
   const preError = validateWebhookRequestEnvelope(params);
   if (preError) return preError;
