@@ -9,7 +9,13 @@ these limits existed keeps its old access. Apply them one time, by hand.
 2. Open a superuser shell: `docker compose exec postgres psql -U postgres -d resale`.
 3. Run the statements below.
 
+The statements grant access by name before they take the default access away. Keep that order:
+revoking first locks the services out.
+
 ```sql
+BEGIN;
+GRANT CONNECT ON DATABASE resale TO resale_migrator, resale_app, resale_worker_dispatcher, webhook_ingestor, nocodb_tenant_group;
+GRANT CONNECT ON DATABASE nocodb_meta TO nocodb_meta_user;
 REVOKE CONNECT ON DATABASE resale, nocodb_meta FROM PUBLIC;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ALTER ROLE resale_app SET lock_timeout = '10s';
@@ -18,9 +24,15 @@ ALTER ROLE resale_worker_dispatcher SET lock_timeout = '10s';
 ALTER ROLE resale_worker_dispatcher SET statement_timeout = '30s';
 ALTER ROLE webhook_ingestor SET lock_timeout = '10s';
 ALTER ROLE webhook_ingestor SET statement_timeout = '30s';
+COMMIT;
 \connect nocodb_meta
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ```
+
+## On the Kubernetes deployment
+
+Open the superuser shell with `kubectl exec -it -n resale resale-db-1 -c postgres -- psql -d resale`.
+Restart with `kubectl rollout restart deployment -n resale`.
 
 ## Check the result
 
