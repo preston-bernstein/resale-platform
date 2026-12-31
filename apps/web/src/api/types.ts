@@ -1,150 +1,104 @@
-export interface DashboardCounts {
-  openManualTasks: number;
-  urgentDelistTasks: number;
-  openConflicts: number;
-  pendingSyncJobs: number;
-  openOffers: number;
-  activeReservations: number;
-  expiredReservations: number;
-  degradedChannels: number;
-}
+/** Server shapes. Every reply is parsed with these, and the types come from them. */
+import { z } from 'zod';
 
-export interface InventoryItem {
-  id: string;
-  internal_sku: string | null;
-  category: 'book' | 'clothing' | 'electronics' | 'music_media' | 'music_gear' | 'general';
-  title: string;
-  description: string | null;
-  status: string;
-  location_id: string | null;
-  acquisition_cost_cents: number;
-  listing_price_cents: number | null;
-  floor_price_cents: number | null;
-  auto_accept_price_cents: number | null;
-  primary_photo_id?: string | null;
-  updated_at: string;
-}
+export const dashboardSchema = z.object({
+  openManualTasks: z.number(),
+  urgentDelistTasks: z.number(),
+  openConflicts: z.number(),
+  pendingSyncJobs: z.number(),
+  openOffers: z.number(),
+  activeReservations: z.number(),
+  expiredReservations: z.number(),
+  degradedChannels: z.number(),
+});
+export type DashboardCounts = z.infer<typeof dashboardSchema>;
 
-export interface ItemPhoto {
-  id: string;
-  item_id: string;
-  mime_type: string;
-  size_bytes: number | null;
-  alt_tag: string | null;
-}
+const manualTaskSchema = z.object({
+  id: z.string(),
+  item_id: z.string(),
+  item_title: z.string(),
+  channel: z.string(),
+  external_url: z.string().nullable(),
+  task_type: z.string(),
+  urgency: z.enum(['urgent', 'normal', 'low']),
+  status: z.string(),
+  payload_snapshot: z.record(z.string(), z.unknown()),
+  submitted_external_url: z.string().nullable(),
+  created_at: z.string(),
+});
+export type ManualTask = z.infer<typeof manualTaskSchema>;
 
-export interface LocationEntry {
-  id: string;
-  code: string;
-  label: string;
-}
-
-export interface ManualTask {
-  id: string;
-  item_id: string;
-  item_title: string;
-  channel: string;
-  external_url: string | null;
-  task_type: string;
-  urgency: 'urgent' | 'normal' | 'low';
-  status: string;
-  payload_snapshot: Record<string, unknown>;
-  submitted_external_url: string | null;
-  created_at: string;
-}
-
-export interface SaleConflict {
-  id: string;
-  item_id: string;
-  item_title: string;
-  winning_channel: string;
-  conflicting_channel: string;
-  conflicting_order_ref: string | null;
-  resolved_at: string | null;
-  created_at: string;
-}
-
+const decisionCardSchema = z.object({
+  channel: z.string(),
+  bindingMode: z.string(),
+  nonBindingWarning: z.boolean(),
+  offerGrossCents: z.number(),
+  channelFeeCents: z.number(),
+  estimatedNetCents: z.number(),
+  estimatedProfitCents: z.number(),
+  recommendedAction: z.enum(['ACCEPT', 'COUNTER', 'DECLINE', 'REVIEW']),
+  suggestedCounterCents: z.number().optional(),
+  rationale: z.string(),
+  cannedLocalReply: z.string().optional(),
+});
 /** @public */
-export interface AssistedDecisionCard {
-  channel: string;
-  bindingMode: string;
-  nonBindingWarning: boolean;
-  offerGrossCents: number;
-  channelFeeCents: number;
-  estimatedNetCents: number;
-  estimatedProfitCents: number;
-  recommendedAction: 'ACCEPT' | 'COUNTER' | 'DECLINE' | 'REVIEW';
-  suggestedCounterCents?: number;
-  rationale: string;
-  cannedLocalReply?: string;
-}
+export type AssistedDecisionCard = z.infer<typeof decisionCardSchema>;
 
-export interface OfferWithCard {
-  thread: {
-    id: string;
-    item_id: string;
-    item_title: string;
-    channel: string;
-    buyer_handle: string;
-    status: string;
-    latest_buyer_offer_cents: number | null;
-    latest_seller_counter_cents: number | null;
-    version: number;
-  };
-  decisionCard: AssistedDecisionCard | null;
-}
+const offerSchema = z.object({
+  thread: z.object({
+    id: z.string(),
+    item_id: z.string(),
+    item_title: z.string(),
+    channel: z.string(),
+    buyer_handle: z.string(),
+    status: z.string(),
+    latest_buyer_offer_cents: z.number().nullable(),
+    latest_seller_counter_cents: z.number().nullable(),
+    version: z.number(),
+  }),
+  decisionCard: decisionCardSchema.nullable(),
+});
+export type OfferWithCard = z.infer<typeof offerSchema>;
 
-export interface ReservationEntry {
-  id: string;
-  item_id: string;
-  item_title: string;
-  channel: string;
-  kind: string;
-  status: string;
-  agreed_price_cents: number;
-  buyer_label: string | null;
-  expires_at: string;
-}
+export const tasksSchema = z.object({ tasks: z.array(manualTaskSchema) });
+export const offersSchema = z.object({ offers: z.array(offerSchema) });
+export const notificationSchema = z.object({ sent: z.boolean(), topic: z.string() });
 
-/** @public */
-export interface ExternalConnectorSummary {
-  channel: string;
-  endpointUrl: string;
-  timeoutMs: number;
-  isEnabled: boolean;
-  updatedAt: string;
-}
 
-export interface ChannelSummary {
-  id: string;
-  displayName: string;
-  tier: number;
-  defaultMode: string;
-  bindingMode: string;
-  authMethod: 'pat' | 'oauth2_pkce' | 'assisted';
-  hasAppCredentials: boolean;
-  hasCredentials: boolean;
-  externalConnector?: ExternalConnectorSummary | null;
-  connection: {
-    id: string;
-    environment?: string;
-    status: string;
-    execution_mode: string;
-    external_account_id?: string | null;
-    circuit_state: string;
-    consecutive_failures: number;
-    has_active_consent: boolean;
-    has_credentials?: boolean;
-    last_error: string | null;
-  } | null;
-}
+const conflictSchema = z.object({
+  id: z.string(),
+  item_id: z.string(),
+  item_title: z.string(),
+  winning_channel: z.string(),
+  conflicting_channel: z.string(),
+  conflicting_order_ref: z.string().nullable(),
+  resolved_at: z.string().nullable(),
+  created_at: z.string(),
+});
+export type SaleConflict = z.infer<typeof conflictSchema>;
 
-export interface ChannelTestResult {
-  ok: boolean;
-  channel: string;
-  environment: string;
-  httpStatus: number | null;
-  accountLabel: string | null;
-  error: string | null;
-  latencyMs: number;
-}
+const reservationSchema = z.object({
+  id: z.string(),
+  item_id: z.string(),
+  item_title: z.string(),
+  channel: z.string(),
+  kind: z.string(),
+  status: z.string(),
+  agreed_price_cents: z.number(),
+  buyer_label: z.string().nullable(),
+  expires_at: z.string(),
+});
+export type ReservationEntry = z.infer<typeof reservationSchema>;
+
+export const conflictsSchema = z.object({ conflicts: z.array(conflictSchema) });
+export const reservationsSchema = z.object({ reservations: z.array(reservationSchema) });
+export const completedSchema = z.object({ reconciled: z.boolean() });
+export const resolvedSchema = z.object({ resolved: z.boolean() });
+export const releasedSchema = z.object({ released: z.boolean() });
+
+
+export const respondSchema = z.object({
+  threadId: z.string(),
+  decision: z.string(),
+  reservationId: z.string().optional(),
+});

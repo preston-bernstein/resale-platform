@@ -3,8 +3,17 @@ import { inventoryApi } from './inventoryApi';
 import type { paths } from './openapiTypes';
 import { operationsApi } from './operationsApi';
 
-export { formatCents, parseUsdToCents } from './format';
-export type * from './types';
+export type { ChannelSummary, ChannelTestResult } from './channelTypes';
+export type { InventoryItem, ItemDetail, ItemPhoto, LocationEntry } from './inventoryTypes';
+/** @public */
+export type { AssistedDecisionCard } from './types';
+export type {
+  DashboardCounts,
+  ManualTask,
+  OfferWithCard,
+  ReservationEntry,
+  SaleConflict,
+} from './types';
 
 /**
  * Compile-time contract assertion binding this client to docs/openapi/operator-api.json.
