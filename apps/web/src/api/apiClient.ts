@@ -179,7 +179,7 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
       const err = (await res.json()) as { message?: string; error?: string };
       msg = err.message ?? err.error ?? msg;
     } catch {
-      // keep status fallback
+      // WHY: the error body may not be JSON, so the status text stays as the message.
     }
     throw new Error(msg);
   }
