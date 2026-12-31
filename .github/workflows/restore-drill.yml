@@ -1,0 +1,45 @@
+name: Weekly Restore Drill
+
+# Takes a backup with the Compose backup image and restores it (postgres pack, pg-pooling-backups).
+# It proves the image and scripts/restoreSmoke.sh. It does not read the backups on the host.
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/restore-drill.yml'
+      - 'docker-compose.yml'
+      - 'docker/postgres-init/**'
+      - 'scripts/restoreSmoke.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Back up and restore PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write throwaway settings
+        run: |
+          for name in POSTGRES_SUPERUSER_PASSWORD RESALE_MIGRATOR_PASSWORD RESALE_APP_PASSWORD \
+            RESALE_DISPATCHER_PASSWORD WEBHOOK_INGESTOR_PASSWORD NOCODB_META_PASSWORD \
+            NOCODB_TENANT_DEFAULT_PASSWORD NOCODB_JWT_SECRET OPERATOR_API_SECRET; do
+            echo "${name}=$(openssl rand -hex 12)"
+          done > .env
+      - name: Start PostgreSQL, migrate, and start the backup service
+        run: |
+          docker compose up -d --wait postgres
+          docker compose run --rm --build migrate
+          docker compose up -d --wait postgres-backup
+      - name: Take a backup
+        run: |
+          docker compose exec -T postgres-backup /backup.sh
+          sudo chmod -R a+rX backups
+      - name: Restore the newest dump
+        run: bash scripts/restoreSmoke.sh backups
