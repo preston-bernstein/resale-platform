@@ -96,13 +96,8 @@ async function seed(tx: DbClient, _tenant: string, full: boolean) {
   return { itemId, listingId, taskId, jobId: Number(jobId) };
 }
 
-const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
-  const { itemId, listingId, taskId, jobId } = ids;
-  // WHY: a claim needs a pending job on a listing with no running one, so the running one finishes.
-  const claim = async (tx: DbClient) => {
-    await jobs.completeSyncJob(tx, jobId);
-    return asDispatcher(tx, () => leases.claimSingleSyncJobRow(tx, 30));
-  };
+const taskProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
+  const { itemId, listingId, taskId } = ids;
   return {
     listSaleConflictRows: (tx) => conflicts.listSaleConflictRows(tx),
     queryListingsDashboardCounts: (tx) => conflicts.queryListingsDashboardCounts(tx),
@@ -123,6 +118,17 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
       asDispatcher(tx, () => tasks.listUnreconciledCompletedManualTasks(tx)),
     lockManualTask: (tx) => tasks.lockManualTask(tx, taskId),
     lockListingAndItemStatus: (tx) => tasks.lockListingAndItemStatus(tx, listingId),
+  };
+};
+
+const queueProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
+  const { itemId, listingId, taskId, jobId } = ids;
+  // WHY: a claim needs a pending job on a listing with no running one, so the running one finishes.
+  const claim = async (tx: DbClient) => {
+    await jobs.completeSyncJob(tx, jobId);
+    return asDispatcher(tx, () => leases.claimSingleSyncJobRow(tx, 30));
+  };
+  return {
     listManualTaskRows: (tx) => operator.listManualTaskRows(tx, 'all'),
     findManualTaskRow: (tx) => operator.findManualTaskRow(tx, taskId),
     findItemListingSnapshot: (tx) => operator.findItemListingSnapshot(tx, itemId),
@@ -153,6 +159,11 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
     findSyncJobExecutionContext: (tx) => jobs.findSyncJobExecutionContext(tx, listingId, jobId),
   };
 };
+
+const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => ({
+  ...taskProbes(ids),
+  ...queueProbes(ids),
+});
 
 describe('every listings query reads real rows through its schema', () => {
   let ctx: TestDbContext;

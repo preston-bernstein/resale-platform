@@ -51,6 +51,33 @@ async function seedListing(tx: DbClient, full: boolean) {
   return { itemId, listingId };
 }
 
+async function seedRulesAndOutbound(tx: DbClient, listingId: string, full: boolean) {
+  await insertRow(tx, 'negotiation.native_rule_sync', {
+    channel_listing_id: listingId,
+    desired_offers_enabled: true,
+    ...(full
+      ? {
+          applied_rules_json: JSON.stringify({
+            offersEnabled: true,
+            autoAcceptCents: 1,
+            autoDeclineCents: null,
+            maxDiscountPct: 5,
+          }),
+        }
+      : {}),
+  });
+  for (const channel of ['poshmark', 'ebay']) {
+    await insertRow(tx, 'negotiation.outbound_offers', {
+      channel_listing_id: listingId,
+      channel,
+      offered_price_cents: 100,
+      status: 'sent',
+      sent_at: new Date().toISOString(),
+      expires_at: '2030-01-01T00:00:00Z',
+    });
+  }
+}
+
 async function seed(tx: DbClient, _tenant: string, full: boolean) {
   const { itemId, listingId } = await seedListing(tx, full);
   const thread = { item_id: itemId, channel_listing_id: listingId, channel: 'ebay' };
@@ -80,34 +107,11 @@ async function seed(tx: DbClient, _tenant: string, full: boolean) {
     expires_at: '2000-01-01T00:00:00Z',
     ...(full ? { thread_id: threadId, agreed_price_cents: 100, buyer_label: 'b' } : {}),
   });
-  await insertRow(tx, 'negotiation.native_rule_sync', {
-    channel_listing_id: listingId,
-    desired_offers_enabled: true,
-    ...(full
-      ? {
-          applied_rules_json: JSON.stringify({
-            offersEnabled: true,
-            autoAcceptCents: 1,
-            autoDeclineCents: null,
-            maxDiscountPct: 5,
-          }),
-        }
-      : {}),
-  });
-  for (const channel of ['poshmark', 'ebay']) {
-    await insertRow(tx, 'negotiation.outbound_offers', {
-      channel_listing_id: listingId,
-      channel,
-      offered_price_cents: 100,
-      status: 'sent',
-      sent_at: new Date().toISOString(),
-      expires_at: '2030-01-01T00:00:00Z',
-    });
-  }
+  await seedRulesAndOutbound(tx, listingId, full);
   return { itemId, listingId, threadId, reservationId };
 }
 
-const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
+const offerProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
   const { itemId, listingId, threadId, reservationId } = ids;
   const offer = {
     channelListingId: listingId,
@@ -144,6 +148,12 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
       reservations.releaseActiveReservationRow(tx, reservationId, 'released'),
     listExpiredActiveReservations: (tx) =>
       asDispatcher(tx, () => reservations.listExpiredActiveReservations(tx)),
+  };
+};
+
+const threadProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
+  const { itemId, listingId, threadId } = ids;
+  return {
     findAppliedNativeRules: async (tx) =>
       (await rules.findAppliedNativeRules(tx, listingId)) ?? 'no snapshot yet',
     findThreadSummaryById: (tx) => threads.findThreadSummaryById(tx, threadId),
@@ -163,6 +173,11 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
     lockCompetingOpenThreads: (tx) => threads.lockCompetingOpenThreads(tx, itemId, randomUUID()),
   };
 };
+
+const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => ({
+  ...offerProbes(ids),
+  ...threadProbes(ids),
+});
 
 describe('every negotiation query reads real rows through its schema', () => {
   let ctx: TestDbContext;

@@ -20,32 +20,8 @@ import * as webhooks from '../src/repo/webhookRepo.js';
 
 const REPO_DIR = fileURLToPath(new URL('../src/repo', import.meta.url));
 
-async function seed(tx: DbClient, tenant: string, full: boolean) {
+async function seedSealedRows(tx: DbClient, tenant: string, connectionId: string, full: boolean) {
   const secret = Buffer.from('cipher');
-  const connectionId = await insertRow(tx, 'channels.connections', {
-    channel: 'ebay',
-    execution_mode: 'api',
-    ...(full ? { external_account_id: 'acct', metadata_json: '{"a":1}' } : {}),
-  });
-  await insertRow(tx, 'channels.credentials', {
-    connection_id: connectionId,
-    auth_scheme: 'pat',
-    encrypted_payload: secret,
-    wrapped_dek: secret,
-    ...(full ? { access_expires_at: '2030-01-01T00:00:00Z' } : {}),
-  });
-  await insertRow(tx, 'channels.connection_health', {
-    connection_id: connectionId,
-    ...(full ? { circuit_state: 'open', open_until: '2030-01-01T00:00:00Z', last_error: 'e' } : {}),
-  });
-  await insertRow(tx, 'channels.automation_consents', {
-    connection_id: connectionId,
-    disclosure_version: 'v1',
-  });
-  await insertRow(tx, 'channels.pacing_events', {
-    connection_id: connectionId,
-    action_kind: 'api_call',
-  });
   const pathToken = `${randomUUID()}`;
   await insertRow(tx, 'channels.webhook_endpoints', {
     connection_id: connectionId,
@@ -76,6 +52,36 @@ async function seed(tx: DbClient, tenant: string, full: boolean) {
     encrypted_pkce: secret,
     expires_at: '2030-01-01T00:00:00Z',
   });
+  return { pathToken, stateHash };
+}
+
+async function seed(tx: DbClient, tenant: string, full: boolean) {
+  const secret = Buffer.from('cipher');
+  const connectionId = await insertRow(tx, 'channels.connections', {
+    channel: 'ebay',
+    execution_mode: 'api',
+    ...(full ? { external_account_id: 'acct', metadata_json: '{"a":1}' } : {}),
+  });
+  await insertRow(tx, 'channels.credentials', {
+    connection_id: connectionId,
+    auth_scheme: 'pat',
+    encrypted_payload: secret,
+    wrapped_dek: secret,
+    ...(full ? { access_expires_at: '2030-01-01T00:00:00Z' } : {}),
+  });
+  await insertRow(tx, 'channels.connection_health', {
+    connection_id: connectionId,
+    ...(full ? { circuit_state: 'open', open_until: '2030-01-01T00:00:00Z', last_error: 'e' } : {}),
+  });
+  await insertRow(tx, 'channels.automation_consents', {
+    connection_id: connectionId,
+    disclosure_version: 'v1',
+  });
+  await insertRow(tx, 'channels.pacing_events', {
+    connection_id: connectionId,
+    action_kind: 'api_call',
+  });
+  const { pathToken, stateHash } = await seedSealedRows(tx, tenant, connectionId, full);
   return { connectionId, pathToken, stateHash };
 }
 
