@@ -28,9 +28,9 @@ it('shows counts with tone, the conflict banner and the urgent task list', async
   ]);
   renderApp('/');
   expect(await screen.findByText(/2 Double-Sale Conflict/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Urgent Delists/ })).toHaveClass('border-rose-200');
-  expect(screen.getByRole('link', { name: /Open Offers/ })).toHaveClass('border-amber-200');
-  expect(screen.getByRole('link', { name: /Expired Holds/ })).toHaveClass('border-slate-200');
+  expect(screen.getByRole('link', { name: /Urgent Delists/ })).toHaveClass('border-destructive-muted');
+  expect(screen.getByRole('link', { name: /Open Offers/ })).toHaveClass('border-warning-border');
+  expect(screen.getByRole('link', { name: /Expired Holds/ })).toHaveClass('border-border');
   expect(screen.getByText('Delist from poshmark immediately')).toBeInTheDocument();
   expect(screen.queryByText('Task item n1')).not.toBeInTheDocument();
   expect(screen.getByText(/Est\. Net \$195\.00/)).toBeInTheDocument();

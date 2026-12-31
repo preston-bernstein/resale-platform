@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Clock, Inbox } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Card } from '@/ui/card';
 import type { DashboardCounts } from '../api/apiClient';
 
 type Tone = 'ok' | 'warn' | 'danger';
@@ -17,11 +18,7 @@ const STAT_CARDS = [
   Icon: typeof Inbox;
 }[];
 
-const TONE_CLASS: Record<Tone, string> = {
-  danger: 'border-rose-200 bg-rose-50 text-rose-900',
-  warn: 'border-amber-200 bg-amber-50 text-amber-900',
-  ok: 'border-slate-200 bg-white text-slate-900',
-};
+const CARD_TONE = { danger: 'danger', warn: 'warning', ok: 'default' } as const;
 
 interface StatCardsProps {
   counts: DashboardCounts | undefined;
@@ -58,12 +55,14 @@ interface StatCardProps {
 
 function StatCard({ to, label, value, tone, icon }: StatCardProps) {
   return (
-    <Link to={to} className={`rounded-xl border p-4 transition hover:shadow-sm ${TONE_CLASS[tone]}`}>
-      <div className="flex items-center justify-between text-xs opacity-75">
-        <span>{label}</span>
-        {icon}
-      </div>
-      <div className="mt-2 text-2xl font-bold">{value}</div>
-    </Link>
+    <Card asChild tone={CARD_TONE[tone]} effect="interactive">
+      <Link to={to}>
+        <div className="flex items-center justify-between text-xs opacity-75">
+          <span>{label}</span>
+          {icon}
+        </div>
+        <div className="mt-2 text-2xl font-bold">{value}</div>
+      </Link>
+    </Card>
   );
 }

@@ -3,14 +3,21 @@ import { LookupPanel } from '../intake/LookupPanel';
 import { RecentInventory } from '../intake/RecentInventory';
 import { SelectedItemPanel } from '../intake/SelectedItemPanel';
 import { useIntakePage } from '../intake/useIntakePage';
+import { LoadError } from '../ui/LoadError';
+import { PageHeader } from '../ui/PageHeader';
+import { Alert } from '@/ui/alert';
 
 export function IntakePage() {
   const page = useIntakePage();
   return (
     <div className="space-y-6">
-      <IntakeHeading />
+      <PageHeader
+        title="Mobile Intake & Photos"
+        description="Add 1-of-1 items fast, upload EXIF-stripped photos, and cross-list to all marketplaces."
+      />
+      <LoadError error={page.loadError} />
       {page.feedback && (
-        <div className="rounded-lg bg-slate-900 text-white px-4 py-2.5 text-sm">{page.feedback}</div>
+        <Alert>{page.feedback}</Alert>
       )}
       <LookupPanel
         code={page.lookupCode}
@@ -27,17 +34,6 @@ export function IntakePage() {
       />
       <SelectedItem page={page} />
       <RecentInventory items={page.items} onSelect={page.selectItem} />
-    </div>
-  );
-}
-
-function IntakeHeading() {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight">Mobile Intake & Photos</h1>
-      <p className="text-sm text-slate-600">
-        Add 1-of-1 items fast, upload EXIF-stripped photos, and cross-list to all marketplaces.
-      </p>
     </div>
   );
 }
