@@ -2,6 +2,14 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](release-please-config.json) using Conventional Commits.
 
+## [1.3.1](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.0...resale-platform-v1.3.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **docker:** name the web base image registry ([#150](https://github.com/preston-bernstein/resale-platform/issues/150)) ([bc69022](https://github.com/preston-bernstein/resale-platform/commit/bc690224f32650b1b78b20817a90a473e9b5d620))
+* **shared:** redact marketplace tokens and meet the infra packs ([#145](https://github.com/preston-bernstein/resale-platform/issues/145)) ([bb1a315](https://github.com/preston-bernstein/resale-platform/commit/bb1a315af146b958b78607c6b8f5b54d39446cc1))
+
 ## [1.3.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.2.0...resale-platform-v1.3.0) (2026-12-25)
 
 
