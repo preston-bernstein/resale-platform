@@ -17,11 +17,13 @@ regex = '''[0-9a-fA-F]{64}'''
 tags = ["secret", "crypto"]
 
 [allowlist]
-description = "Allow deterministic test fixtures and .env.example template"
-paths = [
-  '''^\.env\.example$''',
-  '''^shared/src/(generic|product)/scrub\.test\.ts$''',
-  '''^shared/test/''',
-  '''^domains/.+/test/''',
-  '''^apps/.+/test/''',
+description = "Fake values used by test fixtures, and the .env.example template"
+paths = ['''^\.env\.example$''']
+# Exact values only: any other secret in a test file still fails the scan.
+regexes = [
+  '''^p4ss-w0rd-SECRET$''',
+  '''^0123456789abcdef$''',
+  '''^rev_pat_live_12345$''',
+  '''^12345\.etsy_tok$''',
+  '''^xyz9876543210$''',
 ]

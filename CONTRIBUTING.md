@@ -40,7 +40,7 @@ Install Git hooks once (also runs automatically on `npm install`):
 
 ```bash
 npx lefthook install
-brew install gitleaks   # Optional locally for staged secret scanning (always enforced in CI)
+brew install gitleaks   # Required: the pre-commit secret scan fails without it
 ```
 
 - **`pre-commit` (parallel, fast):** Biome check, ESLint on staged `.ts`, `tsc --noEmit`, and Gitleaks staged secret scan.
