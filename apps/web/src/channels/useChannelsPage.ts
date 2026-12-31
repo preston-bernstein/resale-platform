@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/apiClient';
+import { getChannelsQueryOptions } from '../api/queries';
 
 const EMPTY_EMAIL = { from: '', subject: '', text: '' };
 
@@ -13,7 +14,7 @@ export function useChannelsPage() {
       ? `${focusChannel} OAuth connection completed.`
       : null;
   const [notice, setNotice] = useState<string | null>(initialNotice);
-  const { data, isLoading } = useQuery({ queryKey: ['channels'], queryFn: api.listChannels });
+  const { data, isLoading, error } = useQuery(getChannelsQueryOptions());
   const testPush = useMutation({
     mutationFn: api.sendTestNotification,
     onSuccess: (res) => setNotice(`Test ntfy push sent to topic "${res.topic}".`),
@@ -21,7 +22,7 @@ export function useChannelsPage() {
   });
   const saleEmail = useSaleEmailIngest(setNotice);
   const channels = (data?.channels ?? []).filter((c) => !focusChannel || c.id === focusChannel);
-  return { notice, setNotice, isLoading, channels, testPush, saleEmail };
+  return { notice, setNotice, isLoading, loadError: error, channels, testPush, saleEmail };
 }
 
 function useSaleEmailIngest(setNotice: (message: string) => void) {
