@@ -1,19 +1,9 @@
-import { z } from 'zod';
 import { ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
 export type Tier1ChannelId = 'ebay' | 'reverb' | 'discogs' | 'etsy';
 export type ChannelEnvironment = 'production' | 'sandbox' | 'draft_only';
 export type ChannelAuthMethod = 'pat' | 'oauth2_pkce' | 'assisted';
-
-export const tier1AppConfigSchema: z.ZodType<Tier1AppConfigPayload> = z.object({
-  clientId: z.string(),
-  clientSecret: z.string().optional(),
-  ruName: z.string().optional(),
-  shopId: z.string().optional(),
-  scopes: z.string().optional(),
-  userAgent: z.string().optional(),
-});
 
 export interface Tier1AppConfigPayload {
   clientId: string;

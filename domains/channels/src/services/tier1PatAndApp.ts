@@ -2,13 +2,13 @@ import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.
 import { type DbClient, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { tier1AppConfigSchema } from '../core/storedSecrets.js';
 import {
   assertOAuthChannel,
   assertPatChannel,
   type ChannelEnvironment,
   TIER1_OAUTH_SPECS,
   type Tier1AppConfigPayload,
-  tier1AppConfigSchema,
 } from '../core/tier1AuthConfig.js';
 import { upsertChannelConnectionRow } from '../repo/operatorChannelRepo.js';
 import {

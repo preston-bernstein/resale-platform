@@ -11,8 +11,8 @@ import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import type { RefreshTokenFn } from '#generic/oauth.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
 import { ConnectorAuthRevokedError } from '../core/errors.js';
-import { type OAuthTokenPayload, oauthTokenSchema } from '../core/oauthTokenPayload.js';
 import { buildAadScope, isInvalidGrantError } from '../core/rateLimits.js';
+import { type OAuthTokenPayload, oauthTokenSchema } from '../core/storedSecrets.js';
 import {
   type CredentialEnvelopeRow,
   casUpdateEncryptedCredentials,
