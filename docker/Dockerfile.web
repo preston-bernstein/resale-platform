@@ -1,7 +1,7 @@
 FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /app
 
-COPY apps/web/package.json apps/web/package-lock.json ./
+COPY apps/web/package.json apps/web/package-lock.json apps/web/.npmrc ./
 RUN npm ci
 
 COPY apps/web/index.html apps/web/tsconfig.json apps/web/vite.config.mjs ./

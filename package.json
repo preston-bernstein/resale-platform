@@ -68,7 +68,7 @@
     }
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26"
   },
   "description": "Domain-first, multi-tenant, FOSS-first, service-native resale inventory, cross-listing, and negotiation platform",
   "scripts": {
@@ -99,7 +99,7 @@
     "test:watch": "vitest --coverage.enabled=false",
     "mutate": "stryker run",
     "build": "tsc -p tsconfig.build.json",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check && npm test && npm run build",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check && npm test && npm run build && npm run web:check",
     "start:worker": "tsx --conditions=development apps/worker/src/worker.ts",
     "start:webhook-ingress": "tsx --conditions=development apps/webhook-ingress/src/webhookIngressServer.ts",
     "dev:web": "npm --prefix apps/web run dev",

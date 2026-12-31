@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -10,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "types:openapi": "openapi-typescript ../../docs/openapi/operator-api.json -o src/api/openapiTypes.ts",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "arch": "depcruise --config .dependency-cruiser.cjs src",
+    "check": "npm run typecheck && npm run arch && npm run test && npm run build"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.9",
