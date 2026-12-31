@@ -9,6 +9,7 @@ import {
   type ListingPort,
 } from '../types.js';
 import { NOT_FOUND_REMOTE_STATE } from './httpClient.js';
+import { jsonObject } from './wireTypes.js';
 
 export interface ExternalWebhookAdapterConfig {
   channel: ChannelId;
@@ -58,7 +59,7 @@ export async function postSignedConnectorEvent(
     signal: AbortSignal.timeout(timeoutMs),
   });
   // WHY: a connector may answer with an empty or non-JSON body; the status code still decides the result.
-  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = jsonObject.parse(await res.json().catch(() => ({})));
   return { ok: res.ok, status: res.status, body, latencyMs: Date.now() - startedAt };
 }
 

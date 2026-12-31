@@ -20,7 +20,7 @@ import {
 import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 import type { CompleteChannelOAuthParams, CompleteChannelOAuthResult } from './tier1AuthTypes.js';
-import { buildOAuthStateAad, type StoredPkcePayload } from './tier1OAuthStart.js';
+import { buildOAuthStateAad, type StoredPkcePayload, storedPkceSchema } from './tier1OAuthStart.js';
 import { loadDecryptedAppCredentials } from './tier1PatAndApp.js';
 
 export type { CompleteChannelOAuthParams, CompleteChannelOAuthResult };
@@ -54,11 +54,16 @@ function decryptPkceRow(
   stateHash: string,
   consumed: ConsumedOAuthStateRow,
 ): StoredPkcePayload {
-  return decryptEnvelope<StoredPkcePayload>(keyRing, buildOAuthStateAad(tenantId, stateHash), {
-    encryptedPayload: Buffer.from(consumed.encrypted_pkce),
-    wrappedDek: Buffer.from(consumed.wrapped_dek),
-    keyVersion: consumed.key_version,
-  });
+  return decryptEnvelope(
+    keyRing,
+    buildOAuthStateAad(tenantId, stateHash),
+    {
+      encryptedPayload: Buffer.from(consumed.encrypted_pkce),
+      wrappedDek: Buffer.from(consumed.wrapped_dek),
+      keyVersion: consumed.key_version,
+    },
+    storedPkceSchema,
+  );
 }
 
 async function consumeAndLoadOAuthContext(

@@ -8,6 +8,7 @@ import {
   type ChannelEnvironment,
   TIER1_OAUTH_SPECS,
   type Tier1AppConfigPayload,
+  tier1AppConfigSchema,
 } from '../core/tier1AuthConfig.js';
 import { upsertChannelConnectionRow } from '../repo/operatorChannelRepo.js';
 import {
@@ -42,10 +43,11 @@ export async function loadDecryptedAppCredentials(
 ): Promise<Tier1AppConfigPayload | null> {
   const row = await findAppCredentialsRow(tx, params.channel, params.environment);
   if (!row) return null;
-  return decryptEnvelope<Tier1AppConfigPayload>(
+  return decryptEnvelope(
     keyRing,
     appCredsAad(params.tenantId, params.channel, params.environment),
     toEnvelope(row),
+    tier1AppConfigSchema,
   );
 }
 

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.js';
 import { type DbClient, type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
@@ -18,6 +19,10 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const MIN_TIMEOUT_MS = 1000;
 const MAX_TIMEOUT_MS = 60_000;
 const MIN_SECRET_LEN = 8;
+
+const connectorSecretSchema: z.ZodType<ConnectorSecretPayload> = z.object({
+  signingSecret: z.string(),
+});
 
 export interface ConnectorSecretPayload {
   signingSecret: string;
@@ -50,7 +55,7 @@ export function decryptConnectorSecret(
   tenantId: string,
   row: StoredExternalConnectorRow,
 ): ConnectorSecretPayload {
-  return decryptEnvelope<ConnectorSecretPayload>(
+  return decryptEnvelope(
     keyRing,
     buildConnectorAad(tenantId, row.channel),
     {
@@ -58,6 +63,7 @@ export function decryptConnectorSecret(
       wrappedDek: Buffer.from(row.wrapped_dek),
       keyVersion: row.key_version,
     },
+    connectorSecretSchema,
   );
 }
 

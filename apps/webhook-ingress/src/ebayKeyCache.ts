@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { PublicKeyResolver } from '#channels/webhookIngress';
 import { UpstreamError } from '#generic/errors.js';
 import { createJsonHttpClient } from '#generic/httpClient.js';
@@ -6,6 +7,7 @@ import { Singleflight } from '#generic/singleflight.js';
 const EBAY_KEY_FETCH_TIMEOUT_MS = 5_000;
 const DEFAULT_KEY_CACHE_TTL_MS = 3_600_000;
 const DEFAULT_MAX_CACHED_KEYS = 256;
+const publicKeySchema = z.object({ key: z.string() });
 
 export interface EbayKeyCacheOptions {
   ttlMs?: number;
@@ -58,10 +60,8 @@ async function parsePublicKeyPem(res: Response): Promise<string> {
       cause: err,
     });
   }
-  const key =
-    raw && typeof raw === 'object' && typeof (raw as { key?: unknown }).key === 'string'
-      ? (raw as { key: string }).key.trim()
-      : '';
+  const parsed = publicKeySchema.safeParse(raw);
+  const key = parsed.success ? parsed.data.key.trim() : '';
   if (!key) {
     throw new UpstreamError('eBay', 'public key response missing key', { retryable: false });
   }

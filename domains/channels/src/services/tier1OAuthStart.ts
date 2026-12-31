@@ -1,4 +1,5 @@
 import { addSeconds } from 'date-fns';
+import { z } from 'zod';
 import {
   createPkcePair,
   encryptEnvelope,
@@ -23,6 +24,11 @@ export type { StartPersistedOAuthParams, StartPersistedOAuthResult };
 
 const OAUTH_STATE_BYTES = 16;
 const OAUTH_STATE_TTL_SECONDS = 600;
+
+export const storedPkceSchema: z.ZodType<StoredPkcePayload> = z.object({
+  codeVerifier: z.string(),
+  clientId: z.string(),
+});
 
 export interface StoredPkcePayload {
   codeVerifier: string;

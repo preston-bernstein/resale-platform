@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { UpstreamError, ValidationError } from '#generic/errors.js';
 import { HTTP_STATUS } from '#generic/http.js';
 import { createJsonHttpClient } from '#generic/httpClient.js';
@@ -24,14 +25,25 @@ export interface DiscogsLookupResult {
   releaseYear: number | null;
 }
 
-interface DiscogsApiRelease {
-  id: number;
-  title?: string;
-  year?: number;
-  artists?: { name?: string }[];
-  formats?: { name?: string }[];
-  labels?: { name?: string; catno?: string }[];
-}
+// WHY: a catalog field of the wrong type is dropped, so one odd field does not fail the lookup.
+const lenient = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
+const named = lenient(z.array(z.object({ name: lenient(z.string()) })));
+
+const discogsReleaseSchema = z.object({
+  id: z.number(),
+  title: lenient(z.string()),
+  year: lenient(z.number()),
+  artists: named,
+  formats: named,
+  labels: lenient(z.array(z.object({ name: lenient(z.string()), catno: lenient(z.string()) }))),
+});
+
+const openLibraryReplySchema = z.record(z.string(), z.unknown());
+const openLibraryBookSchema = z.object({
+  title: lenient(z.string()),
+  authors: named,
+  publishers: named,
+});
 
 /**
  * Decoupled Open Library ISBN lookup helper powered by generic HTTP client + `isbn3`.
@@ -94,11 +106,11 @@ function firstTrimmed(value: string | undefined): string | null {
   return trimmed && trimmed.length > 0 ? trimmed : null;
 }
 
-function firstNamed(items?: readonly { name?: string }[]): string | null {
+function firstNamed(items?: readonly { name?: string | undefined }[]): string | null {
   return firstTrimmed(items?.[0]?.name);
 }
 
-function mapDiscogsRelease(body: DiscogsApiRelease): DiscogsLookupResult {
+function mapDiscogsRelease(body: z.infer<typeof discogsReleaseSchema>): DiscogsLookupResult {
   const firstLabel = body.labels?.[0];
   return {
     discogsReleaseId: body.id,
@@ -112,17 +124,9 @@ function mapDiscogsRelease(body: DiscogsApiRelease): DiscogsLookupResult {
 }
 
 function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult | null {
-  if (typeof rawData !== 'object' || rawData === null) return null;
-  const entry = (
-    rawData as Record<
-      string,
-      {
-        title?: string;
-        authors?: { name?: string }[];
-        publishers?: { name?: string }[];
-      }
-    >
-  )[`ISBN:${isbn}`];
+  const reply = openLibraryReplySchema.safeParse(rawData);
+  if (!reply.success) return null;
+  const entry = openLibraryBookSchema.safeParse(reply.data[`ISBN:${isbn}`]).data;
   const title = firstTrimmed(entry?.title);
   if (!title) return null;
   return {
@@ -134,12 +138,7 @@ function parseOpenLibraryEntry(rawData: unknown, isbn: string): IsbnLookupResult
 }
 
 function parseDiscogsReleaseBody(body: unknown): DiscogsLookupResult {
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    typeof (body as { id?: unknown }).id !== 'number'
-  ) {
-    throw new UpstreamError('Discogs', 'malformed release payload');
-  }
-  return mapDiscogsRelease(body as DiscogsApiRelease);
+  const parsed = discogsReleaseSchema.safeParse(body);
+  if (!parsed.success) throw new UpstreamError('Discogs', 'malformed release payload');
+  return mapDiscogsRelease(parsed.data);
 }
