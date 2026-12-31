@@ -2,6 +2,14 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](.github/release-please-config.json) using Conventional Commits.
 
+## [1.3.3](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.2...resale-platform-v1.3.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **shared:** redact a short lowercase token after a bare scheme ([#171](https://github.com/preston-bernstein/resale-platform/issues/171)) ([fd87e80](https://github.com/preston-bernstein/resale-platform/commit/fd87e809dd0cbd6b944a641d0eaf379e93120650))
+* **shared:** validate database rows at the query boundary ([#173](https://github.com/preston-bernstein/resale-platform/issues/173)) ([9197ae8](https://github.com/preston-bernstein/resale-platform/commit/9197ae8a9b3040f238b64ef4bf5513b1934da066))
+
 ## [1.3.2](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.1...resale-platform-v1.3.2) (2026-12-31)
 
 
