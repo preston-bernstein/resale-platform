@@ -1,29 +1,26 @@
+import {
+  type LockedSaleItemRow,
+  lockedSaleItemRow,
+  type SiblingListingRow,
+  siblingListingRow,
+} from './listingRows.js';
+
+export type { LockedSaleItemRow, SiblingListingRow } from './listingRows.js';
+
 import type { DbClient } from '#generic/db.js';
-import type { ChannelId, ItemStatus } from '#product/coreTypes.js';
-
-export interface LockedSaleItemRow {
-  id: string;
-  title: string;
-  status: ItemStatus;
-  sale_platform: ChannelId | null;
-}
-
-export interface SiblingListingRow {
-  id: string;
-  channel: ChannelId;
-  execution_mode: 'api' | 'assisted' | 'automated';
-  external_url: string | null;
-}
+import type { ChannelId } from '#product/coreTypes.js';
+import { idRow, queryRow, queryRows } from '#product/dbRows.js';
 
 export async function lockItemForSale(
   tx: DbClient,
   itemId: string,
 ): Promise<LockedSaleItemRow | null> {
-  const res = await tx.query<LockedSaleItemRow>(
+  return queryRow(
+    tx,
+    lockedSaleItemRow,
     `SELECT id, title, status, sale_platform FROM inventory.items WHERE id = $1 FOR UPDATE`,
     [itemId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function insertSaleConflict(
@@ -36,7 +33,9 @@ export async function insertSaleConflict(
     details: Record<string, unknown>;
   },
 ): Promise<string> {
-  const res = await tx.query<{ id: string }>(
+  const res = await queryRow(
+    tx,
+    idRow,
     `INSERT INTO listings.sale_conflicts (item_id, winning_channel, conflicting_channel, conflicting_order_ref, details)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
@@ -48,7 +47,7 @@ export async function insertSaleConflict(
       JSON.stringify(params.details),
     ],
   );
-  return res.rows[0]?.id ?? '';
+  return res?.id ?? '';
 }
 
 export async function cancelSupersededPendingWork(tx: DbClient, itemId: string): Promise<void> {
@@ -75,7 +74,9 @@ export async function findActiveSiblingListings(
   itemId: string,
   winningChannel: ChannelId,
 ): Promise<SiblingListingRow[]> {
-  const res = await tx.query<SiblingListingRow>(
+  return queryRows(
+    tx,
+    siblingListingRow,
     `SELECT id, channel, execution_mode, external_url
      FROM listings.channel_listings
      WHERE item_id = $1 AND channel <> $2
@@ -85,7 +86,6 @@ export async function findActiveSiblingListings(
        )`,
     [itemId, winningChannel],
   );
-  return res.rows;
 }
 
 export async function markListingSoldHere(
@@ -131,11 +131,13 @@ export async function insertUrgentManualDelistTask(
   channelListingId: string,
   payloadSnapshot: Record<string, unknown>,
 ): Promise<string> {
-  const res = await tx.query<{ id: string }>(
+  const res = await queryRow(
+    tx,
+    idRow,
     `INSERT INTO listings.manual_tasks (channel_listing_id, task_type, urgency, payload_snapshot)
      VALUES ($1, 'delist', 'urgent', $2)
      RETURNING id`,
     [channelListingId, JSON.stringify(payloadSnapshot)],
   );
-  return res.rows[0]?.id ?? '';
+  return res?.id ?? '';
 }
