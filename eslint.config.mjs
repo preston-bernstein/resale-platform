@@ -65,6 +65,7 @@ export default tseslint.config(
       ],
       'no-shadow': 'error',
       'no-new-func': 'error',
+      'no-eval': 'error',
       'no-cond-assign': ['error', 'always'],
       'no-return-assign': 'error',
       'array-callback-return': 'error',
