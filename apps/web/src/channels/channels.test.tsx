@@ -34,7 +34,7 @@ const tier1Routes = [
   ['/api/channels/reverb/pat', { connectionId: 'conn-rev', channel: 'reverb', authScheme: 'pat' }],
   [
     '/api/channels/reverb/test',
-    { ok: true, channel: 'reverb', httpStatus: 200, accountLabel: 'Preston Gear', latencyMs: 42 },
+    { ok: true, channel: 'reverb', environment: 'production', httpStatus: 200, accountLabel: 'Preston Gear', error: null, latencyMs: 42 },
   ],
   [
     '/api/channels/ebay/oauth/start',

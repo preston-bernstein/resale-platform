@@ -1,6 +1,7 @@
+// @ts-check
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const DEV_TENANT_ID = process.env.DEV_TENANT_ID ?? '00000000-0000-4000-8000-000000000000';
@@ -28,6 +29,9 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    alias: { '@': `${import.meta.dirname}/src` },
+  },
   server: {
     host: '127.0.0.1',
     port: 8083,

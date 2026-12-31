@@ -1,6 +1,117 @@
 @import "tailwindcss";
 
+/* Semantic colors for the whole app. Components use these names, never palette classes. */
+:root {
+  --background: var(--color-slate-50);
+  --foreground: var(--color-slate-900);
+  --foreground-soft: var(--color-slate-700);
+  --card: var(--color-white);
+  --muted: var(--color-slate-100);
+  --muted-hover: var(--color-slate-200);
+  --muted-foreground: var(--color-slate-500);
+  --subtle-foreground: var(--color-slate-600);
+  --faint-foreground: var(--color-slate-400);
+  --border: var(--color-slate-200);
+  --input: var(--color-slate-300);
+  --ring: var(--color-slate-400);
+  --primary: var(--color-slate-900);
+  --primary-hover: var(--color-slate-800);
+  --primary-foreground: var(--color-white);
+  --success: var(--color-emerald-600);
+  --success-hover: var(--color-emerald-700);
+  --success-foreground: var(--color-emerald-700);
+  --success-strong: var(--color-emerald-800);
+  --success-heading: var(--color-emerald-900);
+  --success-soft: var(--color-emerald-50);
+  --success-muted: var(--color-emerald-100);
+  --success-border: var(--color-emerald-200);
+  --warning: var(--color-amber-600);
+  --warning-hover: var(--color-amber-700);
+  --warning-highlight: var(--color-amber-500);
+  --warning-strong: var(--color-amber-800);
+  --warning-soft: var(--color-amber-50);
+  --warning-border: var(--color-amber-200);
+  --destructive: var(--color-rose-700);
+  --destructive-hover: var(--color-rose-800);
+  --destructive-highlight: var(--color-rose-500);
+  --destructive-emphasis: var(--color-rose-600);
+  --destructive-strong: var(--color-rose-900);
+  --destructive-heading: var(--color-rose-950);
+  --destructive-soft: var(--color-rose-50);
+  --destructive-muted: var(--color-rose-200);
+  --destructive-border: var(--color-rose-300);
+  --info: var(--color-sky-800);
+  --info-muted: var(--color-sky-100);
+  --accent: var(--color-indigo-800);
+  --accent-muted: var(--color-indigo-100);
+  --sidebar: var(--color-slate-900);
+  --sidebar-accent: var(--color-slate-800);
+  --sidebar-foreground: var(--color-slate-100);
+  --sidebar-muted-foreground: var(--color-slate-300);
+  --brand: var(--color-emerald-500);
+  --brand-soft: var(--color-emerald-300);
+  --brand-highlight: var(--color-emerald-400);
+  --brand-foreground: var(--color-slate-950);
+}
+
+@theme inline {
+  --text-2xs: 0.6875rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-hover: var(--muted-hover);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-strong: var(--success-strong);
+  --color-success-heading: var(--success-heading);
+  --color-success-soft: var(--success-soft);
+  --color-success-muted: var(--success-muted);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-hover: var(--warning-hover);
+  --color-warning-highlight: var(--warning-highlight);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-highlight: var(--destructive-highlight);
+  --color-destructive-emphasis: var(--destructive-emphasis);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-destructive-heading: var(--destructive-heading);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-destructive-border: var(--destructive-border);
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-brand-foreground: var(--brand-foreground);
+}
+
 @layer base {
+  * {
+    border-color: var(--border);
+  }
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }

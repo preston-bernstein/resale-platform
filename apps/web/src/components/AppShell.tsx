@@ -1,8 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { getDashboardQueryOptions } from '../api/queries';
+import type { DashboardCounts } from '../api/apiClient';
 import { BottomNav, MobileHeader } from '../shell/MobileChrome';
 import { Sidebar } from '../shell/Sidebar';
+
+function countUrgent(counts: DashboardCounts | undefined): number {
+  if (!counts) return 0;
+  return counts.urgentDelistTasks + counts.openConflicts + counts.expiredReservations;
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { data: counts } = useQuery({
@@ -10,13 +16,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     refetchInterval: 30_000,
   });
 
-  const urgentCount =
-    (counts?.urgentDelistTasks ?? 0) +
-    (counts?.openConflicts ?? 0) +
-    (counts?.expiredReservations ?? 0);
+  const urgentCount = countUrgent(counts);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col md:flex-row bg-background text-foreground">
       <Sidebar urgentCount={urgentCount} openOffers={counts?.openOffers ?? 0} />
       <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
         <MobileHeader />

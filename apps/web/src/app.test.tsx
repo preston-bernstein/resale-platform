@@ -58,7 +58,7 @@ const bossOffer = buildOffer('thr-1', {
 
 it('Companion Operator PWA renders Offer Assisted Decision Card and submits Accept & Hold', async () => {
   const fetchSpy = mockApi([
-    ['/api/dashboard', { openOffers: 1 }],
+    ['/api/dashboard', urgentCounts],
     ['/api/offers/thr-1/respond', { threadId: 'thr-1', decision: 'accept', reservationId: 'res-9' }],
     ['/api/offers', { offers: [bossOffer] }],
   ]);

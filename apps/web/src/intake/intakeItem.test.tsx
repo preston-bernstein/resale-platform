@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { buildItem } from '../testing/fixtures';
+import { buildItem, buildPhoto } from '../testing/fixtures';
 import { mockApi, sentBodies } from '../testing/mockApi';
 import { renderApp } from '../testing/renderApp';
 
@@ -12,13 +12,13 @@ afterEach(() => {
 const detail = {
   item: buildItem('i1', { title: 'Juno 106', listing_price_cents: 15000, floor_price_cents: null }),
   photos: [
-    { id: 'ph1', alt_tag: null },
-    { id: 'ph2', alt_tag: 'side view' },
+    buildPhoto('ph1', null),
+    buildPhoto('ph2', 'side view'),
   ],
 };
 const routes = [
   ['/api/items/i1/cross-list', { queuedApiJobs: 2, createdManualTasks: ['a'] }],
-  ['/api/items/i1/photos', { photo: { id: 'p9' } }],
+  ['/api/items/i1/photos', { photo: buildPhoto('p9', null) }],
   ['/api/items/i1', detail],
   ['/api/items', { items: [] }],
   ['/api/locations', { locations: [] }],

@@ -19,7 +19,7 @@ export function useOffersPage() {
   const [counterInputs, setCounterInputs] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const { data, isLoading } = useQuery(getOffersQueryOptions());
+  const { data, isLoading, error } = useQuery(getOffersQueryOptions());
   const respondMut = useRespondToOffer(setBanner);
 
   async function copyReply(id: string, text: string) {
@@ -31,6 +31,7 @@ export function useOffersPage() {
   return {
     banner,
     isLoading,
+    loadError: error,
     offers: (data?.offers ?? []).filter((o) => !threadId || o.thread.id === threadId),
     counterInputs,
     setCounterInput: (id: string, value: string) =>

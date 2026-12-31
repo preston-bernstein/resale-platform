@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Tier1ChannelControls } from '../components/Tier1ChannelControls';
+import { Tier1ChannelControls } from './Tier1ChannelControls';
 import { buildChannel } from '../testing/fixtures';
 import { apiError, mockApi, sentBodies } from '../testing/mockApi';
 import { renderWithQuery } from '../testing/renderApp';
@@ -15,7 +15,7 @@ function typeInto(placeholder: RegExp | string, value: string) {
 }
 
 it('saves a Discogs token with the optional trimmed user agent', async () => {
-  const spy = mockApi([['POST /api/channels/discogs/pat', { connectionId: 'c' }]]);
+  const spy = mockApi([['POST /api/channels/discogs/pat', { connectionId: 'c', channel: 'discogs', authScheme: 'pat' }]]);
   const onNotice = vi.fn();
   renderWithQuery(<Tier1ChannelControls channel={buildChannel('discogs')} onNotice={onNotice} />);
   expect(screen.queryByLabelText('DISCOGS environment')).not.toBeInTheDocument();
@@ -39,7 +39,7 @@ it('reports a token error through onNotice', async () => {
 });
 
 it('sends the chosen environment', async () => {
-  const spy = mockApi([['POST /api/channels/reverb/pat', {}]]);
+  const spy = mockApi([['POST /api/channels/reverb/pat', { connectionId: 'c', channel: 'reverb', authScheme: 'pat' }]]);
   renderWithQuery(<Tier1ChannelControls channel={buildChannel('reverb')} onNotice={vi.fn()} />);
   fireEvent.change(screen.getByLabelText('REVERB environment'), { target: { value: 'sandbox' } });
   typeInto(/Paste REVERB/, 'tok');
@@ -49,7 +49,7 @@ it('sends the chosen environment', async () => {
 });
 
 it('saves eBay app credentials with the secret and RuName', async () => {
-  const spy = mockApi([['PUT /api/channels/ebay/app-credentials', {}]]);
+  const spy = mockApi([['PUT /api/channels/ebay/app-credentials', { channel: 'ebay', configured: true }]]);
   const channel = buildChannel('ebay', { authMethod: 'oauth2_pkce' });
   const onNotice = vi.fn();
   renderWithQuery(<Tier1ChannelControls channel={channel} onNotice={onNotice} />);
@@ -77,7 +77,7 @@ it('asks for the Etsy shop id and keystring only', () => {
 
 it('shows a failed connection test with its error', async () => {
   mockApi([
-    ['POST /api/channels/reverb/test', { ok: false, channel: 'reverb', httpStatus: 401, accountLabel: null, latencyMs: 5, error: 'denied' }],
+    ['POST /api/channels/reverb/test', { ok: false, channel: 'reverb', environment: 'production', httpStatus: 401, accountLabel: null, latencyMs: 5, error: 'denied' }],
   ]);
   const onNotice = vi.fn();
   renderWithQuery(<Tier1ChannelControls channel={buildChannel('reverb', { hasCredentials: true })} onNotice={onNotice} />);

@@ -1,10 +1,21 @@
 import { apiRequest } from './request';
-import type { ChannelSummary, ChannelTestResult } from './types';
+import {
+  appCredentialsSchema,
+  channelsSchema,
+  connectionTestSchema,
+  connectorDeletedSchema,
+  connectorPingSchema,
+  connectorSavedSchema,
+  consentSchema,
+  oauthCompleteSchema,
+  oauthStartSchema,
+  patSchema,
+} from './channelTypes';
 
 export const channelApi = {
-  listChannels: () => apiRequest<{ channels: ChannelSummary[] }>('/api/channels'),
+  listChannels: () => apiRequest('/api/channels', channelsSchema),
   setChannelConsent: (channel: string, enabled: boolean) =>
-    apiRequest<{ enabled: boolean }>(`/api/channels/${encodeURIComponent(channel)}/consent`, {
+    apiRequest(`/api/channels/${encodeURIComponent(channel)}/consent`, consentSchema, {
       method: 'POST',
       body: JSON.stringify({ enabled }),
     }),
@@ -12,8 +23,8 @@ export const channelApi = {
     channel: string,
     body: { token: string; environment?: string; userAgent?: string },
   ) =>
-    apiRequest<{ connectionId: string; channel: string; authScheme: 'pat' }>(
-      `/api/channels/${encodeURIComponent(channel)}/pat`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/pat`, patSchema,
       { method: 'POST', body: JSON.stringify(body) },
     ),
   saveChannelAppCredentials: (
@@ -26,25 +37,25 @@ export const channelApi = {
       shopId?: string;
     },
   ) =>
-    apiRequest<{ channel: string; configured: true }>(
-      `/api/channels/${encodeURIComponent(channel)}/app-credentials`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/app-credentials`, appCredentialsSchema,
       { method: 'PUT', body: JSON.stringify(body) },
     ),
   startChannelOAuth: (channel: string, body: { environment?: string } = {}) =>
-    apiRequest<{ authorizeUrl: string; state: string }>(
-      `/api/channels/${encodeURIComponent(channel)}/oauth/start`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/oauth/start`, oauthStartSchema,
       { method: 'POST', body: JSON.stringify(body) },
     ),
   completeChannelOAuth: (
     channel: string,
     body: { code?: string; state?: string; callbackUrl?: string },
   ) =>
-    apiRequest<{ connectionId: string; channel: string; status: string }>(
-      `/api/channels/${encodeURIComponent(channel)}/oauth/complete`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/oauth/complete`, oauthCompleteSchema,
       { method: 'POST', body: JSON.stringify(body) },
     ),
   testChannelConnection: (channel: string, body: { environment?: string } = {}) =>
-    apiRequest<ChannelTestResult>(`/api/channels/${encodeURIComponent(channel)}/test`, {
+    apiRequest(`/api/channels/${encodeURIComponent(channel)}/test`, connectionTestSchema, {
       method: 'POST',
       body: JSON.stringify(body),
     }),
@@ -52,18 +63,18 @@ export const channelApi = {
     channel: string,
     body: { endpointUrl: string; signingSecret: string; timeoutMs?: number },
   ) =>
-    apiRequest<{ channel: string; endpointUrl: string }>(
-      `/api/channels/${encodeURIComponent(channel)}/connector`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/connector`, connectorSavedSchema,
       { method: 'PUT', body: JSON.stringify(body) },
     ),
   deleteExternalConnector: (channel: string) =>
-    apiRequest<{ channel: string; deleted: boolean }>(
-      `/api/channels/${encodeURIComponent(channel)}/connector`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/connector`, connectorDeletedSchema,
       { method: 'DELETE' },
     ),
   testExternalConnector: (channel: string) =>
-    apiRequest<{ ok: boolean; httpStatus: number | null; latencyMs: number; error: string | null }>(
-      `/api/channels/${encodeURIComponent(channel)}/connector/test`,
+    apiRequest(
+      `/api/channels/${encodeURIComponent(channel)}/connector/test`, connectorPingSchema,
       { method: 'POST' },
     ),
 };

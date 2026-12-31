@@ -1,5 +1,8 @@
 import { RotateCcw } from 'lucide-react';
-import { formatCents, type ReservationEntry } from '../api/apiClient';
+import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
+import { formatCents } from '../api/format';
+import type { ReservationEntry } from '../api/apiClient';
 
 interface ReservationsSectionProps {
   reservations: ReservationEntry[];
@@ -10,33 +13,25 @@ interface ReservationsSectionProps {
 export function ReservationsSection({ reservations, onRelease, releasing }: ReservationsSectionProps) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold text-slate-800">Active Local Pickup Holds</h2>
+      <h2 className="text-sm font-semibold text-foreground">Active Local Pickup Holds</h2>
       {reservations.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-5 text-sm text-slate-500">
+        <Card tone="empty" padding="lg">
           No active reservations.
-        </div>
+        </Card>
       ) : (
         reservations.map((r) => (
-          <div
-            key={r.id}
-            className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"
-          >
+          <Card key={r.id} arrange="row">
             <div>
               <div className="font-semibold text-sm">{r.item_title}</div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-muted-foreground">
                 {r.channel} · {r.buyer_label ?? 'Buyer'} · {formatCents(r.agreed_price_cents)} ·
                 Expires {new Date(r.expires_at).toLocaleString()}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onRelease(r.id)}
-              disabled={releasing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700"
-            >
+            <Button variant="warning" size="sm" onClick={() => onRelease(r.id)} disabled={releasing}>
               <RotateCcw className="w-3.5 h-3.5" /> Release & Resume Online
-            </button>
-          </div>
+            </Button>
+          </Card>
         ))
       )}
     </section>

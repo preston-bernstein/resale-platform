@@ -1,14 +1,15 @@
 import { ShieldCheck, Webhook } from 'lucide-react';
 import { useState } from 'react';
+import { Button } from '@/ui/button';
 import type { ChannelSummary } from '../api/apiClient';
-import { ConnectorButtons } from '../tier2/ConnectorButtons';
-import { ConnectorForm } from '../tier2/ConnectorForm';
 import {
   useConsentToggle,
   useDeleteConnector,
   useSaveConnector,
   useTestConnector,
 } from '../tier2/useTier2Mutations';
+import { ConnectorButtons } from '../tier2/ConnectorButtons';
+import { ConnectorForm } from '../tier2/ConnectorForm';
 
 interface Props {
   channel: ChannelSummary;
@@ -36,7 +37,7 @@ export function Tier2ChannelControls({ channel, onNotice }: Props) {
         )}
       </div>
       {existingConnector && !showForm && (
-        <p className="text-[11px] text-slate-500 truncate">
+        <p className="text-2xs text-muted-foreground truncate">
           Signed outbound bridge: {existingConnector.endpointUrl}
         </p>
       )}
@@ -51,38 +52,33 @@ function ConsentButton({ channel, onNotice }: Props) {
   const consentMut = useConsentToggle(channel, onNotice);
   const hasConsent = channel.connection?.has_active_consent;
   return (
-    <button
-      type="button"
+    <Button
+      variant={hasConsent ? 'success' : 'outline'}
+      size="sm"
+      aria-pressed={Boolean(hasConsent)}
       onClick={() => consentMut.mutate(!hasConsent)}
-      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border ${
-        hasConsent
-          ? 'bg-emerald-600 text-white border-emerald-600'
-          : 'bg-white text-slate-700 border-slate-300'
-      }`}
     >
       <ShieldCheck className="w-3.5 h-3.5" />
       {hasConsent ? 'Automation Consent Active' : 'Enable Opt-In Automation'}
-    </button>
+    </Button>
   );
 }
 
 function BridgeToggle({ exists, onToggle }: { exists: boolean; onToggle: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
-    >
+    <Button variant="outline" size="sm" onClick={onToggle}>
       <Webhook className="w-3.5 h-3.5" />
       {exists ? 'Edit Webhook Bridge' : 'Webhook Bridge'}
-    </button>
+    </Button>
   );
 }
 
 function useBridge({ channel, onNotice }: Props) {
   const existingConnector = channel.externalConnector ?? null;
   const [showForm, setShowForm] = useState(false);
-  const [endpointUrl, setEndpointUrl] = useState(existingConnector?.endpointUrl ?? '');
+  // WHY: undefined until the operator types, so the field follows the server until then.
+  const [draftUrl, setDraftUrl] = useState<string>();
+  const endpointUrl = draftUrl ?? existingConnector?.endpointUrl ?? '';
   const [signingSecret, setSigningSecret] = useState('');
   const saveMut = useSaveConnector({
     channel,
@@ -91,11 +87,12 @@ function useBridge({ channel, onNotice }: Props) {
     onNotice,
     onSaved: () => {
       setSigningSecret('');
+      setDraftUrl(undefined);
       setShowForm(false);
     },
   });
   const testMut = useTestConnector(channel, onNotice);
-  const deleteMut = useDeleteConnector({ channel, onNotice, onDeleted: () => setEndpointUrl('') });
-  const form = { endpointUrl, onEndpointChange: setEndpointUrl, signingSecret, onSecretChange: setSigningSecret };
+  const deleteMut = useDeleteConnector({ channel, onNotice, onDeleted: () => setDraftUrl(undefined) });
+  const form = { endpointUrl, onEndpointChange: setDraftUrl, signingSecret, onSecretChange: setSigningSecret };
   return { existingConnector, showForm, setShowForm, form, saveMut, testMut, deleteMut };
 }

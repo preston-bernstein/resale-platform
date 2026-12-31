@@ -1,47 +1,50 @@
 import { apiRequest } from './request';
-import type { InventoryItem, ItemPhoto, LocationEntry } from './types';
+import {
+  createdItemSchema,
+  crossListSchema,
+  itemDetailSchema,
+  itemsSchema,
+  locationsSchema,
+  lookupSchema,
+  uploadedPhotoSchema,
+} from './inventoryTypes';
+import {
+  saleEmailSchema,
+} from './channelTypes';
 
 export const inventoryApi = {
   listItems: (search?: string) =>
-    apiRequest<{ items: InventoryItem[] }>(
-      `/api/items${search ? `?search=${encodeURIComponent(search)}` : ''}`,
+    apiRequest(
+      `/api/items${search ? `?search=${encodeURIComponent(search)}` : ''}`, itemsSchema,
     ),
   getItem: (id: string) =>
-    apiRequest<{ item: InventoryItem; photos: ItemPhoto[] }>(`/api/items/${encodeURIComponent(id)}`),
+    apiRequest(`/api/items/${encodeURIComponent(id)}`, itemDetailSchema),
   createItem: (body: Record<string, unknown>) =>
-    apiRequest<{ item: InventoryItem }>('/api/items', {
+    apiRequest('/api/items', createdItemSchema, {
       method: 'POST',
       body: JSON.stringify(body),
     }),
   uploadPhoto: (itemId: string, dataBase64: string, altTag?: string) =>
-    apiRequest<{ photo: ItemPhoto }>(`/api/items/${encodeURIComponent(itemId)}/photos`, {
+    apiRequest(`/api/items/${encodeURIComponent(itemId)}/photos`, uploadedPhotoSchema, {
       method: 'POST',
       body: JSON.stringify({ dataBase64, altTag }),
     }),
-  listLocations: () => apiRequest<{ locations: LocationEntry[] }>('/api/locations'),
+  listLocations: () => apiRequest('/api/locations', locationsSchema),
   lookupCatalog: (params: { isbn?: string; discogsReleaseId?: string }) => {
     const q = params.isbn
       ? `isbn=${encodeURIComponent(params.isbn)}`
       : `discogsReleaseId=${encodeURIComponent(params.discogsReleaseId ?? '')}`;
-    return apiRequest<{ kind: string; result: Record<string, unknown> | null }>(
-      `/api/catalog/lookup?${q}`,
+    return apiRequest(
+      `/api/catalog/lookup?${q}`, lookupSchema,
     );
   },
   crossListItem: (itemId: string, channels: string[]) =>
-    apiRequest<{ queuedApiJobs: number; createdManualTasks: string[] }>(
-      `/api/items/${encodeURIComponent(itemId)}/cross-list`,
+    apiRequest(
+      `/api/items/${encodeURIComponent(itemId)}/cross-list`, crossListSchema,
       { method: 'POST', body: JSON.stringify({ channels }) },
     ),
-  markItemSold: (
-    itemId: string,
-    body: { winningChannel: string; salePriceCents: number; saleDate: string; externalOrderRef: string },
-  ) =>
-    apiRequest<{ outcome: string }>(`/api/items/${encodeURIComponent(itemId)}/mark-sold`, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
   ingestSaleEmail: (body: { messageId: string; from: string; subject: string; text: string }) =>
-    apiRequest<{ status: string; matchedItemId?: string }>('/api/listings/email-sale-ingest', {
+    apiRequest('/api/listings/email-sale-ingest', saleEmailSchema, {
       method: 'POST',
       body: JSON.stringify(body),
     }),

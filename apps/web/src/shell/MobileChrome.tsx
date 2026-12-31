@@ -4,16 +4,16 @@ import { NAV_ITEMS, NOCODB_URL } from './navItems';
 
 export function MobileHeader() {
   return (
-    <header className="md:hidden sticky top-0 z-20 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-sm">
+    <header className="md:hidden sticky top-0 z-20 bg-sidebar text-primary-foreground px-4 py-3 flex items-center justify-between shadow-sm">
       <div className="flex items-center gap-2">
-        <Tag className="w-4 h-4 text-emerald-400" />
+        <Tag className="w-4 h-4 text-brand-highlight" />
         <span className="font-semibold text-sm">Resale Operator</span>
       </div>
       <a
         href={NOCODB_URL}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 text-xs text-slate-300 bg-slate-800 px-2.5 py-1 rounded-md"
+        className="inline-flex items-center gap-1 text-xs text-sidebar-muted-foreground bg-sidebar-accent px-2.5 py-1 rounded-md"
       >
         NocoDB <ExternalLink className="w-3 h-3" />
       </a>
@@ -23,15 +23,15 @@ export function MobileHeader() {
 
 export function BottomNav() {
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-200 grid grid-cols-5">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-card border-t border-border grid grid-cols-5">
       {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-2.5 text-[11px] font-medium ${
-              isActive ? 'text-emerald-600' : 'text-slate-500'
+            `flex flex-col items-center justify-center py-2.5 text-2xs font-medium ${
+              isActive ? 'text-success' : 'text-muted-foreground'
             }`
           }
         >

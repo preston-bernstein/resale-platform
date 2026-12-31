@@ -1,22 +1,33 @@
 import { apiRequest } from './request';
-import type { DashboardCounts, ManualTask, OfferWithCard, ReservationEntry, SaleConflict } from './types';
+import {
+  completedSchema,
+  conflictsSchema,
+  dashboardSchema,
+  notificationSchema,
+  offersSchema,
+  releasedSchema,
+  reservationsSchema,
+  resolvedSchema,
+  respondSchema,
+  tasksSchema,
+} from './types';
 
 export const operationsApi = {
-  getDashboard: () => apiRequest<DashboardCounts>('/api/dashboard'),
+  getDashboard: () => apiRequest('/api/dashboard', dashboardSchema),
   listTasks: (status: 'open' | 'completed' | 'all' = 'open') =>
-    apiRequest<{ tasks: ManualTask[] }>(`/api/tasks?status=${status}`),
+    apiRequest(`/api/tasks?status=${status}`, tasksSchema),
   completeTask: (taskId: string, submittedExternalUrl?: string) =>
-    apiRequest<{ reconciled: boolean }>(`/api/tasks/${encodeURIComponent(taskId)}/complete`, {
+    apiRequest(`/api/tasks/${encodeURIComponent(taskId)}/complete`, completedSchema, {
       method: 'POST',
       body: JSON.stringify(submittedExternalUrl ? { submittedExternalUrl } : {}),
     }),
-  listConflicts: () => apiRequest<{ conflicts: SaleConflict[] }>('/api/conflicts?onlyOpen=true'),
+  listConflicts: () => apiRequest('/api/conflicts?onlyOpen=true', conflictsSchema),
   resolveConflict: (conflictId: string, resolutionNote: string) =>
-    apiRequest<{ resolved: boolean }>(`/api/conflicts/${encodeURIComponent(conflictId)}/resolve`, {
+    apiRequest(`/api/conflicts/${encodeURIComponent(conflictId)}/resolve`, resolvedSchema, {
       method: 'POST',
       body: JSON.stringify({ resolutionNote }),
     }),
-  listOffers: () => apiRequest<{ offers: OfferWithCard[] }>('/api/offers?onlyActive=true'),
+  listOffers: () => apiRequest('/api/offers?onlyActive=true', offersSchema),
   respondOffer: (
     threadId: string,
     body: {
@@ -26,28 +37,17 @@ export const operationsApi = {
       rationale?: string;
     },
   ) =>
-    apiRequest<{ threadId: string; decision: string; reservationId?: string }>(
-      `/api/offers/${encodeURIComponent(threadId)}/respond`,
+    apiRequest(
+      `/api/offers/${encodeURIComponent(threadId)}/respond`, respondSchema,
       { method: 'POST', body: JSON.stringify(body) },
     ),
   listReservations: () =>
-    apiRequest<{ reservations: ReservationEntry[] }>('/api/reservations?onlyActive=true'),
-  startLocalPickup: (body: {
-    itemId: string;
-    channel: string;
-    agreedPriceCents: number;
-    buyerLabel: string;
-    holdMinutes?: number;
-  }) =>
-    apiRequest<{ reservationId: string }>('/api/reservations/local-pickup', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
+    apiRequest('/api/reservations?onlyActive=true', reservationsSchema),
   releaseReservation: (reservationId: string) =>
-    apiRequest<{ released: boolean }>(
-      `/api/reservations/${encodeURIComponent(reservationId)}/release`,
+    apiRequest(
+      `/api/reservations/${encodeURIComponent(reservationId)}/release`, releasedSchema,
       { method: 'POST' },
     ),
   sendTestNotification: () =>
-    apiRequest<{ sent: boolean; topic: string }>('/api/notifications/test', { method: 'POST' }),
+    apiRequest('/api/notifications/test', notificationSchema, { method: 'POST' }),
 };

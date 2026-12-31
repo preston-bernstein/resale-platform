@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NativeSelect } from '@/ui/native-select';
 import type { ChannelSummary } from '../api/apiClient';
 import { ConnectionTest } from '../tier1/ConnectionTest';
 import { OAuthControls } from '../tier1/OAuthControls';
@@ -18,9 +19,8 @@ const ENV_OPTIONS: Record<string, string[]> = {
 
 export function Tier1ChannelControls({ channel, onNotice }: Props) {
   const envChoices = ENV_OPTIONS[channel.id] ?? ['production'];
-  const [environment, setEnvironment] = useState(
-    channel.connection?.environment ?? envChoices[0] ?? 'production',
-  );
+  const [picked, setEnvironment] = useState<string>();
+  const environment = picked ?? channel.connection?.environment ?? envChoices[0] ?? 'production';
   const ctx = { channel, environment, onNotice };
   return (
     <div className="space-y-2.5 pt-1">
@@ -47,20 +47,21 @@ interface EnvironmentSelectProps {
 
 function EnvironmentSelect({ label, value, choices, onChange }: EnvironmentSelectProps) {
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-600">
+    <div className="flex items-center gap-2 text-xs text-subtle-foreground">
       <span>Environment:</span>
-      <select
+      <NativeSelect
         aria-label={label}
+        size="xs"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs"
+        className="w-auto"
       >
         {choices.map((env) => (
           <option key={env} value={env}>
             {env}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }

@@ -1,31 +1,35 @@
 import { OfferCard, suggestedCounterText } from '../offers/OfferCard';
 import { useOffersPage } from '../offers/useOffersPage';
+import { LoadError } from '../ui/LoadError';
+import { PageHeader } from '../ui/PageHeader';
+import { Alert } from '@/ui/alert';
+import { Card } from '@/ui/card';
 
 export function OffersPage() {
   const page = useOffersPage();
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Offers & Decision Cards</h1>
-        <p className="text-sm text-slate-600">
-          Net payout after channel fees, profit vs. cost, canned local replies, and 1-of-1 mutex accept.
-        </p>
-      </div>
+      <PageHeader
+        title="Offers & Decision Cards"
+        description="Net payout after channel fees, profit vs. cost, canned local replies, and 1-of-1 mutex accept."
+      />
       {page.banner && (
-        <div className="rounded-lg bg-slate-900 text-white px-4 py-2.5 text-sm">{page.banner}</div>
+        <Alert>{page.banner}</Alert>
       )}
+      <LoadError error={page.loadError} />
       <OfferList page={page} />
     </div>
   );
 }
 
 function OfferList({ page }: { page: ReturnType<typeof useOffersPage> }) {
-  if (page.isLoading) return <p className="text-sm text-slate-500">Loading active offers...</p>;
+  if (page.isLoading) return <p className="text-sm text-muted-foreground">Loading active offers...</p>;
+  if (page.loadError) return null;
   if (page.offers.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+      <Card tone="empty" padding="xl">
         No open buyer offers right now.
-      </div>
+      </Card>
     );
   }
   return (

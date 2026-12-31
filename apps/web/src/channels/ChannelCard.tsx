@@ -1,22 +1,19 @@
+import { Badge } from '@/ui/badge';
+import { Card } from '@/ui/card';
 import type { ChannelSummary } from '../api/apiClient';
+import { isDegraded, statusLabel, statusTone } from './channelStatus';
 import { Tier1ChannelControls } from '../components/Tier1ChannelControls';
 import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
-
-type Connection = ChannelSummary['connection'];
 
 export function ChannelCard({ channel, onNotice }: { channel: ChannelSummary; onNotice: (msg: string) => void }) {
   const conn = channel.connection;
   const degraded = isDegraded(conn);
   return (
-    <div
-      className={`rounded-xl border p-4 space-y-2.5 ${
-        degraded ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'
-      }`}
-    >
+    <Card tone={degraded ? 'danger' : 'default'} arrange="stack-sm">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-semibold text-sm">{channel.displayName}</div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-muted-foreground">
             Tier {channel.tier} · Mode: {conn?.execution_mode ?? channel.defaultMode} ·{' '}
             {channel.bindingMode}
             {conn?.external_account_id ? ` · ${conn.external_account_id}` : ''}
@@ -24,13 +21,13 @@ export function ChannelCard({ channel, onNotice }: { channel: ChannelSummary; on
         </div>
         <ChannelBadges channel={channel} degraded={degraded} />
       </div>
-      {conn?.last_error && <p className="text-xs text-rose-700 break-words">{conn.last_error}</p>}
+      {conn?.last_error && <p className="text-xs text-destructive break-words">{conn.last_error}</p>}
       {channel.tier === 1 ? (
         <Tier1ChannelControls channel={channel} onNotice={onNotice} />
       ) : (
         <Tier2ChannelControls channel={channel} onNotice={onNotice} />
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -39,34 +36,18 @@ function ChannelBadges({ channel, degraded }: { channel: ChannelSummary; degrade
   return (
     <div className="flex items-center gap-1.5">
       {channel.authMethod === 'oauth2_pkce' && channel.hasAppCredentials && (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800">
+        <Badge variant="info" size="tag">
           App Ready
-        </span>
+        </Badge>
       )}
       {channel.externalConnector && (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-100 text-indigo-800">
+        <Badge variant="accent" size="tag">
           Bridge Active
-        </span>
+        </Badge>
       )}
-      <span
-        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusClass(degraded, conn)}`}
-      >
+      <Badge variant={statusTone(degraded, conn)} size="tag">
         {statusLabel(degraded, conn)}
-      </span>
+      </Badge>
     </div>
   );
-}
-
-function isDegraded(conn: Connection): boolean {
-  return conn?.status === 'action_required' || conn?.circuit_state === 'open';
-}
-
-function statusClass(degraded: boolean, conn: Connection): string {
-  if (degraded) return 'bg-rose-200 text-rose-900';
-  return conn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
-}
-
-function statusLabel(degraded: boolean, conn: Connection): string {
-  if (degraded) return 'Action Required';
-  return conn ? conn.status : 'Not Connected';
 }

@@ -1,7 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../api/apiClient';
+import {
+  getItemQueryOptions,
+  getItemsQueryOptions,
+  getLocationsQueryOptions,
+} from '../api/queries';
 import {
   useCatalogLookup,
   useCreateItem,
@@ -33,14 +37,15 @@ export function useIntakePage() {
 }
 
 function useIntakeQueries(currentId: string | undefined) {
-  const { data: locData } = useQuery({ queryKey: ['locations'], queryFn: api.listLocations });
-  const { data: itemsData } = useQuery({ queryKey: ['items'], queryFn: () => api.listItems() });
-  const { data: itemDetail } = useQuery({
-    queryKey: ['item', currentId],
-    queryFn: () => api.getItem(String(currentId)),
-    enabled: Boolean(currentId),
-  });
-  return { locations: locData?.locations ?? [], items: itemsData?.items ?? [], itemDetail };
+  const locations = useQuery(getLocationsQueryOptions());
+  const items = useQuery(getItemsQueryOptions());
+  const detail = useQuery(getItemQueryOptions(currentId));
+  return {
+    locations: locations.data?.locations ?? [],
+    items: items.data?.items ?? [],
+    itemDetail: detail.data,
+    loadError: locations.error ?? items.error ?? detail.error,
+  };
 }
 
 function useChannelSelection() {

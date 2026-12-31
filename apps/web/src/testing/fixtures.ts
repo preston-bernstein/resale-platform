@@ -1,12 +1,7 @@
-import type {
-  AssistedDecisionCard,
-  ChannelSummary,
-  InventoryItem,
-  ManualTask,
-  OfferWithCard,
-  ReservationEntry,
-  SaleConflict,
-} from '../api/apiClient';
+import type { ChannelSummary } from '../api/apiClient';
+import type { InventoryItem, ItemPhoto } from '../api/apiClient';
+import type { ReservationEntry, SaleConflict } from '../api/apiClient';
+import type { AssistedDecisionCard, ManualTask, OfferWithCard } from '../api/apiClient';
 
 export function buildItem(id: string, overrides: Partial<InventoryItem> = {}): InventoryItem {
   return {
@@ -24,6 +19,10 @@ export function buildItem(id: string, overrides: Partial<InventoryItem> = {}): I
     updated_at: '2026-12-01T00:00:00Z',
     ...overrides,
   };
+}
+
+export function buildPhoto(id: string, altTag: string | null): ItemPhoto {
+  return { id, item_id: 'i1', mime_type: 'image/jpeg', size_bytes: 1, alt_tag: altTag };
 }
 
 export function buildTask(id: string, overrides: Partial<ManualTask> = {}): ManualTask {

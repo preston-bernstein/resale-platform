@@ -5,9 +5,9 @@ import { getDashboardQueryOptions, getOffersQueryOptions, getOpenTasksQueryOptio
 
 export function useActionQueue() {
   const [pushStatus, setPushStatus] = useState<string | null>(null);
-  const { data: counts, isLoading } = useQuery(getDashboardQueryOptions());
-  const { data: tasksData } = useQuery(getOpenTasksQueryOptions());
-  const { data: offersData } = useQuery(getOffersQueryOptions());
+  const dashboard = useQuery(getDashboardQueryOptions());
+  const tasks = useQuery(getOpenTasksQueryOptions());
+  const offers = useQuery(getOffersQueryOptions());
   const testPush = useMutation({
     mutationFn: api.sendTestNotification,
     onSuccess: (res) => setPushStatus(`Test push delivered to topic "${res.topic}"`),
@@ -15,11 +15,12 @@ export function useActionQueue() {
   });
 
   return {
-    counts,
-    isLoading,
+    counts: dashboard.data,
+    isLoading: dashboard.isLoading,
+    loadError: dashboard.error ?? tasks.error ?? offers.error,
     pushStatus,
     testPush,
-    urgentTasks: (tasksData?.tasks ?? []).filter((t) => t.urgency === 'urgent'),
-    openOffers: offersData?.offers ?? [],
+    urgentTasks: (tasks.data?.tasks ?? []).filter((t) => t.urgency === 'urgent'),
+    openOffers: offers.data?.offers ?? [],
   };
 }
