@@ -19,25 +19,31 @@ afterEach(async () => {
 type OperatorApp = Awaited<ReturnType<typeof createOperatorApiApp>>;
 type Headers = Record<string, string>;
 
-const stubChannelFetch: typeof fetch = async (input) => {
+const stubChannelFetch: typeof fetch = (input) => {
   const url = input instanceof Request ? input.url : String(input);
   if (url.includes('reverb.com/api/my/account')) {
-    return new Response(JSON.stringify({ shop_name: 'Homelab Reverb' }), { status: 200 });
+    return Promise.resolve(
+      new Response(JSON.stringify({ shop_name: 'Homelab Reverb' }), { status: 200 }),
+    );
   }
   if (url.includes('ebay.com/identity/v1/oauth2/token')) {
-    return new Response(
-      JSON.stringify({
-        access_token: 'eb_tok_live',
-        refresh_token: 'eb_ref_live',
-        expires_in: 7200,
-      }),
-      { status: 200, headers: { 'content-type': 'application/json' } },
+    return Promise.resolve(
+      new Response(
+        JSON.stringify({
+          access_token: 'eb_tok_live',
+          refresh_token: 'eb_ref_live',
+          expires_in: 7200,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
     );
   }
   if (url.includes('ebay.com/sell/inventory/v1/inventory_item')) {
-    return new Response(JSON.stringify({ total: 0, inventoryItems: [] }), { status: 200 });
+    return Promise.resolve(
+      new Response(JSON.stringify({ total: 0, inventoryItems: [] }), { status: 200 }),
+    );
   }
-  return new Response('not found', { status: 404 });
+  return Promise.resolve(new Response('not found', { status: 404 }));
 };
 
 async function connectReverbAndTest(app: OperatorApp, headers: Headers) {
@@ -167,7 +173,7 @@ it('rejects the OAuth callback when the marketplace refuses the token exchange',
     loggerEnabled: false,
     appPublicUrl: 'https://resale.homelab.tailnet',
     keyRing,
-    fetchImpl: async () => new Response('refused', { status: 401 }),
+    fetchImpl: () => Promise.resolve(new Response('refused', { status: 401 })),
   });
   const headers = { 'x-tenant-id': ctx.tenantA, 'content-type': 'application/json' };
 

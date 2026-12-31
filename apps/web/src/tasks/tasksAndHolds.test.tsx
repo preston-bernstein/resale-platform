@@ -4,7 +4,7 @@ import { buildConflict, buildReservation, buildTask } from '../testing/fixtures'
 import { mockApi, sentBodies } from '../testing/mockApi';
 import { renderApp } from '../testing/renderApp';
 
-const writeText = vi.fn(async (_text: string) => undefined);
+const writeText = vi.fn((_text: string) => Promise.resolve());
 
 beforeEach(() => {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
