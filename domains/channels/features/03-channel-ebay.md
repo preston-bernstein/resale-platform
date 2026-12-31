@@ -1,7 +1,9 @@
 # Feature Spec 03 — eBay Channel Adapter (Tier 1 API)
 
+This spec defines the eBay adapter, so the `channels` domain can publish and manage listings on eBay.
+
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Tier / Mode:** Tier 1 (`api`, Sandbox-first → Production)
 
 ---

@@ -1,8 +1,8 @@
 # Feature Spec 04 — Physical Storage & Fast Intake
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Stack:** PostgreSQL (`inventory.locations`) + Decoupled Intake CLI/Scripts + NocoDB CSV/Forms
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Stack:** PostgreSQL (`inventory.locations`) + Decoupled Intake command-line scripts + NocoDB CSV/Forms
 
 ---
 
@@ -19,7 +19,7 @@ Simple self-referencing hierarchy (`Room` → `Shelf` → `Bin`) scoped per tena
 | :--- | :--- | :--- |
 | `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` |
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
-| `code` | `TEXT` | `NOT NULL` — short human/QR code (e.g., `CLOSET-A`, `BIN-04`, `VINYL-CRATE-2`) |
+| `code` | `TEXT` | `NOT NULL` — short human/QR code (for example, `CLOSET-A`, `BIN-04`, `VINYL-CRATE-2`) |
 | `label` | `TEXT` | `NOT NULL` — friendly name |
 | `parent_location_id` | `UUID` | Optional composite FK `(tenant_id, parent_location_id) REFERENCES inventory.locations(tenant_id, id) ON DELETE SET NULL` |
 | `notes` | `TEXT` | Optional notes |
@@ -50,6 +50,6 @@ Instead of burying external lookup APIs inside a custom frontend, intake tools a
 ---
 
 ## 5. Acceptance Criteria
-- [ ] `inventory.locations` supports nested codes (e.g., Shelf → Bin) scoped per tenant with composite FKs.
+- [ ] `inventory.locations` supports nested codes (for example, Shelf → Bin) scoped per tenant with composite FKs.
 - [ ] NocoDB displays location pickers cleanly on `inventory.items`.
 - [ ] ISBN and Discogs barcode/release-ID lookups run as standalone intake adapters writing standard `inventory` records.

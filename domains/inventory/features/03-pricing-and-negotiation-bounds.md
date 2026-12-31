@@ -1,14 +1,14 @@
 # Feature Spec 03 — Pricing, Cost Basis & Negotiation Bounds
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`inventory.items` pricing columns + `inventory.price_history` + audit trigger)
 
 ---
 
 ## 1. Goal
 Give every 1-of-1 item a single, trustworthy set of **financial and negotiation guardrails** in `inventory` so that:
-- You never accept an offer below your floor on any marketplace—even when fees differ wildly (e.g., 0% local Facebook/Craigslist vs. ~13% eBay vs. 20% Poshmark vs. ~8–9% Discogs/Reverb).
+- You never accept an offer below your floor on any marketplace—even when fees differ wildly (for example, 0% local Facebook/Craigslist vs. ~13% eBay vs. 20% Poshmark vs. ~8–9% Discogs/Reverb).
 - Every price or floor change is automatically audited in `inventory.price_history`, whether edited in NocoDB, via script, or by a future UI.
 - `negotiation/` and `channels/` can read these bounds and push native auto-accept / auto-decline rules as close to each marketplace as possible.
 
@@ -23,7 +23,7 @@ All monetary values are stored in **integer cents (`INTEGER >= 0`)**—never flo
 | `acquisition_cost_cents` | What you paid to source the item (COGS) | Margin & net-profit reporting |
 | `listing_price_cents` | Canonical baseline asking price (gross) | `listings/` default publish price (channels may adjust for fee parity) |
 | `floor_price_cents` | Hard minimum acceptable price (gross baseline, or net target—see §4) | `negotiation/` auto-decline threshold & human counter-offer floor |
-| `auto_accept_price_cents` | Optional price at or above which offers auto-accept | Pushed natively to marketplaces that support auto-accept (e.g., eBay Best Offer) |
+| `auto_accept_price_cents` | Optional price at or above which offers auto-accept | Pushed natively to marketplaces that support auto-accept (for example, eBay Best Offer) |
 | `sale_price_cents` | Actual final gross sale price (immutable once `Sold`) | Realized profit tracking |
 
 ### Ordering Invariants (Enforced in PostgreSQL)

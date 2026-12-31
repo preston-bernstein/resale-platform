@@ -1,7 +1,7 @@
 # Negotiation Domain — Concept Spec
 
 **Domain:** `negotiation`
-**Status:** Implemented (Design Reference — live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
+**Status:** Implemented (Design Reference: live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
 **Scope:** Handling buyer-initiated offers, counter-offers, seller-initiated offers, and local haggling across 11+ marketplaces **as close to each service's native capabilities as possible**—without double-accepting a 1-of-1 item or selling below your floor.
 
 ---
@@ -34,14 +34,14 @@ Because we do not control eBay, Reverb, Discogs, Depop, or Facebook Marketplace,
 | `binding_mode` | Marketplaces | Compensatable Phase | Pivot Step (Point of No Return) | Retriable Phase |
 | :--- | :--- | :--- | :--- | :--- |
 | **`binding_instant`** | **Grailed**, **Poshmark**, **Mercari**, **eBay** (auto-pay) | Acquire `api_accept_inflight` reservation (60s TTL) | Marketplace confirms offer accepted & buyer charged | Mark `inventory` `Sold` → delist all other channels → mark competing threads `superseded_by_sale` |
-| **`binding_payment_pending`** | **Reverb**, **Discogs**, **eBay** (manual pay) | Acquire `payment_pending` reservation (e.g., 48h TTL) → pause other channels | Payment / order confirmed | Mark `Sold` → delist all other channels (or if unpaid/expired: release reservation → resume listings) |
-| **`non_binding`** | **Depop**, **FB Marketplace**, **OfferUp**, **Craigslist** | Optional time-boxed `local_pickup` reservation (e.g., 2h TTL) for confirmed meetups only | Cash received / checkout paid | Mark `Sold` → delist all other channels (accepting a Depop offer alone is **not** a pivot and does **not** delist!) |
+| **`binding_payment_pending`** | **Reverb**, **Discogs**, **eBay** (manual pay) | Acquire `payment_pending` reservation (for example, 48h TTL) → pause other channels | Payment / order confirmed | Mark `Sold` → delist all other channels (or if unpaid/expired: release reservation → resume listings) |
+| **`non_binding`** | **Depop**, **FB Marketplace**, **OfferUp**, **Craigslist** | Optional time-boxed `local_pickup` reservation (for example, 2h TTL) for confirmed meetups only | Cash received / checkout paid | Mark `Sold` → delist all other channels (accepting a Depop offer alone is **not** a pivot and does **not** delist!) |
 
 ---
 
 ## 4. FOSS & Build-vs-Buy Evaluation
 
-- **PostgreSQL (`negotiation` schema):** Stores policies, versioned threads, append-only `offer_events`, and unified `reservations` (`UNIQUE (tenant_id, item_id) WHERE status = 'active'`). Replaces heavy Redis/Kafka/Temporal infrastructure at `<100` items while keeping identical boundaries so Temporal or OPA can be swapped in later without schema rewrites.
+- **PostgreSQL (`negotiation` schema):** Stores policies, versioned threads, append-only `offer_events`, and unified `reservations` (`UNIQUE (tenant_id, item_id) WHERE status = 'active'`). Replaces heavy Redis/Kafka/Temporal infrastructure at `<100` items while keeping identical boundaries so a later move to Temporal or OPA needs no schema rewrite.
 - **ntfy (Apache 2.0 / GPLv2):** Real-time push alerts for manual-review offers, competing multi-channel offers, and expiring reservations.
 - **Optional Local LLM (Ollama — MIT):** Strictly confined to Level 3 chat draft suggestions; never granted autonomous price authority.
 

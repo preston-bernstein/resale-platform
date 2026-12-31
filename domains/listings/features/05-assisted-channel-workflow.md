@@ -1,14 +1,14 @@
 # Feature Spec 05 — Assisted Channel Workflow (Tier 2 Native-First)
 
 **Domain:** `listings`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Stack:** PostgreSQL (`listings.manual_tasks`) + NocoDB Action View + `ntfy` + Copy-Pack CLI/Endpoint
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Stack:** PostgreSQL (`listings.manual_tasks`) + NocoDB Action View + `ntfy` + Copy-Pack command or endpoint
 **Goal:** Make Tier 2 marketplaces with no open seller API (Facebook Marketplace, Craigslist, OfferUp, and optionally Mercari/Poshmark/Depop/Grailed) fast and reliable to manage **using each service's own native app/UI**—avoiding fragile bots and account bans.
 
 ---
 
 ## 1. Philosophy ("Closest to the Service")
-For platforms without official APIs, automated browser bots frequently break on DOM changes, CAPTCHAs, and anti-bot checks. Because your catalog is `<100` active 1-of-1 items, a **zero-friction assisted workflow** is often faster, safer, and completely immune to ToS bans—while still letting you opt specific channels into `automated` mode later if desired.
+For platforms without official APIs, automated browser bots frequently break on DOM changes, CAPTCHAs, and anti-bot checks. Because your catalog is `<100` active 1-of-1 items, a **zero-friction assisted workflow** is often faster, safer, and immune to ToS bans—while still letting you opt specific channels into `automated` mode later if desired.
 
 ---
 
@@ -37,10 +37,10 @@ When a `sync_jobs` entry targets a channel in `execution_mode = 'assisted'`, the
 ## 3. Core Operator Flows
 
 ### 3.1 Assisted Publish (Copy-Pack + URL Bind)
-1. Seller marks an item to cross-list onto e.g. `fb_marketplace`, `craigslist`, `offerup`.
+1. Seller marks an item to cross-list onto for example `fb_marketplace`, `craigslist`, `offerup`.
 2. Worker generates `payload_snapshot` using Feature Spec 02 (`translateForChannel`)—ready-to-paste title, formatted description, fee-adjusted price (`0%` local!), and ordered photo folder/links.
 3. Seller copies into the native marketplace app/web UI and posts.
-4. Seller pastes the resulting live `external_url` back into NocoDB (or marks the `manual_tasks` row `completed`) → `channel_listings.status` flips to `active` with `listed_at = now()`.
+4. Seller pastes the resulting live `external_url` back into NocoDB (or sets the `manual_tasks` row to `completed`) → `channel_listings.status` flips to `active` with `listed_at = now()`.
 
 ### 3.2 Assisted Delist (Urgent Anti-Double-Sell Checklist)
 1. Item sells on eBay (or anywhere else).

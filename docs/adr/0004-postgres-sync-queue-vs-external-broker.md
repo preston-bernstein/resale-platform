@@ -26,7 +26,7 @@ Use **PostgreSQL tables as our transactional outbox and job queue** (`inventory.
 
 ## Alternatives Considered
 
-- **Redis + BullMQ / RabbitMQ / Kafka:** Adds an extra stateful container to back up, monitor, and secure, and breaks ACID atomicity between inventory state mutations (e.g., marking an item `Sold`) and enqueuing sibling delist jobs (requiring a dual-write / separate outbox relay anyway).
+- **Redis + BullMQ / RabbitMQ / Kafka:** Adds an extra stateful container to back up, monitor, and secure, and breaks ACID atomicity between inventory state mutations (for example, marking an item `Sold`) and enqueuing sibling delist jobs (requiring a dual-write / separate outbox relay anyway).
 - **OS `cron` scripts:** Cannot handle sub-second preemptive delist fan-out, lease expiration, or structured retries cleanly.
 
 ## Consequences

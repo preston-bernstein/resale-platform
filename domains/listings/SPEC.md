@@ -1,7 +1,7 @@
 # Listings Domain — Concept Spec
 
 **Domain:** `listings`
-**Status:** Implemented (Design Reference — live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
+**Status:** Implemented (Design Reference: live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
 **Scope:** Mapping `1 canonical inventory item -> N marketplace listings`, translating item details & prices per channel, publishing/updating, and **fast cross-marketplace delisting** when a 1-of-1 item goes `Sale Pending` or `Sold`.
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Problem Statement
 Selling 1-of-1 unique items across 11+ marketplaces introduces two core operational risks:
 1. **Cross-listing friction:** Re-typing titles, category attributes, condition grades, photos, and fee-adjusted prices across eBay, Discogs, Reverb, Etsy, Poshmark, Mercari, Depop, Grailed, Facebook Marketplace, OfferUp, and Craigslist.
-2. **Double-selling:** When a 1-of-1 item sells on one marketplace, every other active listing must be pulled immediately—automatically where official APIs allow, and via urgent, zero-friction alerts where marketplaces are manual/native-only.
+2. **Double-selling:** When a 1-of-1 item sells on one marketplace, the system must pull every other active listing immediately—automatically where official APIs allow, and via urgent, zero-friction alerts where marketplaces are manual/native-only.
 
 ---
 
@@ -53,7 +53,7 @@ Rather than forcing brittle browser scraping onto every marketplace, each channe
 - `UNIQUE (tenant_id, item_id, channel)` and partial `UNIQUE (channel, external_listing_id)` constraints preventing duplicate or cross-claimed listings.
 - Idempotent `recordListingCreated` upsert preserving original `listed_at` timestamps.
 - Pure category-aware description builders covering `book`, `clothing`, `electronics`, `music_media`, `music_gear`, and `general`.
-- Category eligibility enforcement (e.g., Discogs → `music_media`, Reverb → `music_gear`, Swappa → `electronics`).
+- Category eligibility enforcement (for example, Discogs → `music_media`, Reverb → `music_gear`, Swappa → `electronics`).
 
 ---
 

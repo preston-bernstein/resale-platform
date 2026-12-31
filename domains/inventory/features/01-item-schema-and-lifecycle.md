@@ -1,7 +1,7 @@
 # Feature Spec 01 — Canonical Item Schema, Multi-Tenancy & 1-of-1 Lifecycle
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL 18 (`core` + `inventory` schemas) + NocoDB (external UI skin)
 
 ---
@@ -23,7 +23,7 @@ Shared identity lives in a minimal `core` schema so `inventory`, `listings`, `ne
 | Column | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` |
-| `slug` | `TEXT` | `NOT NULL UNIQUE` (lowercase URL-safe identifier, e.g., `preston`) |
+| `slug` | `TEXT` | `NOT NULL UNIQUE` (lowercase URL-safe identifier, for example, `preston`) |
 | `email` | `CITEXT` | `NOT NULL UNIQUE` (case-insensitive uniqueness, matches Authentik `X-authentik-email`) |
 | `display_name` | `TEXT` | `NOT NULL` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
@@ -33,11 +33,11 @@ Shared identity lives in a minimal `core` schema so `inventory`, `listings`, `ne
 
 ### Tenant Isolation Pattern
 PostgreSQL foreign key checks **bypass RLS**, **table owners bypass RLS by default**, and custom GUCs (`app.current_tenant_id`) are **`USERSET`** (a direct DB role could run `SET app.current_tenant_id = '<other>'`!). To close all three blind spots:
-1. **`core.tenant_db_roles(db_role TEXT PRIMARY KEY, tenant_id UUID NOT NULL REFERENCES core.tenants(id))`** (owned & writable *only* by `resale_migrator`, with `FORCE RLS` policy `USING (db_role = current_user)`) binds each static operator role (e.g., `nocodb_tenant_preston`) to an unforgeable `current_user -> tenant_id` mapping without letting any tenant see other tenants' roles.
+1. **`core.tenant_db_roles(db_role TEXT PRIMARY KEY, tenant_id UUID NOT NULL REFERENCES core.tenants(id))`** (owned & writable *only* by `resale_migrator`, with `FORCE RLS` policy `USING (db_role = current_user)`) binds each static operator role (for example, `nocodb_tenant_preston`) to an unforgeable `current_user -> tenant_id` mapping without letting any tenant see other tenants' roles.
 2. Helper function **`core.effective_tenant_id() RETURNS UUID`** (`SECURITY INVOKER STABLE`):
    - Checks `SELECT tenant_id FROM core.tenant_db_roles WHERE db_role = current_user` first—if found, **always returns that mapped `tenant_id` unconditionally** (ignoring any `SET app.current_tenant_id` attempt, and working cleanly for both direct logins and `SET LOCAL ROLE` in CI tests!).
    - Otherwise (for the pooled `resale_app` service role), returns `NULLIF(current_setting('app.current_tenant_id', true), '')::uuid` (always bound transaction-locally via `set_config('app.current_tenant_id', $1, true)`).
-3. Every table in `inventory.*` carries `tenant_id UUID NOT NULL DEFAULT core.effective_tenant_id() REFERENCES core.tenants(id)` — so NocoDB "+ Add Row" auto-fills `tenant_id` seamlessly without typing UUIDs!
+3. Every table in `inventory.*` carries `tenant_id UUID NOT NULL DEFAULT core.effective_tenant_id() REFERENCES core.tenants(id)` — so NocoDB "+ Add Row" auto-fills `tenant_id` without anyone typing UUIDs.
 4. `inventory.items` defines `UNIQUE (tenant_id, id)` and **every** composite PK/FK/index puts `tenant_id` on the leading edge (`(tenant_id, id)`, `(tenant_id, status)`).
 5. Every child and satellite table references `FOREIGN KEY (tenant_id, item_id) REFERENCES inventory.items(tenant_id, id) ON DELETE RESTRICT` — making cross-tenant "ghost references" **structurally impossible** (`foreign_key_violation`) and preventing accidental cascade wipes.
 6. Every table runs **both** `ENABLE ROW LEVEL SECURITY` **and** `FORCE ROW LEVEL SECURITY` using `USING (tenant_id = core.effective_tenant_id()) WITH CHECK (tenant_id = core.effective_tenant_id())`, and **every view across all schemas MUST specify `WITH (security_invoker = true)`** (PostgreSQL 15+) so views never bypass RLS via view-owner privileges. Tables are owned by `resale_migrator` while all runtime roles (`resale_app`, `nocodb_tenant_*`) are non-owners.
@@ -53,7 +53,7 @@ One row = one unique physical 1-of-1 item owned by one tenant.
 | :--- | :--- | :--- |
 | `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` |
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
-| `internal_sku` | `TEXT` | `UNIQUE (tenant_id, internal_sku)` where non-null (e.g., `BIN-A3-042`) |
+| `internal_sku` | `TEXT` | `UNIQUE (tenant_id, internal_sku)` where non-null (for example, `BIN-A3-042`) |
 | `category` | `TEXT` | `NOT NULL CHECK (category IN ('book','clothing','electronics','music_media','music_gear','general'))` — **immutable after INSERT** via trigger |
 | `title` | `TEXT` | `NOT NULL CHECK (length(trim(title)) > 0)` |
 | `description` | `TEXT` | Canonical neutral description (marketplace templates adapt from this) |
@@ -133,7 +133,7 @@ stateDiagram-v2
 
 ## 5. NocoDB Integration & Multi-Tenant Boundary Rules
 
-1. **Separate Metadata DB:** PostgreSQL hosts `resale` (domain schemas) and `nocodb_meta` (NocoDB internal UI state) as completely separate databases.
+1. **Separate Metadata DB:** PostgreSQL hosts `resale` (domain schemas) and `nocodb_meta` (NocoDB internal UI state) as separate databases.
 2. **Unforgeable `FORCE RLS` Inside NocoDB (Zero `BYPASSRLS`):** Each homelab tenant receives a dedicated non-owner Postgres role (`nocodb_tenant_<slug>`) registered in `core.tenant_db_roles`. Because `core.effective_tenant_id()` resolves `current_user` unconditionally before checking `app.current_tenant_id`, a NocoDB role cannot override its tenant even with `SET`, and `DEFAULT core.effective_tenant_id()` auto-populates `tenant_id` on new rows. *(Scale note: per-tenant NocoDB Bases work cleanly for ~1–5 household/homelab sellers; if scaling to a multi-user SaaS later, swap NocoDB for a tenant-aware frontend using `resale_app` + transaction-local `set_config`.)*
 3. **No `DDL` and No Hard `DELETE` on Items:** `nocodb_tenant_*` roles receive `SELECT, INSERT, UPDATE` on `inventory.items` (**no `DDL`**, **no `DELETE`** on `items`—items retire via `'Removed'`/`'Discarded'` so live marketplace listings and audit trails can never be accidentally wiped). All `inventory` mutations from `listings`/`negotiation` flow through one narrow `inventory` transition module/function.
 

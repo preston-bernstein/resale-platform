@@ -4,6 +4,8 @@ last-reviewed: 2026-12-30
 
 Authoritative rules for every human developer and AI coding agent working in this repository.
 
+Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engineering practice rules. This brief states each rule in full.
+
 ## Architecture (Domain-First Modular Monolith + Functional Core / Imperative Shell)
 - Every folder under `domains/` owns its `SPEC.md` plus `features`, `migrations`, `src`, and `test` folders.
 - Every `domains/<domain>/src` folder uses strict internal layering (enforced by `dependency-cruiser` and Law 6 in `shared/test/architecture.fitness.test.ts`):

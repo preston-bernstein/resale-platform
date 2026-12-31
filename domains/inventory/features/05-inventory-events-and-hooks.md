@@ -1,7 +1,7 @@
 # Feature Spec 05 — Inventory Events & Cross-Domain Outbox
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL Transactional Outbox (`inventory.outbox_events`) + `LISTEN/NOTIFY`
 **Goal:** Emit reliable, UI-agnostic domain events so `listings` and `negotiation` react to inventory changes without coupling to NocoDB.
 
@@ -11,10 +11,10 @@
 
 Relying on NocoDB UI webhooks alone creates two flaws:
 1. **Tight coupling:** Replacing NocoDB later breaks every downstream automation.
-2. **Blind spots:** Edits made via intake scripts, SQL, or future apps bypass NocoDB webhooks completely.
+2. **Blind spots:** Edits made via intake scripts, SQL, or future apps never reach NocoDB webhooks.
 
 By emitting events inside **PostgreSQL triggers** into an outbox table + firing `pg_notify('inventory_events', ...)`:
-- **100% UI-agnostic:** Works identically whether an edit comes from NocoDB, an intake CLI, an API, or a future custom frontend.
+- **100% UI-agnostic:** Works identically whether an edit comes from NocoDB, an intake command-line tool, an API, or a future custom frontend.
 - **Zero missed events:** Even if a downstream worker is offline during a homelab reboot, unprocessed rows remain safely in `inventory.outbox_events` and replay in order on restart.
 - **Zero extra infrastructure:** No Kafka or RabbitMQ needed for `<100` items—PostgreSQL already handles it natively.
 
@@ -33,7 +33,7 @@ By emitting events inside **PostgreSQL triggers** into an outbox table + firing 
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `processed_at` | `TIMESTAMPTZ` | Nullable — set by consumer/dispatcher or per-consumer cursor |
 
-- **Consumer Cursor Pattern (Clean Cross-Schema Isolation):** Rather than letting downstream domains write into `inventory.*`, each consuming domain tracks its own `last_event_id BIGINT` cursor in shared `core.event_cursors(consumer_name TEXT PRIMARY KEY, last_event_id BIGINT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ)`. `inventory.outbox_events` stays strictly **read-only** to `listings` and `negotiation`, while pruning still safely checks `MIN(last_event_id)` across all active consumers!
+- **Consumer Cursor Pattern (Clean Cross-Schema Isolation):** Rather than letting downstream domains write into `inventory.*`, each consuming domain tracks its own `last_event_id BIGINT` cursor in shared `core.event_cursors(consumer_name TEXT PRIMARY KEY, last_event_id BIGINT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ)`. `inventory.outbox_events` stays strictly **read-only** to `listings` and `negotiation`, while pruning still safely checks `MIN(last_event_id)` across all active consumers.
 - **Wakeup Optimization Only (`LISTEN/NOTIFY` Pitfall Guard):** `pg_notify('inventory_events', NEW.id::text)` is strictly fire-and-forget in memory—any signal fired during a worker restart or connection drop is lost. Workers **must** treat `LISTEN/NOTIFY` purely as a low-latency wakeup hint and always run a **polling fallback ticker** (every 10–30s) against `WHERE id > last_event_id` so zero events are ever missed.
 - **Anti-Forgery & `FORCE RLS` Compatibility:** Trigger function `inventory.fn_emit_item_outbox()` runs as **`SECURITY DEFINER SET search_path = pg_catalog, inventory`** (owned by `resale_migrator`), with `FOR INSERT TO resale_migrator WITH CHECK (true)` on `inventory.outbox_events`. Runtime roles (`nocodb_tenant_*`, `resale_app`) have **zero direct `INSERT`/`UPDATE`/`DELETE`** on `inventory.outbox_events` so nobody can forge outbox events.
 - **Multi-Tenant Worker Dequeue Pattern (Preserving `FORCE RLS`):** A narrow `resale_worker_dispatcher` role reads only unconsumed `(id, tenant_id)` pairs from `inventory.outbox_events` (via an explicit dispatcher `SELECT` policy) to discover which tenant has pending work; the worker then opens a `resale_app` transaction pinned via `set_config('app.current_tenant_id', $tenant_id, true)` so 100% of business processing runs strictly inside single-tenant `FORCE RLS`.
@@ -59,8 +59,8 @@ Emitted automatically by PostgreSQL `AFTER INSERT / UPDATE / DELETE` triggers on
 ---
 
 ## 4. Boundary & Swappability Rules
-- **Idempotency:** Every event carries its monotonic `id`; downstream consumers must handle re-reading an event safely (e.g., delisting an already-delisted listing returns `{ ok: true }` or `not_found` without failing).
-- **Retention:** Outbox rows older than 90 days (and strictly below `MIN(last_event_id)` across all active consumers) can be pruned safely by a periodic maintenance query.
+- **Idempotency:** Every event carries its monotonic `id`; downstream consumers must handle re-reading an event safely (for example, delisting an already-delisted listing returns `{ ok: true }` or `not_found` without failing).
+- **Retention:** Outbox rows older than 90 days (and strictly below `MIN(last_event_id)` across all active consumers) are safe for a periodic maintenance query to prune.
 - **No business logic in triggers:** Triggers ONLY write facts to `inventory.outbox_events` and call `pg_notify`—they never make HTTP calls or depend on external extensions.
 
 ---

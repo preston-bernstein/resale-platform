@@ -38,7 +38,7 @@ Every item in the catalog is a **unique 1-of-1 physical piece** cross-listed acr
 ## Consequences
 
 - **Positive:** Mathematically prevents double-accepting two offers for the same 1-of-1 item, even across concurrent workers. Zero long-lived DB locks during HTTP I/O.
-- **Negative:** Requires explicit saga compensation (`released`) on failed outbound API calls and periodic expiry sweeping of stale holds (e.g., local pickup holds).
+- **Negative:** Requires explicit saga compensation (`released`) on failed outbound API calls and periodic expiry sweeping of stale holds (for example, local pickup holds).
 
 ## Enforcement / Verification
 

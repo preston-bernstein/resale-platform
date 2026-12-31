@@ -1,7 +1,7 @@
 # Feature Spec 02 — Media & Photo Pipeline
 
 **Domain:** `inventory`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`inventory.item_photos`) + Decoupled Homelab Storage (Local Volume or S3/MinIO)
 
 ---
@@ -27,7 +27,7 @@ Store ordered, high-clarity master photos for each 1-of-1 item **outside of Noco
 | `height_px` | `INTEGER` | `CHECK (height_px IS NULL OR height_px > 0)` |
 | `size_bytes` | `INTEGER` | `CHECK (size_bytes IS NULL OR size_bytes > 0)` |
 | `sort_order` | `INTEGER` | `NOT NULL DEFAULT 0` (`0` = primary cover photo) |
-| `alt_tag` | `TEXT` | Optional short label (e.g., `front`, `tag`, `flaw`, `serial`, `matrix_runout`) |
+| `alt_tag` | `TEXT` | Optional short label (for example, `front`, `tag`, `flaw`, `serial`, `matrix_runout`) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
 - **Indexes:** `(tenant_id, item_id, sort_order)` and `UNIQUE (tenant_id, storage_key)`.
@@ -38,7 +38,7 @@ Store ordered, high-clarity master photos for each 1-of-1 item **outside of Noco
 ## 3. Storage Backend Boundary (Swappable)
 
 A thin storage adapter contract supports two interchangeable backends via env config:
-1. **Default (Homelab Simple):** Local filesystem mount (e.g., `/data/media/<storage_key>`), served read-only over LAN/Tailscale by your homelab reverse proxy (Caddy/Nginx) so NocoDB can render thumbnails via clean URLs.
+1. **Default (Homelab Simple):** Local filesystem mount (for example, `/data/media/<storage_key>`), served read-only over LAN/Tailscale by your homelab reverse proxy (Caddy/Nginx) so NocoDB can render thumbnails via clean URLs.
 2. **Optional Upgrade (S3-Compatible):** Self-hosted **MinIO** or Garage bucket using the **exact same `storage_key`**—upgrading from local disk to S3 requires zero DB changes (`rclone copy` + flip one env var).
 
 ---
@@ -49,7 +49,7 @@ A thin storage adapter contract supports two interchangeable backends via env co
 Default image pipeline with server-side privacy enforcement:
 - Max longest edge: **`1600px`** (high enough for eBay/Reverb/Poshmark zoom, light enough for fast uploads).
 - Format: **JPEG @ quality `0.82`**.
-- **Mandatory server-side EXIF/GPS stripping:** Even though browser uploads optimize client-side, the server ingest endpoint **always strips EXIF/GPS metadata** before writing to `/data/media/` so scripts or direct uploads can never leak home coordinates!
+- **Mandatory server-side EXIF/GPS stripping:** Even though browser uploads optimize client-side, the server ingest endpoint **always strips EXIF/GPS metadata** before writing to `/data/media/` so scripts or direct uploads can never leak home coordinates.
 - **Private LAN/Tailscale-only media serving:** Media thumbnail HTTP serving is strictly bound to LAN/Tailscale (never exposed on the public webhook ingress tunnel).
 - Never upscale or replace an original if the re-encoded file is larger (while still stripping EXIF).
 
@@ -62,7 +62,7 @@ Keep mobile photo upload **decoupled** as a lightweight API endpoint in the comp
 ---
 
 ## 5. Marketplace Export Presets (Boundary Note)
-`inventory` stores **one clean master set** per item. Marketplace-specific quirks stay out of `inventory` and are applied on-the-fly by `channels/` at publish time (e.g., Poshmark 1:1 square padding, eBay max 24 photos, Mercari max 12 photos, Craigslist 24-photo limit).
+`inventory` stores **one clean master set** per item. Marketplace-specific quirks stay out of `inventory` and are applied on-the-fly by `channels/` at publish time (for example, Poshmark 1:1 square padding, eBay max 24 photos, Mercari max 12 photos, Craigslist 24-photo limit).
 
 ---
 
@@ -70,4 +70,4 @@ Keep mobile photo upload **decoupled** as a lightweight API endpoint in the comp
 - [ ] `inventory.item_photos` and `inventory.phone_pairing_tokens` migrations apply cleanly with composite tenant FKs and RLS.
 - [ ] Master photos live at `<tenant_id>/<item_id>/<photo_id>.jpg` with EXIF GPS stripped and max `1600px` longest edge.
 - [ ] NocoDB displays photo previews via URL without taking ownership of the underlying files.
-- [ ] Explicit photo removal (`DELETE FROM inventory.item_photos`, e.g., replacing a blurry shot) emits `item.photo_deleted` so the media GC worker removes the orphaned file from storage (items themselves are soft-retired via `Removed`/`Discarded`, never hard-deleted).
+- [ ] Explicit photo removal (`DELETE FROM inventory.item_photos`, for example, replacing a blurry shot) emits `item.photo_deleted` so the media GC worker removes the orphaned file from storage (items themselves are soft-retired via `Removed`/`Discarded`, never hard-deleted).

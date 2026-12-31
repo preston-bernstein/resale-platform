@@ -12,10 +12,10 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 | `ts` | string | UTC ISO-8601 timestamp (`2026-12-01T16:00:00.000Z`) |
 | `level` | string | `debug`, `info`, `warn`, `error`, or `fatal` |
 | `service` | string | Service name (`resale-worker`, `webhook-ingress`, `migrate`) |
-| `event` | string | Stable dot-separated event name for dashboards and alerts (e.g. `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
+| `event` | string | Stable dot-separated event name for dashboards and alerts (for example, `http.request.completed`, `worker.tick.completed`, `webhook.accepted`, `webhook.rejected`, `operator.reservation.created`, `migration.completed`) |
 | `msg` | string | Human-readable summary (never alert on free text) |
 | `request_id` | string | Optional HTTP correlation ID (`x-request-id` header) |
-| `run_id` | string | Optional background tick or CLI run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
+| `run_id` | string | Optional background tick or command-line run ID (`$RUN_ID` or `run-YYYYMMDDTHHMMSSZ-<hex>`) |
 | `trace_id` | string | Optional 32-hex W3C trace ID extracted from incoming `traceparent` |
 | `err_type` | string | Error class name when `err` is logged (secrets and URL query strings scrubbed) |
 
@@ -41,6 +41,6 @@ Every log line written to `stdout` is a single JSON object (schema version `1`):
 
 ## Plugging into Your Stack
 
-- **Grafana Alloy + Loki + Prometheus (e.g. `observability-commons`):** Every service in [docker-compose.yml](../../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
+- **Grafana Alloy + Loki + Prometheus (for example, `observability-commons`):** Every service in [docker-compose.yml](../../docker-compose.yml) sets `observability.logs=${OBSERVABILITY_LOGS:-true}` for automatic Docker log discovery, emits the canonical JSON envelope (`event`, string `level`, `request_id`, `run_id`), and exposes Prometheus scrape metrics at `worker:8081/metrics`. Set `OBSERVABILITY_LOGS=false` in `.env` to opt out.
 - **OpenTelemetry (OTLP / Jaeger / Tempo / Grafana Cloud):** Services propagate W3C `traceparent` headers automatically. To export full spans with zero code changes, mount `@opentelemetry/auto-instrumentations-node` via `NODE_OPTIONS=--import @opentelemetry/auto-instrumentations-node/register` and standard `OTEL_EXPORTER_OTLP_ENDPOINT` environment variables.
 - **Datadog / Vector / Fluent Bit / CloudWatch:** Point your container log collector at Docker JSON `stdout` — every line parses cleanly without custom regex grok rules.
