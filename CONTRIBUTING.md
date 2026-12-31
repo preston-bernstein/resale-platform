@@ -7,7 +7,7 @@ This repository follows **Thoughtworks Trunk-Based Development (TBD)**, **Kent B
 - `main` is the single long-lived trunk and is **always green and releasable**.
 - **Forbidden anti-patterns:** Direct pushes to `main` and long-lived `develop`, `staging`, or `release/*` branches (both blocked by Lefthook `pre-push`, along with merge commits).
 - **Allowed branches (PR-only, <1–2 days):** `feat/<topic>`, `fix/<topic>`, `refactor/<topic>`, `docs/<topic>`, `test/<topic>`, `chore/<topic>`, or `ci/<topic>`.
-- Integrate via **squash merge** (or fast-forward rebase) so `main` retains a linear, bisectable history.
+- Integrate via **squash merge** so `main` retains a linear, bisectable history.
 
 ## 2. Commit Strategy (Conventional Commits + *Tidy First?*)
 

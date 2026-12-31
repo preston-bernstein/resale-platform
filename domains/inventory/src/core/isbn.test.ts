@@ -6,6 +6,14 @@ import { lookupBookByIsbn, lookupDiscogsRelease } from '../adapters/catalogLooku
 import { renderPairingQrSvg } from '../services/intake.js';
 import { exportInventoryCsv, normalizeIsbn, parseInventoryCsv } from './isbn.js';
 
+function valueOrError(run: () => string): unknown {
+  try {
+    return run();
+  } catch (err) {
+    return err;
+  }
+}
+
 describe('domains/inventory/core — CSV formula protection, ISBN, QR & catalog lookup guards', () => {
   it('neutralizes spreadsheet formula prefixes on CSV export and parses cleanly', () => {
     const csv = exportInventoryCsv([
@@ -45,15 +53,9 @@ it('accepts every 978 ISBN-13 with a correct check digit, or rejects it as out o
         const digits = [9, 7, 8, ...body];
         const sum = digits.reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 1 : 3), 0);
         const isbn = `${digits.join('')}${(10 - (sum % 10)) % 10}`;
-        let result: string;
-        try {
-          result = normalizeIsbn(isbn);
-        } catch (err) {
-          // WHY: isbn3 rejects digit groups that no agency has been assigned.
-          expect(err).toBeInstanceOf(ValidationError);
-          return;
-        }
-        expect(result).toBe(isbn);
+        // WHY: isbn3 rejects digit groups that no agency has been assigned.
+        const outcome = valueOrError(() => normalizeIsbn(isbn));
+        expect(outcome === isbn || outcome instanceof ValidationError).toBe(true);
       },
     ),
   );

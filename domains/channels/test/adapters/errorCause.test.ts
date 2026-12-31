@@ -1,0 +1,34 @@
+// A rethrown error keeps the original as its cause (typescript pack, ts-error-handling).
+import { expect, it } from 'vitest';
+import { createChannelHttpClient } from '../../src/adapters/httpClient.js';
+import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import { parseOAuthCallbackInput } from '../../src/core/tier1AuthConfig.js';
+
+const CAUSED = { cause: expect.any(Error) as Error };
+
+it('keeps the parse error behind a malformed marketplace reply', async () => {
+  const client = createChannelHttpClient({
+    channel: 'reverb',
+    baseUrl: 'https://example.test',
+    buildAuthHeaders: () => ({}),
+    fetchImpl: async () => new Response('not json', { status: 200 }),
+  });
+  await expect(client.json('token', 'GET', 'x')).rejects.toMatchObject(CAUSED);
+});
+
+it('keeps the network error behind an unreachable sidecar', async () => {
+  const sidecar = createSidecarClient({
+    channel: 'poshmark',
+    baseUrl: 'https://example.test',
+    fetchImpl: async () => {
+      throw new TypeError('connect refused');
+    },
+  });
+  await expect(sidecar.content('page')).rejects.toMatchObject(CAUSED);
+});
+
+it('keeps the URL error behind an unreadable OAuth callback', () => {
+  expect(() => parseOAuthCallbackInput({ callbackUrl: 'not a url' })).toThrow(
+    expect.objectContaining(CAUSED) as Error,
+  );
+});

@@ -110,7 +110,8 @@ async function runTokenExchange(
       fetchImpl,
     });
   } catch (err) {
-    throw new ValidationError(err instanceof Error ? err.message : 'OAuth token exchange failed');
+    const message = err instanceof Error ? err.message : 'OAuth token exchange failed';
+    throw new ValidationError(message, undefined, undefined, err);
   }
 }
 

@@ -101,6 +101,7 @@ function createTransport(config: SidecarClientConfig): Transport {
         config.channel,
         'SIDECAR_UNAVAILABLE',
         `request failed (${kind})`,
+        err,
       );
     }
     if (!res.ok) throw sidecarFailure(config.channel, res);

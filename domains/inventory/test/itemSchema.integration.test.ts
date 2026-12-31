@@ -24,7 +24,7 @@ async function insertItem(tx: DbClient, category: string, title: string, priceCe
   return res.rows[0]!.id;
 }
 
-async function insertBookAndRejectWrongSatellite(tx: DbClient) {
+async function expectBookInsertAndWrongSatelliteRejected(tx: DbClient) {
   const book = await tx.query<{ id: string }>(
     `INSERT INTO inventory.items (category, title, listing_price_cents, floor_price_cents, auto_accept_price_cents)
      VALUES ('book', 'Dune 1st Edition', 10000, 7500, 9000) RETURNING id`,
@@ -87,7 +87,7 @@ async function insertElectronicsMusicAndGear(tx: DbClient) {
   );
 }
 
-async function insertGeneralAndSearchJsonb(tx: DbClient) {
+async function expectGeneralJsonbSearch(tx: DbClient) {
   const lampId = await insertItem(tx, 'general', 'Mid-Century Brass Lamp', 8500);
   await tx.query(
     `INSERT INTO inventory.general_details (item_id, era_or_year, attributes_json, condition)
@@ -106,10 +106,10 @@ it('supports all 6 category satellites, category-match enforcement, and GIN JSON
     ctx.pool,
     ctx.tenantA,
     async (tx) => {
-      await insertBookAndRejectWrongSatellite(tx);
+      await expectBookInsertAndWrongSatelliteRejected(tx);
       await insertClothingLinkedToVocab(tx);
       await insertElectronicsMusicAndGear(tx);
-      await insertGeneralAndSearchJsonb(tx);
+      await expectGeneralJsonbSearch(tx);
     },
     APP_ROLE,
   );

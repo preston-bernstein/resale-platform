@@ -72,10 +72,9 @@ it('auto-accepts, escalates buyer messages even above auto-accept, counters, and
 
   const counter = decideReverb(84000);
   expect(counter.action).toBe('counter');
-  if (counter.action === 'counter') {
-    expect(counter.counterCents).toBeGreaterThanOrEqual(REVERB_BOUNDS.floorCents);
-    expect(counter.counterCents).toBeGreaterThan(84000);
-  }
+  const counterCents = counter.action === 'counter' ? counter.counterCents : undefined;
+  expect(counterCents).toBeGreaterThanOrEqual(REVERB_BOUNDS.floorCents);
+  expect(counterCents).toBeGreaterThan(84000);
 
   expect(decideReverb(70000).action).toBe('decline');
 });

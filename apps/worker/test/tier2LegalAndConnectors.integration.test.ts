@@ -36,7 +36,7 @@ async function seedListedJacket() {
   });
 }
 
-async function exportCsvAndIngestSaleEmail(app: OperatorApp, headers: Headers) {
+async function expectCsvExportAndSaleIngest(app: OperatorApp, headers: Headers) {
   const csvRes = await app.inject({
     method: 'GET',
     url: '/api/listings/export.csv?format=poshmark&status=Listed',
@@ -61,7 +61,7 @@ async function exportCsvAndIngestSaleEmail(app: OperatorApp, headers: Headers) {
   expect(emailRes.json()).toMatchObject({ status: 'sold_and_fanned_out' });
 }
 
-async function manageExternalConnector(app: OperatorApp, headers: Headers) {
+async function expectConnectorLifecycle(app: OperatorApp, headers: Headers) {
   const saveConn = await app.inject({
     method: 'PUT',
     url: '/api/channels/poshmark/connector',
@@ -108,8 +108,8 @@ it('exports CSV, ingests sale notification email, and manages signed external co
 
   try {
     await seedListedJacket();
-    await exportCsvAndIngestSaleEmail(app, headers);
-    await manageExternalConnector(app, headers);
+    await expectCsvExportAndSaleIngest(app, headers);
+    await expectConnectorLifecycle(app, headers);
   } finally {
     await app.close();
   }
