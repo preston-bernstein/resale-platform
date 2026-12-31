@@ -58,6 +58,6 @@ For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
 
 ## Git, Branching & Commit Rules (Trunk-Based Development + *Tidy First?*)
 - **Trunk:** `main` is always green and deployable. No long-lived `develop`, `staging`, or `release/*` branches.
-- **Short-lived branches:** `feat/*`, `fix/*`, `refactor/*`, `docs/*`, `test/*`, `chore/*`, `ci/*` (merge within 1–2 days via squash/rebase).
+- **Short-lived branches:** `feat/*`, `fix/*`, `refactor/*`, `docs/*`, `test/*`, `chore/*`, `ci/*`, `batch/*` for a planned batch (merge within 1–2 days via squash/rebase).
 - **Tidy First?:** Keep structural refactoring (`refactor(<scope>): ...`) in **separate commits** from behavior changes (`feat(<scope>): ...` / `fix(<scope>): ...`).
 - **Conventional Commits (enforced by Lefthook + Commitlint):** `<type>(<scope>): <lowercase imperative subject>` where `<scope>` is one of: `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo`.

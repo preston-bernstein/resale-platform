@@ -33,7 +33,7 @@ pre-push:
       run: |
         branch=$(git rev-parse --abbrev-ref HEAD)
         case "$branch" in
-          feat/*|fix/*|refactor/*|chore/*|docs/*|test/*|ci/*)
+          feat/*|fix/*|refactor/*|chore/*|docs/*|test/*|ci/*|batch/*)
             exit 0
             ;;
           main)
@@ -41,13 +41,13 @@ pre-push:
               exit 0
             fi
             echo "Direct pushes to 'main' are blocked (PR-only Trunk-Based Development)."
-            echo "Create a short-lived branch (feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*) and squash-merge via PR."
+            echo "Create a short-lived branch (feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*, batch/*) and squash-merge via PR."
             echo "For the very first repository bootstrap push only, run: ALLOW_INITIAL_MAIN_PUSH=1 git push -u origin main"
             exit 1
             ;;
           *)
             echo "Branch '$branch' violates Trunk-Based Development naming."
-            echo "Use a short-lived branch: feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*."
+            echo "Use a short-lived branch: feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*, batch/*."
             echo "Long-lived branches (develop, staging, release/*) are forbidden."
             exit 1
             ;;
