@@ -33,7 +33,7 @@ it('shows the decision card with fees, net and the non-binding warning', async (
   expect(await screen.findByText('Offer item a')).toBeInTheDocument();
   expect(screen.getByText('Rec: COUNTER')).toBeInTheDocument();
   expect(screen.getByText('-$30.00')).toBeInTheDocument();
-  expect(screen.getByText('-$5.00')).toHaveClass('text-rose-600');
+  expect(screen.getByText('-$5.00')).toHaveClass('text-destructive-emphasis');
   expect(screen.getByText(/Non-binding channel/)).toBeInTheDocument();
   expect(screen.getAllByLabelText('Counter price USD')[0]).toHaveValue('250.00');
 });
