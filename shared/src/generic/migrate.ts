@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { z } from 'zod';
 import { sha256Hex } from './crypto.js';
 import type { DbDedicatedClient, DbPool } from './db.js';
 
@@ -91,6 +92,8 @@ async function execMigrationTx(
   }
 }
 
+const appliedRow = z.object({ checksum: z.string().nullable() });
+
 async function applyMigrationIfNeeded(
   client: DbDedicatedClient,
   file: { filename: string; fullPath: string },
@@ -99,13 +102,13 @@ async function applyMigrationIfNeeded(
   if (!upSql) return false;
   const checksum = sha256Hex(upSql);
 
-  const existing = await client.query<{ filename: string; checksum: string | null }>(
+  const existing = await client.query(
     `SELECT filename, checksum FROM public.schema_migrations_applied WHERE filename = $1`,
     [file.filename],
   );
   const existingRow = existing.rows[0];
   if (existingRow) {
-    const stored = existingRow.checksum;
+    const stored = appliedRow.parse(existingRow).checksum;
     if (stored && stored !== checksum) {
       throw new Error(
         `Migration checksum drift detected for ${file.filename}: expected ${stored}, got ${checksum}`,

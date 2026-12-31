@@ -1,6 +1,12 @@
-import type { DbClient } from '#generic/db.js';
+import { type DbClient, requireFirstRow } from '#generic/db.js';
 import type { ItemCategory, ItemStatus } from '#product/coreTypes.js';
-import type { InventoryItemRow, ItemPhotoRow } from './itemQueryRepo.js';
+import { queryRow, queryRows } from '#product/dbRows.js';
+import {
+  type InventoryItemRow,
+  type ItemPhotoRow,
+  inventoryItemRow,
+  itemPhotoRow,
+} from './itemQueryRepo.js';
 
 const INSERT_ITEM_SQL = `
   INSERT INTO inventory.items (
@@ -67,7 +73,7 @@ export async function insertItemRow(
   tx: DbClient,
   input: InsertItemInput,
 ): Promise<InventoryItemRow> {
-  const res = await tx.query<InventoryItemRow>(INSERT_ITEM_SQL, [
+  const res = await queryRows(tx, inventoryItemRow, INSERT_ITEM_SQL, [
     input.title.trim(),
     input.category,
     input.description ?? null,
@@ -79,7 +85,7 @@ export async function insertItemRow(
     input.autoAcceptPriceCents ?? null,
     input.status ?? 'Unlisted',
   ]);
-  return res.rows[0] as InventoryItemRow;
+  return requireFirstRow(res, 'insertItemRow');
 }
 
 export async function updateItemRow(
@@ -87,7 +93,7 @@ export async function updateItemRow(
   itemId: string,
   patch: UpdateItemPatch,
 ): Promise<InventoryItemRow | null> {
-  const res = await tx.query<InventoryItemRow>(UPDATE_ITEM_SQL, [
+  return queryRow(tx, inventoryItemRow, UPDATE_ITEM_SQL, [
     itemId,
     patch.title?.trim() ?? null,
     patch.description !== undefined,
@@ -102,7 +108,6 @@ export async function updateItemRow(
     patch.autoAcceptPriceCents !== undefined,
     patch.autoAcceptPriceCents ?? null,
   ]);
-  return res.rows[0] ?? null;
 }
 
 export async function insertItemPhotoRow(
@@ -118,7 +123,7 @@ export async function insertItemPhotoRow(
     altTag?: string | null | undefined;
   },
 ): Promise<ItemPhotoRow> {
-  const res = await tx.query<ItemPhotoRow>(INSERT_PHOTO_SQL, [
+  const res = await queryRows(tx, itemPhotoRow, INSERT_PHOTO_SQL, [
     input.id,
     input.itemId,
     input.storageKey,
@@ -128,5 +133,5 @@ export async function insertItemPhotoRow(
     input.sizeBytes,
     input.altTag ?? null,
   ]);
-  return res.rows[0] as ItemPhotoRow;
+  return requireFirstRow(res, 'insertItemPhotoRow');
 }

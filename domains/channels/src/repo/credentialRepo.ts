@@ -1,17 +1,34 @@
+import { z } from 'zod';
 import type { EnvelopeCiphertext } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
+import { byteaColumn, queryRow, queryRows, timestamptzColumn } from '#product/dbRows.js';
 
+export const credentialEnvelopeRow = z.object({
+  encrypted_payload: byteaColumn,
+  wrapped_dek: byteaColumn,
+  key_version: z.number().int(),
+}) satisfies z.ZodType<CredentialEnvelopeRow>;
 export interface CredentialEnvelopeRow {
   encrypted_payload: Uint8Array;
   wrapped_dek: Uint8Array;
   key_version: number;
 }
 
+const storedCredentialRow = z.object({
+  ...credentialEnvelopeRow.shape,
+  access_expires_at: timestamptzColumn.nullable(),
+  token_version: z.number().int(),
+}) satisfies z.ZodType<StoredCredentialRow>;
 export type StoredCredentialRow = CredentialEnvelopeRow & {
-  access_expires_at: string | null;
+  access_expires_at: Date | null;
   token_version: number;
 };
 
+const rotatableCredentialRow = z.object({
+  ...credentialEnvelopeRow.shape,
+  connection_id: z.string(),
+  token_version: z.number().int(),
+}) satisfies z.ZodType<RotatableCredentialRow>;
 export type RotatableCredentialRow = CredentialEnvelopeRow & {
   connection_id: string;
   token_version: number;
@@ -50,24 +67,26 @@ export async function findCredentialEnvelopeRow(
   tx: DbClient,
   connectionId: string,
 ): Promise<StoredCredentialRow | null> {
-  const res = await tx.query<StoredCredentialRow>(
+  return queryRow(
+    tx,
+    storedCredentialRow,
     `SELECT encrypted_payload, wrapped_dek, key_version, access_expires_at, token_version
      FROM channels.credentials WHERE connection_id = $1`,
     [connectionId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function listStaleKeyVersionRows(
   tx: DbClient,
   currentKeyVersion: number,
 ): Promise<RotatableCredentialRow[]> {
-  const res = await tx.query<RotatableCredentialRow>(
+  return queryRows(
+    tx,
+    rotatableCredentialRow,
     `SELECT connection_id, encrypted_payload, wrapped_dek, key_version, token_version
      FROM channels.credentials WHERE key_version <> $1 FOR UPDATE`,
     [currentKeyVersion],
   );
-  return res.rows;
 }
 
 export async function updateWrappedDekRow(

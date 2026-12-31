@@ -1,5 +1,14 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
+import { jsonObjectColumn, queryRows } from '#product/dbRows.js';
 
+const outboxEventRow = z.object({
+  id: z.number().int(),
+  tenant_id: z.string(),
+  aggregate_id: z.string(),
+  event_type: z.string(),
+  payload: jsonObjectColumn,
+}) satisfies z.ZodType<OutboxEventRow>;
 export interface OutboxEventRow {
   id: number;
   tenant_id: string;
@@ -13,7 +22,9 @@ export async function readOutboxEventsAfterCursor(
   consumerName: string,
   limit: number,
 ): Promise<OutboxEventRow[]> {
-  const res = await tx.query<OutboxEventRow>(
+  return queryRows(
+    tx,
+    outboxEventRow,
     `SELECT e.id::int AS id, e.tenant_id, e.aggregate_id, e.event_type, e.payload
      FROM inventory.outbox_events e
      WHERE e.id > COALESCE(
@@ -23,7 +34,6 @@ export async function readOutboxEventsAfterCursor(
      LIMIT $2`,
     [consumerName, limit],
   );
-  return res.rows;
 }
 
 export async function upsertOutboxCursor(

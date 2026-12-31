@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
+import { bigintColumn, executionModeColumn, queryRow, syncJobTypeColumn } from '#product/dbRows.js';
 import type { SyncJobType } from '../types.js';
 
 export {
@@ -6,6 +8,13 @@ export {
   claimSingleSyncJobRow,
   reapExpiredLeases,
 } from './syncJobLeaseRepo.js';
+
+const jobIdRow = z.object({ id: bigintColumn });
+const jobOutcomeRow = z.object({ status: z.enum(['pending', 'dead_letter']) });
+const executionContextRow = z.object({
+  execution_mode: executionModeColumn,
+  job_type: syncJobTypeColumn,
+});
 
 export async function insertSyncJobRow(
   tx: DbClient,
@@ -17,7 +26,9 @@ export async function insertSyncJobRow(
     runAfterIso: string;
   },
 ): Promise<{ inserted: boolean; id?: number }> {
-  const res = await tx.query<{ id: string }>(
+  const res = await queryRow(
+    tx,
+    jobIdRow,
     `INSERT INTO listings.sync_jobs (channel_listing_id, job_type, priority, idempotency_key, run_after)
      VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (tenant_id, idempotency_key) WHERE status IN ('pending','running') DO NOTHING
@@ -30,9 +41,8 @@ export async function insertSyncJobRow(
       params.runAfterIso,
     ],
   );
-  const first = res.rows[0];
-  if (!first) return { inserted: false };
-  return { inserted: true, id: Number(first.id) };
+  if (!res) return { inserted: false };
+  return { inserted: true, id: res.id };
 }
 
 export async function completeSyncJob(
@@ -73,7 +83,9 @@ export async function backoffOrDeadLetterJob(
   retryable: boolean,
   scrubbedError: string,
 ): Promise<'pending' | 'dead_letter'> {
-  const res = await tx.query<{ status: 'pending' | 'dead_letter' }>(
+  const res = await queryRow(
+    tx,
+    jobOutcomeRow,
     `UPDATE listings.sync_jobs
      SET status = CASE WHEN NOT $2 OR attempts >= max_attempts THEN 'dead_letter' ELSE 'pending' END,
          locked_until = NULL,
@@ -83,20 +95,21 @@ export async function backoffOrDeadLetterJob(
      RETURNING status`,
     [jobId, retryable, scrubbedError],
   );
-  return res.rows[0]?.status ?? 'dead_letter';
+  return res?.status ?? 'dead_letter';
 }
 
 export async function findSyncJobExecutionContext(
   tx: DbClient,
   channelListingId: string,
   jobId: number,
-): Promise<{ execution_mode: string; job_type: SyncJobType } | null> {
-  const res = await tx.query<{ execution_mode: string; job_type: SyncJobType }>(
+): Promise<z.infer<typeof executionContextRow> | null> {
+  return queryRow(
+    tx,
+    executionContextRow,
     `SELECT cl.execution_mode, sj.job_type
      FROM listings.channel_listings cl
      JOIN listings.sync_jobs sj ON sj.channel_listing_id = cl.id AND sj.id = $2
      WHERE cl.id = $1`,
     [channelListingId, jobId],
   );
-  return res.rows[0] ?? null;
 }

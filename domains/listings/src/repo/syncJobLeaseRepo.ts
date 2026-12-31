@@ -1,6 +1,17 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
+import { bigintColumn, queryRow, syncJobTypeColumn } from '#product/dbRows.js';
 import type { SyncJobType } from '../types.js';
 
+const claimedSyncJob = z.object({
+  id: bigintColumn,
+  tenant_id: z.string(),
+  channel_listing_id: z.string(),
+  job_type: syncJobTypeColumn,
+  priority: z.number().int(),
+  attempts: z.number().int(),
+  max_attempts: z.number().int(),
+}) satisfies z.ZodType<ClaimedSyncJob>;
 export interface ClaimedSyncJob {
   id: number;
   tenant_id: string;
@@ -41,7 +52,9 @@ export async function claimSingleSyncJobRow(
   tx: DbClient,
   leaseSeconds: number,
 ): Promise<ClaimedSyncJob | null> {
-  const res = await tx.query<Omit<ClaimedSyncJob, 'id'> & { id: string }>(
+  return queryRow(
+    tx,
+    claimedSyncJob,
     `WITH candidate AS (
        SELECT j.id
        FROM listings.sync_jobs j
@@ -67,6 +80,4 @@ export async function claimSingleSyncJobRow(
      RETURNING j.id, j.tenant_id, j.channel_listing_id, j.job_type, j.priority, j.attempts, j.max_attempts`,
     [leaseSeconds],
   );
-  const row = res.rows[0];
-  return row ? { ...row, id: Number(row.id) } : null;
 }

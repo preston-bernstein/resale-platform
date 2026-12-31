@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { type DbClient, requireFirstRow } from '#generic/db.js';
+import { idRow, itemStatusColumn, queryRow, queryRows } from '#product/dbRows.js';
 import type { ChannelId, ItemStatus } from '../types.js';
 
 export interface SaleFinalization {
@@ -8,12 +10,16 @@ export interface SaleFinalization {
   saleDate: string;
 }
 
+const statusRow = z.object({ status: itemStatusColumn });
+
 export async function lockItemStatus(tx: DbClient, itemId: string): Promise<ItemStatus | null> {
-  const res = await tx.query<{ status: ItemStatus }>(
+  const res = await queryRow(
+    tx,
+    statusRow,
     `SELECT status FROM inventory.items WHERE id = $1 FOR UPDATE`,
     [itemId],
   );
-  return res.rows[0]?.status ?? null;
+  return res?.status ?? null;
 }
 
 export async function updateItemStatus(
@@ -38,11 +44,13 @@ export async function updateItemSold(
 }
 
 export async function lockItemExists(tx: DbClient, itemId: string): Promise<boolean> {
-  const locked = await tx.query<{ id: string }>(
+  const locked = await queryRows(
+    tx,
+    idRow,
     `SELECT id FROM inventory.items WHERE id = $1 FOR UPDATE`,
     [itemId],
   );
-  return locked.rows.length > 0;
+  return locked.length > 0;
 }
 
 export async function endActivePairingTokens(tx: DbClient, itemId: string): Promise<void> {
@@ -58,7 +66,9 @@ export async function insertPairingToken(
   tx: DbClient,
   params: { itemId: string; tokenHash: string; createdAt: Date; expiresAt: Date },
 ): Promise<string> {
-  const inserted = await tx.query<{ id: string }>(
+  const inserted = await queryRows(
+    tx,
+    idRow,
     `INSERT INTO inventory.phone_pairing_tokens (item_id, token_hash, status, created_at, expires_at)
      VALUES ($1, $2, 'active', $3, $4)
      RETURNING id`,
@@ -69,5 +79,5 @@ export async function insertPairingToken(
       params.expiresAt.toISOString(),
     ],
   );
-  return requireFirstRow(inserted.rows, 'insertPairingToken').id;
+  return requireFirstRow(inserted, 'insertPairingToken').id;
 }

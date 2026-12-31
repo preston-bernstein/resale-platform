@@ -1,6 +1,19 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { channelIdColumn, jsonObjectColumn, queryRow, queryRows } from '#product/dbRows.js';
 
+const saleConflictRow = z.object({
+  id: z.string(),
+  item_id: z.string(),
+  item_title: z.string(),
+  winning_channel: channelIdColumn,
+  conflicting_channel: channelIdColumn,
+  conflicting_order_ref: z.string().nullable(),
+  details: jsonObjectColumn,
+  resolved_at: z.string().nullable(),
+  created_at: z.string(),
+}) satisfies z.ZodType<SaleConflictRow>;
 export interface SaleConflictRow {
   id: string;
   item_id: string;
@@ -20,11 +33,20 @@ export interface ListingsDashboardCounts {
   pendingSyncJobs: number;
 }
 
+const dashboardCountsRow = z.object({
+  open_tasks: z.number().int(),
+  urgent_delists: z.number().int(),
+  open_conflicts: z.number().int(),
+  pending_jobs: z.number().int(),
+});
+
 export async function listSaleConflictRows(
   tx: DbClient,
   onlyOpen = true,
 ): Promise<SaleConflictRow[]> {
-  const res = await tx.query<SaleConflictRow>(
+  return queryRows(
+    tx,
+    saleConflictRow,
     `SELECT sc.id, sc.item_id, i.title AS item_title, sc.winning_channel, sc.conflicting_channel,
             sc.conflicting_order_ref, sc.details, sc.resolved_at::text AS resolved_at,
             sc.created_at::text AS created_at
@@ -35,7 +57,6 @@ export async function listSaleConflictRows(
      LIMIT 50`,
     [onlyOpen],
   );
-  return res.rows;
 }
 
 export async function resolveSaleConflictRow(
@@ -54,19 +75,16 @@ export async function resolveSaleConflictRow(
 }
 
 export async function queryListingsDashboardCounts(tx: DbClient): Promise<ListingsDashboardCounts> {
-  const res = await tx.query<{
-    open_tasks: number;
-    urgent_delists: number;
-    open_conflicts: number;
-    pending_jobs: number;
-  }>(
+  const res = await queryRow(
+    tx,
+    dashboardCountsRow,
     `SELECT
        (SELECT count(*)::int FROM listings.manual_tasks WHERE status = 'open') AS open_tasks,
        (SELECT count(*)::int FROM listings.manual_tasks WHERE status = 'open' AND task_type = 'delist') AS urgent_delists,
        (SELECT count(*)::int FROM listings.sale_conflicts WHERE resolved_at IS NULL) AS open_conflicts,
        (SELECT count(*)::int FROM listings.sync_jobs WHERE status = 'pending') AS pending_jobs`,
   );
-  const row = res.rows[0];
+  const row = res;
   return {
     openManualTasks: row?.open_tasks ?? 0,
     urgentDelistTasks: row?.urgent_delists ?? 0,
