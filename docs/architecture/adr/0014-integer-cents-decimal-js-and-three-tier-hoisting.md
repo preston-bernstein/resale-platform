@@ -1,12 +1,12 @@
 ---
-id: "ADR-0005"
+id: "0014"
 status: accepted
 reason: Integer cents and decimal math prevent float drift, and three tiers keep shared code clean.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
 recheck: 2027-06-01
 ---
-# ADR-0005: Integer Cents + `decimal.js` & Three-Tier Code Hoisting
+# 0014: Integer Cents + `decimal.js` & Three-Tier Code Hoisting
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
