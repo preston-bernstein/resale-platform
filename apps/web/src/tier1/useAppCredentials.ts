@@ -14,7 +14,9 @@ const EMPTY_CREDENTIALS: AppCredentialFields = { clientId: '', clientSecret: '',
 
 export function useAppCredentials({ channel, environment, onNotice }: Tier1Context) {
   const qc = useQueryClient();
-  const [show, setShow] = useState(channel.authMethod === 'oauth2_pkce' && !channel.hasAppCredentials);
+  // WHY: undefined until the operator toggles it; until then the server's answer decides.
+  const [open, setOpen] = useState<boolean>();
+  const show = open ?? (channel.authMethod === 'oauth2_pkce' && !channel.hasAppCredentials);
   const [fields, setFields] = useState(EMPTY_CREDENTIALS);
   const setField = (key: keyof AppCredentialFields, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -29,11 +31,11 @@ export function useAppCredentials({ channel, environment, onNotice }: Tier1Conte
       }),
     onSuccess: () => {
       setField('clientSecret', '');
-      setShow(false);
+      setOpen(false);
       onNotice(`${channel.displayName} BYO app credentials encrypted and saved.`);
       void qc.invalidateQueries({ queryKey: ['channels'] });
     },
     onError: (err: Error) => onNotice(`${channel.displayName} app config error: ${err.message}`),
   });
-  return { show, toggle: () => setShow((v) => !v), fields, setField, save };
+  return { show, toggle: () => setOpen(!show), fields, setField, save };
 }

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
+import { Tier2ChannelControls } from './Tier2ChannelControls';
 import type { ChannelSummary } from '../api/apiClient';
 import { buildChannel } from '../testing/fixtures';
 import { mockApi, sentBodies } from '../testing/mockApi';
@@ -42,7 +42,7 @@ it('offers opt-in when there is no consent yet', () => {
 });
 
 it('requires an 8 character signing secret before saving a bridge', async () => {
-  const spy = mockApi([['PUT /api/channels/poshmark/connector', {}]]);
+  const spy = mockApi([['PUT /api/channels/poshmark/connector', { channel: 'poshmark', endpointUrl: 'http://e/h' }]]);
   renderWithQuery(<Tier2ChannelControls channel={poshmark()} onNotice={vi.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: 'Webhook Bridge' }));
   fireEvent.change(screen.getByPlaceholderText(/Connector Endpoint/), { target: { value: ' http://e/h ' } });
@@ -60,7 +60,7 @@ it('requires an 8 character signing secret before saving a bridge', async () => 
 it('pings and removes an existing bridge', async () => {
   mockApi([
     ['POST /api/channels/poshmark/connector/test', { ok: false, httpStatus: 500, latencyMs: 9, error: null }],
-    ['DELETE /api/channels/poshmark/connector', { deleted: true }],
+    ['DELETE /api/channels/poshmark/connector', { channel: 'poshmark', deleted: true }],
   ]);
   const onNotice = vi.fn();
   renderWithQuery(<Tier2ChannelControls channel={poshmark({ externalConnector: bridge })} onNotice={onNotice} />);
