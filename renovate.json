@@ -5,6 +5,11 @@
       "description": "openapi-typescript 7 needs typescript ^5. Remove when openapi-typescript accepts 6.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6"
+    },
+    {
+      "description": "PGlite 0.5 and later run a newer PostgreSQL major than production (17).",
+      "matchPackageNames": ["@electric-sql/pglite"],
+      "allowedVersions": "<0.5"
     }
   ]
 }
