@@ -1,8 +1,27 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
 import type { ItemCategory, ItemStatus } from '#product/coreTypes.js';
+import {
+  channelIdColumn,
+  itemPriceColumns,
+  itemTextColumns,
+  queryRow,
+  queryRows,
+} from '#product/dbRows.js';
 
 const DEFAULT_ITEM_LIMIT = 50;
 
+export const inventoryItemRow = z.object({
+  ...itemTextColumns,
+  location_id: z.string().nullable(),
+  ...itemPriceColumns,
+  auto_accept_price_cents: z.number().int().nullable(),
+  sale_price_cents: z.number().int().nullable(),
+  sale_platform: channelIdColumn.nullable(),
+  sale_date: z.string().nullable(),
+  updated_at: z.string(),
+  primary_photo_id: z.string().nullable().optional(),
+}) satisfies z.ZodType<InventoryItemRow>;
 export interface InventoryItemRow {
   id: string;
   internal_sku: string | null;
@@ -19,9 +38,20 @@ export interface InventoryItemRow {
   sale_platform: string | null;
   sale_date: string | null;
   updated_at: string;
-  primary_photo_id?: string | null;
+  primary_photo_id?: string | null | undefined;
 }
 
+export const itemPhotoRow = z.object({
+  id: z.string(),
+  item_id: z.string(),
+  storage_key: z.string(),
+  mime_type: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+  width_px: z.number().int().nullable(),
+  height_px: z.number().int().nullable(),
+  size_bytes: z.number().int().nullable(),
+  sort_order: z.number().int(),
+  alt_tag: z.string().nullable(),
+}) satisfies z.ZodType<ItemPhotoRow>;
 export interface ItemPhotoRow {
   id: string;
   item_id: string;
@@ -34,6 +64,12 @@ export interface ItemPhotoRow {
   alt_tag: string | null;
 }
 
+const locationRow = z.object({
+  id: z.string(),
+  code: z.string(),
+  label: z.string(),
+  notes: z.string().nullable(),
+}) satisfies z.ZodType<LocationRow>;
 export interface LocationRow {
   id: string;
   code: string;
@@ -52,7 +88,9 @@ export async function listItemRows(
 ): Promise<InventoryItemRow[]> {
   const limit = filter?.limit ?? DEFAULT_ITEM_LIMIT;
   const searchPattern = filter?.search?.trim() ? `%${filter.search.trim()}%` : null;
-  const res = await tx.query<InventoryItemRow>(
+  return queryRows(
+    tx,
+    inventoryItemRow,
     `SELECT i.id, i.internal_sku, i.category, i.title, i.description, i.status, i.location_id,
             i.acquisition_cost_cents, i.listing_price_cents, i.floor_price_cents,
             i.auto_accept_price_cents, i.sale_price_cents, i.sale_platform,
@@ -67,14 +105,15 @@ export async function listItemRows(
      LIMIT $4`,
     [filter?.status ?? null, filter?.category ?? null, searchPattern, limit],
   );
-  return res.rows;
 }
 
 export async function findItemRowById(
   tx: DbClient,
   itemId: string,
 ): Promise<InventoryItemRow | null> {
-  const res = await tx.query<InventoryItemRow>(
+  return queryRow(
+    tx,
+    inventoryItemRow,
     `SELECT id, internal_sku, category, title, description, status, location_id,
             acquisition_cost_cents, listing_price_cents, floor_price_cents,
             auto_accept_price_cents, sale_price_cents, sale_platform,
@@ -82,35 +121,37 @@ export async function findItemRowById(
      FROM inventory.items WHERE id = $1`,
     [itemId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function listItemPhotoRows(tx: DbClient, itemId: string): Promise<ItemPhotoRow[]> {
-  const res = await tx.query<ItemPhotoRow>(
+  return queryRows(
+    tx,
+    itemPhotoRow,
     `SELECT id, item_id, storage_key, mime_type, width_px, height_px, size_bytes, sort_order, alt_tag
      FROM inventory.item_photos
      WHERE item_id = $1
      ORDER BY sort_order ASC, created_at ASC`,
     [itemId],
   );
-  return res.rows;
 }
 
 export async function findItemPhotoById(
   tx: DbClient,
   photoId: string,
 ): Promise<ItemPhotoRow | null> {
-  const res = await tx.query<ItemPhotoRow>(
+  return queryRow(
+    tx,
+    itemPhotoRow,
     `SELECT id, item_id, storage_key, mime_type, width_px, height_px, size_bytes, sort_order, alt_tag
      FROM inventory.item_photos WHERE id = $1`,
     [photoId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function listLocationRows(tx: DbClient): Promise<LocationRow[]> {
-  const res = await tx.query<LocationRow>(
+  return queryRows(
+    tx,
+    locationRow,
     `SELECT id, code::text AS code, label, notes FROM inventory.locations ORDER BY code ASC`,
   );
-  return res.rows;
 }
