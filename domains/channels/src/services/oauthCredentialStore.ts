@@ -3,6 +3,7 @@ import { encryptEnvelope, type KeyRing, rewrapEnvelopeDek } from '#generic/crypt
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { AlertSink } from '#generic/ntfy.js';
+import { isNullish } from '#generic/nullish.js';
 import { createOAuth2RefreshFn, type RefreshTokenFn } from '#generic/oauth.js';
 import { Singleflight } from '#generic/singleflight.js';
 import type { ChannelId } from '#product/coreTypes.js';
@@ -94,7 +95,7 @@ export class OAuthCredentialManager {
         params.connectionId,
       );
       const needsRefresh =
-        loaded.accessExpiresAt != null &&
+        !isNullish(loaded.accessExpiresAt) &&
         differenceInSeconds(loaded.accessExpiresAt, new Date()) <= refreshAheadSec;
       if (!needsRefresh || !params.refreshFn || !loaded.payload.refreshToken) {
         return loaded.payload.accessToken;

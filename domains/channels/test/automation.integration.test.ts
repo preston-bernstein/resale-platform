@@ -127,8 +127,8 @@ describe('consent gate', () => {
       ctx.pool,
       ctx.tenantA,
       async (tx) => {
-        const id = (await tx.query<{ id: string }>('SELECT id FROM channels.connections')).rows[0]
-          ?.id as string;
+        const { rows } = await tx.query<{ id: string }>('SELECT id FROM channels.connections');
+        const id = rows[0]!.id;
         for (let i = 0; i < 5; i++) await recordCircuitFailure(tx, id, 'boom');
       },
       { role: 'resale_app' },
@@ -254,9 +254,7 @@ describe('login and credential storage', () => {
       ),
     );
     expect(raw.rows[0]?.auth_scheme).toBe('session_cookie');
-    expect(
-      Buffer.from(raw.rows[0]?.encrypted_payload as Uint8Array).toString('utf8'),
-    ).not.toContain('p4ss');
+    expect(Buffer.from(raw.rows[0]!.encrypted_payload).toString('utf8')).not.toContain('p4ss');
     const { fake, rt } = runtime({}, { dryRun: true });
     const out = await runAutomationLogin({
       runtime: rt,
@@ -319,7 +317,7 @@ describe('probe', () => {
     expect(out.report.steps.every((s) => s.outcome === 'done')).toBe(true);
     expect(fake.calls.some((c) => /\/(fill|click|upload)$/.test(c.path))).toBe(false);
     expect(fake.calls.find((c) => c.path === '/v1/contexts')?.body).toMatchObject({
-      namespace: expect.stringContaining('probe'),
+      namespace: expect.stringContaining('probe') as unknown,
     });
     expect(fake.openContexts.size).toBe(0);
   });

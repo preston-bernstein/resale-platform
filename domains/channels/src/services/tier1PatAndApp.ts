@@ -37,7 +37,7 @@ const appCredsAad = (tenantId: string, channel: ChannelId, env: ChannelEnvironme
 
 function trimOptional(raw?: string): string | undefined {
   const trimmed = raw?.trim();
-  return trimmed ? trimmed : undefined;
+  return trimmed === '' ? undefined : trimmed;
 }
 
 function normalizeAppConfig(

@@ -1,4 +1,5 @@
 import { ValidationError } from '#generic/errors.js';
+import { isNullish } from '#generic/nullish.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorRateLimitedError } from './errors.js';
 
@@ -26,7 +27,7 @@ function parseRetryAfterHeaderMs(headers: Headers): number | null {
  */
 export function checkProviderRateLimitHeaders(channel: ChannelId, headers: Headers): void {
   const retryAfterMs = parseRetryAfterHeaderMs(headers);
-  if (retryAfterMs != null) {
+  if (!isNullish(retryAfterMs)) {
     throw new ConnectorRateLimitedError(channel, retryAfterMs);
   }
   const discogsRem = headers.get('x-discogs-ratelimit-remaining')?.trim();

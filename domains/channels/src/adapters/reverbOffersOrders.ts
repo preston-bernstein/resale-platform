@@ -22,14 +22,14 @@ async function listOpenReverbOffers(
   token: string,
 ): Promise<NormalizedInboundOffer[]> {
   const data = await reverb.jsonOrNull<{
-    offers?: Array<{
+    offers?: {
       id: number;
       listing_id: number;
       buyer_name?: string;
       price?: { amount_cents?: number };
       message?: string;
       expires_at?: string;
-    }>;
+    }[];
   }>(token, '/my/offers');
   const normalized: NormalizedInboundOffer[] = [];
   for (const o of data?.offers ?? []) {
@@ -69,13 +69,13 @@ export function buildReverbOrderSyncPort(reverb: ChannelHttpClient): OrderSyncPo
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
       const data = await reverb.jsonOrNull<{
-        orders?: Array<{
+        orders?: {
           order_number: string;
           product_id: number;
           status: string;
           created_at: string;
           amount_product?: { amount_cents?: number };
-        }>;
+        }[];
       }>(
         token,
         `/my/orders/selling/all?updated_start_date=${encodeURIComponent(since.toISOString())}`,

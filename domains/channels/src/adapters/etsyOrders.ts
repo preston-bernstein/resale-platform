@@ -16,16 +16,16 @@ export function buildEtsyOrderSyncPort(etsy: ChannelHttpClient, shopBase: string
       assertValidSinceDate(since);
       const minCreated = Math.floor(since.getTime() / MS_PER_SECOND);
       const data = await etsy.jsonOrNull<{
-        results?: Array<{
+        results?: {
           receipt_id: number;
           is_paid: boolean;
           create_timestamp: number;
-          transactions?: Array<{
+          transactions?: {
             transaction_id?: number;
             listing_id: number;
             price?: { amount: number; divisor: number };
-          }>;
-        }>;
+          }[];
+        }[];
       }>(token, `${shopBase}/receipts?min_created=${minCreated}`);
       const out: NormalizedOrder[] = [];
       for (const r of data?.results ?? []) {

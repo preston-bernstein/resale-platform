@@ -1,4 +1,5 @@
 import { dollarsToCents } from '#generic/money.js';
+import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import {
   type AdapterListingPayload,
@@ -123,7 +124,7 @@ function buildEbayListingPort(
       }),
     updateListing: (token, id, patch) =>
       ebay.mutate(token, 'PUT', offerPath(id), {
-        ...(patch.priceCents != null
+        ...(!isNullish(patch.priceCents)
           ? { pricingSummary: { price: ebayUsdAmount(patch.priceCents) } }
           : {}),
         ...(patch.description ? { listingDescription: patch.description } : {}),

@@ -49,7 +49,7 @@ async function consumeAndLoadOAuthContext(
     params.tenantId,
     async (tx) => {
       const consumed = await consumeOAuthStateRow(tx, stateHash);
-      if (!consumed || consumed.channel !== channel) {
+      if (consumed?.channel !== channel) {
         throw new ValidationError('OAuth state is invalid, expired, or already used');
       }
       const pkce = decryptPkceRow(params.keyRing, params.tenantId, stateHash, consumed);
