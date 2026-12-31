@@ -8,8 +8,9 @@ const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[] = [
     pattern: /([a-z][a-z0-9+.-]*:\/\/[^:\s/@]+:)[^@\s/]+@/gi,
     replacement: '$1[REDACTED]@',
   },
+  // WHY: after an Authorization header the value is a credential, whatever it looks like.
   {
-    pattern: /\b(Bearer|Basic|OAuth)\s+[A-Za-z0-9._~+/-]+=*/gi,
+    pattern: /\b(authorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|OAuth))\s+[A-Za-z0-9._~+/-]+=*/gi,
     replacement: '$1 [REDACTED]',
   },
   {
@@ -36,6 +37,16 @@ const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[] = [
   },
 ];
 
+const SCHEME_VALUE_RE = /\b(Bearer|Basic|OAuth)\s+([A-Za-z0-9._~+/-]+=*)/gi;
+// WHY: without a header, "OAuth credentials revoked" is prose. Words and versions are not tokens.
+const PROSE_WORD_RE = /^(?:[A-Z]?[a-z]+(?:-[a-z]+)*|[A-Z]+|\d\.\d)\.*$/;
+const MAX_PROSE_WORD_LENGTH = 16;
+
+function redactSchemeValue(match: string, scheme: string, value: string): string {
+  const isProse = value.length <= MAX_PROSE_WORD_LENGTH && PROSE_WORD_RE.test(value);
+  return isProse ? match : `${scheme} [REDACTED]`;
+}
+
 /**
  * Product-agnostic secret redactor for logs and error persistence.
  * Accepts optional domain-specific `extraPatterns` and enforces a `maxLength` cap.
@@ -52,6 +63,7 @@ export function redactSecrets(
   for (const { pattern, replacement } of DEFAULT_SECRET_PATTERNS) {
     out = out.replace(pattern, replacement);
   }
+  out = out.replaceAll(SCHEME_VALUE_RE, redactSchemeValue);
   if (options?.extraPatterns) {
     for (const { pattern, replacement } of options.extraPatterns) {
       out = out.replace(pattern, replacement);

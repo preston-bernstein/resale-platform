@@ -37,4 +37,24 @@ describe('shared/generic/scrub', () => {
       { numRuns: 200 },
     );
   });
+
+  it('keeps plain words that follow a scheme name', () => {
+    for (const text of [
+      'OAuth credentials revoked',
+      'Bearer token missing',
+      'Basic auth is not supported',
+      'OAuth 2.0 flow failed.',
+      'OAuth re-authorization required',
+    ]) {
+      expect(redactSecrets(text)).toBe(text);
+    }
+  });
+
+  it('redacts credential-shaped values and anything after an Authorization header', () => {
+    expect(redactSecrets('OAuth abc123def456 rejected')).toBe('OAuth [REDACTED] rejected');
+    expect(redactSecrets('Basic dXNlcjpwYXNz')).toBe('Basic [REDACTED]');
+    expect(redactSecrets('Bearer qwertyuiopasdfghjklz')).toBe('Bearer [REDACTED]');
+    expect(redactSecrets('Bearer AbCdEf')).toBe('Bearer [REDACTED]');
+    expect(redactSecrets('Authorization: Bearer secret')).toBe('Authorization: Bearer [REDACTED]');
+  });
 });
