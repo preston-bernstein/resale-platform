@@ -43,6 +43,14 @@ services:
     <<: *service-defaults
     # A one-shot job: it applies the migrations and exits. The services below wait for service_completed_successfully.
     mem_limit: 512m
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       postgres:
         condition: service_healthy
