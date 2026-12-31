@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createJsonHttpClient, parseRetryAfterMs } from './httpClient.js';
 
@@ -38,4 +39,13 @@ describe('shared/generic/httpClient', () => {
 
     expect(parseRetryAfterMs(new Headers({ 'retry-after': 'not-a-date' }))).toBe(60_000);
   });
+});
+
+it('clamps any Retry-After header to null or the range of one second to one day', async () => {
+  await fc.assert(
+    fc.property(fc.stringMatching(/^[ -~]{0,30}$/), (value) => {
+      const ms = parseRetryAfterMs(new Headers({ 'retry-after': value }));
+      expect(ms === null || (ms >= 1000 && ms <= 86_400_000)).toBe(true);
+    }),
+  );
 });

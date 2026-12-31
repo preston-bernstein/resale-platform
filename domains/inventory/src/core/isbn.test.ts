@@ -1,3 +1,5 @@
+import { parse as parseCsv } from 'csv-parse/sync';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { UpstreamError, ValidationError } from '#generic/errors.js';
 import { lookupBookByIsbn, lookupDiscogsRelease } from '../adapters/catalogLookup.js';
@@ -33,4 +35,36 @@ describe('domains/inventory/core — CSV formula protection, ISBN, QR & catalog 
       UpstreamError,
     );
   });
+});
+
+it('accepts every 978 ISBN-13 with a correct check digit, or rejects it as out of range', async () => {
+  await fc.assert(
+    fc.property(
+      fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 9, maxLength: 9 }),
+      (body) => {
+        const digits = [9, 7, 8, ...body];
+        const sum = digits.reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 1 : 3), 0);
+        const isbn = `${digits.join('')}${(10 - (sum % 10)) % 10}`;
+        let result: string;
+        try {
+          result = normalizeIsbn(isbn);
+        } catch (err) {
+          // WHY: isbn3 rejects digit groups that no agency has been assigned.
+          expect(err).toBeInstanceOf(ValidationError);
+          return;
+        }
+        expect(result).toBe(isbn);
+      },
+    ),
+  );
+});
+
+it('never exports a cell that a spreadsheet would read as a formula', async () => {
+  await fc.assert(
+    fc.property(fc.array(fc.string(), { minLength: 1, maxLength: 5 }), (cells) => {
+      const csv = exportInventoryCsv(cells.map((value) => ({ value })));
+      const rows: string[][] = parseCsv(csv, { from_line: 2, relax_column_count: true });
+      for (const cell of rows.flat()) expect(cell).not.toMatch(/^[=+\-@\t\r]/);
+    }),
+  );
 });

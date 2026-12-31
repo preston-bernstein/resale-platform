@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import {
   createLogger,
@@ -98,4 +99,14 @@ it('gives every line one run_id and maps pino level names to the shared vocabula
   expect(chunks[1]).toContain('"run_id":"run-tick"');
   expect(chunks[2]).toContain('"level":"critical"');
   expect(chunks[3]).toContain('"level":"debug"');
+});
+
+it('removes the query string from any URL inside a message', async () => {
+  await fc.assert(
+    fc.property(fc.webUrl(), fc.stringMatching(/^[a-z0-9]{8,20}$/), (url, secret) => {
+      // WHY: a quote or bracket inside a URL ends the match, as it ends a URL in prose.
+      fc.pre(!/["'<>]/.test(url));
+      expect(stripUrlQueryStrings(`GET ${url}?k=${secret} failed`)).toBe(`GET ${url} failed`);
+    }),
+  );
 });
