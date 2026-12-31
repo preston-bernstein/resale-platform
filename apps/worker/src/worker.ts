@@ -3,6 +3,7 @@ import { isMainModule, parseEnv } from '#generic/env.js';
 import { registerGracefulShutdown } from '#generic/http.js';
 import { createLogger } from '#generic/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
+import { withAlertFailureLog } from '#generic/ntfyFailureLog.js';
 import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
@@ -42,7 +43,10 @@ if (isMainModule(import.meta.url)) {
       bootLog.error({ event: 'db.pool.error', err }, 'idle dispatcher pool client error'),
   });
   const pools: WorkerPools = { appPool, dispatcherPool, useSetLocalRole: false };
-  const alertSink: AlertSink = new NtfyClient(env.NTFY_URL, env.NTFY_TOPIC, env.NTFY_TOKEN);
+  const alertSink: AlertSink = withAlertFailureLog(
+    new NtfyClient(env.NTFY_URL, env.NTFY_TOPIC, env.NTFY_TOKEN),
+    bootLog,
+  );
   const keyRing = await loadMasterKeyRing({
     masterKeyFile: env.MASTER_KEY_FILE,
     onUnreadable: (code) =>

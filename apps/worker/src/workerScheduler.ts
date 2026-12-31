@@ -3,11 +3,11 @@ import { newRunId } from '#generic/logger.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import type { WorkerMetrics } from './workerMetrics.js';
-import { runWorkerTick, type WorkerPools, type WorkerTickSummary } from './workerTick.js';
+import { runWorkerTick, type WorkerPools } from './workerTick.js';
+import { logTickOutcome } from './workerTickLog.js';
 
 interface TickLogger {
   info: (o: object, msg: string) => void;
-  debug: (o: object, msg: string) => void;
   error: (o: object, msg: string) => void;
 }
 
@@ -48,36 +48,6 @@ export function startWorkerScheduler(
         });
     },
   };
-}
-
-function logTickOutcome(
-  log: TickLogger,
-  runId: string,
-  summary: WorkerTickSummary,
-  stats: { durationMs: number; errorCount: number },
-): void {
-  const worked =
-    summary.manualTasksReconciled + summary.expiredReservationsAlerted + summary.syncJobsProcessed;
-  const payload = {
-    event: 'worker.tick.completed',
-    run_id: runId,
-    duration_ms: stats.durationMs,
-    // WHY: the log uses the shared vocabulary; the metric label stays `degraded`.
-    ...(stats.errorCount > 0
-      ? {
-          outcome: 'partial',
-          err_type: 'TickItemFailed',
-          err_msg: `${stats.errorCount} tick item(s) failed`,
-        }
-      : { outcome: 'ok' }),
-    items_processed: worked,
-    error_count: stats.errorCount,
-    manual_tasks_reconciled: summary.manualTasksReconciled,
-    expired_reservations_alerted: summary.expiredReservationsAlerted,
-    sync_jobs_processed: summary.syncJobsProcessed,
-  };
-  if (worked > 0 || stats.errorCount > 0) log.info(payload, 'worker tick completed');
-  else log.debug(payload, 'worker tick idle');
 }
 
 async function executeScheduledTick(params: ScheduledTickParams): Promise<void> {
