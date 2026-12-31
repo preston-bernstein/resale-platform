@@ -1,7 +1,7 @@
 # Feature Spec 03 — Offer Ledger, Reservations & Inbound Engine (Level 1 APIs)
 
 **Domain:** `negotiation`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`negotiation.threads`, `negotiation.offer_events`, `negotiation.reservations`) + Tier 1 Offer APIs (Reverb, eBay) + `ntfy`
 **Goal:** Record every negotiation round in an immutable ledger with Optimistic Concurrency Control (OCC), serialize competing 1-of-1 offers through a unified **Reservation Pattern**, and execute Reverb/eBay offer decisions with explicit Saga Pivot semantics.
 
@@ -75,7 +75,7 @@ Replaces ad-hoc locks and separate local-hold tables with **one database-enforce
     ON negotiation.reservations (tenant_id, item_id)
     WHERE status = 'active';
   ```
-  Two concurrent workers trying to accept offers on eBay and Reverb at the exact same millisecond cannot both insert an `active` reservation—PostgreSQL enforces mutual exclusion atomically!
+  Two concurrent workers trying to accept offers on eBay and Reverb at the exact same millisecond cannot both insert an `active` reservation—PostgreSQL enforces mutual exclusion atomically.
 - **RLS:** `ENABLE` + `FORCE ROW LEVEL SECURITY` on all three tables with leading `tenant_id` indexes.
 
 ---
@@ -96,9 +96,9 @@ flowchart LR
 ```
 
 ### Handling Concurrency & Competing Offers
-- **Active Reservation / Non-`Listed` Guard:** Any inbound offer arriving while an active `Reservation` exists (e.g., a local buyer is en route) or `inventory.items.status != 'Listed'` is **never** auto-accepted; it is logged and held in `awaiting_review` (or auto-declined once `Sold`).
+- **Active Reservation / Non-`Listed` Guard:** Any inbound offer arriving while an active `Reservation` exists (for example, a local buyer is en route) or `inventory.items.status != 'Listed'` is **never** auto-accepted; it is logged and held in `awaiting_review` (or auto-declined once `Sold`).
 - **OCC conflict:** If buyer and seller act simultaneously, `UPDATE negotiation.threads ... WHERE id = $1 AND version = $expected` affects `0` rows → worker reloads latest thread state and re-evaluates cleanly instead of clobbering.
-- **Competing cross-channel offers:** If an item has `2+` `open` threads across different channels (e.g., eBay and Reverb), fire an `ntfy` comparison alert showing **net payout after fees** for each so the seller can pick the highest-net buyer.
+- **Competing cross-channel offers:** If an item has `2+` `open` threads across different channels (for example, eBay and Reverb), fire an `ntfy` comparison alert showing **net payout after fees** for each so the seller can pick the highest-net buyer.
 - **Expiration sweeper:** A periodic job checks `reservations WHERE status = 'active' AND expires_at < now()` so crashed `api_accept_inflight` locks or ghosted holds never strand an item in `Sale Pending`.
 
 ---

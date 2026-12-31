@@ -1,7 +1,7 @@
 # Feature Spec 01 — Negotiation Policy & Price-Band Model
 
 **Domain:** `negotiation`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`negotiation.policies`) + Pure Stateless Policy Evaluator
 **Goal:** Turn an item's `inventory` price guardrails + `listings` channel fee profile into deterministic, channel-aware negotiation bands (`auto_accept`, `counter`, `manual_review`, `auto_decline`) with zero hardcoded marketplace hacks.
 
@@ -10,7 +10,7 @@
 ## 1. Policy Resolution Hierarchy (Most Specific Wins)
 
 Tenants shouldn't have to configure negotiation rules on every single item. Policies cascade cleanly:
-1. **Item + Channel override** (optional — e.g., "firm price on Craigslist for this guitar")
+1. **Item + Channel override** (optional — for example, "firm price on Craigslist for this guitar")
 2. **Item default** (derived from `inventory.items` `listing_price_cents`, `auto_accept_price_cents`, `floor_price_cents`, `target_net_floor_cents`)
 3. **Tenant + Channel default** (stored in `negotiation.policies`)
 4. **Tenant global default** (stored in `negotiation.policies`)
@@ -32,7 +32,7 @@ Tenants shouldn't have to configure negotiation rules on every single item. Poli
 | `auto_counter_enabled` | `BOOLEAN` | `NOT NULL DEFAULT false` (opt-in for Level 1 APIs like Reverb/eBay) |
 | `counter_strategy` | `TEXT` | `CHECK (counter_strategy IN ('midpoint','fixed_step_pct','firm_at_auto_accept','manual'))` |
 | `max_counter_rounds` | `INTEGER` | `NOT NULL DEFAULT 2 CHECK (max_counter_rounds BETWEEN 0 AND 5)` |
-| `stale_days_floor_relax_bps` | `INTEGER` | Optional: e.g., `0` (disabled) or relax counter target slightly after N days listed—never below hard `floor_price_cents` |
+| `stale_days_floor_relax_bps` | `INTEGER` | Optional: for example, `0` (disabled) or relax counter target slightly after N days listed—never below hard `floor_price_cents` |
 | `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
 - **RLS:** Enabled on `tenant_id`.
@@ -56,7 +56,7 @@ Offer Amount ($)
 
 ### Guardrails (Never Violated)
 1. **Hard floor invariant:** The engine will **never** accept or propose a counter-offer below `channel_floor_cents` (or `target_net_floor_cents` after fees).
-2. **Buyer-comment safety (eBay/Reverb quirk):** If a buyer attaches a free-text note (e.g., *"Can you include overnight shipping?"* or *"Will you swap pickups?"*), the offer **always escalates to `manual_review`** even if the dollar amount hits `auto_accept`.
+2. **Buyer-comment safety (eBay/Reverb quirk):** If a buyer attaches a free-text note (for example, *"Can you include overnight shipping?"* or *"Will you swap pickups?"*), the offer **always escalates to `manual_review`** even if the dollar amount hits `auto_accept`.
 3. **Discogs single-round awareness:** On channels that do not support counter-offers (like Discogs), Band 2 automatically maps to `manual_review` (Accept or Decline only) rather than attempting a counter.
 
 ---

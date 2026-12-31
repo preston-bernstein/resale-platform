@@ -1,7 +1,7 @@
 # Feature Spec 04 — Seller-Initiated Proactive Offers
 
 **Domain:** `negotiation`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`negotiation.outbound_offers`) + eBay Sell Negotiation API + Platform Rule Ledgers
 **Goal:** Proactively convert watchers and likers into buyers using each marketplace's **native seller-initiated offer mechanism**—strictly respecting your `inventory` floor price and each platform's cooldown/discount rules.
 
@@ -34,7 +34,7 @@ Append-only ledger of every proactive seller offer (both API-dispatched and assi
 | `discount_pct_bps` | `INTEGER` | Discount relative to current `channel_price_cents` |
 | `external_offer_id` | `TEXT` | Returned by eBay Negotiation API (nullable for assisted channels) |
 | `status` | `TEXT` | `CHECK (status IN ('suggested','sent','accepted','expired','skipped_floor'))` |
-| `expires_at` | `TIMESTAMPTZ` | E.g., `+4 days` on eBay |
+| `expires_at` | `TIMESTAMPTZ` | For example, `+4 days` on eBay |
 | `sent_at` | `TIMESTAMPTZ` | Timestamp sent/confirmed |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
@@ -44,9 +44,9 @@ Append-only ledger of every proactive seller offer (both API-dispatched and assi
 
 1. **Hard floor guard (including shipping subsidy):**
    $$\text{offered\_price\_cents} - \text{shipping\_discount\_cents} \ge \text{channel\_floor\_cents}$$
-   If the next mandatory discount step (e.g., Poshmark's 10% below 90-day low) would breach the floor, the engine marks the suggestion `skipped_floor` and stops nudging—preventing accidental margin erosion!
+   If the next mandatory discount step (for example, Poshmark's 10% below 90-day low) would breach the floor, the engine sets the suggestion to `skipped_floor` and stops nudging—preventing accidental margin erosion.
 2. **Item-state guard:** Only runs when `inventory.items.status = 'Listed'` and no `binding` inbound offer is currently being accepted.
-3. **eBay Watcher Poller (Scheduled Job):** Periodically calls `find_eligible_items` (e.g., every 4–6 hours). When eligible watchers exist and `proactive_offers_enabled = true` on the policy, computes the configured discount (clamped to `>= channel_floor_cents`) and dispatches `send_offer_to_interested_buyers` (or notifies for 1-click approval).
+3. **eBay Watcher Poller (Scheduled Job):** Periodically calls `find_eligible_items` (for example, every 4–6 hours). When eligible watchers exist and `proactive_offers_enabled = true` on the policy, computes the configured discount (clamped to `>= channel_floor_cents`) and dispatches `send_offer_to_interested_buyers` (or notifies for 1-click approval).
 4. **Poshmark 90-Day OTL Calculator:** Queries `MIN(offered_price_cents)` over the last 90 days for that `channel_listing_id`, applies `-10%`, verifies it clears `channel_floor_cents + shipping_discount_cents`, and surfaces only valid OTL opportunities.
 
 ---

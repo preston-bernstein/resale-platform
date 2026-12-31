@@ -1,7 +1,7 @@
 # Feature Spec 02 — Native Rule Pushdown (Level 0: Closest to the Service)
 
 **Domain:** `negotiation`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`negotiation.native_rule_sync`) + `inventory.outbox_events` Consumer
 **Goal:** Push negotiation thresholds **directly into each marketplace's native server-side settings** whenever an item is listed or its price bounds change, so the service itself enforces auto-accept, auto-decline, and smart pricing with zero latency and zero homelab overhead.
 
@@ -16,7 +16,7 @@ If a marketplace can auto-decline lowballs or auto-accept strong offers on its o
 
 | Channel | Native Service Setting | Mapped From | Sync Method |
 | :--- | :--- | :--- | :--- |
-| **eBay** | `BestOfferEnabled`, `BestOfferAutoAcceptPrice`, `MinimumBestOfferPrice` | `offers_enabled`, `channel_auto_accept_cents`, `channel_floor_cents` | **Automatic via eBay API** (`channels/ebay`) — verified against category's `getNegotiatedPricePolicies` first! |
+| **eBay** | `BestOfferEnabled`, `BestOfferAutoAcceptPrice`, `MinimumBestOfferPrice` | `offers_enabled`, `channel_auto_accept_cents`, `channel_floor_cents` | **Automatic via eBay API** (`channels/ebay`) — verified against category's `getNegotiatedPricePolicies` first. |
 | **Discogs** | `allow_offers` (`true` / `false`) | `offers_enabled AND channel_floor_cents < channel_price_cents` | **Automatic via Discogs Inventory API** (`channels/discogs`) |
 | **Mercari** | Native **Smart Pricing** minimum floor | `channel_floor_cents` | **Assisted copy-pack** (or opt-in `automated` connector) — sets Mercari's built-in auto-drop floor |
 | **Etsy** | Native **Make an Offer** max discount % (`floor((ask - floor) / ask * 100)`) | Derived from `channel_price_cents` & `channel_floor_cents` | **Assisted dashboard hint** (Etsy v3 API does not expose Make-an-Offer config yet) |
