@@ -1,6 +1,8 @@
 import js from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import jsdoc from 'eslint-plugin-jsdoc';
 import sonarjs from 'eslint-plugin-sonarjs';
+import testSignal from 'eslint-plugin-test-signal';
 import tsdoc from 'eslint-plugin-tsdoc';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
@@ -129,6 +131,25 @@ export default tseslint.config(
     rules: {
       'sonarjs/cognitive-complexity': 'off',
       '@typescript-eslint/unbound-method': 'off',
+    },
+  },
+  // Test quality: every test asserts something, and no assertion can be skipped or is vacuous.
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    plugins: { vitest, 'test-signal': testSignal },
+    rules: {
+      // WHY: `expect*` helpers and `fc.assert` hold the assertions of the flow and property tests.
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expect*', 'fc.assert'] },
+      ],
+      'vitest/no-conditional-expect': 'error',
+      'vitest/valid-expect': 'error',
+      'test-signal/no-constant-assertions': 'error',
+      'test-signal/no-identical-expected-actual': 'error',
+      'test-signal/no-tautological-length-assertions': 'error',
+      'test-signal/no-snapshot-only-tests': 'error',
+      'test-signal/no-mock-call-only-tests': 'error',
     },
   },
   // Enforce canonical DB_ROLES & PG_ERROR_CODES constants (ban raw role/PG-code string literals)

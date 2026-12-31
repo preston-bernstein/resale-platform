@@ -257,19 +257,10 @@ it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only 
     for (const required of ['core', 'repo', 'services']) {
       expect(dirNames.has(required), `domains/${domain}/src/${required}/ must exist`).toBe(true);
     }
-    for (const entry of entries) {
-      if (entry.isDirectory()) {
-        expect(
-          allowedDirs.has(entry.name),
-          `Unexpected layer folder domains/${domain}/src/${entry.name}/`,
-        ).toBe(true);
-      } else {
-        expect(
-          allowedRootFiles.has(entry.name),
-          `Flat source file domains/${domain}/src/${entry.name} must live in core/, repo/, adapters/, or services/`,
-        ).toBe(true);
-      }
-    }
+    const misplaced = entries
+      .filter((e) => !(e.isDirectory() ? allowedDirs : allowedRootFiles).has(e.name))
+      .map((e) => `domains/${domain}/src/${e.name}`);
+    expect(misplaced, 'source must live in core/, repo/, adapters/, or services/').toEqual([]);
   }
 });
 

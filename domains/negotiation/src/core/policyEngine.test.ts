@@ -43,6 +43,37 @@ const offerSampleArb = fc.record({
   roundCount: fc.integer({ min: 1, max: 6 }),
 });
 
+type Decision = ReturnType<typeof evaluateOffer>;
+interface OfferContext {
+  bounds: ChannelPriceBounds;
+  policy: NegotiationPolicy;
+  buyerOfferCents: number;
+}
+
+/** Names each price invariant the decision breaks. An empty list means it holds them all. */
+function brokenOfferRules(decision: Decision, offer: OfferContext): string[] {
+  const { bounds, policy, buyerOfferCents } = offer;
+  const rules: [string, boolean][] = [];
+  const checkCounter = (cents: number) =>
+    rules.push(
+      ['counter below floor', cents >= bounds.floorCents],
+      ['counter above ask', cents <= bounds.askCents],
+      ['counter not above the offer', cents > buyerOfferCents],
+    );
+  if (decision.action === 'accept') {
+    rules.push(
+      ['accepted below floor', buyerOfferCents >= bounds.floorCents],
+      ['accepted with offers off', policy.offersEnabled],
+      ['accepted with auto-accept off', policy.autoAcceptEnabled],
+    );
+  }
+  if (decision.action === 'counter') checkCounter(decision.counterCents ?? Number.NaN);
+  if (decision.action === 'manual_review' && decision.suggestedCounterCents !== undefined) {
+    checkCounter(decision.suggestedCounterCents);
+  }
+  return rules.filter(([, holds]) => !holds).map(([name]) => name);
+}
+
 it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter outside [floorCents, askCents]', async () => {
   await fc.assert(
     fc.property(offerSampleArb, ({ channel, bounds, policy, buyerOfferCents, roundCount }) => {
@@ -54,24 +85,7 @@ it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter 
         policy,
       });
 
-      if (decision.action === 'accept') {
-        expect(buyerOfferCents).toBeGreaterThanOrEqual(bounds.floorCents);
-        expect(policy.offersEnabled).toBe(true);
-        expect(policy.autoAcceptEnabled).toBe(true);
-      }
-
-      if (decision.action === 'counter') {
-        expect(decision.counterCents).toBeDefined();
-        expect(decision.counterCents).toBeGreaterThanOrEqual(bounds.floorCents);
-        expect(decision.counterCents).toBeLessThanOrEqual(bounds.askCents);
-        expect(decision.counterCents).toBeGreaterThan(buyerOfferCents);
-      }
-
-      if (decision.action === 'manual_review' && decision.suggestedCounterCents !== undefined) {
-        expect(decision.suggestedCounterCents).toBeGreaterThanOrEqual(bounds.floorCents);
-        expect(decision.suggestedCounterCents).toBeLessThanOrEqual(bounds.askCents);
-        expect(decision.suggestedCounterCents).toBeGreaterThan(buyerOfferCents);
-      }
+      expect(brokenOfferRules(decision, { bounds, policy, buyerOfferCents })).toEqual([]);
     }),
     { numRuns: 600 },
   );
@@ -160,15 +174,13 @@ it('resolveChannelBounds NEVER clamps floorCents below targetNetFloorCents and k
       const { channel, canonicalFloorCents, targetNetFloorCents } = input;
       const bounds = resolveChannelBounds(input);
       expect(bounds.floorCents).toBeGreaterThanOrEqual(canonicalFloorCents ?? 0);
-      if (targetNetFloorCents !== null && targetNetFloorCents !== undefined) {
-        expect(
-          computeNetAfterFeesCents(bounds.floorCents, CHANNEL_CATALOG[channel].defaultFee),
-        ).toBeGreaterThanOrEqual(targetNetFloorCents);
-      }
-      if (bounds.autoAcceptCents !== null && bounds.autoAcceptCents !== undefined) {
-        expect(bounds.autoAcceptCents).toBeGreaterThanOrEqual(bounds.floorCents);
-        expect(bounds.autoAcceptCents).toBeLessThanOrEqual(bounds.askCents);
-      }
+      expect(
+        computeNetAfterFeesCents(bounds.floorCents, CHANNEL_CATALOG[channel].defaultFee),
+      ).toBeGreaterThanOrEqual(targetNetFloorCents ?? Number.NEGATIVE_INFINITY);
+      const outOfRange = [bounds.autoAcceptCents].filter(
+        (auto) => typeof auto === 'number' && (auto < bounds.floorCents || auto > bounds.askCents),
+      );
+      expect(outOfRange).toEqual([]);
     }),
     { numRuns: 300 },
   );
@@ -289,25 +301,23 @@ it('handles band 2 on Discogs and the midpoint, firm and fixed-step counter stra
     roundCount: 2,
     bounds: { ...baseBounds, autoAcceptCents: null },
   });
-  expect(midpoint.action).toBe('counter');
-  if (midpoint.action === 'counter') {
-    expect(midpoint.counterCents).toBe(8_800);
-    expect(midpoint.rationale).toContain('round 2/2');
-  }
+  expect(midpoint).toMatchObject({
+    action: 'counter',
+    counterCents: 8_800,
+    rationale: expect.stringContaining('round 2/2') as string,
+  });
 
   const firm = decide({
     buyerOfferCents: 7_500,
     policy: { ...basePolicy, counterStrategy: 'firm_at_auto_accept' },
   });
-  expect(firm.action).toBe('counter');
-  if (firm.action === 'counter') expect(firm.counterCents).toBe(9_000);
+  expect(firm).toMatchObject({ action: 'counter', counterCents: 9_000 });
 
   const stepPct = decide({
     buyerOfferCents: 7_500,
     policy: { ...basePolicy, counterStrategy: 'fixed_step_pct' },
   });
-  expect(stepPct.action).toBe('counter');
-  if (stepPct.action === 'counter') expect(stepPct.counterCents).toBe(9_500);
+  expect(stepPct).toMatchObject({ action: 'counter', counterCents: 9_500 });
 });
 
 it('escalates to manual_review past the round limit or with the manual counter strategy', () => {
