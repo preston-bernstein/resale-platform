@@ -15,7 +15,7 @@ export interface StepRunDeps {
   client: SidecarClient;
   recipe: AutomationRecipe;
   policy: RunPolicy;
-  photos?: ImageStoragePort;
+  photos?: ImageStoragePort | undefined;
   photoKeys: readonly string[];
   sleep: (ms: number) => Promise<void>;
 }

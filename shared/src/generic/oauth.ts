@@ -5,7 +5,7 @@ const DEFAULT_OAUTH_TIMEOUT_MS = 15_000;
 
 export type RefreshTokenFn = (refreshToken: string) => Promise<{
   accessToken: string;
-  refreshToken?: string;
+  refreshToken?: string | undefined;
   expiresInSeconds: number;
 }>;
 
@@ -25,10 +25,10 @@ export function createOAuth2RefreshFn(config: {
   issuer: string;
   tokenEndpoint: string;
   clientId: string;
-  clientSecret?: string;
+  clientSecret?: string | undefined;
   authMethod?: 'basic' | 'post' | 'none';
   timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }): RefreshTokenFn {
   const as: oauth.AuthorizationServer = {
     issuer: config.issuer,
@@ -60,20 +60,20 @@ export function createOAuth2RefreshFn(config: {
 export interface OAuth2CodeExchangeConfig {
   tokenEndpoint: string;
   clientId: string;
-  clientSecret?: string;
+  clientSecret?: string | undefined;
   authMethod?: 'basic' | 'post' | 'none';
   code: string;
   redirectUri: string;
   codeVerifier: string;
   timeoutMs?: number;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 export interface OAuth2TokenResponse {
   accessToken: string;
-  refreshToken?: string;
+  refreshToken?: string | undefined;
   expiresInSeconds: number;
-  scope?: string;
+  scope?: string | undefined;
 }
 
 function buildExchangeHeaders(config: OAuth2CodeExchangeConfig): Record<string, string> {

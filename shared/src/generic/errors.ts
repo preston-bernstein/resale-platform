@@ -21,7 +21,7 @@ export interface DomainErrorOptions {
   code: string;
   httpStatus: number;
   retryable?: boolean;
-  details?: Record<string, unknown>;
+  details?: Record<string, unknown> | undefined;
   cause?: unknown;
 }
 

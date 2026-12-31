@@ -24,7 +24,7 @@ import {
 export interface EbayAdapterConfig {
   sandbox?: boolean;
   marketplaceId?: string;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 interface CreateEbayListingParams {
@@ -33,7 +33,7 @@ interface CreateEbayListingParams {
   marketplaceId: string;
   token: string;
   payload: AdapterListingPayload;
-  draftOnly?: boolean;
+  draftOnly?: boolean | undefined;
 }
 
 const EBAY_API_BASE_URLS = {

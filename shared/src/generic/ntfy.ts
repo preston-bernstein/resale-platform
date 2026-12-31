@@ -46,8 +46,8 @@ export interface NtfyMessage {
   body: string;
   priority?: NtfyPriority;
   tags?: string[];
-  clickUrl?: string;
-  actions?: NtfyAction[];
+  clickUrl?: string | undefined;
+  actions?: NtfyAction[] | undefined;
 }
 
 export interface AlertSink {

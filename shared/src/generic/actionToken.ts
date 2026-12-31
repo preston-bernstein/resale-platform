@@ -14,7 +14,7 @@ export interface SignActionTokenInput {
   act: string;
   rid: string;
   jti?: string;
-  ttlSeconds?: number;
+  ttlSeconds?: number | undefined;
   nowMs?: number;
 }
 

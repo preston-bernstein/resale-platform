@@ -18,7 +18,7 @@ import {
 
 export interface DiscogsAdapterConfig {
   userAgent: string;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: typeof fetch | undefined;
 }
 
 const GOLDMINE_TO_DISCOGS_LABEL: Readonly<Record<string, string>> = {

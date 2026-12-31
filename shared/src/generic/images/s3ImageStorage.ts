@@ -31,8 +31,8 @@ export class S3ImageStorage implements ImageStoragePort {
       options.client ??
       new S3Client({
         region: options.region ?? 'us-east-1',
-        endpoint: options.endpoint,
-        credentials: options.credentials,
+        ...(options.endpoint === undefined ? {} : { endpoint: options.endpoint }),
+        ...(options.credentials === undefined ? {} : { credentials: options.credentials }),
         forcePathStyle: options.forcePathStyle ?? Boolean(options.endpoint),
       });
   }

@@ -44,9 +44,9 @@ export const LOGGER_REDACT_PATHS: string[] = [
 ];
 
 export interface CreateLoggerOptions {
-  level?: string;
+  level?: string | undefined;
   enabled?: boolean;
-  pretty?: boolean;
+  pretty?: boolean | undefined;
   /** Optional extra static fields merged into `base` alongside `schema_version` and `service`. */
   base?: Record<string, unknown>;
   /** Optional custom Pino destination stream (e.g., OTel/file/in-memory sink). */

@@ -17,8 +17,8 @@ export interface AutomatedConnectorConfig {
   client: SidecarClient;
   profile: SidecarProfile;
   policy: RunPolicy;
-  photos?: ImageStoragePort;
-  sleep?: (ms: number) => Promise<void>;
+  photos?: ImageStoragePort | undefined;
+  sleep?: ((ms: number) => Promise<void>) | undefined;
   onReport?: (report: AutomationReport) => void;
 }
 

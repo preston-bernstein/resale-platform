@@ -23,10 +23,10 @@ function extractW3cTraceId(header: unknown): string | undefined {
 
 export function buildPinoConfig(options: {
   service: string;
-  loggerEnabled?: boolean;
-  logLevel?: string;
-  prettyLogs?: boolean;
-  logDestination?: DestinationStream;
+  loggerEnabled?: boolean | undefined;
+  logLevel?: string | undefined;
+  prettyLogs?: boolean | undefined;
+  logDestination?: DestinationStream | undefined;
 }) {
   if (options.loggerEnabled === false) return false as const;
   const base = buildPinoOptions(options.service, {
