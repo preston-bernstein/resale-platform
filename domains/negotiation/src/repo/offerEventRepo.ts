@@ -1,14 +1,20 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
+import { queryRow } from '#product/dbRows.js';
+
+const threadRefRow = z.object({ thread_id: z.string() });
 
 export async function findOfferEventThreadId(
   tx: DbClient,
   idempotencyKey: string,
 ): Promise<string | null> {
-  const res = await tx.query<{ thread_id: string }>(
+  const res = await queryRow(
+    tx,
+    threadRefRow,
     `SELECT thread_id FROM negotiation.offer_events WHERE idempotency_key = $1`,
     [idempotencyKey],
   );
-  return res.rows[0]?.thread_id ?? null;
+  return res?.thread_id ?? null;
 }
 
 export async function insertBuyerOfferEventRow(

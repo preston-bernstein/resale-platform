@@ -1,8 +1,17 @@
+import { z } from 'zod';
 import { type DbClient, requireFirstRow } from '#generic/db.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { idRow, queryRow, queryRows, reservationKindColumn } from '#product/dbRows.js';
 import type { ReservationKind } from '../types.js';
 
 const DEFAULT_EXPIRED_RESERVATIONS_LIMIT = 20;
+
+const releasedRow = z.object({ item_id: z.string() });
+const expiredRow = z.object({
+  id: z.string(),
+  tenant_id: z.string(),
+  kind: reservationKindColumn,
+});
 
 export async function insertActiveReservationRow(
   tx: DbClient,
@@ -16,7 +25,9 @@ export async function insertActiveReservationRow(
     expiresAt: Date;
   },
 ): Promise<string> {
-  const ins = await tx.query<{ id: string }>(
+  const ins = await queryRows(
+    tx,
+    idRow,
     `INSERT INTO negotiation.reservations (
        item_id, thread_id, channel, kind, agreed_price_cents, buyer_label, status, expires_at
      )
@@ -32,7 +43,7 @@ export async function insertActiveReservationRow(
       input.expiresAt.toISOString(),
     ],
   );
-  return requireFirstRow(ins.rows, 'insertActiveReservationRow').id;
+  return requireFirstRow(ins, 'insertActiveReservationRow').id;
 }
 
 export async function releaseActiveReservationRow(
@@ -40,14 +51,16 @@ export async function releaseActiveReservationRow(
   reservationId: string,
   reason: 'released' | 'expired',
 ): Promise<string | null> {
-  const upd = await tx.query<{ item_id: string }>(
+  const upd = await queryRow(
+    tx,
+    releasedRow,
     `UPDATE negotiation.reservations
      SET status = $2
      WHERE id = $1 AND status = 'active'
      RETURNING item_id`,
     [reservationId, reason],
   );
-  return upd.rows[0]?.item_id ?? null;
+  return upd?.item_id ?? null;
 }
 
 export async function upgradeReservationRow(
@@ -73,7 +86,9 @@ export async function listExpiredActiveReservations(
   tx: DbClient,
   limit = DEFAULT_EXPIRED_RESERVATIONS_LIMIT,
 ): Promise<{ id: string; tenant_id: string; kind: ReservationKind }[]> {
-  const res = await tx.query<{ id: string; tenant_id: string; kind: ReservationKind }>(
+  return queryRows(
+    tx,
+    expiredRow,
     `SELECT id, tenant_id, kind FROM negotiation.reservations
      WHERE status = 'active'
        AND expires_at < now()
@@ -82,7 +97,6 @@ export async function listExpiredActiveReservations(
      LIMIT $1`,
     [limit],
   );
-  return res.rows;
 }
 
 export async function stampReservationExpiryAlerted(

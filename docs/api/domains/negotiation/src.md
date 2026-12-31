@@ -556,7 +556,7 @@
 
 ##### agreed\_price\_cents
 
-> **agreed\_price\_cents**: `number`
+> **agreed\_price\_cents**: `number` \| `null`
 
 ##### buyer\_label
 
