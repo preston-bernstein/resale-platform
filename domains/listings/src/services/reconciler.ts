@@ -72,7 +72,7 @@ function resolveHealedSalePriceCents(
 }
 
 /**
- * Level-Triggered Anti-Entropy Reconciler (Feature Spec 03):
+ * Level-Triggered Anti-Entropy Reconciler:
  * Compares desired local state against `actualRemoteState` returned by `ListingPort.getRemoteState()`.
  */
 export async function reconcileListingAgainstRemote(

@@ -932,7 +932,7 @@ Computes the next legal Poshmark Offer-to-Likers (OTL) price (at least 10% below
 
 > **evaluateOffer**(`params`): [`OfferDecision`](#offerdecision)
 
-Pure deterministic 4-band offer evaluator (Feature Spec 01).
+Pure deterministic 4-band offer evaluator.
 
 #### Parameters
 

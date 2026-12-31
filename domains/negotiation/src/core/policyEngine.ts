@@ -134,7 +134,7 @@ function evaluateBelowFloorBand(ctx: BandContext): OfferDecision | null {
 }
 
 /**
- * Pure deterministic 4-band offer evaluator (Feature Spec 01).
+ * Pure deterministic 4-band offer evaluator.
  */
 export function evaluateOffer(params: EvaluateOfferInput): OfferDecision {
   const { channel, buyerOfferCents, buyerMessage, roundCount, bounds, policy } = params;

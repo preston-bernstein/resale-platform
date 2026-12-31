@@ -3278,7 +3278,7 @@ Serves `/metrics` for a registry that another app fills, so scraping stays off t
 
 > **Brand**\<`T`, `B`\> = `T` & `object`
 
-Nominal brand wrapper (Prickles T1) preventing accidental mixing of structurally identical primitives.
+Nominal brand wrapper preventing accidental mixing of structurally identical primitives.
 
 #### Type Parameters
 

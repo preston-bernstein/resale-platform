@@ -104,7 +104,7 @@ function registerAllOperatorRoutes(
 }
 
 /**
- * Private LAN/Tailscale-only Operator Action Fastify API (Prickles A5 Thin Handler).
+ * Private LAN/Tailscale-only Operator Action Fastify API.
  * Protected by Authentik forward-auth (+ optional shared proxy secret); exposes `/healthz`, `/readyz`, `/metrics`, and `/openapi.json`.
  */
 export async function createOperatorApiApp(pool: DbPool, options: OperatorApiOptions = {}) {

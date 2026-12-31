@@ -31,7 +31,7 @@ module.exports = {
     {
       name: 'generic-cannot-import-product',
       severity: 'error',
-      comment: 'Prickles A2/A3: product-agnostic shared/src/generic must never depend on shared/src/product.',
+      comment: 'Product-agnostic shared/src/generic must never depend on shared/src/product.',
       from: { path: '^shared/src/generic/' },
       to: { path: '^shared/src/product/' },
     },

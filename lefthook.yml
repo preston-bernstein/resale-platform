@@ -1,4 +1,4 @@
-# Prickles "One Gate" + Thoughtworks Trunk-Based Development Git Hooks (Lefthook)
+# One gate for trunk-based development: these git hooks (Lefthook) run it before code leaves the machine.
 # Installed automatically via `npm install` (`prepare` script) or `npx lefthook install`.
 
 pre-commit:

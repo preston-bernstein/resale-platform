@@ -24,7 +24,7 @@ const pricklesPlugin = {
                 context.report({
                   loc: comment.loc,
                   message:
-                    'Prickles F5: inline // and non-TSDoc /* */ comments must explain WHY (prefix with "WHY:", "SAFETY:", "INVARIANT:", or "NOTE:") or be removed so the code speaks for itself.',
+                    'Inline // and non-TSDoc /* */ comments must explain WHY (prefix with "WHY:", "SAFETY:", "INVARIANT:", or "NOTE:") or be removed so the code speaks for itself.',
                 });
               }
             }
@@ -45,7 +45,7 @@ const pricklesPlugin = {
               if (comment.type === 'Block' && comment.value.startsWith('*') && span > MAX_TSDOC_LINES) {
                 context.report({
                   loc: comment.loc,
-                  message: `Prickles F5: TSDoc block is ${span} lines (max ${MAX_TSDOC_LINES}). Keep docblocks concise; move rationale into ADRs.`,
+                  message: `TSDoc block is ${span} lines (max ${MAX_TSDOC_LINES}). Keep docblocks concise; move rationale into ADRs.`,
                 });
               }
             }
@@ -54,7 +54,7 @@ const pricklesPlugin = {
               const pct = Math.round((commentLines / nonBlankLines) * 100);
               context.report({
                 loc: { line: 1, column: 0 },
-                message: `Prickles F5: comment lines are ${pct}% of file (max ${Math.round(MAX_COMMENT_RATIO * 100)}%). Trim redundant comments so code stays concise.`,
+                message: `Comment lines are ${pct}% of file (max ${Math.round(MAX_COMMENT_RATIO * 100)}%). Trim redundant comments so code stays concise.`,
               });
             }
           },
@@ -120,7 +120,7 @@ export default tseslint.config(
     },
     plugins: { sonarjs, tsdoc, jsdoc, unicorn, prickles: pricklesPlugin },
     rules: {
-      // Prickles TA1 — Linter as Law (every rule is a hard error, never a warning)
+      // WHY: the linter is law, so every rule is a hard error and never a warning.
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/ban-ts-comment': ['error', { minimumDescriptionLength: 10 }],
@@ -190,7 +190,7 @@ export default tseslint.config(
       'unicorn/prefer-node-protocol': 'error',
     },
   },
-  // Prickles TA1 + Thoughtworks Fitness Functions — ultra-strict production caps, readability & constant hygiene
+  // WHY: production code gets tighter size, readability and constant caps than tests.
   {
     files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
@@ -265,7 +265,7 @@ export default tseslint.config(
       ],
     },
   },
-  // Strict domain-first modular-monolith dependency DAG + Prickles A2/A3 Three-Tier Hoisting:
+  // Strict domain-first modular-monolith dependency DAG and three-tier hoisting:
   // 0a. `shared/src/generic/` MUST stay 100% product-agnostic (never imports `product/`, `domains/`, or `apps/`).
   {
     files: ['shared/src/generic/**/*.ts'],
@@ -285,7 +285,7 @@ export default tseslint.config(
                 '#negotiation',
                 '#channels*',
               ],
-              message: 'shared/src/generic must remain 100% product-agnostic (Prickles A2/A3).',
+              message: 'shared/src/generic must remain 100% product-agnostic.',
             },
           ],
         },

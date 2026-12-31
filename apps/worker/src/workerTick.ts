@@ -121,7 +121,7 @@ async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
 }
 
 /**
- * Thin maintenance tick orchestrator (Prickles A5 — zero raw SQL in `apps/`):
+ * Thin maintenance tick orchestrator, with no raw SQL in `apps/`:
  * drains inbound webhooks & inventory outbox events, reconciles manual tasks,
  * sweeps expired reservations, drains `listings.sync_jobs`, and prunes expired action tokens.
  */

@@ -1106,7 +1106,7 @@ and stamps `reconciled_at = now()` atomically, guarding against stale tasks and 
 
 > **reconcileListingAgainstRemote**(`tx`, `params`, `alertSink`): `Promise`\<[`ReconcileActionResult`](#reconcileactionresult)\>
 
-Level-Triggered Anti-Entropy Reconciler (Feature Spec 03):
+Level-Triggered Anti-Entropy Reconciler:
 Compares desired local state against `actualRemoteState` returned by `ListingPort.getRemoteState()`.
 
 #### Parameters
@@ -1159,7 +1159,7 @@ Compares desired local state against `actualRemoteState` returned by `ListingPor
 
 > **recordExternalSaleAndFanout**(`tx`, `input`, `alertSink`, `alertLinks?`): `Promise`\<[`SaleFanoutResult`](#salefanoutresult)\>
 
-1-of-1 Anti-Double-Sell Engine (Feature Spec 04):
+1-of-1 Anti-Double-Sell Engine:
 Atomically locks `inventory.items` to `Sold`, detects cross-channel collisions,
 queues priority-1 API delists, and fires urgent ntfy + manual_tasks for assisted channels.
 

@@ -2,7 +2,7 @@ import { assertUuid } from './db.js';
 
 declare const BRAND: unique symbol;
 
-/** Nominal brand wrapper (Prickles T1) preventing accidental mixing of structurally identical primitives. */
+/** Nominal brand wrapper preventing accidental mixing of structurally identical primitives. */
 export type Brand<T, B extends string> = T & { readonly [BRAND]: B };
 
 export function brandUuid<B extends string>(value: string, label: B): Brand<string, B> {
