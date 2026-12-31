@@ -76,7 +76,7 @@ async function manageExternalConnector(app: OperatorApp, headers: Headers) {
 
   const channels = await app.inject({ method: 'GET', url: '/api/channels', headers });
   const posh = channels
-    .json<{ channels: Array<{ id: string; externalConnector: { endpointUrl: string } | null }> }>()
+    .json<{ channels: { id: string; externalConnector: { endpointUrl: string } | null }[] }>()
     .channels.find((c) => c.id === 'poshmark');
   expect(posh?.externalConnector?.endpointUrl).toBe('http://127.0.0.1:9999/hooks/poshmark');
 

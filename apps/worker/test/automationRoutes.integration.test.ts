@@ -41,7 +41,7 @@ async function appWithSidecar(configured = true) {
   return { app, fake };
 }
 
-type Entry = {
+interface Entry {
   id: string;
   executionModes: string[];
   automation: null | {
@@ -50,7 +50,7 @@ type Entry = {
     dryRun: boolean;
     sidecarConfigured: boolean;
   };
-};
+}
 
 async function listChannels(app: Awaited<ReturnType<typeof appWithSidecar>>['app']) {
   const res = await app.inject({ method: 'GET', url: '/api/channels', headers: headers() });
@@ -108,7 +108,7 @@ describe('automation operator routes: dry run and login', () => {
       payload: LISTING,
     });
     expect(res.statusCode).toBe(200);
-    const body = res.json<{ mode: string; reason: string; reports: Array<{ steps: unknown[] }> }>();
+    const body = res.json<{ mode: string; reason: string; reports: { steps: unknown[] }[] }>();
     expect(body).toMatchObject({ mode: 'dry_run', reason: 'no_session' });
     expect(body.reports[0]?.steps.length).toBeGreaterThan(1);
     expect(fake.openContexts.size).toBe(0);
@@ -152,7 +152,7 @@ describe('automation operator routes: probe and errors', () => {
     });
     expect(res.statusCode).toBe(200);
     expect(
-      res.json<{ report: { steps: Array<{ httpStatus: number }> } }>().report.steps[0]?.httpStatus,
+      res.json<{ report: { steps: { httpStatus: number }[] } }>().report.steps[0]?.httpStatus,
     ).toBe(200);
     expect(fake.openContexts.size).toBe(0);
   });

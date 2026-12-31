@@ -7,7 +7,7 @@ import { vi } from 'vitest';
 export type MockReply = unknown;
 
 /** Path prefix (optionally `METHOD /path`) mapped to its reply; the first matching entry wins. */
-export type MockRoutes = ReadonlyArray<readonly [string, MockReply]>;
+export type MockRoutes = readonly (readonly [string, MockReply])[];
 
 function matches(key: string, method: string, url: string): boolean {
   const [first, rest] = key.split(' ');

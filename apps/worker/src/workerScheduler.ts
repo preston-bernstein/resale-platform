@@ -90,8 +90,10 @@ export function startWorkerScheduler(
   return {
     stop: async () => {
       scheduler.stop();
-      // WHY: stop only waits for the last tick; a failed tick must not fail shutdown.
-      if (inFlightTick) await inFlightTick.catch(() => {});
+      if (inFlightTick)
+        await inFlightTick.catch(() => {
+          // WHY: stop only waits for the last tick; a failed tick must not fail shutdown.
+        });
     },
   };
 }

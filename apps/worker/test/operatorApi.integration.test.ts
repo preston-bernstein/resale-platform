@@ -224,7 +224,7 @@ async function sellTwiceAndResolveConflict(flow: Flow, itemId: string) {
     url: '/api/conflicts?onlyOpen=true',
     headers: headersA,
   });
-  const conflictId = conflictsRes.json<{ conflicts: Array<{ id: string }> }>().conflicts[0]!.id;
+  const conflictId = conflictsRes.json<{ conflicts: { id: string }[] }>().conflicts[0]!.id;
   const resolveRes = await app.inject({
     method: 'POST',
     url: `/api/conflicts/${conflictId}/resolve`,
@@ -325,10 +325,10 @@ async function seedOfferWebhook(itemId: string) {
   });
 }
 
-type OfferEntry = {
+interface OfferEntry {
   thread: { id: string; version: number };
   decisionCard: { recommendedAction: string };
-};
+}
 
 async function respondToFirstOffer(app: OperatorApp, headersA: Record<string, string>) {
   const offersRes = await app.inject({ method: 'GET', url: '/api/offers', headers: headersA });

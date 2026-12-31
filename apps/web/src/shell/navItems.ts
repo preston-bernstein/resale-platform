@@ -8,4 +8,7 @@ export const NAV_ITEMS = [
   { to: '/channels', label: 'Channels', icon: Plug, end: false },
 ] as const;
 
-export const NOCODB_URL = import.meta.env.VITE_NOCODB_URL || 'http://127.0.0.1:8080';
+const configuredUrl: unknown = import.meta.env.VITE_NOCODB_URL;
+
+export const NOCODB_URL =
+  typeof configuredUrl === 'string' && configuredUrl !== '' ? configuredUrl : 'http://127.0.0.1:8080';

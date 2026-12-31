@@ -109,6 +109,7 @@ export default tseslint.config(
   { ignores: ['**/dist/**', '**/coverage/**', 'apps/web/src/api/openapiTypes.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     languageOptions: {
@@ -152,7 +153,17 @@ export default tseslint.config(
       'jsdoc/no-blank-blocks': 'error',
       'jsdoc/check-alignment': 'error',
       'jsdoc/informative-docs': 'error',
-      eqeqeq: ['error', 'smart'],
+      eqeqeq: ['error', 'always'],
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' },
+      ],
+      'no-shadow': 'error',
+      'no-new-func': 'error',
+      'no-cond-assign': ['error', 'always'],
+      'no-return-assign': 'error',
+      'array-callback-return': 'error',
+      'no-template-curly-in-string': 'error',
       'max-depth': ['error', 3],
       complexity: ['error', 10],
       'sonarjs/cognitive-complexity': ['error', 8],
@@ -190,6 +201,8 @@ export default tseslint.config(
       'prickles/why-only-comments': 'error',
       'prickles/max-comment-bloat': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
+      // WHY: this preset rule asks for the `!` that the line above bans in production code.
+      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'error',
       'no-magic-numbers': 'off',
       '@typescript-eslint/no-magic-numbers': [
@@ -212,11 +225,6 @@ export default tseslint.config(
     files: ['**/*.test.{ts,tsx}', 'shared/test/**/*.ts'],
     rules: {
       'sonarjs/cognitive-complexity': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/unbound-method': 'off',
     },
   },

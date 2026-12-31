@@ -26,15 +26,6 @@
     }
   },
   "linter": {
-    "enabled": true,
-    "rules": {
-      "preset": "recommended",
-      "complexity": {
-        "useLiteralKeys": "off"
-      },
-      "style": {
-        "noNonNullAssertion": "off"
-      }
-    }
+    "enabled": false
   }
 }
