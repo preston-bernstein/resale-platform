@@ -1,6 +1,6 @@
 # AGENTS.md — Persistent Engineering Brief (Prickles `AI2`)
 
-last-reviewed: 2026-12-16
+last-reviewed: 2026-12-30
 
 Authoritative rules for every human developer and AI coding agent working in this repository.
 
@@ -12,6 +12,7 @@ Authoritative rules for every human developer and AI coding agent working in thi
   - `repo` — PostgreSQL persistence queries only (zero HTTP, ntfy, adapters, or orchestration)
   - `adapters` — optional external HTTP/API gateways (never import `repo` or `services`)
   - `services` — thin orchestration workflows connecting `core` + `repo` + `adapters` + alerts
+- **Types:** No `any`, no `@ts-ignore` and no `@ts-nocheck`. Parse external data at the boundary (Zod) instead of casting it.
 - **Typed Domain Errors:** Never throw raw `new Error(...)` inside `domains/*/src/**` (banned by ESLint). Always throw a typed `DomainError` subclass (`ValidationError`, `NotFoundError`, `ConflictError`, `InvalidTransitionError`, `PreconditionError`, `UpstreamError`, or `domains/channels` `Connector*Error`) so Fastify auto-maps it to `{ error, code, requestId, details? }`.
 - Strict Three-Tier Hoisting & dependency DAG (enforced by type-aware ESLint, `dependency-cruiser`, and `shared/test/architecture.fitness.test.ts`):
   - Use Node subpath imports (`#generic/*`, `#product/*`, `#inventory`, `#listings`, `#negotiation`, `#channels/webhookIngress`, `#test/*`); deep relative imports (`../../../*`) are forbidden by ESLint.
@@ -23,7 +24,7 @@ Authoritative rules for every human developer and AI coding agent working in thi
   - `domains/negotiation/` → `shared/` + `#inventory` barrel only
   - `apps/worker`, `apps/migrate`, `apps/doctor` → thin SQL-free handlers importing domain public barrels only
   - `apps/webhook-ingress` → `shared` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
-  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). Biome, ESLint, knip and jscpd skip it; the shared core gate and `npm run web:check` cover it. Keep pages thin: state and requests live in hooks, markup in small components.
+  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). Biome, ESLint, knip and jscpd skip it; the shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
@@ -40,17 +41,18 @@ Authoritative rules for every human developer and AI coding agent working in thi
 ## Single Quality Gate ("One Gate" — Prickles `TA1`/`TA2` + Thoughtworks Harness)
 Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 1. `biome check` (formatting & fast lint)
-2. `eslint` (type-aware `recommendedTypeChecked`, `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `tsdoc/syntax`, `prickles/why-only-comments`, zero `!` assertions, zero raw `throw new Error` in domains, domain DAG)
+2. `eslint` (type-aware `recommendedTypeChecked`, `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `tsdoc/syntax`, `prickles/why-only-comments`, zero `!` assertions in production code, zero raw `throw new Error` in domains, domain DAG)
 3. `tsc --noEmit` (strict TypeScript)
 4. `dependency-cruiser` (zero circular deps, orphans, cross-domain bypasses, or internal layer leaks)
 5. `knip` (zero dead files, unused exports/subpaths, or ghost deps)
 6. `jscpd` (Prickles `TA2` — `0.00%` code duplication across `.ts` and `.sql`)
 7. `squawk` (`npm run lint:sql` — PostgreSQL migration DDL safety)
 8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`, `dup:docs`, Vale, Lychee)
-9. `vitest run` (real PostgreSQL 17.5 via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
+9. `vitest run` (real PostgreSQL via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
+11. `npm run web:check` (the `apps/web` checks)
 
-Then run the shared stack gates: `bash scripts/gates.sh run --matching`, which runs every gate whose pack matches this repo. CI runs the same through the reusable workflow, from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable; `.core-config` lists the four that stay over the function limits.
+Then run the shared stack gates: `bash scripts/gates.sh run --matching`, which runs every gate whose pack matches this repo. CI runs the same through the reusable workflow, from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable. Never skip hooks with `--no-verify`.
 
 For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
 
@@ -58,4 +60,4 @@ For pure-logic changes, also run `npm run mutate` (Stryker mutation testing).
 - **Trunk:** `main` is always green and deployable. No long-lived `develop`, `staging`, or `release/*` branches.
 - **Short-lived branches:** `feat/*`, `fix/*`, `refactor/*`, `docs/*`, `test/*`, `chore/*`, `ci/*` (merge within 1–2 days via squash/rebase).
 - **Tidy First?:** Keep structural refactoring (`refactor(<scope>): ...`) in **separate commits** from behavior changes (`feat(<scope>): ...` / `fix(<scope>): ...`).
-- **Conventional Commits (enforced by Lefthook + Commitlint):** `<type>(<scope>): <lowercase imperative subject>` where `<scope>` is one of: `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `repo`.
+- **Conventional Commits (enforced by Lefthook + Commitlint):** `<type>(<scope>): <lowercase imperative subject>` where `<scope>` is one of: `inventory`, `listings`, `negotiation`, `channels`, `shared`, `worker`, `webhook-ingress`, `migrate`, `docker`, `ci`, `deps`, `web-deps`, `main`, `repo`.

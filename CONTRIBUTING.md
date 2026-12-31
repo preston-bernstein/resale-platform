@@ -45,6 +45,6 @@ brew install gitleaks   # Optional locally for staged secret scanning (always en
 
 - **`pre-commit` (parallel, fast):** Biome check, ESLint on staged `.ts`, `tsc --noEmit`, and Gitleaks staged secret scan.
 - **`commit-msg`:** Commitlint Conventional Commits + domain-scope enforcement.
-- **`pre-push`:** PR-only TBD branch guard, linear-history (no merge commits) guard, and full 10-gate `npm run check` (including `npm run docs:check`).
+- **`pre-push`:** PR-only TBD branch guard, linear-history (no merge commits) guard, and full 11-gate `npm run check` (including `npm run docs:check`).
 - **Preflight check:** Run `npm run doctor` locally (or `npm run doctor -- --ci` in CI) to verify Node version, secrets, and Postgres/Compose readiness.
-- **GitHub Actions CI (`.github/workflows/ci.yml` & `codeql.yml`):** Gitleaks secret scan, Commitlint across PR commits, `npm run doctor -- --ci`, all 10 `npm run check` gates + V8 coverage + Stryker mutation gate + `npm audit --omit=dev`, `docker compose config` + Compose smoke test (which builds the images), the shared stack gates (Hadolint among them), Dependency Review, Trivy scan + CycloneDX SBOM, and CodeQL SAST.
+- **GitHub Actions CI (`.github/workflows/ci.yml` & `codeql.yml`):** Gitleaks secret scan, Commitlint across PR commits, `npm run doctor -- --ci`, all `npm run check` gates + V8 coverage + Stryker mutation gate + `npm audit --omit=dev`, `docker compose config` + Compose smoke test (which builds the images), the shared stack gates (Hadolint among them), Dependency Review, Trivy scan + CycloneDX SBOM, and CodeQL SAST.
