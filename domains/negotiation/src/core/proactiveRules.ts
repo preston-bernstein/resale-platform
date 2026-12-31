@@ -27,18 +27,6 @@ interface PoshmarkOtlInput {
   shippingDiscountCents?: number | undefined;
 }
 
-function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
-  assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
-  assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
-  if (!isNullish(params.historicalMinOfferedCents)) {
-    assertNonNegativeCents(params.historicalMinOfferedCents, 'historicalMinOfferedCents');
-  }
-  const shippingDiscountCents =
-    params.shippingDiscountCents ?? DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS;
-  assertNonNegativeCents(shippingDiscountCents, 'shippingDiscountCents');
-  return shippingDiscountCents;
-}
-
 /**
  * Pure Poshmark OTL calculation: at least 10% below 90-day min reference, whole dollars,
  * and `offeredPriceCents - shippingDiscountCents >= channelFloorCents`.
@@ -135,4 +123,16 @@ export function evaluateEbayWatcherOffer(params: EbayWatcherInput): ProactiveOff
     shippingDiscountCents: 0,
     reason: `Valid eBay watcher offer (${clamped}c, >= floor ${params.channelFloorCents}c).`,
   };
+}
+
+function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {
+  assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
+  assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
+  if (!isNullish(params.historicalMinOfferedCents)) {
+    assertNonNegativeCents(params.historicalMinOfferedCents, 'historicalMinOfferedCents');
+  }
+  const shippingDiscountCents =
+    params.shippingDiscountCents ?? DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS;
+  assertNonNegativeCents(shippingDiscountCents, 'shippingDiscountCents');
+  return shippingDiscountCents;
 }

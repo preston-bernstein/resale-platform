@@ -29,14 +29,6 @@ export interface AcquireReservationInput {
   buyerLabel?: string | null;
 }
 
-function assertPositiveDuration(value: number, label: string): void {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new ValidationError(`${label} must be a positive finite number, got ${value}`, {
-      [label]: value,
-    });
-  }
-}
-
 /**
  * Atomically acquires the sole `active` 1-of-1 reservation on `item_id`
  * and transitions `inventory.items` `Listed` → `Sale Pending` in the same transaction.
@@ -149,4 +141,12 @@ export async function handleExpiredReservation(
     });
   }
   return 'alerted';
+}
+
+function assertPositiveDuration(value: number, label: string): void {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new ValidationError(`${label} must be a positive finite number, got ${value}`, {
+      [label]: value,
+    });
+  }
 }

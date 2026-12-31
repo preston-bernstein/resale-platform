@@ -16,22 +16,6 @@ export interface SagaCommitInput {
   idempotencyKey: string;
 }
 
-async function supersedeCompetingThreads(tx: DbClient, params: SagaCommitInput): Promise<void> {
-  const others = await lockCompetingOpenThreads(tx, params.itemId, params.threadId);
-  for (const other of others) {
-    await updateThreadWithOcc(tx, {
-      threadId: other.id,
-      expectedVersion: other.version,
-      newStatus: 'superseded_by_sale',
-      newTurn: 'terminal',
-      eventType: 'superseded',
-      actor: 'system',
-      rationale: `Superseded by accepted offer on ${params.channel}.`,
-      idempotencyKey: `supersede:${other.id}:${params.idempotencyKey}`,
-    });
-  }
-}
-
 export async function commitAcceptedSagaTx(
   tx: DbClient,
   params: SagaCommitInput,
@@ -62,4 +46,20 @@ export async function commitAcceptedSagaTx(
   }
   await supersedeCompetingThreads(tx, params);
   return ok;
+}
+
+async function supersedeCompetingThreads(tx: DbClient, params: SagaCommitInput): Promise<void> {
+  const others = await lockCompetingOpenThreads(tx, params.itemId, params.threadId);
+  for (const other of others) {
+    await updateThreadWithOcc(tx, {
+      threadId: other.id,
+      expectedVersion: other.version,
+      newStatus: 'superseded_by_sale',
+      newTurn: 'terminal',
+      eventType: 'superseded',
+      actor: 'system',
+      rationale: `Superseded by accepted offer on ${params.channel}.`,
+      idempotencyKey: `supersede:${other.id}:${params.idempotencyKey}`,
+    });
+  }
 }

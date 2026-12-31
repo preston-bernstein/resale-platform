@@ -34,29 +34,6 @@ const ACTION_LABEL_MAP = {
   manual_review: 'REVIEW',
 } as const;
 
-function buildCannedLocalReply(params: {
-  level: number;
-  recommendedAction: AssistedDecisionCard['recommendedAction'];
-  offerGrossCents: number;
-  floorCents: number;
-  suggestedCounterCents?: number | undefined;
-}): string | undefined {
-  if (params.level !== LOCAL_NEGOTIATION_LEVEL) return undefined;
-  if (params.recommendedAction === 'ACCEPT') {
-    return `Deal at ${formatUsd(params.offerGrossCents)} cash! When can you meet for pickup?`;
-  }
-  if (!isNullish(params.suggestedCounterCents)) {
-    return `Thanks for reaching out! Lowest I can do for local cash pickup today is ${formatUsd(params.suggestedCounterCents)}.`;
-  }
-  return `Thanks for the offer, but I can't go below ${formatUsd(params.floorCents)} on this one.`;
-}
-
-function extractSuggestedCounter(decision: ReturnType<typeof evaluateOffer>): number | undefined {
-  if (decision.action === 'counter') return decision.counterCents;
-  if (decision.action === 'manual_review') return decision.suggestedCounterCents;
-  return undefined;
-}
-
 export interface AssistedCardInput {
   channel: ChannelId;
   offerGrossCents: number;
@@ -65,18 +42,6 @@ export interface AssistedCardInput {
   policy: NegotiationPolicy;
   feeProfile?: FeeSchedule;
   buyerMessage?: string | null;
-}
-
-function evaluateCardOffer(params: AssistedCardInput, fee: FeeSchedule) {
-  return evaluateOffer({
-    channel: params.channel,
-    buyerOfferCents: params.offerGrossCents,
-    buyerMessage: params.buyerMessage,
-    roundCount: 1,
-    bounds: params.bounds,
-    policy: { ...params.policy, autoAcceptEnabled: true, autoCounterEnabled: true },
-    feeProfile: fee,
-  });
 }
 
 /**
@@ -110,4 +75,39 @@ export function buildAssistedDecisionCard(params: AssistedCardInput): AssistedDe
       suggestedCounterCents,
     }),
   };
+}
+
+function buildCannedLocalReply(params: {
+  level: number;
+  recommendedAction: AssistedDecisionCard['recommendedAction'];
+  offerGrossCents: number;
+  floorCents: number;
+  suggestedCounterCents?: number | undefined;
+}): string | undefined {
+  if (params.level !== LOCAL_NEGOTIATION_LEVEL) return undefined;
+  if (params.recommendedAction === 'ACCEPT') {
+    return `Deal at ${formatUsd(params.offerGrossCents)} cash! When can you meet for pickup?`;
+  }
+  if (!isNullish(params.suggestedCounterCents)) {
+    return `Thanks for reaching out! Lowest I can do for local cash pickup today is ${formatUsd(params.suggestedCounterCents)}.`;
+  }
+  return `Thanks for the offer, but I can't go below ${formatUsd(params.floorCents)} on this one.`;
+}
+
+function extractSuggestedCounter(decision: ReturnType<typeof evaluateOffer>): number | undefined {
+  if (decision.action === 'counter') return decision.counterCents;
+  if (decision.action === 'manual_review') return decision.suggestedCounterCents;
+  return undefined;
+}
+
+function evaluateCardOffer(params: AssistedCardInput, fee: FeeSchedule) {
+  return evaluateOffer({
+    channel: params.channel,
+    buyerOfferCents: params.offerGrossCents,
+    buyerMessage: params.buyerMessage,
+    roundCount: 1,
+    bounds: params.bounds,
+    policy: { ...params.policy, autoAcceptEnabled: true, autoCounterEnabled: true },
+    feeProfile: fee,
+  });
 }

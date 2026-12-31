@@ -14,6 +14,31 @@ export interface RespondOfferInput {
   rationale?: string | undefined;
 }
 
+/**
+ * Applies an operator Accept / Counter / Decline decision with OCC version checking
+ * and 1-of-1 reservation mutex protection on Accept.
+ */
+export async function respondToOfferThread(
+  tx: DbClient,
+  input: RespondOfferInput,
+): Promise<{ threadId: string; decision: string; reservationId?: string }> {
+  const thread = await findOfferThreadDetailRow(tx, input.threadId);
+  if (!thread) throw new NotFoundError('OfferThread', input.threadId, 'THREAD_NOT_FOUND');
+  const key = `manual:${input.threadId}:v${input.expectedVersion}:${crypto.randomUUID()}`;
+  const outcome = await dispatchOfferDecision(tx, thread, input, key);
+  if (!outcome.updated) {
+    throw new ConflictError(
+      'Offer thread was updated concurrently; reload and retry',
+      'OCC_CONFLICT',
+    );
+  }
+  return {
+    threadId: thread.id,
+    decision: input.decision,
+    ...(outcome.reservationId ? { reservationId: outcome.reservationId } : {}),
+  };
+}
+
 async function applyCounterOffer(
   tx: DbClient,
   thread: OfferThreadListRow,
@@ -84,29 +109,4 @@ function dispatchOfferDecision(
     rationale: input.rationale ?? 'Manual seller decline',
     idempotencyKey: key,
   }).then((updated) => ({ updated }));
-}
-
-/**
- * Applies an operator Accept / Counter / Decline decision with OCC version checking
- * and 1-of-1 reservation mutex protection on Accept.
- */
-export async function respondToOfferThread(
-  tx: DbClient,
-  input: RespondOfferInput,
-): Promise<{ threadId: string; decision: string; reservationId?: string }> {
-  const thread = await findOfferThreadDetailRow(tx, input.threadId);
-  if (!thread) throw new NotFoundError('OfferThread', input.threadId, 'THREAD_NOT_FOUND');
-  const key = `manual:${input.threadId}:v${input.expectedVersion}:${crypto.randomUUID()}`;
-  const outcome = await dispatchOfferDecision(tx, thread, input, key);
-  if (!outcome.updated) {
-    throw new ConflictError(
-      'Offer thread was updated concurrently; reload and retry',
-      'OCC_CONFLICT',
-    );
-  }
-  return {
-    threadId: thread.id,
-    decision: input.decision,
-    ...(outcome.reservationId ? { reservationId: outcome.reservationId } : {}),
-  };
 }
