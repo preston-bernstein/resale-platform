@@ -13,41 +13,6 @@ export interface EbayKeyCacheOptions {
   now?: () => number;
 }
 
-async function parsePublicKeyPem(res: Response): Promise<string> {
-  let raw: unknown;
-  try {
-    raw = await res.json();
-  } catch (err) {
-    throw new UpstreamError('eBay', 'public key response was not valid JSON', {
-      retryable: false,
-      cause: err,
-    });
-  }
-  const key =
-    raw && typeof raw === 'object' && typeof (raw as { key?: unknown }).key === 'string'
-      ? (raw as { key: string }).key.trim()
-      : '';
-  if (!key) {
-    throw new UpstreamError('eBay', 'public key response missing key', { retryable: false });
-  }
-  return key;
-}
-
-function storeBoundedKey(
-  cache: Map<string, { pem: string; expiresAt: number }>,
-  kid: string,
-  entry: { pem: string; expiresAt: number },
-  maxEntries: number,
-): void {
-  if (cache.has(kid)) cache.delete(kid);
-  while (cache.size >= maxEntries) {
-    const oldest = cache.keys().next().value;
-    if (oldest === undefined) break;
-    cache.delete(oldest);
-  }
-  cache.set(kid, entry);
-}
-
 export function buildCachedEbayPublicKeyResolver(
   baseUrl: string,
   token: string,
@@ -81,4 +46,39 @@ export function buildCachedEbayPublicKeyResolver(
       return pem;
     });
   };
+}
+
+async function parsePublicKeyPem(res: Response): Promise<string> {
+  let raw: unknown;
+  try {
+    raw = await res.json();
+  } catch (err) {
+    throw new UpstreamError('eBay', 'public key response was not valid JSON', {
+      retryable: false,
+      cause: err,
+    });
+  }
+  const key =
+    raw && typeof raw === 'object' && typeof (raw as { key?: unknown }).key === 'string'
+      ? (raw as { key: string }).key.trim()
+      : '';
+  if (!key) {
+    throw new UpstreamError('eBay', 'public key response missing key', { retryable: false });
+  }
+  return key;
+}
+
+function storeBoundedKey(
+  cache: Map<string, { pem: string; expiresAt: number }>,
+  kid: string,
+  entry: { pem: string; expiresAt: number },
+  maxEntries: number,
+): void {
+  if (cache.has(kid)) cache.delete(kid);
+  while (cache.size >= maxEntries) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+  cache.set(kid, entry);
 }

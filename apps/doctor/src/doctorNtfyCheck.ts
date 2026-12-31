@@ -3,6 +3,18 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { type DoctorCheckResult, parseEnvKeys } from './doctorEnvChecks.js';
 
+export async function checkNtfyEnv(repoRoot: string): Promise<DoctorCheckResult> {
+  const envPath = path.join(repoRoot, '.env');
+  if (!existsSync(envPath)) {
+    return {
+      name: 'ntfy-config',
+      status: 'warn',
+      detail: 'Skipped ntfy URL check (.env not created yet)',
+    };
+  }
+  return validateNtfyEnvMap(parseEnvKeys(await readFile(envPath, 'utf8')));
+}
+
 function isLocalNtfyHost(hostname: string): boolean {
   return hostname === 'ntfy' || hostname === 'localhost' || hostname === '127.0.0.1';
 }
@@ -33,16 +45,4 @@ function validateNtfyEnvMap(env: ReadonlyMap<string, string>): DoctorCheckResult
     status: 'pass',
     detail: `ntfy target configured (${parsed.origin}, topic: ${env.get('NTFY_TOPIC') ?? 'resale-alerts'})`,
   };
-}
-
-export async function checkNtfyEnv(repoRoot: string): Promise<DoctorCheckResult> {
-  const envPath = path.join(repoRoot, '.env');
-  if (!existsSync(envPath)) {
-    return {
-      name: 'ntfy-config',
-      status: 'warn',
-      detail: 'Skipped ntfy URL check (.env not created yet)',
-    };
-  }
-  return validateNtfyEnvMap(parseEnvKeys(await readFile(envPath, 'utf8')));
 }

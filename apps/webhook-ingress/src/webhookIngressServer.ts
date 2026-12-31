@@ -29,41 +29,6 @@ import {
 
 export { buildCachedEbayPublicKeyResolver, redactWebhookPathToken };
 
-function registerWebhookRoute(
-  app: Awaited<ReturnType<typeof createServiceApp>>,
-  pool: DbPool,
-  resolveEbayPublicKey?: PublicKeyResolver,
-): void {
-  app.post<{ Params: { channel: string; pathToken: string } }>(
-    '/webhooks/:channel/:pathToken',
-    async (req, reply) => {
-      const parsed = webhookParamsSchema.safeParse(req.params);
-      if (!parsed.success) return reply.notFound('Not Found');
-      const sig = readSingleHeader(req.headers, CHANNEL_SIGNATURE_HEADER[parsed.data.channel]);
-      const ts = readSingleHeader(req.headers, 'x-webhook-timestamp');
-      if (!sig.ok || !ts.ok) {
-        return reply.badRequest('Duplicate webhook security headers are not allowed');
-      }
-      const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      const result = await ingestVerifiedWebhook({
-        pool,
-        channel: parsed.data.channel,
-        pathToken: parsed.data.pathToken,
-        rawBody,
-        signatureHeader: sig.value,
-        timestampHeader: ts.value,
-        resolveEbayPublicKey,
-      });
-      logWebhookOutcome(req.log, parsed.data.channel, result);
-      const payload =
-        result.httpStatus === HTTP_STATUS.ACCEPTED
-          ? { accepted: true, deduplicated: result.deduplicated ?? false }
-          : { error: result.reason ?? 'Rejected' };
-      return reply.code(result.httpStatus).send(payload);
-    },
-  );
-}
-
 /**
  * Isolated, minimal, unprivileged public webhook ingress Fastify service.
  * Connects strictly via `webhook_ingestor` role (zero access to OAuth credentials or inventory).
@@ -157,4 +122,39 @@ if (isMainModule(import.meta.url)) {
     await metricsApp.close();
     await pool.close();
   });
+}
+
+function registerWebhookRoute(
+  app: Awaited<ReturnType<typeof createServiceApp>>,
+  pool: DbPool,
+  resolveEbayPublicKey?: PublicKeyResolver,
+): void {
+  app.post<{ Params: { channel: string; pathToken: string } }>(
+    '/webhooks/:channel/:pathToken',
+    async (req, reply) => {
+      const parsed = webhookParamsSchema.safeParse(req.params);
+      if (!parsed.success) return reply.notFound('Not Found');
+      const sig = readSingleHeader(req.headers, CHANNEL_SIGNATURE_HEADER[parsed.data.channel]);
+      const ts = readSingleHeader(req.headers, 'x-webhook-timestamp');
+      if (!sig.ok || !ts.ok) {
+        return reply.badRequest('Duplicate webhook security headers are not allowed');
+      }
+      const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const result = await ingestVerifiedWebhook({
+        pool,
+        channel: parsed.data.channel,
+        pathToken: parsed.data.pathToken,
+        rawBody,
+        signatureHeader: sig.value,
+        timestampHeader: ts.value,
+        resolveEbayPublicKey,
+      });
+      logWebhookOutcome(req.log, parsed.data.channel, result);
+      const payload =
+        result.httpStatus === HTTP_STATUS.ACCEPTED
+          ? { accepted: true, deduplicated: result.deduplicated ?? false }
+          : { error: result.reason ?? 'Rejected' };
+      return reply.code(result.httpStatus).send(payload);
+    },
+  );
 }
