@@ -1,5 +1,4 @@
-import { OfferCard, suggestedCounterText } from '../offers/OfferCard';
-import { useOffersPage } from '../offers/useOffersPage';
+import { OfferCard, suggestedCounterText, useOffersPage } from '../offers';
 import { LoadError } from '../ui/LoadError';
 import { PageHeader } from '../ui/PageHeader';
 import { Alert } from '@/ui/alert';

@@ -11,11 +11,15 @@ recheck: 2027-06-01
 
 | Pack rule | What the app does instead | Why not now |
 |---|---|---|
-| `layout-domain-first`: `src/features/` | Feature folders sit directly in `src/`. `dependency-cruiser` keeps them independent. | `apps/web/src/features/<domain>/<file>` is six levels deep, and the `layout` pack allows five. |
-| `layout-public-api`: `index.ts` barrels | Pages import feature files directly. | The rule applies to feature folders, which the row above rules out. |
+| `layout-domain-first`: the `src/features/` path | The five feature folders sit directly in `src/`. | `apps/web/src/features/<domain>/<file>` is six levels deep, and the `layout` pack allows five. |
 
-The other pack rules apply. shadcn/ui components live in `src/ui/`, one level above the shadcn default, for the same depth limit.
-`apps/web/eslint.config.mjs` enforces the theme token, server state and client state rules.
+The other pack rules apply. `apps/web/eslint.config.mjs` enforces them:
+
+- A feature imports shared code only. Shared code is `api`, `ui`, `components`, `tier1` and `tier2`.
+- Code outside a feature reaches it through its `index.ts`.
+- Theme token, server state and client state rules.
+
+shadcn/ui components live in `src/ui/`, one level above the shadcn default, for the same depth limit.
 
 ## Override: `fetch` in the API layer
 

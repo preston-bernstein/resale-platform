@@ -1,7 +1,4 @@
-import { ConflictsSection } from '../tasks/ConflictsSection';
-import { ReservationsSection } from '../tasks/ReservationsSection';
-import { TaskCard } from '../tasks/TaskCard';
-import { useTasksAndHolds } from '../tasks/useTasksAndHolds';
+import { ConflictsSection, ReservationsSection, TaskCard, useTasksAndHolds } from '../tasks';
 import { LoadError } from '../ui/LoadError';
 import { PageHeader } from '../ui/PageHeader';
 import { Alert } from '@/ui/alert';
