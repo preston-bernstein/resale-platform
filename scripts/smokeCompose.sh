@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Live end-to-end smoke test against real PostgreSQL 16 + Docker Compose stack.
+# Live end-to-end smoke test against real PostgreSQL 18 + Docker Compose stack.
 # Safe to run locally or in CI: uses an isolated project name and cleans up all temporary state.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -60,7 +60,7 @@ if [[ ! -f "$REPO_ROOT/secrets/master_key.hex" ]]; then
   CREATED_SECRET=1
 fi
 
-echo "==> Booting PostgreSQL 16, migrations, local-ntfy, worker, web, and webhook-ingress..."
+echo "==> Booting PostgreSQL 18, migrations, local-ntfy, worker, web, and webhook-ingress..."
 docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress || {
   docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" logs --tail=50 worker >&2
   exit 1
@@ -82,11 +82,11 @@ wait_http() {
 }
 
 wait_http "http://127.0.0.1:8081/healthz" "worker /healthz"
-wait_http "http://127.0.0.1:8081/readyz" "worker /readyz (real Postgres 16 + resale_app)"
+wait_http "http://127.0.0.1:8081/readyz" "worker /readyz (real Postgres 18 + resale_app)"
 wait_http "http://127.0.0.1:8081/openapi.json" "worker /openapi.json"
 wait_http "http://127.0.0.1:8081/metrics" "worker /metrics"
 wait_http "http://127.0.0.1:8082/healthz" "webhook-ingress /healthz"
-wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 16 + webhook_ingestor)"
+wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 18 + webhook_ingestor)"
 wait_http "http://127.0.0.1:8083/healthz" "web PWA /healthz"
 wait_http "http://127.0.0.1:8083/" "web PWA SPA index"
 wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
@@ -109,7 +109,7 @@ PUSH_REPLY="$(curl -fsS -X POST "http://127.0.0.1:8081/api/notifications/test" \
 grep -q '"sent":true' <<<"$PUSH_REPLY"
 echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
-echo "==> Verifying PostgreSQL 16 domain schemas and FORCE RLS invariants..."
+echo "==> Verifying PostgreSQL 18 domain schemas and FORCE RLS invariants..."
 SCHEMA_COUNT="$(docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" exec -T postgres \
   psql -U postgres -d resale -tAc \
   "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('core','inventory','listings','negotiation','channels');")"
@@ -126,4 +126,4 @@ if [[ "$UNFORCED_RLS" -ne 0 ]]; then
   exit 1
 fi
 
-echo "==> Smoke test PASSED: all 5 schemas, FORCE RLS, migrations, worker, and webhook-ingress verified on real PostgreSQL 16!"
+echo "==> Smoke test PASSED: all 5 schemas, FORCE RLS, migrations, worker, and webhook-ingress verified on real PostgreSQL 18!"
