@@ -9,6 +9,8 @@
  */
 module.exports = {
   extends: ['@commitlint/config-conventional'],
+  // WHY: Dependabot writes the package and both versions into the header, which runs past 72 characters.
+  ignores: [(message) => /^(chore|ci|build)\((deps|web-deps)[^)]*\): bump .+ from .+ to /.test(message)],
   rules: {
     'type-enum': [
       2,
