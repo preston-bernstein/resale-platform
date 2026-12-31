@@ -6,19 +6,17 @@ import {
   parseValidDate,
   toIsoDateOnly,
 } from './httpClient.js';
+import { discogsOrdersSchema } from './salesSchemas.js';
 
 export function buildDiscogsOrderSyncPort(discogs: ChannelHttpClient): OrderSyncPort {
   return {
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
-      const data = await discogs.jsonOrNull<{
-        orders?: {
-          id: string;
-          status: string;
-          last_activity: string;
-          items?: { id: number; price?: { value?: number } }[];
-        }[];
-      }>(token, '/marketplace/orders?sort=last_activity&sort_order=desc');
+      const data = await discogs.jsonOrNull(
+        token,
+        '/marketplace/orders?sort=last_activity&sort_order=desc',
+        discogsOrdersSchema,
+      );
       const out: NormalizedOrder[] = [];
       for (const o of data?.orders ?? []) {
         const activityDate = parseValidDate(o.last_activity);

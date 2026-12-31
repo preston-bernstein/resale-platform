@@ -12,6 +12,7 @@ import {
   createChannelHttpClient,
   NOT_FOUND_REMOTE_STATE,
 } from './httpClient.js';
+import { reverbListingCreatedSchema, reverbRemoteListingSchema } from './listingSchemas.js';
 import {
   buildReverbOfferPort,
   buildReverbOrderSyncPort,
@@ -100,9 +101,10 @@ async function createReverbListing(
   payload: AdapterListingPayload,
   draftOnly?: boolean,
 ) {
-  const data = await reverb.json<{
-    listing?: { id?: number; _links?: { web?: { href?: string } } };
-  }>(token, 'POST', '/listings', buildReverbListingBody(payload, draftOnly));
+  const data = await reverb.json(token, '/listings', reverbListingCreatedSchema, {
+    method: 'POST',
+    body: buildReverbListingBody(payload, draftOnly),
+  });
   if (isNullish(data.listing?.id)) {
     throw new ConnectorPlatformError(
       'reverb',
@@ -130,10 +132,7 @@ function buildReverbListingPort(reverb: ChannelHttpClient): ListingPort {
     resumeListing: (token, id) => reverb.mutate(token, 'PUT', listingPath(id), { publish: true }),
     delist: (token, id) => reverb.mutate(token, 'PUT', endPath(id), { reason: 'not_sold' }),
     async getRemoteState(token, id): Promise<AdapterRemoteState> {
-      const data = await reverb.jsonOrNull<{
-        state?: { slug?: string };
-        price?: { amount_cents?: number };
-      }>(token, listingPath(id));
+      const data = await reverb.jsonOrNull(token, listingPath(id), reverbRemoteListingSchema);
       if (!data) return { ...NOT_FOUND_REMOTE_STATE };
       return {
         exists: true,

@@ -15,6 +15,7 @@ import {
   createChannelHttpClient,
   NOT_FOUND_REMOTE_STATE,
 } from './httpClient.js';
+import { discogsListingCreatedSchema, discogsRemoteListingSchema } from './listingSchemas.js';
 
 export interface DiscogsAdapterConfig {
   userAgent: string;
@@ -104,12 +105,10 @@ async function createDiscogsListing(
   draftOnly?: boolean,
 ) {
   const body = buildDiscogsListingBody(payload, draftOnly);
-  const data = await discogs.json<{ listing_id?: number }>(
-    token,
-    'POST',
-    '/marketplace/listings',
+  const data = await discogs.json(token, '/marketplace/listings', discogsListingCreatedSchema, {
+    method: 'POST',
     body,
-  );
+  });
   if (isNullish(data.listing_id)) {
     throw new ConnectorPlatformError(
       'discogs',
@@ -138,10 +137,7 @@ function buildDiscogsListingPort(discogs: ChannelHttpClient): ListingPort {
       discogs.mutate(token, 'POST', listingPath(id), { status: 'For Sale' }),
     delist: (token, id) => discogs.mutate(token, 'DELETE', listingPath(id)),
     async getRemoteState(token, id): Promise<AdapterRemoteState> {
-      const data = await discogs.jsonOrNull<{ status?: string; price?: { value?: number } }>(
-        token,
-        listingPath(id),
-      );
+      const data = await discogs.jsonOrNull(token, listingPath(id), discogsRemoteListingSchema);
       if (!data) return { ...NOT_FOUND_REMOTE_STATE };
       return {
         exists: true,

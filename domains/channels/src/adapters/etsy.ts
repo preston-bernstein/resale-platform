@@ -16,6 +16,7 @@ import {
   createChannelHttpClient,
   NOT_FOUND_REMOTE_STATE,
 } from './httpClient.js';
+import { etsyListingCreatedSchema, etsyRemoteListingSchema } from './listingSchemas.js';
 
 export { createPkcePair };
 
@@ -73,11 +74,9 @@ async function createEtsyListing(
 ) {
   const { payload, forceDraft } = params;
   const taxonomyId = resolveEtsyTaxonomyId(payload.categorySpecific?.['taxonomy_id']);
-  const data = await etsy.json<{ listing_id?: number; url?: string }>(
-    token,
-    'POST',
-    `${shopBase}/listings`,
-    {
+  const data = await etsy.json(token, `${shopBase}/listings`, etsyListingCreatedSchema, {
+    method: 'POST',
+    body: {
       quantity: 1,
       title: payload.title,
       description: payload.description,
@@ -87,7 +86,7 @@ async function createEtsyListing(
       taxonomy_id: taxonomyId,
       state: forceDraft ? 'draft' : 'active',
     },
-  );
+  });
   if (isNullish(data.listing_id)) {
     throw new ConnectorPlatformError(
       'etsy',
@@ -106,10 +105,11 @@ async function fetchEtsyRemoteState(
   token: string,
   id: string,
 ): Promise<AdapterRemoteState> {
-  const data = await etsy.jsonOrNull<{
-    state?: string;
-    price?: { amount?: number; divisor?: number };
-  }>(token, `/listings/${encodeURIComponent(id)}`);
+  const data = await etsy.jsonOrNull(
+    token,
+    `/listings/${encodeURIComponent(id)}`,
+    etsyRemoteListingSchema,
+  );
   if (!data) return { ...NOT_FOUND_REMOTE_STATE };
   return {
     exists: true,

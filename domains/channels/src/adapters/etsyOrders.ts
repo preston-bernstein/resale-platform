@@ -2,6 +2,7 @@ import { formatISO, fromUnixTime } from 'date-fns';
 import { fractionToCents } from '#generic/money.js';
 import type { NormalizedOrder, OrderSyncPort } from '../types.js';
 import { assertValidSinceDate, type ChannelHttpClient } from './httpClient.js';
+import { etsyReceiptsSchema } from './salesSchemas.js';
 
 const MS_PER_SECOND = 1000;
 
@@ -10,18 +11,11 @@ export function buildEtsyOrderSyncPort(etsy: ChannelHttpClient, shopBase: string
     async fetchRecentOrders(token, since): Promise<NormalizedOrder[]> {
       assertValidSinceDate(since);
       const minCreated = Math.floor(since.getTime() / MS_PER_SECOND);
-      const data = await etsy.jsonOrNull<{
-        results?: {
-          receipt_id: number;
-          is_paid: boolean;
-          create_timestamp: number;
-          transactions?: {
-            transaction_id?: number;
-            listing_id: number;
-            price?: { amount: number; divisor: number };
-          }[];
-        }[];
-      }>(token, `${shopBase}/receipts?min_created=${minCreated}`);
+      const data = await etsy.jsonOrNull(
+        token,
+        `${shopBase}/receipts?min_created=${minCreated}`,
+        etsyReceiptsSchema,
+      );
       const out: NormalizedOrder[] = [];
       for (const r of data?.results ?? []) {
         const saleDate = formatReceiptDate(r.create_timestamp);
