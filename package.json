@@ -152,7 +152,7 @@
     "@types/pg": "8.23.1",
     "@types/qrcode": "1.5.6",
     "@vitest/coverage-v8": "5.1.2",
-    "@vitest/eslint-plugin": "1.6.27",
+    "@vitest/eslint-plugin": "1.6.28",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.9.3",
