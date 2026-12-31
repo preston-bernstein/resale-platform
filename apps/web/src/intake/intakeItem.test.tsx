@@ -61,7 +61,7 @@ it('uploads a photo as base64 with its file name', async () => {
   renderApp('/items/i1');
   await screen.findByText('Selected Item');
   const file = new File(['abc'], 'p.png', { type: 'image/png' });
-  fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText(/Add Photo/), { target: { files: [file] } });
   expect(await screen.findByText('Photo uploaded (EXIF & GPS stripped server-side).')).toBeInTheDocument();
   await waitFor(() =>
     expect(sentBodies(spy, 'POST', '/api/items/i1/photos')).toEqual([

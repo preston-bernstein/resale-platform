@@ -56,7 +56,7 @@ it('does not submit a blank title', async () => {
   renderApp('/intake');
   await screen.findByText('Item x0');
   typeInto(screen.getByPlaceholderText(/Juno-106/), '   ');
-  fireEvent.submit(document.querySelector('form')!);
+  fireEvent.submit(screen.getByRole('button', { name: 'Save Item' }).closest('form')!);
   expect(sentBodies(spy, 'POST', '/api/items')).toEqual([]);
 });
 
