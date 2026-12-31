@@ -1,6 +1,6 @@
 # Contributing — Git, Architecture, Docs & Quality Gates
 
-This repository follows **Thoughtworks Trunk-Based Development (TBD)**, **Kent Beck's *Tidy First?***, and **Prickles ("One Gate", `F5`, `TS1`, `P8`, `AI2`)** practices, enforced automatically locally (via **Lefthook**) and in CI (via **GitHub Actions**).
+This repository follows **Thoughtworks Trunk-Based Development (TBD)**, **Kent Beck's *Tidy First?***, and **Prickles ("One Gate", `F5`, `TS1`, `P8`, `AI2`)** practices, enforced automatically locally (via **Lefthook**) and in CI (via **GitHub Actions**). The quoted codes are short labels for those practice rules.
 
 ## 1. Branching Strategy (Trunk-Based Development)
 

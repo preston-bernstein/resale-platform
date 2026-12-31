@@ -15,7 +15,7 @@ recheck: 2027-06-01
 ## Context
 
 Two chronic failure modes plague resale and modular-monolith TypeScript codebases:
-1. **IEEE-754 floating-point drift** in currency conversions and fee math (e.g., `1.005 * 100 === 100.49999999999999`, causing off-by-one-cent floor violations or net-parity rounding errors across 15 marketplace fee schedules).
+1. **IEEE-754 floating-point drift** in currency conversions and fee math (for example, `1.005 * 100 === 100.49999999999999`, causing off-by-one-cent floor violations or net-parity rounding errors across 15 marketplace fee schedules).
 2. **Architectural erosion ("big ball of mud")** where shared utilities silently pull in domain rules, domains reach across into each other's internals, and HTTP handlers embed raw SQL.
 
 ## Decision
@@ -38,7 +38,7 @@ Two chronic failure modes plague resale and modular-monolith TypeScript codebase
 ## Consequences
 
 - **Positive:** Exact penny-accurate fee calculations across all 15 channels (including Poshmark's under-\$15 flat-fee cliff); mechanically enforced module boundaries that resist rot from both humans and AI agents.
-- **Negative:** Slight ceremony when adding new cross-domain exports (must be exposed intentionally through a domain barrel and covered by tests so `knip` passes).
+- **Negative:** Slight ceremony when adding new cross-domain exports (you must expose them on purpose through a domain barrel and covered by tests so `knip` passes).
 
 ## Enforcement / Verification
 

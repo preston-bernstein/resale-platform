@@ -14,7 +14,7 @@ recheck: 2027-06-01
 
 ## Context
 
-[ADR-0001](./0001-postgresql-force-rls-and-disposable-nocodb.md) established NocoDB as a disposable spreadsheet/gallery UI skin over PostgreSQL. In daily mobile operation, several workflows cannot run cleanly through raw table edits:
+[ADR-0001](./0001-postgresql-force-rls-and-disposable-nocodb.md) established NocoDB as a disposable spreadsheet/gallery UI skin over PostgreSQL. In daily mobile operation, some workflows cannot run cleanly through raw table edits:
 
 1. Mobile camera photo upload with mandatory server-side Sharp EXIF/GPS stripping.
 2. Multi-table atomic actions (1-of-1 local pickup holds, OCC-guarded offer Accept/Counter/Decline with fee/profit cards, double-sale conflict resolution, OAuth PKCE connect).
@@ -34,7 +34,7 @@ recheck: 2027-06-01
 ## Alternatives Considered
 
 - **Embedding `OPERATOR_API_SECRET` in `ntfy` action headers:** Rejected; exposes a long-lived tenant-wide credential to push relays and mobile notification caches.
-- **Replacing NocoDB completely:** Deferred; keeping NocoDB avoids rebuilding full spreadsheet filtering/bulk editing while retaining full UI swappability.
+- **Replacing NocoDB:** Deferred; keeping NocoDB avoids rebuilding full spreadsheet filtering/bulk editing while retaining full UI swappability.
 - **Token in URL path (`/api/actions/:token`):** Rejected; leaks signed tokens into reverse-proxy access logs and hits Fastify's default parameter length limits.
 
 ## Consequences

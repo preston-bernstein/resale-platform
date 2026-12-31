@@ -1,7 +1,7 @@
 # Feature Spec 02 — Multi-Tenant Connections, OAuth Refresh & Webhook Security
 
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`channels.connections`, `channels.credentials`, `channels.inbound_webhooks`) + `credential-crypto` (AEAD AES-256-GCM)
 **Goal:** Store multi-tenant marketplace credentials with envelope encryption, eliminate OAuth2 refresh-token rotation races, and ingest third-party webhooks securely with raw-body signature verification and idempotency.
 
@@ -35,7 +35,7 @@
 | `wrapped_dek` | `BYTEA` | Per-tenant/connection Data Encryption Key wrapped by homelab Master Key (`KEY_VERSION` tracked for zero-downtime key rotation!). **Master Key (KEK) must live outside DB backups** (Docker secret / systemd `LoadCredential` / offline password manager recovery—never bundled with `pg_dump`). |
 | `key_version` | `INTEGER` | `NOT NULL DEFAULT 1` |
 | `access_expires_at` | `TIMESTAMPTZ` | Nullable for PAT / OAuth 1.0a |
-| **`token_version`** | **`INTEGER`** | **`NOT NULL DEFAULT 1`** — monotonic Compare-And-Swap (CAS) guard for OAuth2 refresh! |
+| **`token_version`** | **`INTEGER`** | **`NOT NULL DEFAULT 1`** — monotonic Compare-And-Swap (CAS) guard for OAuth2 refresh. |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
 - **Access & RLS:** `ENABLE` + `FORCE ROW LEVEL SECURITY` scoped strictly to `resale_app` (`tenant_id = core.effective_tenant_id()`); `nocodb_tenant_*`, `resale_worker_dispatcher`, and `webhook_ingestor` have **zero permissions** on `channels.credentials`.
@@ -47,7 +47,7 @@
 Providers like **Etsy** (1-hour access tokens) and **eBay** rotate refresh tokens—two concurrent refresh calls can trigger token-reuse revocation and lock out a tenant.
 
 1. **In-Process Singleflight:** Coalesce concurrent refresh requests inside the worker by key `oauth:${tenantId}:${connectionId}`.
-2. **Proactive Refresh-Ahead Slider:** A lightweight scheduler refreshes tokens reaching **80% of lifespan** (e.g., minute 48 of Etsy's 60-min token) so live sync jobs rarely hit expired tokens synchronously.
+2. **Proactive Refresh-Ahead Slider:** A lightweight scheduler refreshes tokens reaching **80% of lifespan** (for example, minute 48 of Etsy's 60-min token) so live sync jobs rarely hit expired tokens synchronously.
 3. **Database CAS (`token_version`):**
    ```sql
    UPDATE channels.credentials
@@ -83,8 +83,8 @@ Follows the **Endpoint Resolve → Raw-Body Verify → Idempotent Enqueue → `2
 | `tenant_id` | `UUID` | `NOT NULL REFERENCES core.tenants(id)` |
 | `connection_id` | `UUID` | `NOT NULL` — composite FK `(tenant_id, connection_id)` |
 | `channel` | `TEXT` | `NOT NULL REFERENCES core.channels(id)` |
-| `external_event_id` | `TEXT` | `NOT NULL` — `UNIQUE (tenant_id, channel, external_event_id)` prevents double-processing! |
-| `event_topic` | `TEXT` | Provider topic (e.g., `ORDER_CONFIRMED`, `OFFER_CREATED`) |
+| `external_event_id` | `TEXT` | `NOT NULL` — `UNIQUE (tenant_id, channel, external_event_id)` prevents double-processing. |
+| `event_topic` | `TEXT` | Provider topic (for example, `ORDER_CONFIRMED`, `OFFER_CREATED`) |
 | `raw_payload` | `JSONB` | Verified payload stored for audit/replay |
 | `status` | `TEXT` | `'queued'`, `'processed'`, `'ignored'`, `'dead_letter'` |
 | `received_at` / `processed_at` | `TIMESTAMPTZ` | Audit timestamps |

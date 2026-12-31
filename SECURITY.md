@@ -11,7 +11,7 @@ Only the `main` branch and the latest tagged release receive security updates.
 Instead, [open a private report](https://github.com/preston-bernstein/resale-platform/security/advisories/new), and include:
 - A clear description of the vulnerability and affected files/components
 - Reproduction steps or a minimal proof of concept
-- Potential impact (e.g., cross-tenant RLS bypass, OAuth token leakage, webhook signature bypass)
+- Potential impact (for example, cross-tenant RLS bypass, OAuth token leakage, webhook signature bypass)
 
 We aim to acknowledge reports within **72 hours** and provide a remediation timeline once reproduced.
 

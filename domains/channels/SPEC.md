@@ -1,7 +1,7 @@
 # Channels Domain — Concept Spec
 
 **Domain:** `channels`
-**Status:** Implemented (Design Reference — live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
+**Status:** Implemented (Design Reference: live schema in [migrations/](./migrations/), live API in [docs/api/](../../docs/api/README.md))
 **Scope:** Thin, isolated marketplace adapters, multi-tenant OAuth/credential storage, explicit consent & pacing gates, and verified webhook ingestion—keeping every proprietary marketplace quirk cleanly trapped at the edge of the system.
 
 ---

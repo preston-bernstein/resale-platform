@@ -1,7 +1,7 @@
 # Feature Spec 01 — Adapter Ports, Capability Descriptors & Resilience
 
 **Domain:** `channels`
-**Status:** Implemented (Design Spec — live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
+**Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Goal:** Define the narrow Hexagonal Port interfaces, explicit consent/automation gates, and Michael Nygard (*Release It!*) resilience guards shared across all marketplace adapters.
 
 ---
@@ -56,7 +56,7 @@ Before *any* outbound write (`create`, `update`, `delist`, `acceptOffer`, or Pla
 
 Persistent rate-limit pacing across worker restarts:
 - **Persistent Pacing & Cooldown Ledger (`channels.pacing_events`):**
-  - Stores timestamped actions per `(tenant_id, connection_id, action_kind)` in PostgreSQL (e.g., `poshmark_delist` for 60-day relist cooldown, `poshmark_share` for 3500/24h cap, conservative windows for Depop/Mercari/Grailed). Survives homelab container restarts!
+  - Stores timestamped actions per `(tenant_id, connection_id, action_kind)` in PostgreSQL (for example, `poshmark_delist` for 60-day relist cooldown, `poshmark_share` for 3500/24h cap, conservative windows for Depop/Mercari/Grailed). Survives homelab container restarts.
 - **Adaptive Header Pacing:** API clients inspect `Retry-After` and provider headers (like `X-Discogs-Ratelimit-Remaining`) to throttle proactively before hitting `429`.
 - **Circuit Breaker (`channels.connection_health`):** After `5` consecutive `5xx`/network failures on a channel connection, opens the circuit for an exponential cool-off (`1m` → `5m` → `15m`), allowing a single `half_open` probe before resuming—preventing one broken marketplace from wedging worker threads.
 
