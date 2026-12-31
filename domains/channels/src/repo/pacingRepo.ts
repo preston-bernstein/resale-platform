@@ -1,6 +1,11 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
+import { bigintColumn, queryRow, timestamptzColumn } from '#product/dbRows.js';
 
 export type PacingActionKind = 'poshmark_delist' | 'poshmark_share' | 'tier2_action' | 'api_call';
+
+const occurrenceRow = z.object({ occurred_at: timestamptzColumn });
+const countRow = z.object({ cnt: bigintColumn });
 
 export async function findLatestPacingOccurrence(
   tx: DbClient,
@@ -11,7 +16,9 @@ export async function findLatestPacingOccurrence(
     cooldownDays: number;
   },
 ): Promise<Date | null> {
-  const res = await tx.query<{ occurred_at: string }>(
+  const res = await queryRow(
+    tx,
+    occurrenceRow,
     `SELECT occurred_at
      FROM channels.pacing_events
      WHERE connection_id = $1
@@ -22,8 +29,7 @@ export async function findLatestPacingOccurrence(
      LIMIT 1`,
     [params.connectionId, params.itemId ?? null, params.actionKind, params.cooldownDays],
   );
-  const latest = res.rows[0];
-  return latest ? new Date(latest.occurred_at) : null;
+  return res?.occurred_at ?? null;
 }
 
 export async function countPacingEventsInWindow(
@@ -34,7 +40,9 @@ export async function countPacingEventsInWindow(
     windowHours: number;
   },
 ): Promise<number> {
-  const res = await tx.query<{ cnt: string }>(
+  const res = await queryRow(
+    tx,
+    countRow,
     `SELECT COUNT(*)::text AS cnt
      FROM channels.pacing_events
      WHERE connection_id = $1
@@ -42,7 +50,7 @@ export async function countPacingEventsInWindow(
        AND occurred_at > now() - ($3 * interval '1 hour')`,
     [params.connectionId, params.actionKind, params.windowHours],
   );
-  return Number(res.rows[0]?.cnt ?? '0');
+  return res?.cnt ?? 0;
 }
 
 export async function recordPacingEvent(

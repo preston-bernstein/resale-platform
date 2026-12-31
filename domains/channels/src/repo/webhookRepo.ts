@@ -1,6 +1,14 @@
+import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { channelIdColumn, queryRow } from '#product/dbRows.js';
 
+const activeWebhookEndpointRow = z.object({
+  tenant_id: z.string(),
+  connection_id: z.string(),
+  channel: channelIdColumn,
+  verification_secret: z.string().nullable(),
+}) satisfies z.ZodType<ActiveWebhookEndpointRow>;
 export interface ActiveWebhookEndpointRow {
   tenant_id: string;
   connection_id: string;
@@ -13,13 +21,14 @@ export async function findActiveWebhookEndpoint(
   pathToken: string,
   channel: ChannelId,
 ): Promise<ActiveWebhookEndpointRow | null> {
-  const ep = await tx.query<ActiveWebhookEndpointRow>(
+  return queryRow(
+    tx,
+    activeWebhookEndpointRow,
     `SELECT tenant_id, connection_id, channel, verification_secret
      FROM channels.webhook_endpoints
      WHERE path_token = $1 AND channel = $2 AND is_active = true`,
     [pathToken, channel],
   );
-  return ep.rows[0] ?? null;
 }
 
 export async function insertInboundWebhookRow(

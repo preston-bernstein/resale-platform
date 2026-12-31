@@ -2390,7 +2390,7 @@ Public pages only: used to check the site is reachable through the VPN.
 
 ##### operation
 
-> `readonly` **operation**: [`AutomationOperation`](#automationoperation) \| `"login"` \| `"probe"`
+> `readonly` **operation**: `"probe"` \| [`AutomationOperation`](#automationoperation) \| `"login"`
 
 ##### reason
 

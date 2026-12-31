@@ -1,6 +1,22 @@
+import { z } from 'zod';
 import { type DbClient, requireFirstRow } from '#generic/db.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import {
+  channelIdColumn,
+  environmentColumn,
+  executionModeColumn,
+  idRow,
+  queryRow,
+  queryRows,
+  timestamptzColumn,
+} from '#product/dbRows.js';
 
+const connectionGatingRow = z.object({
+  channel: channelIdColumn,
+  execution_mode: executionModeColumn,
+  environment: environmentColumn,
+  status: z.enum(['active', 'paused', 'action_required', 'disconnected']),
+}) satisfies z.ZodType<ConnectionGatingRow>;
 export interface ConnectionGatingRow {
   channel: ChannelId;
   execution_mode: 'api' | 'assisted' | 'automated';
@@ -8,42 +24,56 @@ export interface ConnectionGatingRow {
   status: string;
 }
 
+const circuitState = z.enum(['closed', 'open', 'half_open']);
+const lockedHealthRow = z.object({
+  circuit_state: circuitState,
+  open_until: timestamptzColumn.nullable(),
+});
+const failedCircuitRow = z.object({
+  circuit_state: circuitState.exclude(['half_open']),
+  consecutive_failures: z.number().int(),
+});
+
 export async function findConnectionForGating(
   tx: DbClient,
   connectionId: string,
 ): Promise<ConnectionGatingRow | null> {
-  const res = await tx.query<ConnectionGatingRow>(
+  return queryRow(
+    tx,
+    connectionGatingRow,
     `SELECT channel, execution_mode, environment, status
      FROM channels.connections
      WHERE id = $1`,
     [connectionId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function hasActiveAutomationConsent(
   tx: DbClient,
   connectionId: string,
 ): Promise<boolean> {
-  const res = await tx.query<{ id: string }>(
+  const res = await queryRows(
+    tx,
+    idRow,
     `SELECT id FROM channels.automation_consents
      WHERE connection_id = $1 AND revoked_at IS NULL
      LIMIT 1`,
     [connectionId],
   );
-  return res.rows.length > 0;
+  return res.length > 0;
 }
 
 export async function lockConnectionHealth(
   tx: DbClient,
   connectionId: string,
-): Promise<{ circuit_state: string; open_until: string | null } | null> {
-  const res = await tx.query<{ circuit_state: string; open_until: string | null }>(
+): Promise<z.infer<typeof lockedHealthRow> | null> {
+  return queryRow(
+    tx,
+    lockedHealthRow,
     `SELECT circuit_state, open_until FROM channels.connection_health
      WHERE connection_id = $1 FOR UPDATE`,
     [connectionId],
   );
-  return res.rows[0] ?? null;
 }
 
 export async function markCircuitHalfOpen(tx: DbClient, connectionId: string): Promise<void> {
@@ -98,11 +128,12 @@ export async function upsertCircuitFailure(
   scrubbedError: string,
   failureThreshold: number,
 ): Promise<{ circuitState: 'closed' | 'open'; consecutiveFailures: number }> {
-  const res = await tx.query<{ circuit_state: 'closed' | 'open'; consecutive_failures: number }>(
-    UPSERT_CIRCUIT_FAILURE_SQL,
-    [connectionId, scrubbedError, failureThreshold],
-  );
-  const updated = requireFirstRow(res.rows, 'upsertCircuitFailure');
+  const res = await queryRows(tx, failedCircuitRow, UPSERT_CIRCUIT_FAILURE_SQL, [
+    connectionId,
+    scrubbedError,
+    failureThreshold,
+  ]);
+  const updated = requireFirstRow(res, 'upsertCircuitFailure');
   return {
     circuitState: updated.circuit_state,
     consecutiveFailures: updated.consecutive_failures,
