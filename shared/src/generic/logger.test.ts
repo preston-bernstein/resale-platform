@@ -77,3 +77,25 @@ it('mints sortable run IDs, honors inherited RUN_ID, and strips URL query string
   );
   expect(LOGGER_REDACT_PATHS).toContain('req.headers.authorization');
 });
+
+it('gives every line one run_id and maps pino level names to the shared vocabulary', () => {
+  const chunks: string[] = [];
+  const stream = new Writable({
+    write(chunk: Buffer | string, _enc, cb) {
+      chunks.push(chunk.toString().trim());
+      cb();
+    },
+  });
+  const log = createLogger('resale-worker', { destination: stream, level: 'trace' });
+
+  log.info('no run_id on the call');
+  log.info({ run_id: 'run-tick' }, 'call run_id wins');
+  log.fatal('down');
+  log.trace('detail');
+
+  expect(chunks[0]).toMatch(/"run_id":"run-/);
+  expect(chunks[1]?.match(/"run_id"/g)).toHaveLength(1);
+  expect(chunks[1]).toContain('"run_id":"run-tick"');
+  expect(chunks[2]).toContain('"level":"critical"');
+  expect(chunks[3]).toContain('"level":"debug"');
+});

@@ -5,6 +5,8 @@ import { redactSecrets, type SecretPattern } from './scrub.js';
 export const LOG_SCHEMA_VERSION = 1;
 
 const RUN_ID_RANDOM_BYTES = 4;
+// WHY: pino names these two levels outside the shared debug/info/warn/error/critical vocabulary.
+const LEVEL_LABELS: Readonly<Record<string, string>> = { fatal: 'critical', trace: 'debug' };
 const URL_QUERY_RE = /(https?:\/\/[^\s"'<>?#]+)\?[^\s"'<>#]+/gi;
 
 export const LOGGER_REDACT_PATHS: string[] = [
@@ -83,6 +85,14 @@ interface SanitizedError {
   code?: string;
 }
 
+let cachedProcessRunId: string | undefined;
+
+/** One run ID per process, so every line has one even outside a tick or a CLI run. */
+function processRunId(): string {
+  cachedProcessRunId ??= newRunId();
+  return cachedProcessRunId;
+}
+
 function serializeSanitizedError(
   err: unknown,
   extraPatterns: readonly SecretPattern[],
@@ -125,9 +135,11 @@ export function buildPinoOptions(service: string, options?: CreateLoggerOptions)
     level: options?.level ?? 'info',
     enabled: options?.enabled ?? true,
     base: { schema_version: LOG_SCHEMA_VERSION, service, ...options?.base },
+    // WHY: a run_id on the logged object wins over this one, so the key is never written twice.
+    mixin: () => ({ run_id: processRunId() }),
     timestamp: () => `,"ts":"${new Date().toISOString()}"`,
     formatters: {
-      level: (label) => ({ level: label }),
+      level: (label) => ({ level: LEVEL_LABELS[label] ?? label }),
       log: (obj) => normalizeLogFields(obj, extraPatterns),
     },
     serializers: {
