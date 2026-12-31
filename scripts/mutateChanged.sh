@@ -19,7 +19,7 @@ main() {
     return 0
   fi
   files="$(printf '%s' "$changed" | tr '\n' ',')"
-  npx stryker run stryker.changed.config.mjs --mutate "$files"
+  npx stryker run scripts/stryker.changed.config.mjs --mutate "$files"
 }
 
 main "$@"

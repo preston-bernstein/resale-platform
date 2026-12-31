@@ -10,11 +10,23 @@ x-service-defaults: &service-defaults
 
 services:
   postgres:
-    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
     <<: *service-defaults
     mem_limit: 1g
+    cpus: 2
     pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    # The entrypoint starts as root, takes over the data directory and then drops to the postgres user.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
@@ -43,6 +55,7 @@ services:
     <<: *service-defaults
     # A one-shot job: it applies the migrations and exits. The services below wait for service_completed_successfully.
     mem_limit: 512m
+    cpus: 1
     pids_limit: 128
     read_only: true
     tmpfs:
@@ -67,9 +80,12 @@ services:
     restart: unless-stopped
     <<: *service-defaults
     mem_limit: 1g # Node takes half of this as its heap. With 512m, NocoDB ran out of heap at start and kept restarting.
+    cpus: 1
     pids_limit: 256
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       postgres:
         condition: service_healthy
@@ -99,9 +115,15 @@ services:
     restart: unless-stopped
     <<: *service-defaults
     mem_limit: 128m
+    cpus: 0.5
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # ntfy listens on port 80 inside the container.
+    cap_add:
+      - NET_BIND_SERVICE
     command: ["serve"]
     ports:
       - "127.0.0.1:8090:80"
@@ -124,6 +146,7 @@ services:
     tmpfs:
       - /tmp
     mem_limit: 512m
+    cpus: 1
     pids_limit: 128
     security_opt:
       - no-new-privileges:true
@@ -175,6 +198,7 @@ services:
       - /var/cache/nginx
       - /var/run
     mem_limit: 128m
+    cpus: 0.5
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
@@ -203,6 +227,7 @@ services:
     tmpfs:
       - /tmp
     mem_limit: 256m
+    cpus: 0.5
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
@@ -231,13 +256,18 @@ services:
   # Automated rotated PostgreSQL backups (daily/weekly/monthly).
   # Explicitly does NOT mount `master_key` so DB backups alone can never decrypt OAuth DEKs.
   postgres-backup:
+    # This image publishes no x.y.z tags, only the major and one tag per build. The digest pins the build, and the
+    # major tag lets the update bots move it.
     image: prodrigestivill/postgres-backup-local:18@sha256:4a064624e66d19e68fb8d457ffcfa562a38b2ca4e47f67a8cb6c54e92fb90db0
     restart: unless-stopped
     <<: *service-defaults
     mem_limit: 256m
+    cpus: 1
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       postgres:
         condition: service_healthy

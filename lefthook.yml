@@ -32,26 +32,10 @@ pre-push:
     branch-policy:
       run: |
         branch=$(git rev-parse --abbrev-ref HEAD)
-        case "$branch" in
-          feat/*|fix/*|refactor/*|chore/*|docs/*|test/*|ci/*|batch/*)
-            exit 0
-            ;;
-          main)
-            if [ "${ALLOW_INITIAL_MAIN_PUSH:-0}" = "1" ]; then
-              exit 0
-            fi
-            echo "Direct pushes to 'main' are blocked (PR-only Trunk-Based Development)."
-            echo "Create a short-lived branch (feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*, batch/*) and squash-merge via PR."
-            echo "For the very first repository bootstrap push only, run: ALLOW_INITIAL_MAIN_PUSH=1 git push -u origin main"
-            exit 1
-            ;;
-          *)
-            echo "Branch '$branch' violates Trunk-Based Development naming."
-            echo "Use a short-lived branch: feat/*, fix/*, refactor/*, docs/*, test/*, chore/*, ci/*, batch/*."
-            echo "Long-lived branches (develop, staging, release/*) are forbidden."
-            exit 1
-            ;;
-        esac
+        if [ "$branch" = main ] && [ "${ALLOW_INITIAL_MAIN_PUSH:-0}" = 1 ]; then
+          exit 0
+        fi
+        bash scripts/checkBranchName.sh "$branch"
     linear-history:
       run: |
         if git rev-parse --verify '@{u}' >/dev/null 2>&1; then
