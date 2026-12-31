@@ -8,7 +8,7 @@ pre-commit:
       glob: '*.{ts,js,mjs,cjs,json}'
       run: npx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
     eslint:
-      glob: '{shared,domains,apps}/**/*.ts'
+      glob: '{shared,domains,apps}/**/*.{ts,tsx}'
       run: npx eslint {staged_files}
     typecheck:
       glob: '**/*.ts'
