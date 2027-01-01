@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import type { ManualTask, OfferWithCard } from '../api/apiClient';
-import { formatCents } from '../api/format';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import type { ManualTask, OfferWithCard } from '@/shared/api/apiClient';
+import { formatCents } from '@/shared/lib/format';
 
 const OFFER_PREVIEW_LIMIT = 5;
 

@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { buildOffer } from '../testing/fixtures';
-import { apiError, mockApi, sentBodies } from '../testing/mockApi';
-import { renderApp } from '../testing/renderApp';
+import { buildOffer } from '@/shared/testing/fixtures';
+import { apiError, mockApi, sentBodies } from '@/shared/testing/mockApi';
+import { renderApp } from '@/shared/testing/renderApp';
 
 const writeText = vi.fn((_text: string) => Promise.resolve());
 

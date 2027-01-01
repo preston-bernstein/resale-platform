@@ -1,4 +1,4 @@
-import type { OfferWithCard } from '../api/apiClient';
+import type { OfferWithCard } from '@/shared/api/apiClient';
 import type { RespondParams } from './useOffersPage';
 
 export interface OfferCardProps {

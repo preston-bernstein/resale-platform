@@ -1,7 +1,7 @@
 import { BellRing, Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PageHeader } from '../ui/PageHeader';
-import { Button } from '@/ui/button';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { Button } from '@/shared/ui/button';
 
 export function QueueHeader(props: { onTestPush: () => void; pushPending: boolean }) {
   return (

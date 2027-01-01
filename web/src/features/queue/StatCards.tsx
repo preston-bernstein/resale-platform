@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, Clock, Inbox } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Card } from '@/ui/card';
-import type { DashboardCounts } from '../api/apiClient';
+import { Card } from '@/shared/ui/card';
+import type { DashboardCounts } from '@/shared/api/apiClient';
 
 type Tone = 'ok' | 'warn' | 'danger';
 

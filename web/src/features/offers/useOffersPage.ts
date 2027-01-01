@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../api/apiClient';
-import { getOffersQueryOptions } from '../api/queries';
-import { writeClipboard } from '../components/clipboard';
+import { api } from '@/shared/api/apiClient';
+import { writeClipboard } from '@/shared/lib/clipboard';
+import { getDashboardQueryOptions, getOffersQueryOptions, getReservationsQueryOptions } from '@/shared/api/operationsApi';
 
 const COPIED_RESET_MS = 2000;
 
@@ -19,7 +19,7 @@ export function useOffersPage() {
   const [counterInputs, setCounterInputs] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const { data, isLoading, error } = useQuery(getOffersQueryOptions());
+  const { data: offersReply, isLoading, error } = useQuery(getOffersQueryOptions());
   const respondMut = useRespondToOffer(setBanner);
 
   async function copyReply(id: string, text: string) {
@@ -32,7 +32,7 @@ export function useOffersPage() {
     banner,
     isLoading,
     loadError: error,
-    offers: (data?.offers ?? []).filter((o) => !threadId || o.thread.id === threadId),
+    offers: (offersReply?.offers ?? []).filter((o) => !threadId || o.thread.id === threadId),
     counterInputs,
     setCounterInput: (id: string, value: string) =>
       setCounterInputs((prev) => ({ ...prev, [id]: value })),
@@ -58,9 +58,9 @@ function useRespondToOffer(setBanner: (message: string) => void) {
           ? `Offer accepted! Acquired 1-of-1 hold (${res.reservationId}).`
           : `Offer decision "${res.decision}" recorded.`,
       );
-      void qc.invalidateQueries({ queryKey: ['offers'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
-      void qc.invalidateQueries({ queryKey: ['reservations'] });
+      void qc.invalidateQueries({ queryKey: getOffersQueryOptions().queryKey });
+      void qc.invalidateQueries({ queryKey: getDashboardQueryOptions().queryKey });
+      void qc.invalidateQueries({ queryKey: getReservationsQueryOptions().queryKey });
     },
     onError: (err: Error) => setBanner(`Error: ${err.message}`),
   });
