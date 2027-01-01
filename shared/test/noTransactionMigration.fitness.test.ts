@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import type { DbDedicatedClient, DbPool } from '../src/generic/db.js';
-import { runGooseMigrations } from '../src/generic/migrate.js';
+import { runGooseMigrations } from '../src/generic/migrations/migrate.js';
 import { withTempDir } from './pgTestDb.js';
 
 const MIGRATION = `-- +goose NO TRANSACTION

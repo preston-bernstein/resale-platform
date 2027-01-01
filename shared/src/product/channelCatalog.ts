@@ -1,4 +1,4 @@
-import type { RoundingMode } from '../generic/money.js';
+import type { RoundingMode } from '../generic/money/money.js';
 import { type ChannelCatalogEntry, TIER2_CHANNEL_ENTRIES } from './channelCatalogTier2.js';
 import { ALL_ITEM_CATEGORIES, type ChannelId, type ItemCategory } from './coreTypes.js';
 

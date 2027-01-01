@@ -7,7 +7,7 @@ import {
   withTenantTx,
 } from '#generic/db.js';
 import { ConflictError, DomainError, PreconditionError } from '#generic/errors.js';
-import { assertNonNegativeCents } from '#generic/money.js';
+import { assertNonNegativeCents } from '#generic/money/money.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
 import { scrubSecrets } from '#product/scrub.js';
 import { lockThreadForSaga } from '../repo/threadRepo.js';

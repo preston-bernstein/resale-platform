@@ -1,5 +1,5 @@
 import { type Brand, brandIntRange, brandNonNegativeInt, brandUuid } from '../generic/brand.js';
-import { MAX_BASIS_POINTS } from '../generic/money.js';
+import { MAX_BASIS_POINTS } from '../generic/money/money.js';
 
 export type { Brand };
 
