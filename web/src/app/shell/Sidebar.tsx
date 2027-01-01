@@ -1,6 +1,6 @@
 import { ExternalLink, Tag } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-import { Badge } from '@/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 import { NAV_ITEMS, NOCODB_URL } from './navItems';
 
 interface SidebarProps {

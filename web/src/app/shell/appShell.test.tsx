@@ -1,7 +1,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { mockApi } from '../testing/mockApi';
-import { renderApp } from '../testing/renderApp';
+import { mockApi } from '@/shared/testing/mockApi';
+import { renderApp } from '@/shared/testing/renderApp';
 
 afterEach(() => {
   cleanup();

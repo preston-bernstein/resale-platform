@@ -1,7 +1,7 @@
-import { IntakeForm, LookupPanel, RecentInventory, SelectedItemPanel, useIntakePage } from '../intake';
-import { LoadError } from '../ui/LoadError';
-import { PageHeader } from '../ui/PageHeader';
-import { Alert } from '@/ui/alert';
+import { IntakeForm, LookupPanel, RecentInventory, SelectedItemPanel, useIntakePage } from '@/features/intake';
+import { LoadError } from '@/shared/components/LoadError';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { Alert } from '@/shared/ui/alert';
 
 export function IntakePage() {
   const page = useIntakePage();

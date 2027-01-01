@@ -1,8 +1,8 @@
-import { OfferCard, suggestedCounterText, useOffersPage } from '../offers';
-import { LoadError } from '../ui/LoadError';
-import { PageHeader } from '../ui/PageHeader';
-import { Alert } from '@/ui/alert';
-import { Card } from '@/ui/card';
+import { OfferCard, suggestedCounterText, useOffersPage } from '@/features/offers';
+import { LoadError } from '@/shared/components/LoadError';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { Alert } from '@/shared/ui/alert';
+import { Card } from '@/shared/ui/card';
 
 export function OffersPage() {
   const page = useOffersPage();

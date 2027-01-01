@@ -1,8 +1,8 @@
-import { ConflictsSection, ReservationsSection, TaskCard, useTasksAndHolds } from '../tasks';
-import { LoadError } from '../ui/LoadError';
-import { PageHeader } from '../ui/PageHeader';
-import { Alert } from '@/ui/alert';
-import { Card } from '@/ui/card';
+import { ConflictsSection, ReservationsSection, TaskCard, useTasksAndHolds } from '@/features/tasks';
+import { LoadError } from '@/shared/components/LoadError';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { Alert } from '@/shared/ui/alert';
+import { Card } from '@/shared/ui/card';
 
 export function TasksAndHoldsPage() {
   const page = useTasksAndHolds();
