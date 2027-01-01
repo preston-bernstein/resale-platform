@@ -1,10 +1,10 @@
-import { NativeSelectOption } from '@/ui/native-select';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import type { InventoryItem } from '../api/apiClient';
-import { CATEGORIES } from '../components/categories';
-import { SelectField, TextField } from '../components/formFields';
-import { needsDetails } from '../components/drafts';
+import { NativeSelectOption } from '@/shared/ui/native-select';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import type { InventoryItem } from '@/shared/api/apiClient';
+import { CATEGORIES } from '@/shared/lib/categories';
+import { SelectField, TextField } from '@/shared/components/formFields';
+import { needsDetails } from '@/shared/lib/drafts';
 import type { useCaptureSession } from './useCaptureSession';
 
 type Session = ReturnType<typeof useCaptureSession>;

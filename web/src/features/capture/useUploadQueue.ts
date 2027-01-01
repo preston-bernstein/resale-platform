@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { api } from '../api/apiClient';
-import { fileToBase64 } from '../components/fileToBase64';
+import { api } from '@/shared/api/apiClient';
+import { fileToBase64 } from '@/shared/lib/fileToBase64';
+import { getItemQueryOptions } from '@/shared/api/inventoryApi';
 
 export interface Upload {
   key: number;
@@ -28,7 +29,7 @@ export function useUploadQueue() {
     try {
       await api.uploadPhoto(upload.itemId, await fileToBase64(upload.file), upload.file.name);
       patch(upload.key, { status: 'Uploaded' });
-      void qc.invalidateQueries({ queryKey: ['item', upload.itemId] });
+      void qc.invalidateQueries({ queryKey: getItemQueryOptions(upload.itemId).queryKey });
     } catch (err) {
       patch(upload.key, { status: 'Failed', error: (err as Error).message });
     }

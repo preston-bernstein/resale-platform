@@ -1,5 +1,5 @@
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
 import type { Upload } from './useUploadQueue';
 
 export function UploadTray({ uploads, onRetry }: { uploads: Upload[]; onRetry: (u: Upload) => void }) {

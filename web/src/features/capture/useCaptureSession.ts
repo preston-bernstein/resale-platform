@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, type InventoryItem } from '../api/apiClient';
-import { draftTitle } from '../components/drafts';
+import { api, type InventoryItem } from '@/shared/api/apiClient';
+import { draftTitle } from '@/shared/lib/drafts';
 import { useUploadQueue } from './useUploadQueue';
+import { getItemsQueryOptions } from '@/shared/api/inventoryApi';
+import { getItemSearchQueryOptions } from './api';
 
 function useNewDraft(onCreated: (item: InventoryItem) => void) {
   const qc = useQueryClient();
@@ -11,7 +13,7 @@ function useNewDraft(onCreated: (item: InventoryItem) => void) {
       api.createItem({ title: draftTitle(new Date()), category }),
     onSuccess: ({ item }) => {
       onCreated(item);
-      void qc.invalidateQueries({ queryKey: ['items'] });
+      void qc.invalidateQueries({ queryKey: getItemsQueryOptions().queryKey });
     },
   });
 }
@@ -20,7 +22,7 @@ export function useCaptureSession() {
   const [item, setItem] = useState<InventoryItem | null>(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<InventoryItem['category']>('general');
-  const { data } = useQuery({ queryKey: ['items', search], queryFn: () => api.listItems(search) });
+  const { data: found } = useQuery(getItemSearchQueryOptions(search));
   const draft = useNewDraft(setItem);
   const queue = useUploadQueue();
 
@@ -30,7 +32,7 @@ export function useCaptureSession() {
     setSearch,
     category,
     setCategory,
-    matches: data?.items ?? [],
+    matches: found?.items ?? [],
     creating: draft.isPending,
     error: draft.error?.message,
     newItem: () => draft.mutate(category),

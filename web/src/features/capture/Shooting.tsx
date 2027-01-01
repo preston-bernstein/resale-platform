@@ -1,10 +1,10 @@
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
 import type { ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import type { InventoryItem } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import type { InventoryItem } from '@/shared/api/apiClient';
 
 interface ShootingProps {
   item: InventoryItem;
