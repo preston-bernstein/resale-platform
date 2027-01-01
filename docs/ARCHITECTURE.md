@@ -38,6 +38,7 @@ Rather than duplicating a hand-maintained file tree here, live module topology i
   - `core/` — 100% pure deterministic logic & typed `DomainError` subclasses (zero DB/HTTP/filesystem I/O).
   - `repo/` — PostgreSQL data-access functions only (cannot import `services/` or `adapters/`).
   - `adapters/` — optional external marketplace HTTP/ACL adapters (`domains/channels/`).
+  - `automation/` — optional browser automation gateways (`domains/channels/`), ruled like `adapters/`.
   - `services/` — thin orchestration composing `core/`, `repo/`, and `adapters/`.
   - `index.ts` — sole public barrel imported by other domains or `apps/` via `#inventory`, `#listings`, `#negotiation`, `#channels/webhookIngress`.
 - **Thin Runtime Composition Shells (`apps/`):**

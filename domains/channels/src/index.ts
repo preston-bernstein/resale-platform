@@ -1,22 +1,22 @@
 export * from './adapters/assisted.js';
-export {
-  type AutomatedConnectorConfig,
-  createAutomatedListingPort,
-} from './adapters/automatedConnector.js';
 export * from './adapters/discogs.js';
 export * from './adapters/ebay.js';
 export type { PhotoReader } from './adapters/ebayImages.js';
 export * from './adapters/etsy.js';
 export * from './adapters/httpClient.js';
 export * from './adapters/reverb.js';
+export * from './adapters/webhookConnector.js';
+export {
+  type AutomatedConnectorConfig,
+  createAutomatedListingPort,
+} from './automation/automatedConnector.js';
 export {
   createSidecarClient,
   type SidecarClient,
   type SidecarClientConfig,
   type SidecarFile,
   type SidecarProfile,
-} from './adapters/sidecarClient.js';
-export * from './adapters/webhookConnector.js';
+} from './automation/sidecarClient.js';
 export type {
   AutomationReport,
   DryRunReason,

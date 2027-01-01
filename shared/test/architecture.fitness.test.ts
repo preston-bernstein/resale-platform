@@ -242,8 +242,8 @@ it('Law 5 (Doc Link & Command Freshness): every relative Markdown link resolves 
   expect(missingScripts).toEqual([]);
 });
 
-it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only canonical layers (core, repo, services, optional adapters) plus index.ts and types.ts', async () => {
-  const allowedDirs = new Set(['core', 'repo', 'services', 'adapters']);
+it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only canonical layers (core, repo, services, optional adapters and automation) plus index.ts and types.ts', async () => {
+  const allowedDirs = new Set(['core', 'repo', 'services', 'adapters', 'automation']);
   const allowedRootFiles = new Set(['index.ts', 'types.ts']);
   const domainsDir = path.join(REPO_ROOT, 'domains');
   const domains = (await readdir(domainsDir, { withFileTypes: true }))
@@ -260,7 +260,10 @@ it('Law 6 (Functional Core / Imperative Shell): every domain src/ contains only 
     const misplaced = entries
       .filter((e) => !(e.isDirectory() ? allowedDirs : allowedRootFiles).has(e.name))
       .map((e) => `domains/${domain}/src/${e.name}`);
-    expect(misplaced, 'source must live in core/, repo/, adapters/, or services/').toEqual([]);
+    expect(
+      misplaced,
+      'source must live in core/, repo/, adapters/, automation/, or services/',
+    ).toEqual([]);
   }
 });
 

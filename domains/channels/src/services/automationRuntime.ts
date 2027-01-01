@@ -6,7 +6,7 @@ import {
   createSidecarClient,
   type SidecarClient,
   type SidecarProfile,
-} from '../adapters/sidecarClient.js';
+} from '../automation/sidecarClient.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 
 const TENANT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
