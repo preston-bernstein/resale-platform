@@ -1,6 +1,8 @@
 // A rethrown error keeps the original as its cause (typescript pack, ts-error-handling).
+
 import { expect, it } from 'vitest';
 import { z } from 'zod';
+import { errorOf } from '#test/resultError.js';
 import { createChannelHttpClient } from '../../src/adapters/httpClient.js';
 import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
 import { parseOAuthCallbackInput } from '../../src/core/tier1AuthConfig.js';
@@ -31,7 +33,7 @@ it('keeps the network error behind an unreachable sidecar', async () => {
 });
 
 it('keeps the URL error behind an unreadable OAuth callback', () => {
-  expect(() => parseOAuthCallbackInput({ callbackUrl: 'not a url' })).toThrow(
-    expect.objectContaining(CAUSED) as Error,
+  expect(errorOf(parseOAuthCallbackInput({ callbackUrl: 'not a url' }))).toEqual(
+    expect.objectContaining(CAUSED),
   );
 });

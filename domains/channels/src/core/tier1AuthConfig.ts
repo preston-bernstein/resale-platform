@@ -1,4 +1,4 @@
-import { ValidationError } from '#generic/errors.js';
+import { err, ok, type Result, ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
 export type Tier1ChannelId = 'ebay' | 'reverb' | 'discogs' | 'etsy';
@@ -73,18 +73,20 @@ export function getChannelAuthMethod(channel: ChannelId): ChannelAuthMethod {
   return isTier1Channel(channel) ? TIER1_AUTH_METHODS[channel] : 'assisted';
 }
 
-export function assertOAuthChannel(channel: ChannelId): 'ebay' | 'etsy' {
+export function assertOAuthChannel(channel: ChannelId): Result<'ebay' | 'etsy', ValidationError> {
   if (channel !== 'ebay' && channel !== 'etsy') {
-    throw new ValidationError(`Channel ${channel} does not use BYO OAuth2 PKCE`);
+    return err(new ValidationError(`Channel ${channel} does not use BYO OAuth2 PKCE`));
   }
-  return channel;
+  return ok(channel);
 }
 
-export function assertPatChannel(channel: ChannelId): 'reverb' | 'discogs' {
+export function assertPatChannel(
+  channel: ChannelId,
+): Result<'reverb' | 'discogs', ValidationError> {
   if (channel !== 'reverb' && channel !== 'discogs') {
-    throw new ValidationError(`Channel ${channel} does not accept Personal Access Tokens`);
+    return err(new ValidationError(`Channel ${channel} does not accept Personal Access Tokens`));
   }
-  return channel;
+  return ok(channel);
 }
 
 export function resolveOAuthEndpointUrl(
@@ -94,38 +96,45 @@ export function resolveOAuthEndpointUrl(
   return map[environment] ?? map.production ?? '';
 }
 
-function parseUrlQueryParams(rawUrl: string): URLSearchParams {
+function parseUrlQueryParams(rawUrl: string): Result<URLSearchParams, ValidationError> {
   try {
-    return new URL(rawUrl).searchParams;
-  } catch (err) {
-    throw new ValidationError(
-      'callbackUrl must be a valid URL containing code and state',
-      undefined,
-      undefined,
-      err,
-    );
+    return ok(new URL(rawUrl).searchParams);
+  } catch (cause) {
+    const message = 'callbackUrl must be a valid URL containing code and state';
+    return err(new ValidationError(message, undefined, undefined, cause));
   }
 }
 
-function assertNoOAuthErrorParam(params: URLSearchParams | null): void {
+function checkNoOAuthErrorParam(
+  params: URLSearchParams | null,
+): Result<URLSearchParams | null, ValidationError> {
   const oauthError = params?.get('error');
-  if (!oauthError) return;
+  if (!oauthError) return ok(params);
   const desc = params?.get('error_description');
   const suffix = desc ? ` (${desc})` : '';
-  throw new ValidationError(`Marketplace OAuth error: ${oauthError}${suffix}`);
+  return err(new ValidationError(`Marketplace OAuth error: ${oauthError}${suffix}`));
+}
+
+function readCallbackParams(
+  callbackUrl: string | undefined,
+): Result<URLSearchParams | null, ValidationError> {
+  if (!callbackUrl) return ok(null);
+  const parsed = parseUrlQueryParams(callbackUrl.trim());
+  return parsed.ok ? checkNoOAuthErrorParam(parsed.value) : parsed;
 }
 
 export function parseOAuthCallbackInput(input: {
   code?: string | undefined;
   state?: string | undefined;
   callbackUrl?: string | undefined;
-}): { code: string; state: string } {
-  const params = input.callbackUrl ? parseUrlQueryParams(input.callbackUrl.trim()) : null;
-  assertNoOAuthErrorParam(params);
+}): Result<{ code: string; state: string }, ValidationError> {
+  const parsed = readCallbackParams(input.callbackUrl);
+  if (!parsed.ok) return parsed;
+  const params = parsed.value;
   const code = (input.code ?? params?.get('code') ?? '').trim();
   const state = (input.state ?? params?.get('state') ?? '').trim();
   if (!code || !state) {
-    throw new ValidationError('OAuth completion requires both code and state parameters');
+    return err(new ValidationError('OAuth completion requires both code and state parameters'));
   }
-  return { code, state };
+  return ok({ code, state });
 }

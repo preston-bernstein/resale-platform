@@ -8,6 +8,8 @@ import {
   generateOpaqueToken,
   sha256Hex,
 } from '#generic/security/crypto.js';
+import { withTenantTx } from '#generic/db.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import {
   assertOAuthChannel,
   type ChannelEnvironment,
@@ -41,7 +43,7 @@ export const buildOAuthStateAad = (tenantId: string, stateHash: string) =>
 export async function startPersistedOAuthConnect(
   params: StartPersistedOAuthParams,
 ): Promise<StartPersistedOAuthResult> {
-  const channel = assertOAuthChannel(params.channel);
+  const channel = unwrap(assertOAuthChannel(params.channel));
   const environment = params.environment ?? 'production';
   const saved = await withTenantTx(
     params.pool,
