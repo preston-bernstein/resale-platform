@@ -3,6 +3,7 @@
 high:
   - ".github/**"                          # CI workflows and the code owners
   - "lefthook.yml"
+  - ".githooks/**"                        # what git runs on commit and push
   - "docker-compose.yml"
   - "docker/**"                           # images, nginx and the Postgres init scripts (roles, row-level security)
   - "deploy/**"

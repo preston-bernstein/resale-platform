@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -114,16 +115,25 @@ async function checkNodeVersion(
   );
 }
 
+function usesGithooksFolder(repoRoot: string): boolean {
+  const result = spawnSync('git', ['config', '--get', 'core.hooksPath'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  const configured = String(result.stdout).trim() === '.githooks';
+  return configured && existsSync(path.join(repoRoot, '.githooks', 'pre-commit'));
+}
+
 function checkGitHooks(repoRoot: string): DoctorCheckResult {
   const hookPath = path.join(repoRoot, '.git', 'hooks', 'pre-commit');
-  if (existsSync(hookPath)) {
+  if (existsSync(hookPath) || usesGithooksFolder(repoRoot)) {
     return { name: 'lefthook', status: 'pass', detail: 'Git pre-commit hook installed' };
   }
   return {
     name: 'lefthook',
     status: 'warn',
-    detail: 'Git hooks not installed in .git/hooks',
-    fix: 'Run: npx lefthook install',
+    detail: 'Git hooks not installed',
+    fix: 'Run: bash scripts/installHooks.sh',
   };
 }
 

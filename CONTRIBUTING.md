@@ -36,12 +36,14 @@ Every commit message is validated by **Commitlint** (`commitlint.config.cjs`) in
 
 ## 4. Layered Automated Hooks ("One Gate")
 
-Install Git hooks once (also runs automatically on `npm install`):
+The hooks are in `.githooks/`, and each one runs its section of `lefthook.yml`. Turn them on once per worktree (`npm install` does it too):
 
 ```bash
-npx lefthook install
+bash scripts/installHooks.sh
 brew install gitleaks   # Required: the pre-commit secret scan fails without it
 ```
+
+The script sets `core.hooksPath=.githooks` for that worktree only. A main checkout that already has hooks in `.git/hooks` keeps them. A worktree that has the setting and then checks out a branch without `.githooks/` runs no hooks: rebase that branch first. To run one hook section by hand, use `npm run hooks:run -- pre-commit`.
 
 - **`pre-commit` (parallel, fast):** Biome check, ESLint on staged `.ts`, `tsc --noEmit`, and Gitleaks staged secret scan.
 - **`commit-msg`:** Commitlint Conventional Commits + domain-scope enforcement.
