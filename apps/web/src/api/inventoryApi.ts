@@ -24,6 +24,11 @@ export const inventoryApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  updateItem: (itemId: string, body: Record<string, unknown>) =>
+    apiRequest(`/api/items/${encodeURIComponent(itemId)}`, createdItemSchema, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
   uploadPhoto: (itemId: string, dataBase64: string, altTag?: string) =>
     apiRequest(`/api/items/${encodeURIComponent(itemId)}/photos`, uploadedPhotoSchema, {
       method: 'POST',

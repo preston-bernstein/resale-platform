@@ -2,8 +2,10 @@ import { Camera, Send } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { needsDetails } from '../components/drafts';
 import { formatCents } from '../api/format';
 import type { InventoryItem, ItemDetail, ItemPhoto } from '../api/apiClient';
+import { ItemDetailsForm } from './ItemDetailsForm';
 
 const CROSS_LIST_CHANNELS = [
   'ebay',
@@ -36,12 +38,13 @@ export function SelectedItemPanel(props: SelectedItemPanelProps) {
         <ItemSummary item={detail.item} />
         <AddPhotoButton uploading={props.uploadingPhoto} onChange={props.onPhotoChange} />
       </div>
+      <ItemDetailsForm key={detail.item.id} item={detail.item} />
       {detail.photos.length > 0 && <PhotoGrid photos={detail.photos} fallbackAlt={detail.item.title} />}
       <CrossListPicker
         selected={props.selectedChannels}
         onToggle={props.onToggleChannel}
         onCrossList={props.onCrossList}
-        disabled={props.crossListDisabled}
+        disabled={props.crossListDisabled || needsDetails(detail.item)}
       />
     </section>
     </Card>

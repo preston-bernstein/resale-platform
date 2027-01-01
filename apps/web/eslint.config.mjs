@@ -18,7 +18,7 @@ const ELEMENTS = [
   { type: 'app', pattern: 'src/{App,main}.tsx', mode: 'full' },
   { type: 'app', pattern: 'src/components/AppShell.tsx', mode: 'full' },
   { type: 'app', pattern: 'src/{pages,shell}' },
-  { type: 'feature', pattern: 'src/(channels|intake|offers|queue|tasks)', capture: ['feature'] },
+  { type: 'feature', pattern: 'src/(capture|channels|intake|offers|queue|tasks)', capture: ['feature'] },
   { type: 'shared', pattern: 'src/{api,ui,components,tier1,tier2}' },
 ];
 const element = (type) => ({ element: { type } });

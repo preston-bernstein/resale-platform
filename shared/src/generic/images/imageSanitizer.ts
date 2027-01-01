@@ -23,6 +23,8 @@ export const IMAGE_MIME_TO_EXT: Readonly<Record<SupportedImageMime, string>> = {
 const SUPPORTED_MIMES = new Set<SupportedImageMime>(['image/jpeg', 'image/png', 'image/webp']);
 const JPEG_WEBP_QUALITY = 90;
 const MAX_IMAGE_PIXELS = 25_000_000;
+const MASTER_MAX_EDGE_PX = 1600;
+const MASTER_JPEG_QUALITY = 82;
 /** 20 MiB raw input cap preventing image decompression bombs before Sharp decodes pixels. */
 export const MAX_IMAGE_INPUT_BYTES = 20_971_520;
 
@@ -57,15 +59,8 @@ export async function detectSupportedImageMime(buf: Buffer): Promise<SupportedIm
     : null;
 }
 
-/**
- * Server-side metadata stripper powered by Sharp (libvips) + `file-type`.
- * Enforces byte & pixel caps, validates magic bytes & real pixel decoding, auto-orients,
- * and strips EXIF/GPS/XMP/ICC/IPTC.
- */
-export async function stripImageMetadata(
-  buf: Buffer,
-  mimeType: SupportedImageMime,
-): Promise<Buffer> {
+/** Validates size and magic bytes, then opens an auto-oriented decoder with pixel caps. */
+async function openImage(buf: Buffer) {
   if (buf.length === 0) {
     throw new Error('Image payload must not be empty');
   }
@@ -75,11 +70,23 @@ export async function stripImageMetadata(
   if (!(await detectSupportedImageMime(buf))) {
     throw new Error('Unsupported or unrecognized image binary payload');
   }
-  const pipeline = sharp(buf, {
+  return sharp(buf, {
     failOn: 'error',
     limitInputPixels: MAX_IMAGE_PIXELS,
     sequentialRead: true,
   }).rotate();
+}
+
+/**
+ * Server-side metadata stripper powered by Sharp (libvips) + `file-type`.
+ * Enforces byte & pixel caps, validates magic bytes & real pixel decoding, auto-orients,
+ * and strips EXIF/GPS/XMP/ICC/IPTC.
+ */
+export async function stripImageMetadata(
+  buf: Buffer,
+  mimeType: SupportedImageMime,
+): Promise<Buffer> {
+  const pipeline = await openImage(buf);
   switch (mimeType) {
     case 'image/jpeg':
       return pipeline.jpeg({ quality: JPEG_WEBP_QUALITY }).toBuffer();
@@ -88,4 +95,28 @@ export async function stripImageMetadata(
     case 'image/webp':
       return pipeline.webp({ quality: JPEG_WEBP_QUALITY }).toBuffer();
   }
+}
+
+export interface MasterPhoto {
+  data: Buffer;
+  width: number;
+  height: number;
+}
+
+/**
+ * Builds the stored master photo: upright, metadata-free JPEG with the longest edge capped at 1600px.
+ */
+export async function normalizeMasterPhoto(buf: Buffer): Promise<MasterPhoto> {
+  const image = await openImage(buf);
+  const { data, info } = await image
+    .resize({
+      width: MASTER_MAX_EDGE_PX,
+      height: MASTER_MAX_EDGE_PX,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .flatten({ background: '#ffffff' })
+    .jpeg({ quality: MASTER_JPEG_QUALITY })
+    .toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
 }

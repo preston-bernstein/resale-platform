@@ -85,7 +85,7 @@ async function uploadPhotoWithRls(flow: Flow, itemId: string) {
   });
   expect(photoRes.statusCode).toBe(201);
   const { photo } = photoRes.json<{ photo: { id: string; mime_type: string } }>();
-  expect(photo.mime_type).toBe('image/png');
+  expect(photo.mime_type).toBe('image/jpeg');
 
   const ownMedia = await app.inject({
     method: 'GET',
@@ -93,7 +93,7 @@ async function uploadPhotoWithRls(flow: Flow, itemId: string) {
     headers: headersA,
   });
   expect(ownMedia.statusCode).toBe(200);
-  expect(ownMedia.headers['content-type']).toBe('image/png');
+  expect(ownMedia.headers['content-type']).toBe('image/jpeg');
 
   // Tenant B MUST receive 404 under FORCE RLS
   const crossMedia = await app.inject({
