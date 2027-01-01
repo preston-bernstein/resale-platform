@@ -1,39 +1,36 @@
 // @ts-check
 /**
- * The repo's lint rules plus the react-frontend stack pack (server state, client state, theme tokens).
- * The pack's boundaries rules need src/features/<domain>, which the layout pack's depth limit rules out here. ESLint 10 picks this file up for everything under apps/web, so it restates the root
- * config with `basePath` pointing back at the repo root.
+ * The repo's lint rules plus the react-frontend stack pack (feature boundaries, server state, client state, theme
+ * tokens). ESLint 10 picks this file up for everything under web, so it restates the root config with `basePath`
+ * pointing back at the repo root.
  */
 import { plugin as shadcn } from '@shadcn/lint';
 import boundaries from 'eslint-plugin-boundaries';
 
-import rootConfig from '../../eslint.config.mjs';
+import rootConfig from '../eslint.config.mjs';
 
 const SOURCE_FILES = ['src/**/*.{ts,tsx}'];
-const TEST_FILES = ['**/*.test.{ts,tsx}', 'src/testing/**'];
-const API_FOLDERS = ['src/api/**', ...TEST_FILES];
+const TEST_FILES = ['**/*.test.{ts,tsx}', 'src/shared/testing/**'];
+const API_FOLDERS = ['src/shared/api/**', 'src/features/*/api.ts', ...TEST_FILES];
 
-// WHY: the first matching element wins, so the shell component is listed before the shared components folder.
 const ELEMENTS = [
-  { type: 'app', pattern: 'src/{App,main}.tsx', mode: 'full' },
-  { type: 'app', pattern: 'src/components/AppShell.tsx', mode: 'full' },
-  { type: 'app', pattern: 'src/{pages,shell}' },
-  { type: 'feature', pattern: 'src/(capture|channels|intake|offers|queue|tasks)', capture: ['feature'] },
-  { type: 'shared', pattern: 'src/{api,ui,components,tier1,tier2}' },
+  { type: 'app', pattern: 'src/app', partialMatch: false },
+  { type: 'feature', pattern: 'src/features/*', capture: ['feature'], partialMatch: false },
+  { type: 'shared', pattern: 'src/shared', partialMatch: false },
 ];
 const element = (type) => ({ element: { type } });
 
 const STORE_MESSAGE = 'Use a Zustand store in the feature folder. Try props, URL params and context first.';
-const API_MESSAGE = 'Call the server from src/api and use a TanStack Query hook.';
+const API_MESSAGE = 'Call the server from an api file and use a TanStack Query hook.';
 const storePaths = ['redux', '@reduxjs/toolkit', 'react-redux', 'jotai', 'recoil', 'mobx', 'mobx-react'].map(
   (name) => ({ name, message: STORE_MESSAGE }),
 );
 
 export default [
-  ...rootConfig.map((config) => ({ ...config, basePath: '../..' })),
+  ...rootConfig.map((config) => ({ ...config, basePath: '..' })),
   {
     files: SOURCE_FILES,
-    ignores: [...TEST_FILES, 'src/testSetup.ts'],
+    ignores: TEST_FILES,
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: { project: `${import.meta.dirname}/tsconfig.json` } },
@@ -75,16 +72,16 @@ export default [
       'no-restricted-globals': ['error', { name: 'fetch', message: API_MESSAGE }],
     },
   },
-  // Screens are built from the shadcn components in src/ui. A plain HTML control goes there or nowhere.
+  // Screens are built from the shadcn components in src/shared/ui. A plain HTML control goes there or nowhere.
   {
     files: ['src/**/*.tsx'],
-    ignores: [...TEST_FILES, 'src/ui/**'],
+    ignores: [...TEST_FILES, 'src/shared/ui/**'],
     rules: {
       'no-restricted-syntax': [
         'error',
         {
           selector: 'JSXOpeningElement[name.name=/^(button|input|select|textarea|label|option|optgroup|dialog|progress|table)$/]',
-          message: 'Use the shadcn component from @/ui. If it is missing, add it with `npx shadcn@latest add`.',
+          message: 'Use the shadcn component from @/shared/ui. If it is missing, add it with `npx shadcn@latest add`.',
         },
       ],
     },

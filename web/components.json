@@ -6,10 +6,10 @@
   "tailwind": { "config": "", "css": "src/styles.css", "baseColor": "slate", "cssVariables": true },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/ui",
-    "utils": "@/ui/control",
-    "ui": "@/ui",
-    "lib": "@/api",
-    "hooks": "@/ui"
+    "components": "@/shared/ui",
+    "utils": "@/shared/ui/control",
+    "ui": "@/shared/ui",
+    "lib": "@/shared/lib",
+    "hooks": "@/shared/lib"
   }
 }

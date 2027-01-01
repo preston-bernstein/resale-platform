@@ -12,7 +12,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 8083",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "test": "vitest run",
-    "types:openapi": "openapi-typescript ../../docs/openapi/operator-api.json -o src/api/openapiTypes.ts",
+    "types:openapi": "openapi-typescript ../docs/openapi/operator-api.json -o src/shared/api/openapiTypes.ts",
     "arch": "depcruise --config .dependency-cruiser.cjs src",
     "check": "npm run typecheck && npm run lint && npm run arch && npm run test && npm run build",
     "lint": "eslint ."
