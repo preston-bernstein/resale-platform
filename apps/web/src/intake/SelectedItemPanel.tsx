@@ -1,3 +1,5 @@
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { Camera, Send } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import { Button } from '@/ui/button';
@@ -71,17 +73,17 @@ function AddPhotoButton(props: {
 }) {
   return (
     <Button asChild className="cursor-pointer">
-      <label>
+      <Label>
         <Camera className="w-4 h-4" />
         {props.uploading ? 'Stripping EXIF...' : 'Add Photo'}
-        <input
+        <Input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           capture="environment"
           onChange={props.onChange}
           className="hidden"
         />
-      </label>
+      </Label>
     </Button>
   );
 }

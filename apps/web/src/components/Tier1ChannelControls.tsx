@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NativeSelect } from '@/ui/native-select';
+import { NativeSelect, NativeSelectOption } from '@/ui/native-select';
 import type { ChannelSummary } from '../api/apiClient';
 import { ConnectionTest } from '../tier1/ConnectionTest';
 import { OAuthControls } from '../tier1/OAuthControls';
@@ -57,9 +57,9 @@ function EnvironmentSelect({ label, value, choices, onChange }: EnvironmentSelec
         className="w-auto"
       >
         {choices.map((env) => (
-          <option key={env} value={env}>
+          <NativeSelectOption key={env} value={env}>
             {env}
-          </option>
+          </NativeSelectOption>
         ))}
       </NativeSelect>
     </div>

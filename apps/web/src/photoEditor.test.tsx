@@ -30,7 +30,7 @@ it('sends the chosen rotation and crop, and an empty edit to restore', async () 
   await openEditor();
   fireEvent.click(screen.getByRole('checkbox'));
   click(/Rotate/);
-  fireEvent.change(screen.getByLabelText('Cut left'), { target: { value: '10' } });
+  fireEvent.keyDown(screen.getByRole('slider', { name: 'Cut left' }), { key: 'PageUp' });
   click('Apply');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Restore original' })).toBeEnabled());
   click('Restore original');

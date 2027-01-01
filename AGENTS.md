@@ -27,6 +27,7 @@ Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engi
   - `apps/worker`, `apps/migrate`, `apps/doctor` → thin SQL-free handlers importing domain public barrels only
   - `apps/webhook-ingress` → `shared` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
   - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
+  - UI rule: use Tailwind with shadcn components, always before a custom component. Add a missing one with `npx shadcn@latest add <name>` in `apps/web`. Write no plain HTML control outside `apps/web/src/ui`; lint fails on it.
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.

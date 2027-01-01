@@ -1,3 +1,4 @@
+import { NativeSelectOption } from '@/ui/native-select';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import type { InventoryItem } from '../api/apiClient';
@@ -17,9 +18,9 @@ export function ItemPicker({ session }: { session: Session }) {
         onChange={(v) => session.setCategory(v as InventoryItem['category'])}
       >
         {CATEGORIES.map(([value, label]) => (
-          <option key={value} value={value}>
+          <NativeSelectOption key={value} value={value}>
             {label}
-          </option>
+          </NativeSelectOption>
         ))}
       </SelectField>
       <Button
@@ -48,9 +49,9 @@ function Matches({ items, onPick }: { items: InventoryItem[]; onPick: (i: Invent
     <ul className="divide-y divide-muted">
       {items.slice(0, 10).map((item) => (
         <li key={item.id} className="py-2 flex items-center justify-between gap-2">
-          <button type="button" onClick={() => onPick(item)} className="flex-1 text-left text-sm">
+          <Button variant="ghost" onClick={() => onPick(item)} className="flex-1 justify-start">
             {item.title}
-          </button>
+          </Button>
           {needsDetails(item) && <span className="text-xs text-warning-strong">needs details</span>}
         </li>
       ))}
