@@ -42,7 +42,7 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
 - **Typed Domain Errors:** Never throw raw `new Error(...)` inside `domains/*/src/**` (banned by ESLint). Always throw a typed `DomainError` subclass (`ValidationError`, `NotFoundError`, `ConflictError`, `InvalidTransitionError`, `PreconditionError`, `UpstreamError`, or `domains/channels` `Connector*Error`) so Fastify auto-maps it to `{ error, code, requestId, details? }`.
 - Strict Three-Tier Hoisting & dependency DAG (enforced by type-aware ESLint, `dependency-cruiser`, and `shared/test/architecture.fitness.test.ts`):
   - Use Node subpath imports (`#generic/*`, `#product/*`, `#inventory`, `#listings`, `#negotiation`, `#channels/webhookIngress`, `#test/*`); deep relative imports (`../../../*`) are forbidden by ESLint.
-  - `shared/src/generic` → 100% product-agnostic infrastructure (`brand`, `crypto`, `db`, `env`, `errors`, `http`, `httpClient`, `images` folder, `logger`, `migrate`, `money`, `ntfy`, `oauth`, `scrub`, `singleflight`); zero dependencies on `product`, `domains`, or `apps`
+  - `shared/src/generic` → 100% product-agnostic infrastructure (`brand`, `crypto`, `db`, `env`, `errors`, `http`, `httpClient`, `logger`, `migrate`, `money`, `ntfy`, `oauth`, `scrub`, `singleflight`, grouped in the `http`, `images`, `logging`, `migrations`, `money` and `security` folders); zero dependencies on `product`, `domains`, or `apps`
   - `shared/src/product` → resale-specific shared vocabulary (`coreTypes`, `channelCatalog`, `kysely`, `scrub`); may import `generic`, never `domains` or `apps`
   - `domains/inventory/` → `shared/` only (never `pg`, never `#generic/env.js`)
   - `domains/channels/` → `shared/` only (pure edge ACL; never `pg`, never `#generic/env.js`)
@@ -54,7 +54,7 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
-- Never use raw binary floats for money — always use `shared/src/generic/money.ts` (Decimal.js, integer cents) and branded domain types from `shared/src/product/coreTypes.ts`.
+- Never use raw binary floats for money — always use `shared/src/generic/money/money.ts` (Decimal.js, integer cents) and branded domain types from `shared/src/product/coreTypes.ts`.
 - Never roll custom HTTP servers, loggers, rate limiters, date math, EXIF parsers, or CSV/ISBN parsers — reuse the wired FOSS primitives (`fastify`, `pino`, `zod`, `ky`, Decimal.js, `date-fns`, `sharp`, `oauth4webapi`, `isbn3`, `file-type`).
 - Never log secrets or use `console.log`/`console.error` (`no-console` is a hard error; use Pino).
 - **Comments & Docs Hygiene (Prickles `F5`/`TS1`/`AI2` + Thoughtworks Radar):**

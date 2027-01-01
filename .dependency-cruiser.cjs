@@ -97,7 +97,7 @@ module.exports = {
         'Functional Core: domains/*/src/core/** must remain 100% pure (zero DB, HTTP, fs, ntfy, repo, adapters, or services).',
       from: { path: '^domains/[^/]+/src/core/', pathNot: '\\.test\\.ts$' },
       to: {
-        path: '(^domains/[^/]+/src/(repo|services|adapters)/|^shared/src/generic/(db|dbCore|dbPool|http|httpClient|httpPlugins|httpErrorHandler|ntfy|imageStorage|imageSanitizer|oauth|env|migrate)\\.ts$|^node_modules/(pg|fastify|ky|@aws-sdk)/|^node:fs)',
+        path: '(^domains/[^/]+/src/(repo|services|adapters)/|^shared/src/generic/(db|dbCore|dbPool|http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|imageStorage|imageSanitizer|security/oauth|env|migrations/migrate)\\.ts$|^node_modules/(pg|fastify|ky|@aws-sdk)/|^node:fs)',
       },
     },
     {
@@ -119,7 +119,7 @@ module.exports = {
       comment: 'Repository layer: domains/*/src/repo/** may only handle PostgreSQL persistence (no services, adapters, HTTP, or ntfy).',
       from: { path: '^domains/[^/]+/src/repo/', pathNot: '\\.test\\.ts$' },
       to: {
-        path: '(^domains/[^/]+/src/(services|adapters)/|^shared/src/generic/(http|httpClient|httpPlugins|httpErrorHandler|ntfy|oauth|env)\\.ts$)',
+        path: '(^domains/[^/]+/src/(services|adapters)/|^shared/src/generic/(http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|security/oauth|env)\\.ts$)',
       },
     },
     {
