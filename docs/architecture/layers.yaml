@@ -12,6 +12,9 @@ layers:
   - name: operator-pwa
     mark: adopt
     adr: "0006"
+  - name: operator-pwa-layout
+    mark: adopt
+    adr: "0019"
   - name: notifications
     mark: adopt
     adr: "0007"

@@ -13,7 +13,7 @@ export default defineConfig({
       'domains/*/test/**/*.test.ts',
       'apps/*/src/**/*.test.ts',
     ],
-    exclude: ['**/node_modules/**', 'apps/web/**', '**/*.integration.test.ts'],
+    exclude: ['**/node_modules/**', 'web/**', '**/*.integration.test.ts'],
     sequence: { shuffle: true },
     clearMocks: true,
     testTimeout: 10000,

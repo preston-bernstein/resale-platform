@@ -80,7 +80,7 @@ jobs:
           tar -xzf "${ARCHIVE}" -C /usr/local/bin vale
           rm -f "${ARCHIVE}"
       - run: npm ci
-      - run: npm --prefix apps/web ci
+      - run: npm --prefix web ci
       - run: npm run doctor -- --ci
       - run: npm run format:check && npm run lint && npm run typecheck && npm run arch && npm run dead-code && npm run dup && npm run lint:sql && npm run docs:check
       - run: npm run test:coverage
@@ -93,7 +93,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bash scripts/mutateChanged.sh "$BASE_SHA"
       - run: npm audit --omit=dev --audit-level=high
-      - run: npm --prefix apps/web audit --omit=dev --audit-level=high
+      - run: npm --prefix web audit --omit=dev --audit-level=high
 
   docker-lint:
     name: Docker Lint, Compose Config & Live Stack Smoke Test

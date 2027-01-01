@@ -12,7 +12,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 | [0006](./adr/0006-react-vite-pwa.md) | Adopt React and Vite for the Operator PWA | Accepted |
 | [0007](./adr/0007-ntfy-notifications.md) | Adopt ntfy for Notifications | Accepted |
 | [0008](./adr/0008-postgres-job-queue.md) | Keep the Hand-Written Retries, Leases and Saga State | Accepted |
-| [0009](./adr/0009-react-frontend-pack-overrides.md) | React Pack Rules Not Adopted in `apps/web` | Accepted |
+| [0009](./adr/0009-react-frontend-pack-overrides.md) | React Pack Rules Not Adopted in `apps/web` | Superseded by 0019 |
 | [0010](./adr/0010-postgresql-force-rls-and-disposable-nocodb.md) | PostgreSQL 18 `FORCE RLS` & Disposable NocoDB UI Skin | Accepted |
 | [0011](./adr/0011-1-of-1-saga-reservation-mutex-and-delist-fanout.md) | 1-of-1 Saga Reservation Mutex & Preemptive Delist Fan-Out | Accepted |
 | [0012](./adr/0012-isolated-public-webhook-ingestor.md) | Isolated Public Webhook Ingestor Role & Container | Accepted |
@@ -22,6 +22,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 | [0016](./adr/0016-subpath-boundaries-and-docs-as-code.md) | Native `#subpath` Boundaries & Docs-as-Code Living Artifacts | Accepted |
 | [0017](./adr/0017-companion-pwa-and-signed-ntfy-actions.md) | Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions | Accepted |
 | [0018](./adr/0018-postgresql-17-and-own-backup-image.md) | PostgreSQL 17 Everywhere & Our Own Backup Image | Accepted |
+| [0019](./adr/0019-react-feature-folders.md) | Feature Folders in `web/` | Accepted |
 
 ## Adding a New ADR
 

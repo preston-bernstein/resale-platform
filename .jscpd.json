@@ -10,7 +10,6 @@
     "coverage/**",
     "reports/**",
     ".stryker-tmp/**",
-    "apps/web/**",
     "**/*.test.ts",
     "shared/test/**"
   ]

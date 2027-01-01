@@ -10,4 +10,4 @@ recheck: 2027-06-01
 ---
 # 0006: Adopt React and Vite for the Operator PWA
 
-The PWA in `apps/web` talks only to the operator API.
+The PWA in `web` talks only to the operator API.
