@@ -2151,6 +2151,98 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 ## Interfaces
 
+### AccountErrorHelp
+
+#### Properties
+
+##### fix
+
+> `readonly` **fix**: `string`
+
+##### title
+
+> `readonly` **title**: `string`
+
+***
+
+### AccountEvent
+
+#### Properties
+
+##### action
+
+> **action**: `string`
+
+##### at
+
+> **at**: `string`
+
+##### channel
+
+> **channel**: `string`
+
+##### code
+
+> **code**: `string` \| `null`
+
+##### fix
+
+> **fix**: `string` \| `null`
+
+##### flowId
+
+> **flowId**: `string` \| `null`
+
+##### id
+
+> **id**: `number`
+
+##### message
+
+> **message**: `string` \| `null`
+
+##### state
+
+> **state**: [`AccountState`](#accountstate)
+
+##### title
+
+> **title**: `string` \| `null`
+
+***
+
+### AccountResult
+
+#### Properties
+
+##### code?
+
+> `readonly` `optional` **code?**: `string`
+
+##### message?
+
+> `readonly` `optional` **message?**: `string`
+
+##### state
+
+> `readonly` **state**: [`AccountState`](#accountstate)
+
+***
+
+### AccountStore
+
+#### Properties
+
+##### pool
+
+> **pool**: [`DbPool`](../../shared/src.md#dbpool)
+
+##### tenantId
+
+> **tenantId**: `string`
+
+***
+
 ### AdapterListingPayload
 
 #### Properties
@@ -3412,6 +3504,36 @@ Where item photos are read from. Without it, listings go up with no photos.
 
 ***
 
+### NewAccountEvent
+
+#### Properties
+
+##### action
+
+> **action**: `string`
+
+##### channel
+
+> **channel**: `string`
+
+##### code?
+
+> `optional` **code?**: `string`
+
+##### flowId?
+
+> `optional` **flowId?**: `string`
+
+##### message?
+
+> `optional` **message?**: `string`
+
+##### state
+
+> **state**: `"failed"` \| `"running"` \| `"needs_user"` \| `"succeeded"`
+
+***
+
 ### NormalizedInboundOffer
 
 #### Properties
@@ -4434,6 +4556,12 @@ Typed text. Credential values show as `<redacted>`.
 
 ## Type Aliases
 
+### AccountState
+
+> **AccountState** = `"running"` \| `"needs_user"` \| `"succeeded"` \| `"failed"`
+
+***
+
 ### AdapterRemoteState
 
 > **AdapterRemoteState** = [`RemoteListingState`](../../shared/src.md#remotelistingstate)
@@ -4571,6 +4699,14 @@ The env-derived part of the runtime. The host adds its pool, key ring and photo 
 > **WebhookHttpStatus** = *typeof* [`ACCEPTED`](../../shared/src.md#accepted) \| *typeof* [`BAD_REQUEST`](../../shared/src.md#bad_request) \| *typeof* [`UNAUTHORIZED`](../../shared/src.md#unauthorized) \| *typeof* [`NOT_FOUND`](../../shared/src.md#not_found)
 
 ## Variables
+
+### ACCOUNT\_ERRORS
+
+> `const` **ACCOUNT\_ERRORS**: `Readonly`\<`Record`\<`string`, [`AccountErrorHelp`](#accounterrorhelp)\>\>
+
+Every problem an account action can report, in the words the operator reads.
+
+***
 
 ### AUTOMATED\_CHANNELS
 
@@ -5157,6 +5293,24 @@ Enables operators to integrate official partner bridges, ERP hooks, or workflow 
 
 ***
 
+### failedResult()
+
+> **failedResult**(`failure`): [`AccountResult`](#accountresult)
+
+A thrown error as a history entry. Only typed errors keep their message.
+
+#### Parameters
+
+##### failure
+
+`unknown`
+
+#### Returns
+
+[`AccountResult`](#accountresult)
+
+***
+
 ### getChannelAuthMethod()
 
 > **getChannelAuthMethod**(`channel`): [`ChannelAuthMethod`](#channelauthmethod)
@@ -5286,6 +5440,28 @@ channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
 #### Returns
 
 `boolean`
+
+***
+
+### listAccountEvents()
+
+> **listAccountEvents**(`store`, `now?`): `Promise`\<[`AccountEvent`](#accountevent)[]\>
+
+The newest events first.
+
+#### Parameters
+
+##### store
+
+[`AccountStore`](#accountstore)
+
+##### now?
+
+`Date` = `...`
+
+#### Returns
+
+`Promise`\<[`AccountEvent`](#accountevent)[]\>
 
 ***
 
@@ -5468,6 +5644,26 @@ channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
 #### Returns
 
 `Promise`\<\{ `body`: `Record`\<`string`, `unknown`\>; `latencyMs`: `number`; `ok`: `boolean`; `status`: `number`; \}\>
+
+***
+
+### recordAccountEvent()
+
+> **recordAccountEvent**(`store`, `event`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### store
+
+[`AccountStore`](#accountstore)
+
+##### event
+
+[`NewAccountEvent`](#newaccountevent)
+
+#### Returns
+
+`Promise`\<`void`\>
 
 ***
 

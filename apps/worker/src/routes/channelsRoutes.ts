@@ -16,6 +16,8 @@ import { getListingsDashboardCounts } from '#listings';
 import { getNegotiationDashboardCounts } from '#negotiation';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { recordAccountHistory } from './accountHistory.js';
+import { registerAccountRoutes } from './accountRoutes.js';
 import { registerAutomationRoutes } from './automationRoutes.js';
 import {
   type ChannelsRoutesContext,
@@ -32,6 +34,8 @@ export function registerChannelsAndDashboardRoutes(
   app: ServiceApp,
   ctx: ChannelsRoutesContext,
 ): void {
+  recordAccountHistory(app, ctx);
+  registerAccountRoutes(app, ctx);
   registerDashboardRoute(app, ctx);
   registerListChannelsRoute(app, ctx);
   registerChannelActionRoutes(app, ctx);
