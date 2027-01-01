@@ -1,5 +1,5 @@
 # One gate for trunk-based development: these git hooks (Lefthook) run it before code leaves the machine.
-# Installed automatically via `npm install` (`prepare` script) or `npx lefthook install`.
+# git runs it through the shims in .githooks/; `npm install` (`prepare`) turns them on via scripts/installHooks.sh.
 
 pre-commit:
   parallel: true

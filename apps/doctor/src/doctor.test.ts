@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { withTempDir } from '#test/pgTestDb.js';
 import { formatDoctorReport, runDoctorChecks } from './doctor.js';
 
@@ -119,5 +119,24 @@ it('bootstraps random local .env and 0600 master_key.hex idempotently via script
     });
     expect(await readFile(path.join(dir, '.env'), 'utf8')).toBe(firstEnv);
     expect(await readFile(path.join(dir, 'secrets/master_key.hex'), 'utf8')).toBe(firstKey);
+  });
+});
+
+it('accepts the version-controlled hooks once core.hooksPath points at them', async () => {
+  await withTempDir('doctor-hooks-', async (dir) => {
+    // A hook that runs this suite exports GIT_DIR, which would point these git calls at the real repository.
+    vi.stubEnv('GIT_DIR', undefined);
+    const hookCheck = async (): Promise<string | undefined> =>
+      (await runDoctorChecks({ repoRoot: dir, ciMode: true })).find((r) => r.name === 'lefthook')
+        ?.status;
+
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    await mkdir(path.join(dir, '.githooks'));
+    await writeFile(path.join(dir, '.githooks/pre-commit'), '#!/bin/sh\n');
+    expect(await hookCheck()).toBe('warn');
+
+    execFileSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: dir });
+    expect(await hookCheck()).toBe('pass');
+    vi.unstubAllEnvs();
   });
 });

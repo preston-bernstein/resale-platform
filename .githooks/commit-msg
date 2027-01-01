@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The commit-msg checks are listed in lefthook.yml. scripts/installHooks.sh turns this folder on.
+set -euo pipefail
+exec bash "$(git rev-parse --show-toplevel)/scripts/runHook.sh" commit-msg "$@"

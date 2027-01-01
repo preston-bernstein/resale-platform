@@ -72,7 +72,8 @@
   },
   "description": "Domain-first, multi-tenant, FOSS-first, service-native resale inventory, cross-listing, and negotiation platform",
   "scripts": {
-    "prepare": "test -d .git && command -v lefthook >/dev/null 2>&1 && lefthook install || true",
+    "prepare": "test -e .git && bash scripts/installHooks.sh || true",
+    "hooks:run": "lefthook run --no-auto-install",
     "format": "biome format --write shared domains apps",
     "format:check": "biome check shared domains apps",
     "typecheck": "tsc --noEmit",
