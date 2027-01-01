@@ -1,6 +1,7 @@
 ---
 id: "0015"
 status: accepted
+tool: TypeScript functional core
 reason: Pure rules stay easy to test when queries and HTTP calls live in outer layers.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
@@ -29,7 +30,7 @@ Even when domains are isolated vertically (`domains/{inventory,listings,negotiat
    - Root files inside `domains/<domain>/src/` are restricted exclusively to `index.ts` (public barrel) and optional `types.ts`.
 2. **Unified `DomainError` Hierarchy:**
    - All domain failures extend `DomainError` (`shared/src/generic/errors.ts`: `ValidationError`, `NotFoundError`, `ConflictError`, `ForbiddenError`, `UnauthorizedError`, `RateLimitError`, `ExternalDependencyError`, `ConfigurationError`).
-   - Fastify maps `DomainError` deterministically to RFC-style HTTP status codes and safe error codes via `shared/src/generic/httpErrorHandler.ts`, never leaking stack traces or unvalidated strings.
+   - Fastify maps `DomainError` deterministically to RFC-style HTTP status codes and safe error codes via `shared/src/generic/http/httpErrorHandler.ts`, never leaking stack traces or unvalidated strings.
    - Raw `throw new Error(...)` is forbidden inside `domains/*/src/**`.
 3. **Strict Structural Caps on Production Source (`src/**/*.ts`):**
    - `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `complexity <= 10`, `max-depth <= 3`, `max-params <= 4`.

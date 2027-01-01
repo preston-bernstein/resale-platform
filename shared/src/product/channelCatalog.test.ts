@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { computeNetAfterFeesCents, computeNetParityGrossCents } from '../generic/money.js';
+import { computeNetAfterFeesCents, computeNetParityGrossCents } from '../generic/money/money.js';
 import { CHANNEL_CATALOG, isCategoryEligibleForChannel } from './channelCatalog.js';
 import { ALL_ITEM_CATEGORIES, type ChannelId } from './coreTypes.js';
 

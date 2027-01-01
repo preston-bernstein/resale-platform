@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { createKeyRing } from '#generic/crypto.js';
 import { withRoleTx, withTenantTx } from '#generic/db.js';
+import { createKeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { createTestDb, expectSqlReject, type TestDbContext } from '#test/pgTestDb.js';
 import {

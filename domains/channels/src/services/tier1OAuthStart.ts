@@ -1,13 +1,13 @@
 import { addSeconds } from 'date-fns';
 import { z } from 'zod';
+import { withTenantTx } from '#generic/db.js';
+import { ValidationError } from '#generic/errors.js';
 import {
   createPkcePair,
   encryptEnvelope,
   generateOpaqueToken,
   sha256Hex,
-} from '#generic/crypto.js';
-import { withTenantTx } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+} from '#generic/security/crypto.js';
 import {
   assertOAuthChannel,
   type ChannelEnvironment,

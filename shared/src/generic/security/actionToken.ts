@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { z } from 'zod';
 
 const TOKEN_VERSION = 'v1';
 const MIN_SECRET_BYTES = 16;
@@ -109,21 +110,25 @@ function normalizeSecret(secret: Buffer | string): Buffer {
   return buf;
 }
 
-function computeHmac(secret: Buffer, data: string): Buffer {
-  return crypto.createHmac('sha256', secret).update(data, 'utf8').digest();
+function computeHmac(secret: Buffer, message: string): Buffer {
+  return crypto.createHmac('sha256', secret).update(message, 'utf8').digest();
 }
 
 function isNonEmptyStr(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+const claim = z.string().refine(isNonEmptyStr);
+
+const verifiedClaims = z.object({
+  tid: claim,
+  act: claim,
+  rid: claim,
+  jti: claim,
+  exp: z.number().int(),
+});
+
 function parseVerifiedPayload(raw: unknown): VerifiedActionToken | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const record = raw as Record<string, unknown>;
-  const { tid, act, rid, jti, exp } = record;
-  if (!isNonEmptyStr(tid) || !isNonEmptyStr(act) || !isNonEmptyStr(rid) || !isNonEmptyStr(jti)) {
-    return null;
-  }
-  if (typeof exp !== 'number' || !Number.isInteger(exp)) return null;
-  return { tid, act, rid, jti, exp };
+  const parsed = verifiedClaims.safeParse(raw);
+  return parsed.success ? parsed.data : null;
 }

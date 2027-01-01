@@ -1,6 +1,6 @@
-import { createPkcePair, generateOpaqueToken } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
+import { createPkcePair, generateOpaqueToken } from '#generic/security/crypto.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {

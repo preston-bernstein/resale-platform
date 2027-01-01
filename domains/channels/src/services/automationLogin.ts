@@ -1,6 +1,6 @@
-import type { KeyRing } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 import { defaultSleep } from '../adapters/automationOperationRunner.js';
 import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
 import { withSidecarPage } from '../adapters/sidecarPage.js';

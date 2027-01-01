@@ -2,7 +2,7 @@ import {
   assertNonNegativeCents,
   computeNetParityGrossCents,
   type FeeSchedule,
-} from '#generic/money.js';
+} from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';

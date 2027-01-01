@@ -13,7 +13,10 @@ import {
   withRoleTx,
   withTenantTx,
 } from '../src/generic/db.js';
-import { discoverDomainMigrationDirs, runGooseMigrations } from '../src/generic/migrate.js';
+import {
+  discoverDomainMigrationDirs,
+  runGooseMigrations,
+} from '../src/generic/migrations/migrate.js';
 import type { ItemCategory, ItemStatus } from '../src/product/coreTypes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

@@ -1,6 +1,6 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
-import { createOAuth2RefreshFn } from '#generic/oauth.js';
+import { createOAuth2RefreshFn } from '#generic/security/oauth.js';
 import { runHttpProbe } from '../adapters/tier1HttpProbe.js';
 import {
   type ChannelEnvironment,

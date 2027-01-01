@@ -1,6 +1,7 @@
 ---
 id: "0011"
 status: accepted
+tool: PostgreSQL reservation locks
 reason: A 1-of-1 item must never sell twice, so one reservation lock guards every channel.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

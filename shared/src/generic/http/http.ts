@@ -12,7 +12,8 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { DestinationStream } from 'pino';
-import { HTTP_STATUS } from './errors.js';
+import { HTTP_STATUS } from '../errors.js';
+import type { SecretPattern } from '../logging/scrub.js';
 import {
   attachMetricsRoute,
   attachRequestCounting,
@@ -25,7 +26,6 @@ import {
   attachProbeEndpoints,
   buildPinoConfig,
 } from './httpPlugins.js';
-import type { SecretPattern } from './scrub.js';
 
 export { createPrometheusMetrics, HTTP_STATUS, type PrometheusMetrics };
 

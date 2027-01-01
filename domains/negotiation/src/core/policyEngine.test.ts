@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { computeNetAfterFeesCents } from '#generic/money.js';
+import { computeNetAfterFeesCents } from '#generic/money/money.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { NegotiationPolicy } from '../types.js';

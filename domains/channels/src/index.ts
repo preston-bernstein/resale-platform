@@ -65,6 +65,10 @@ export * from './services/oauthCredentialStore.js';
 export * from './services/operatorChannels.js';
 export * from './services/pacing.js';
 export * from './services/registry.js';
+export type {
+  CompleteChannelOAuthParams,
+  CompleteChannelOAuthResult,
+} from './services/tier1AuthTypes.js';
 export * from './services/tier1ConnectionTest.js';
 export * from './services/tier1OAuthComplete.js';
 export * from './services/tier1OAuthStart.js';

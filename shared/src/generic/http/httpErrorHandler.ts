@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 import { ZodError } from 'zod';
-import { DomainError, HTTP_STATUS } from './errors.js';
-import { redactSecrets } from './scrub.js';
+import { DomainError, HTTP_STATUS } from '../errors.js';
+import { redactSecrets } from '../logging/scrub.js';
 
 const MAX_HTTP_ERROR_STATUS = 599;
 

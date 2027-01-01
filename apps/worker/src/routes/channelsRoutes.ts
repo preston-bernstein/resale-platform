@@ -11,7 +11,7 @@ import {
   setChannelAutomationConsent,
 } from '#channels';
 import { withTenantTx } from '#generic/db.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
 import { getListingsDashboardCounts } from '#listings';
 import { getNegotiationDashboardCounts } from '#negotiation';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
@@ -106,7 +106,7 @@ function registerDashboardRoute(app: ServiceApp, ctx: ChannelsRoutesContext): vo
 function registerListChannelsRoute(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   app.get('/api/channels', { schema: LIST_CHANNELS_SCHEMA }, async (req) => {
     const tenantId = String(req.headers['x-tenant-id']);
-    const data = await withTenantTx(
+    const configured = await withTenantTx(
       ctx.pool,
       tenantId,
       async (tx) => ({
@@ -118,9 +118,9 @@ function registerListChannelsRoute(app: ServiceApp, ctx: ChannelsRoutesContext):
     );
     return {
       channels: buildChannelCatalogEntries(
-        data.connections,
-        data.appCredChannels,
-        data.connectors,
+        configured.connections,
+        configured.appCredChannels,
+        configured.connectors,
         ctx.automation,
       ),
     };

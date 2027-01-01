@@ -1,5 +1,5 @@
 import type { DbClient } from '#generic/db.js';
-import { formatUsd } from '#generic/money.js';
+import { formatUsd } from '#generic/money/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import { isNullish } from '#generic/nullish.js';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { type DbClient, withRoleTx, withTenantTx } from '#generic/db.js';
-import { computeNetAfterFeesCents } from '#generic/money.js';
+import { computeNetAfterFeesCents } from '#generic/money/money.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
 import type { CanonicalItem, ElectronicsDetails } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';

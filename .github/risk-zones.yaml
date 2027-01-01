@@ -7,16 +7,16 @@ high:
   - "docker/**"                           # images, nginx and the Postgres init scripts (roles, row-level security)
   - "deploy/**"
   - "domains/*/migrations/**"             # applied migrations are immutable
-  - "shared/src/generic/crypto*.ts"       # credential encryption
-  - "shared/src/generic/oauth.ts"
-  - "shared/src/generic/actionToken.ts"   # signed action links
-  - "shared/src/generic/scrub.ts"         # keeps secrets out of logs
+  - "shared/src/generic/security/crypto*.ts"  # credential encryption
+  - "shared/src/generic/security/oauth.ts"
+  - "shared/src/generic/security/actionToken.ts"   # signed action links
+  - "shared/src/generic/logging/scrub.ts"         # keeps secrets out of logs
   - "shared/src/generic/db*.ts"           # tenant roles and row-level security
   - "domains/channels/src/adapters/**"    # marketplace credentials and webhooks
   - "apps/webhook-ingress/**"             # the one public entry point
   - ".gates-pin"                          # which gate scripts CI runs
   - "shared/migrations/**"                # roles and row-level security
-  - "shared/src/generic/money*.ts"        # money
+  - "shared/src/generic/money/*.ts"       # money
   - "shared/src/product/actionTokens.ts"  # single-use action tokens
   - "apps/worker/src/workerSecrets.ts"
   - "apps/worker/src/routes/channelsAuthRoutes.ts"

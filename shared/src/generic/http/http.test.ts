@@ -1,11 +1,11 @@
 import { Writable } from 'node:stream';
 import { expect, it } from 'vitest';
 import { z } from 'zod';
-import { assertPgRole } from './db.js';
-import { optionalEnv, parseEnv } from './env.js';
-import { ConflictError, DomainError, HTTP_STATUS } from './errors.js';
+import { assertPgRole } from '../db.js';
+import { optionalEnv, parseEnv } from '../env.js';
+import { ConflictError, DomainError, HTTP_STATUS } from '../errors.js';
+import { createLogger, LOGGER_REDACT_PATHS } from '../logging/logger.js';
 import { createPrometheusMetrics, createServiceApp, registerGracefulShutdown } from './http.js';
-import { createLogger, LOGGER_REDACT_PATHS } from './logger.js';
 
 type ServiceApp = Awaited<ReturnType<typeof createServiceApp>>;
 

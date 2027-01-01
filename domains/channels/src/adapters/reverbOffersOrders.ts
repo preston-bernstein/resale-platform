@@ -1,4 +1,4 @@
-import { formatDollarsPlain } from '#generic/money.js';
+import { formatDollarsPlain } from '#generic/money/money.js';
 import type {
   NormalizedInboundOffer,
   NormalizedOrder,

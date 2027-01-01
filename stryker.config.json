@@ -9,9 +9,9 @@
   "checkers": [],
   "mutate": [
     "shared/src/generic/brand.ts",
-    "shared/src/generic/moneyFormat.ts",
-    "shared/src/generic/moneyFees.ts",
-    "shared/src/generic/scrub.ts",
+    "shared/src/generic/money/moneyFormat.ts",
+    "shared/src/generic/money/moneyFees.ts",
+    "shared/src/generic/logging/scrub.ts",
     "shared/src/generic/singleflight.ts",
     "shared/src/product/scrub.ts",
     "domains/negotiation/src/core/policyBounds.ts",

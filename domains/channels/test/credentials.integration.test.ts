@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { createKeyRing } from '#generic/crypto.js';
 import { withRoleTx, withTenantTx } from '#generic/db.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
+import { createKeyRing } from '#generic/security/crypto.js';
 import { createTestDb, expectSqlReject, type TestDbContext } from '#test/pgTestDb.js';
 import { ConnectorAuthRevokedError, OAuthCredentialManager } from '../src/index.js';
 

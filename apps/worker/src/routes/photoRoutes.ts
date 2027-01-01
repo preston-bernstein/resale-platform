@@ -1,5 +1,5 @@
 import { withTenantTx } from '#generic/db.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
 import { deleteItemPhoto, editItemPhoto } from '#inventory';
 import type { InventoryRoutesContext } from './inventoryRoutes.js';
 import { DELETE_PHOTO_SCHEMA, EDIT_PHOTO_SCHEMA } from './photoSchemas.js';

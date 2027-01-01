@@ -1,7 +1,7 @@
 import { addHours, addMinutes } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
 import { ConflictError, ValidationError } from '#generic/errors.js';
-import { assertNonNegativeCents } from '#generic/money.js';
+import { assertNonNegativeCents } from '#generic/money/money.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import { transitionItemStatus } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createPrometheusMetrics } from '#generic/http.js';
+import { createPrometheusMetrics } from '#generic/http/http.js';
 import { createIngressMetricsApp } from './webhookIngressServer.js';
 
 it('serves the ingress request counters on the metrics app', async () => {

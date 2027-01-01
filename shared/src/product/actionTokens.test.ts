@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { deriveActionTokenSecret, verifyActionToken } from '#generic/actionToken.js';
+import { deriveActionTokenSecret, verifyActionToken } from '#generic/security/actionToken.js';
 import {
   buildAppDeepLink,
   buildSignedAction,

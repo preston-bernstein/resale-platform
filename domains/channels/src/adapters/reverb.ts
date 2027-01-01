@@ -79,7 +79,7 @@ export function createReverbAdapter(config: ReverbAdapterConfig = {}): ChannelAd
   };
 }
 
-function buildReverbListingBody(payload: AdapterListingPayload, draftOnly?: boolean) {
+function buildReverbListingBody(payload: AdapterListingPayload) {
   const conditionUuid =
     REVERB_CONDITION_UUIDS[payload.conditionLabel] ?? DEFAULT_REVERB_CONDITION_UUID;
   const specs = payload.categorySpecific;
@@ -91,7 +91,6 @@ function buildReverbListingBody(payload: AdapterListingPayload, draftOnly?: bool
     condition: { uuid: conditionUuid },
     price: reverbPrice(payload.priceCents),
     offers_enabled: true,
-    publish: !draftOnly,
   };
 }
 
@@ -99,13 +98,13 @@ async function createReverbListing(
   reverb: ChannelHttpClient,
   token: string,
   payload: AdapterListingPayload,
-  draftOnly?: boolean,
+  options: Parameters<ListingPort['createListing']>[2],
 ) {
-  const data = await reverb.json(token, '/listings', reverbListingCreatedSchema, {
+  const created = await reverb.json(token, '/listings', reverbListingCreatedSchema, {
     method: 'POST',
-    body: buildReverbListingBody(payload, draftOnly),
+    body: { ...buildReverbListingBody(payload), publish: !options?.draftOnly },
   });
-  if (isNullish(data.listing?.id)) {
+  if (isNullish(created.listing?.id)) {
     throw new ConnectorPlatformError(
       'reverb',
       'MISSING_LISTING_ID',
@@ -113,15 +112,15 @@ async function createReverbListing(
     );
   }
   return {
-    externalListingId: String(data.listing.id),
-    externalUrl: data.listing._links?.web?.href,
+    externalListingId: String(created.listing.id),
+    externalUrl: created.listing._links?.web?.href,
   };
 }
 
 function buildReverbListingPort(reverb: ChannelHttpClient): ListingPort {
   return {
     createListing: (token, payload, options) =>
-      createReverbListing(reverb, token, payload, options?.draftOnly),
+      createReverbListing(reverb, token, payload, options),
     updateListing: (token, id, patch) =>
       reverb.mutate(token, 'PUT', listingPath(id), {
         ...(patch.title ? { title: patch.title } : {}),
@@ -132,12 +131,12 @@ function buildReverbListingPort(reverb: ChannelHttpClient): ListingPort {
     resumeListing: (token, id) => reverb.mutate(token, 'PUT', listingPath(id), { publish: true }),
     delist: (token, id) => reverb.mutate(token, 'PUT', endPath(id), { reason: 'not_sold' }),
     async getRemoteState(token, id): Promise<AdapterRemoteState> {
-      const data = await reverb.jsonOrNull(token, listingPath(id), reverbRemoteListingSchema);
-      if (!data) return { ...NOT_FOUND_REMOTE_STATE };
+      const remote = await reverb.jsonOrNull(token, listingPath(id), reverbRemoteListingSchema);
+      if (!remote) return { ...NOT_FOUND_REMOTE_STATE };
       return {
         exists: true,
-        status: REVERB_STATUS_MAP[data.state?.slug ?? ''] ?? 'ended',
-        priceCents: data.price?.amount_cents ?? null,
+        status: REVERB_STATUS_MAP[remote.state?.slug ?? ''] ?? 'ended',
+        priceCents: remote.price?.amount_cents ?? null,
       };
     },
   };

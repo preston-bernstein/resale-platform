@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { createKeyRing } from '#generic/crypto.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
+import { createKeyRing } from '#generic/security/crypto.js';
 import { createTestDb, insertTestItem, type TestDbContext } from '#test/pgTestDb.js';
 import { createOperatorApiApp } from '../src/worker.js';
 

@@ -1,4 +1,4 @@
-import type { FeeSchedule } from '../generic/money.js';
+import type { FeeSchedule } from '../generic/money/money.js';
 import {
   ALL_ITEM_CATEGORIES,
   type BindingMode,

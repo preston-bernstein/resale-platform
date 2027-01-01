@@ -1,7 +1,7 @@
-import { signActionToken, type VerifiedActionToken } from '#generic/actionToken.js';
 import type { DbClient } from '#generic/db.js';
 import { isPgErrorCode, PG_ERROR_CODES } from '#generic/db.js';
 import type { NtfyAction } from '#generic/ntfy.js';
+import { signActionToken, type VerifiedActionToken } from '#generic/security/actionToken.js';
 
 const MS_PER_SECOND = 1000;
 

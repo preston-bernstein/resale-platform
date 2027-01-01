@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
-import { timingSafeEqualStr } from '#generic/crypto.js';
+import { timingSafeEqualStr } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
 export * from './webhookPayload.js';

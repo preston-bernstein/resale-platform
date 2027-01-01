@@ -1,6 +1,7 @@
 ---
 id: "0014"
 status: accepted
+tool: decimal.js
 reason: Integer cents and decimal math prevent float drift, and three tiers keep shared code clean.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
@@ -22,7 +23,7 @@ Two chronic failure modes plague resale and modular-monolith TypeScript codebase
 
 1. **Money & Nominal Domain Types:**
    - All persisted and in-memory monetary values are **non-negative integer cents** (`INTEGER` in PostgreSQL, `Cents` branded type in TypeScript) and fee percentages are **integer basis points** (`BasisPoints`, `0..10000`).
-   - All decimal parsing, formatting, fee rounding (`ROUND_HALF_UP`), and net-parity ceiling division (`ROUND_CEIL`) use **`decimal.js`** (`shared/src/generic/money.ts`). Raw JS float multiplication for currency is forbidden.
+   - All decimal parsing, formatting, fee rounding (`ROUND_HALF_UP`), and net-parity ceiling division (`ROUND_CEIL`) use **`decimal.js`** (`shared/src/generic/money/money.ts`). Raw JS float multiplication for currency is forbidden.
    - Generic nominal brand helpers live in `shared/src/generic/brand.ts`; resale IDs (`TenantId`, `ItemId`, `ChannelListingId`, `ConnectionId`, `ReservationId`) and quantities (`Cents`, `BasisPoints`) live in `shared/src/product/coreTypes.ts`.
 2. **Domain-First Modular Monolith + Three-Tier Hoisting (Prickles `A1`–`A6`):**
    - `shared/src/generic/`: 100% product-agnostic primitives (`brand`, `crypto`, `db`, `env`, `http`, `httpClient`, `imageStorage`, `logger`, `migrate`, `money`, `ntfy`, `scrub`, `singleflight`). **Forbidden from importing `shared/src/product/`, `domains/`, or `apps/`.**

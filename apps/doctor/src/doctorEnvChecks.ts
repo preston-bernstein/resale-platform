@@ -99,23 +99,23 @@ function masterKeyOpenErrorResult(err: unknown): DoctorCheckResult {
 async function readMasterKeyDescriptor(
   keyPath: string,
 ): Promise<{ ok: true; mode: number; content: string } | { ok: false; result: DoctorCheckResult }> {
-  let handle: Awaited<ReturnType<typeof open>>;
+  let keyFile: Awaited<ReturnType<typeof open>>;
   try {
-    handle = await open(keyPath, 'r');
+    keyFile = await open(keyPath, 'r');
   } catch (err) {
     return { ok: false, result: masterKeyOpenErrorResult(err) };
   }
   try {
-    const info = await handle.stat();
-    if (!info.isFile()) {
+    const stats = await keyFile.stat();
+    if (!stats.isFile()) {
       return {
         ok: false,
         result: failMasterKey('secrets/master_key.hex is not a regular file', REGEN_MASTER_KEY_FIX),
       };
     }
-    return { ok: true, mode: info.mode, content: (await handle.readFile('utf8')).trim() };
+    return { ok: true, mode: stats.mode, content: (await keyFile.readFile('utf8')).trim() };
   } finally {
-    await handle.close();
+    await keyFile.close();
   }
 }
 

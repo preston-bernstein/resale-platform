@@ -26,6 +26,6 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 ## Adding a New ADR
 
 1. Copy the structure of any existing ADR to `docs/architecture/adr/NNNN-short-kebab-title.md`.
-2. Give it front matter: `id`, `status`, `reason`, `sources` and `recheck`.
+2. Give it front matter: `id`, `status`, `tool`, `reason`, `sources` and `recheck`.
 3. Record **Context**, **Decision**, **Alternatives Considered**, **Consequences**, and **Enforcement / Verification**.
 4. Update the index table above **in the same PR** as the architectural change.

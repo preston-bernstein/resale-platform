@@ -57,3 +57,16 @@ FAKE
   run grep -F 'arg ON_ERROR_STOP=1' "$LOG"
   [ "$status" -eq 0 ]
 }
+
+@test "gives every login role its timeouts, except the migrator" {
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  for role in resale_app resale_worker_dispatcher webhook_ingestor nocodb_tenant_default; do
+    for setting in lock_timeout statement_timeout idle_in_transaction_session_timeout; do
+      run grep -c -F "ALTER ROLE $role SET $setting = " "$LOG"
+      [ "$status" -eq 0 ]
+      [ "$output" -eq 1 ]
+    done
+  done
+}

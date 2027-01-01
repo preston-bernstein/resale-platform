@@ -1,6 +1,7 @@
 ---
 id: "0013"
 status: accepted
+tool: PostgreSQL SKIP LOCKED queue
 reason: A queue in PostgreSQL avoids a second stateful service on one homelab host.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

@@ -3,7 +3,7 @@
 [![CI — One Gate](https://img.shields.io/badge/CI-One_Gate-brightgreen)](.github/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/badge/Security-CodeQL_%2B_Trivy-blue)](.github/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node 24+](https://img.shields.io/badge/Node-%3E%3D24-339933?logo=node.js&logoColor=white)](.node-version)
+[![Node 26+](https://img.shields.io/badge/Node-%3E%3D26-339933?logo=node.js&logoColor=white)](.node-version)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17_FORCE_RLS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
 
 Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketplace listing sync, and negotiation engine for `<100` active **1-of-1 unique items** on an always-on homelab.
@@ -58,7 +58,7 @@ Generates random local passwords in `.env` and `secrets/master_key.hex` if missi
 
 ## Developing & Quality Gates
 
-**Prerequisites:** Node 24+ (`.node-version`), plus optional `gitleaks`, `vale`, and `lychee` on `PATH`.
+**Prerequisites:** Node 26+ (`.node-version`), plus optional `gitleaks`, `vale`, and `lychee` on `PATH`.
 
 ```bash
 npm install

@@ -1,6 +1,7 @@
 ---
 id: "0010"
 status: accepted
+tool: PostgreSQL row-level security
 reason: PostgreSQL enforces tenant isolation itself, so the UI skin stays replaceable.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

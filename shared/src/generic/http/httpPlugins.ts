@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { DestinationStream } from 'pino';
-import { HTTP_STATUS } from './errors.js';
-import { buildPinoOptions } from './logger.js';
-import type { SecretPattern } from './scrub.js';
+import { HTTP_STATUS } from '../errors.js';
+import { buildPinoOptions } from '../logging/logger.js';
+import type { SecretPattern } from '../logging/scrub.js';
 
 export { attachErrorHandler } from './httpErrorHandler.js';
 

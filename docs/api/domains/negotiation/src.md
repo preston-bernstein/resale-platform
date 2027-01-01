@@ -542,7 +542,7 @@
 
 ##### status
 
-> **status**: `"suggested"` \| `"sent"` \| `"skipped_floor"`
+> **status**: `"sent"` \| `"suggested"` \| `"skipped_floor"`
 
 ##### ttlHours?
 

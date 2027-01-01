@@ -1,8 +1,11 @@
 import { addSeconds } from 'date-fns';
-import { decryptEnvelope, type KeyRing, sha256Hex } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
-import { exchangeOAuth2AuthorizationCode, type OAuth2TokenResponse } from '#generic/oauth.js';
+import { decryptEnvelope, type KeyRing, sha256Hex } from '#generic/security/crypto.js';
+import {
+  exchangeOAuth2AuthorizationCode,
+  type OAuth2TokenResponse,
+} from '#generic/security/oauth.js';
 import {
   assertOAuthChannel,
   type ChannelEnvironment,
@@ -22,8 +25,6 @@ import { APP_TX_OPTIONS } from './oauthRefresh.js';
 import type { CompleteChannelOAuthParams, CompleteChannelOAuthResult } from './tier1AuthTypes.js';
 import { buildOAuthStateAad, type StoredPkcePayload, storedPkceSchema } from './tier1OAuthStart.js';
 import { loadDecryptedAppCredentials } from './tier1PatAndApp.js';
-
-export type { CompleteChannelOAuthParams, CompleteChannelOAuthResult };
 
 export async function completeChannelOAuth(
   params: CompleteChannelOAuthParams,
@@ -137,12 +138,11 @@ async function storeOAuthTokens(
     },
     APP_TX_OPTIONS,
   );
-  const scopes = tokens.scope ? tokens.scope.split(/\s+/).filter(Boolean) : undefined;
   const payload = {
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
     expiresInSeconds: tokens.expiresInSeconds,
-    scopes,
+    scopes: tokens.scope ? tokens.scope.split(/\s+/).filter(Boolean) : undefined,
   };
   await new OAuthCredentialManager(pool, keyRing).storeCredentials({
     tenantId: target.tenantId,

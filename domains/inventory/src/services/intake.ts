@@ -1,9 +1,9 @@
 import { addMinutes } from 'date-fns';
 import QRCode from 'qrcode';
-import { generateOpaqueToken, sha256Hex } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError, ValidationError } from '#generic/errors.js';
-import { parseHttpUrl } from '#generic/httpClient.js';
+import { parseHttpUrl } from '#generic/http/httpClient.js';
+import { generateOpaqueToken, sha256Hex } from '#generic/security/crypto.js';
 import { endActivePairingTokens, insertPairingToken, lockItemExists } from '../repo/itemRepo.js';
 
 export {

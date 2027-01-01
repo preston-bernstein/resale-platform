@@ -1,10 +1,10 @@
 import type { Registry } from '@prometheus-io/client';
 import type { DestinationStream } from 'pino';
 import type { AutomationSettings } from '#channels';
-import { type KeyRing, timingSafeEqualStr } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
-import { createServiceApp } from '#generic/http.js';
+import { createServiceApp } from '#generic/http/http.js';
 import type { AlertSink } from '#generic/ntfy.js';
+import { type KeyRing, timingSafeEqualStr } from '#generic/security/crypto.js';
 import type { MediaStoragePort } from '#inventory';
 import { DB_ROLES } from '#product/coreTypes.js';
 import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';

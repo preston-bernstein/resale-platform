@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { EnvelopeCiphertext } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
+import type { EnvelopeCiphertext } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { byteaColumn, channelIdColumn, queryRow, queryRows } from '#product/dbRows.js';
 

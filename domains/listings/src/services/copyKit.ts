@@ -1,4 +1,4 @@
-import { formatUsd } from '#generic/money.js';
+import { formatUsd } from '#generic/money/money.js';
 import type { CanonicalItem } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';
 import { DEFAULT_FEE_PROFILES, translateForChannel } from '../core/translator.js';

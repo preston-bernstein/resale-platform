@@ -1,5 +1,5 @@
-import type { KeyRing } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { ChannelEnvironment, Tier1AppConfigPayload } from '../core/tier1AuthConfig.js';
 

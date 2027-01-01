@@ -1,5 +1,5 @@
 import { configure } from 'safe-stable-stringify';
-import { computeDiscountBps, DEFAULT_MAX_DISCOUNT_BPS } from '#generic/money.js';
+import { computeDiscountBps, DEFAULT_MAX_DISCOUNT_BPS } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import type { ChannelPriceBounds } from './policyBounds.js';

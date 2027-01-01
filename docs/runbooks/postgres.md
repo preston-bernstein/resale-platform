@@ -20,10 +20,16 @@ REVOKE CONNECT ON DATABASE resale, nocodb_meta FROM PUBLIC;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ALTER ROLE resale_app SET lock_timeout = '10s';
 ALTER ROLE resale_app SET statement_timeout = '30s';
+ALTER ROLE resale_app SET idle_in_transaction_session_timeout = '60s';
 ALTER ROLE resale_worker_dispatcher SET lock_timeout = '10s';
 ALTER ROLE resale_worker_dispatcher SET statement_timeout = '30s';
+ALTER ROLE resale_worker_dispatcher SET idle_in_transaction_session_timeout = '60s';
 ALTER ROLE webhook_ingestor SET lock_timeout = '10s';
 ALTER ROLE webhook_ingestor SET statement_timeout = '30s';
+ALTER ROLE webhook_ingestor SET idle_in_transaction_session_timeout = '60s';
+ALTER ROLE nocodb_tenant_default SET lock_timeout = '10s';
+ALTER ROLE nocodb_tenant_default SET statement_timeout = '60s';
+ALTER ROLE nocodb_tenant_default SET idle_in_transaction_session_timeout = '60s';
 COMMIT;
 \connect nocodb_meta
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
@@ -49,4 +55,5 @@ GRANT CONNECT ON DATABASE resale, nocodb_meta TO PUBLIC;
 ALTER ROLE resale_app RESET ALL;
 ALTER ROLE resale_worker_dispatcher RESET ALL;
 ALTER ROLE webhook_ingestor RESET ALL;
+ALTER ROLE nocodb_tenant_default RESET ALL;
 ```

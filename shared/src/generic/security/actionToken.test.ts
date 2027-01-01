@@ -121,3 +121,8 @@ it('property: every signed token round-trips its claims under the signing key', 
     ),
   );
 });
+
+it('fails closed on an expiry that is not a safe integer', () => {
+  const claims = JSON.stringify({ ...CLAIMS, jti: 'nonce', exp: 1e300 });
+  expect(verifyActionToken(TEST_SECRET, signedPayload(claims), NOW_MS)).toBeNull();
+});

@@ -1,6 +1,6 @@
 import type { DbClient } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
-import { assertNonNegativeCents } from '#generic/money.js';
+import { assertNonNegativeCents } from '#generic/money/money.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';
 import type { ChannelId } from '#product/coreTypes.js';

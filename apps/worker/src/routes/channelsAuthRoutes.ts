@@ -6,9 +6,9 @@ import {
   startPersistedOAuthConnect,
   testChannelConnection,
 } from '#channels';
-import type { KeyRing } from '#generic/crypto.js';
 import { ValidationError } from '#generic/errors.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 import { buildAppDeepLink } from '#product/actionTokens.js';
 import type { ChannelsRoutesContext } from './channelsContext.js';
 import {

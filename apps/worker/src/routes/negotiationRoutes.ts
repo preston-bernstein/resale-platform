@@ -1,5 +1,5 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
 import {
   getOfferThreadDetail,
   listActiveOffers,

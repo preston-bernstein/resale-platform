@@ -1,6 +1,6 @@
 import type { DbClient } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
-import { parseHttpUrl } from '#generic/httpClient.js';
+import { parseHttpUrl } from '#generic/http/httpClient.js';
 import { orIfEmpty } from '#generic/nullish.js';
 import { insertUrgentManualDelistTask } from '../repo/listingRepo.js';
 import {

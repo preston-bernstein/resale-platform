@@ -1,6 +1,7 @@
 ---
 id: "0012"
 status: accepted
+tool: Fastify webhook ingress
 reason: The public webhook endpoint must not reach credentials or inventory.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

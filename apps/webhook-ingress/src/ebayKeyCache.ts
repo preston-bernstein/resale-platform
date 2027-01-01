@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { PublicKeyResolver } from '#channels/webhookIngress';
 import { UpstreamError } from '#generic/errors.js';
-import { createJsonHttpClient } from '#generic/httpClient.js';
+import { createJsonHttpClient } from '#generic/http/httpClient.js';
 import { Singleflight } from '#generic/singleflight.js';
 
 const EBAY_KEY_FETCH_TIMEOUT_MS = 5_000;

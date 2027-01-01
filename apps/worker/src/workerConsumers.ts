@@ -14,6 +14,7 @@ import {
   createTenantAlertLinks,
 } from '#product/actionTokens.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
+import { itemPayload, offerPayload, salePayload } from './webhookPayloads.js';
 
 const OUTBOX_CONSUMER_NAME = 'worker:listings_sync';
 const CONSUMER_BATCH_LIMIT = 20;
@@ -26,11 +27,6 @@ export interface ConsumerRunnerContext {
   linkConfig?: AlertLinkConfig | undefined;
   onError?: ((err: unknown, context: string) => void) | undefined;
 }
-
-const asStr = (val: unknown) =>
-  typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined;
-const asCents = (val: unknown) =>
-  typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 ? val : undefined;
 
 export async function drainOutboxEventBatch(ctx: ConsumerRunnerContext): Promise<number> {
   const events = await ctx.runAsDispatcher((tx) =>
@@ -87,30 +83,30 @@ async function handleOrderSoldWebhook(
   itemId: string,
   alertCtx: { alertSink: AlertSink; links?: AlertLinkBuilder | undefined },
 ): Promise<'processed' | 'ignored'> {
-  const salePriceCents = asCents(wh.raw_payload['salePriceCents']);
-  const saleDate = asStr(wh.raw_payload['saleDate']);
+  const payload = salePayload.parse(wh.raw_payload);
+  const { salePriceCents, saleDate } = payload;
   if (salePriceCents === undefined || !saleDate) return 'ignored';
-  const externalOrderRef = asStr(wh.raw_payload['externalOrderRef']) ?? wh.external_event_id;
+  const externalOrderRef = payload.externalOrderRef ?? wh.external_event_id;
   const input = { itemId, winningChannel: wh.channel, salePriceCents, saleDate, externalOrderRef };
   await recordExternalSaleAndFanout(tx, input, alertCtx.alertSink, alertCtx.links);
   return 'processed';
 }
 
 function parseOfferInput(wh: QueuedInboundWebhookRow, itemId: string) {
-  const channelListingId = asStr(wh.raw_payload['channelListingId']);
-  const buyerOfferCents = asCents(wh.raw_payload['buyerOfferCents']);
+  const payload = offerPayload.parse(wh.raw_payload);
+  const { channelListingId, buyerOfferCents } = payload;
   if (!channelListingId || buyerOfferCents === undefined) return null;
-  const estimatedNetCents = asCents(wh.raw_payload['estimatedNetCents']) ?? buyerOfferCents;
+  const estimatedNetCents = payload.estimatedNetCents ?? buyerOfferCents;
   return {
     itemId,
     channelListingId,
     channel: wh.channel,
-    externalThreadId: asStr(wh.raw_payload['externalThreadId']) ?? wh.external_event_id,
-    buyerHandle: asStr(wh.raw_payload['buyerHandle']) ?? 'buyer',
+    externalThreadId: payload.externalThreadId ?? wh.external_event_id,
+    buyerHandle: payload.buyerHandle ?? 'buyer',
     bindingMode: CHANNEL_CATALOG[wh.channel].bindingMode,
     buyerOfferCents,
     estimatedNetCents,
-    buyerMessage: asStr(wh.raw_payload['buyerMessage']) ?? null,
+    buyerMessage: payload.buyerMessage ?? null,
     idempotencyKey: `wh:${wh.channel}:${wh.external_event_id}`,
   };
 }
@@ -125,7 +121,7 @@ async function handleOfferReceivedWebhook(
   if (!offerInput) return 'ignored';
   const ingested = await ingestInboundOffer(tx, offerInput, alertCtx.alertSink, alertCtx.links);
   if (!ingested.duplicate) {
-    const itemTitle = asStr(wh.raw_payload['itemTitle']) ?? 'Listed Item';
+    const itemTitle = itemPayload.parse(wh.raw_payload).itemTitle ?? 'Listed Item';
     await notifyOfferAwaitingReview(
       alertCtx.alertSink,
       {
@@ -146,7 +142,7 @@ function dispatchSingleWebhook(
   wh: QueuedInboundWebhookRow,
   ctx: ConsumerRunnerContext,
 ): Promise<'processed' | 'ignored'> {
-  const itemId = asStr(wh.raw_payload['itemId']);
+  const { itemId } = itemPayload.parse(wh.raw_payload);
   if (!itemId) return Promise.resolve('ignored');
   const links = ctx.linkConfig ? createTenantAlertLinks(ctx.linkConfig, wh.tenant_id) : undefined;
   const alertCtx = { alertSink: ctx.alertSink, links };

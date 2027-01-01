@@ -1,5 +1,5 @@
 import ky, { HTTPError } from 'ky';
-import { HTTP_STATUS } from './http.js';
+import { HTTP_STATUS } from './http/http.js';
 
 export { checkNtfyHealth } from './ntfyHealth.js';
 

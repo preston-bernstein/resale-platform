@@ -1,5 +1,5 @@
 import { stringify } from 'csv-stringify/sync';
-import { centsToDollarsNumber, computeNetParityGrossCents } from '#generic/money.js';
+import { centsToDollarsNumber, computeNetParityGrossCents } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ItemCategory, ItemStatus } from '#product/coreTypes.js';

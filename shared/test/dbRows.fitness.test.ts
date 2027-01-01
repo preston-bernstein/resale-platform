@@ -2,7 +2,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { DbClient } from '../src/generic/db.js';
-import { discoverDomainMigrationDirs, runGooseMigrations } from '../src/generic/migrate.js';
+import {
+  discoverDomainMigrationDirs,
+  runGooseMigrations,
+} from '../src/generic/migrations/migrate.js';
 import { executionModeColumn, queryRow } from '../src/product/dbRows.js';
 import { createTestDb } from './pgTestDb.js';
 
