@@ -32,6 +32,8 @@ const channelSchema = z.object({
   hasAppCredentials: z.boolean(),
   hasCredentials: z.boolean(),
   externalConnector: connectorSchema.nullable().optional(),
+  /** Present for marketplaces the browser service can operate. */
+  automation: z.object({ dryRun: z.boolean() }).nullable().optional(),
   connection: connectionSchema.nullable(),
 });
 export type ChannelSummary = z.infer<typeof channelSchema>;
