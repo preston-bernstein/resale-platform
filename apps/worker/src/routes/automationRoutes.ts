@@ -1,4 +1,5 @@
 import {
+  type AutomatedChannel,
   type AutomationRuntime,
   ConnectorNotConfiguredError,
   runAutomationDryRun,
@@ -8,11 +9,13 @@ import {
 } from '#channels';
 import { ValidationError } from '#generic/errors.js';
 import type { createServiceApp } from '#generic/http/http.js';
+import { runFacebookInboxSync } from '../facebookInboxSync.js';
 import {
   DRY_RUN_AUTOMATION_SCHEMA,
   PROBE_AUTOMATION_SCHEMA,
   RUN_AUTOMATION_LOGIN_SCHEMA,
   SAVE_AUTOMATION_LOGIN_SCHEMA,
+  SYNC_FACEBOOK_INBOX_SCHEMA,
 } from './automationSchemas.js';
 import type { ChannelsRoutesContext } from './channelsContext.js';
 
@@ -23,12 +26,18 @@ const tenantOf = (headers: Record<string, unknown>): string => String(headers['x
 export function registerAutomationRoutes(app: ServiceApp, ctx: ChannelsRoutesContext): void {
   registerLoginRoutes(app, ctx);
   registerRunRoutes(app, ctx);
+  app.post(
+    '/api/channels/fb_marketplace/automation/inbox/sync',
+    { schema: SYNC_FACEBOOK_INBOX_SCHEMA },
+    async (req) =>
+      runFacebookInboxSync({
+        runtime: runtimeFor(ctx, 'fb_marketplace'),
+        tenantId: tenantOf(req.headers),
+      }),
+  );
 }
 
-function runtimeFor(
-  ctx: ChannelsRoutesContext,
-  channel: 'poshmark' | 'mercari' | 'depop' | 'grailed',
-) {
+function runtimeFor(ctx: ChannelsRoutesContext, channel: AutomatedChannel) {
   if (!ctx.automation) throw new ConnectorNotConfiguredError(channel, 'STEALTH_SIDECAR_URL');
   const runtime: AutomationRuntime = {
     pool: ctx.pool,

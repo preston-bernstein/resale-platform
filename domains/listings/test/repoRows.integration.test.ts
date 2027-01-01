@@ -9,6 +9,7 @@ import {
   type RowProbes,
   rowQueryNames,
 } from '#test/rowProbe.js';
+import * as automation from '../src/repo/automationJobRepo.js';
 import * as conflicts from '../src/repo/conflictRepo.js';
 import * as exports_ from '../src/repo/listingExportRepo.js';
 import * as listings from '../src/repo/listingRepo.js';
@@ -18,6 +19,20 @@ import * as leases from '../src/repo/syncJobLeaseRepo.js';
 import * as jobs from '../src/repo/syncJobRepo.js';
 
 const REPO_DIR = fileURLToPath(new URL('../src/repo', import.meta.url));
+
+async function seedAutomationListing(tx: DbClient, itemId: string, full: boolean) {
+  const externalListingId = `auto-${full ? 'full' : 'sparse'}`;
+  const automationListingId = await insertRow(tx, 'listings.channel_listings', {
+    item_id: itemId,
+    channel: 'fb_marketplace',
+    execution_mode: 'automated',
+    status: 'active',
+    external_listing_id: externalListingId,
+    external_url: `https://www.facebook.com/marketplace/item/${externalListingId}/`,
+    ...(full ? { channel_title: 'Blue Jacket', channel_price_cents: 4500 } : {}),
+  });
+  return { automationListingId, externalListingId };
+}
 
 async function seedListing(tx: DbClient, full: boolean) {
   const locationId = full
@@ -48,17 +63,30 @@ async function seedListing(tx: DbClient, full: boolean) {
     status: 'active',
     ...(full ? { external_listing_id: 'x1', external_url: 'https://e.test/x1' } : {}),
   });
-  return { itemId, listingId };
+  const auto = await seedAutomationListing(tx, itemId, full);
+  return { itemId, listingId, ...auto };
 }
 
 async function seed(tx: DbClient, _tenant: string, full: boolean) {
-  const { itemId, listingId } = await seedListing(tx, full);
+  const { itemId, listingId, automationListingId, externalListingId } = await seedListing(tx, full);
   await insertRow(tx, 'listings.channel_listings', {
     item_id: itemId,
     channel: 'poshmark',
     execution_mode: 'assisted',
     status: 'active',
   });
+  const taskId = await seedTasksAndJobs(tx, itemId, listingId, full);
+  return {
+    itemId,
+    listingId,
+    automationListingId,
+    externalListingId,
+    taskId: taskId.taskId,
+    jobId: taskId.jobId,
+  };
+}
+
+async function seedTasksAndJobs(tx: DbClient, itemId: string, listingId: string, full: boolean) {
   const taskId = await insertRow(tx, 'listings.manual_tasks', {
     channel_listing_id: listingId,
     task_type: 'delist',
@@ -93,7 +121,7 @@ async function seed(tx: DbClient, _tenant: string, full: boolean) {
     idempotency_key: 'k2',
     run_after: '2000-01-01T00:00:00Z',
   });
-  return { itemId, listingId, taskId, jobId: Number(jobId) };
+  return { taskId, jobId: Number(jobId) };
 }
 
 const taskProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
@@ -157,6 +185,10 @@ const queueProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
       }),
     backoffOrDeadLetterJob: (tx) => jobs.backoffOrDeadLetterJob(tx, jobId, true, 'e'),
     findSyncJobExecutionContext: (tx) => jobs.findSyncJobExecutionContext(tx, listingId, jobId),
+    findAutomationListingContextRow: (tx) =>
+      automation.findAutomationListingContextRow(tx, ids.automationListingId),
+    findChannelListingByExternalIdRow: (tx) =>
+      automation.findChannelListingByExternalIdRow(tx, 'fb_marketplace', ids.externalListingId),
   };
 };
 

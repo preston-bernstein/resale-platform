@@ -45,3 +45,10 @@ export const DRY_RUN_AUTOMATION_SCHEMA = {
     photoKeys: z.array(z.string().trim().min(1)).max(MAX_PHOTOS).default([]),
   }),
 };
+
+export const SYNC_FACEBOOK_INBOX_SCHEMA = {
+  operationId: 'syncFacebookInbox',
+  tags: ['Channels'],
+  description:
+    'Reads the signed-in Facebook Marketplace inbox through the stealth sidecar, stores new buyer messages, and sends deterministic replies inside the item price limits. Needs automation consent.',
+};

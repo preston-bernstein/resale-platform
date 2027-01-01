@@ -17,6 +17,18 @@ export interface FakeSidecarOptions {
   failRoute?: { match: string; status: number };
   /** URL the page reports after any click. */
   urlAfterClick?: string;
+  /** Lets solve-challenge succeed; otherwise it answers 422 like an unsolved challenge. */
+  challengeSolved?: boolean;
+  /** Content returned after solve-challenge succeeds on a page. */
+  contentAfterSolve?: string;
+  /** Response body the fake network-capture route returns. */
+  networkCapture?: readonly {
+    url: string;
+    status: number;
+    contentType: string | null;
+    capturedAt: string;
+    body: string | null;
+  }[];
 }
 
 interface FakeSidecarCall {
@@ -46,6 +58,7 @@ class FakeState {
   readonly openContexts = new Set<string>();
   readonly openPages = new Set<string>();
   readonly pageUrls = new Map<string, string>();
+  readonly solvedPages = new Set<string>();
   counter = 0;
 
   constructor(readonly options: FakeSidecarOptions) {}
@@ -64,8 +77,14 @@ const PAGE_HANDLERS: Readonly<Record<string, PageHandler>> = {
     state.pageUrls.set(pageId, url);
     return json(200, { status: state.options.pages?.[url]?.status ?? 200, url });
   },
-  content: (state, pageId) =>
-    json(200, { content: state.options.pages?.[state.pageUrls.get(pageId) ?? '']?.content ?? '' }),
+  content: (state, pageId) => {
+    if (state.solvedPages.has(pageId) && state.options.contentAfterSolve !== undefined) {
+      return json(200, { content: state.options.contentAfterSolve });
+    }
+    return json(200, {
+      content: state.options.pages?.[state.pageUrls.get(pageId) ?? '']?.content ?? '',
+    });
+  },
   click: (state, pageId) => {
     const url = state.options.urlAfterClick ?? state.pageUrls.get(pageId) ?? '';
     state.pageUrls.set(pageId, url);
@@ -76,6 +95,24 @@ const PAGE_HANDLERS: Readonly<Record<string, PageHandler>> = {
     return json(200, { uploaded: Array.isArray(files) ? files.length : 0 });
   },
   fill: () => json(200, {}),
+  'solve-challenge': (state, pageId) => {
+    if (!state.options.challengeSolved) return errorBody(422, 'challenge_failed');
+    state.solvedPages.add(pageId);
+    return json(200, { kind: 'captcha', method: 'click', elapsed_s: 0, attempts: 1 });
+  },
+  'network-capture': (state, _pageId, body) =>
+    body === null
+      ? json(200, {
+          responses: (state.options.networkCapture ?? []).map((r) => ({
+            url: r.url,
+            status: r.status,
+            content_type: r.contentType,
+            captured_at: r.capturedAt,
+            body: r.body,
+          })),
+          truncated: false,
+        })
+      : json(200, { max_responses: Number(body['max_responses'] ?? 100) }),
 };
 
 function pageAction(state: FakeState, pageId: string, action: string, body: Body): Response {
@@ -105,16 +142,24 @@ function closeContext(state: FakeState, contextId: string): Response {
   return new Response(null, { status: 204 });
 }
 
+function pageRoute(state: FakeState, method: string, path: string, body: Body): Response | null {
+  const match = /^([A-Z]+) \/v1\/pages\/([^/]+)\/([a-z-]+)$/.exec(`${method} ${path}`);
+  if (!match) return null;
+  const [, verb = '', pageId = '', action = ''] = match;
+  if (!state.openPages.has(pageId)) return errorBody(404, 'not_found');
+  if (verb === 'DELETE' && action === 'network-capture') {
+    return new Response(null, { status: 204 });
+  }
+  return pageAction(state, pageId, action, body);
+}
+
 function route(state: FakeState, method: string, path: string, body: Body): Response {
   const key = `${method} ${path}`;
   if (key === 'POST /v1/contexts') return createContext(state);
   if (/^POST \/v1\/contexts\/[^/]+\/pages$/.test(key)) return createPage(state);
   const closing = /^DELETE \/v1\/contexts\/([^/]+)$/.exec(key);
   if (closing) return closeContext(state, closing[1] ?? '');
-  const page = /^[A-Z]+ \/v1\/pages\/([^/]+)\/([a-z]+)$/.exec(key);
-  const pageId = page?.[1] ?? '';
-  if (!page || !state.openPages.has(pageId)) return errorBody(404, 'not_found');
-  return pageAction(state, pageId, page[2] ?? '', body);
+  return pageRoute(state, method, path, body) ?? errorBody(404, 'not_found');
 }
 
 async function readBody(req: Request): Promise<Body> {

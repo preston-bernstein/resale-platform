@@ -2,6 +2,72 @@
 
 ## Interfaces
 
+### AutomationListingContextRow
+
+#### Properties
+
+##### category
+
+> **category**: [`ItemCategory`](../../shared/src.md#itemcategory)
+
+##### channel
+
+> **channel**: [`ChannelId`](../../shared/src.md#channelid)
+
+##### channel\_listing\_id
+
+> **channel\_listing\_id**: `string`
+
+##### channel\_price\_cents
+
+> **channel\_price\_cents**: `number` \| `null`
+
+##### channel\_title
+
+> **channel\_title**: `string` \| `null`
+
+##### description
+
+> **description**: `string` \| `null`
+
+##### execution\_mode
+
+> **execution\_mode**: [`ExecutionMode`](../../shared/src.md#executionmode)
+
+##### external\_listing\_id
+
+> **external\_listing\_id**: `string` \| `null`
+
+##### external\_url
+
+> **external\_url**: `string` \| `null`
+
+##### item\_id
+
+> **item\_id**: `string`
+
+##### item\_status
+
+> **item\_status**: [`ItemStatus`](../../shared/src.md#itemstatus)
+
+##### listing\_price\_cents
+
+> **listing\_price\_cents**: `number` \| `null`
+
+##### listing\_status
+
+> **listing\_status**: `string`
+
+##### photo\_keys
+
+> **photo\_keys**: `string`[]
+
+##### title
+
+> **title**: `string`
+
+***
+
 ### ChannelDraft
 
 #### Properties
@@ -93,6 +159,24 @@ Optional gross-price threshold in cents below which `fixedFeeCents` applies inst
 ###### Inherited from
 
 [`FeeSchedule`](../../shared/src.md#feeschedule).[`roundingMode`](../../shared/src.md#roundingmode)
+
+***
+
+### ChannelListingRef
+
+#### Properties
+
+##### id
+
+> **id**: `string`
+
+##### itemId
+
+> **itemId**: `string`
+
+##### status
+
+> **status**: `string`
 
 ***
 
@@ -703,6 +787,10 @@ and creates Tier-2 assisted `manual_tasks` with ready-to-paste Copy Kits.
 
 readonly [`ChannelId`](../../shared/src.md#channelid)[]
 
+###### executionModes?
+
+`Partial`\<`Record`\<[`ChannelId`](../../shared/src.md#channelid), [`ExecutionMode`](../../shared/src.md#executionmode)\>\>
+
 ###### itemId
 
 `string`
@@ -710,6 +798,32 @@ readonly [`ChannelId`](../../shared/src.md#channelid)[]
 #### Returns
 
 `Promise`\<\{ `createdManualTasks`: `string`[]; `queuedApiJobs`: `number`; \}\>
+
+***
+
+### deferAutomationListing()
+
+> **deferAutomationListing**(`tx`, `params`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### params
+
+###### channelListingId
+
+`string`
+
+###### reason
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
 
 ***
 
@@ -812,7 +926,7 @@ channel listings stale and enqueueing reconcile sync jobs / manual tasks automat
 
 ### failOrRescheduleSyncJob()
 
-> **failOrRescheduleSyncJob**(`tx`, `jobId`, `rawError`, `options?`): `Promise`\<`"dead_letter"` \| `"pending"`\>
+> **failOrRescheduleSyncJob**(`tx`, `jobId`, `rawError`, `options?`): `Promise`\<`"pending"` \| `"dead_letter"`\>
 
 Reschedules a failed job with exponential backoff, or moves to `dead_letter`
 if non-retryable or max attempts reached.
@@ -843,7 +957,31 @@ if non-retryable or max attempts reached.
 
 #### Returns
 
-`Promise`\<`"dead_letter"` \| `"pending"`\>
+`Promise`\<`"pending"` \| `"dead_letter"`\>
+
+***
+
+### findChannelListingByExternalId()
+
+> **findChannelListingByExternalId**(`tx`, `channel`, `externalListingId`): `Promise`\<[`ChannelListingRef`](#channellistingref) \| `null`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### channel
+
+`string`
+
+##### externalListingId
+
+`string`
+
+#### Returns
+
+`Promise`\<[`ChannelListingRef`](#channellistingref) \| `null`\>
 
 ***
 
@@ -880,6 +1018,30 @@ if non-retryable or max attempts reached.
 #### Returns
 
 `Promise`\<[`ManualTaskListRow`](#manualtasklistrow)\>
+
+***
+
+### getSyncJobExecutionContext()
+
+> **getSyncJobExecutionContext**(`tx`, `channelListingId`, `jobId`): `Promise`\<\{ `channel`: `"ebay"` \| `"reverb"` \| `"discogs"` \| `"etsy"` \| `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"swappa"` \| `"vinted"` \| `"fb_marketplace"` \| `"offerup"` \| `"craigslist"` \| `"local_cash"` \| `"other"`; `execution_mode`: `"api"` \| `"assisted"` \| `"automated"`; `job_type`: `"publish"` \| `"pause"` \| `"delist"` \| `"reconcile"` \| `"resume"`; \} \| `null`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### channelListingId
+
+`string`
+
+##### jobId
+
+`number`
+
+#### Returns
+
+`Promise`\<\{ `channel`: `"ebay"` \| `"reverb"` \| `"discogs"` \| `"etsy"` \| `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"swappa"` \| `"vinted"` \| `"fb_marketplace"` \| `"offerup"` \| `"craigslist"` \| `"local_cash"` \| `"other"`; `execution_mode`: `"api"` \| `"assisted"` \| `"automated"`; `job_type`: `"publish"` \| `"pause"` \| `"delist"` \| `"reconcile"` \| `"resume"`; \} \| `null`\>
 
 ***
 
@@ -967,6 +1129,26 @@ and triggers the atomic 1-of-1 sale + cross-channel delist fan-out engine.
 #### Returns
 
 `Promise`\<`object`[]\>
+
+***
+
+### loadAutomationListingContext()
+
+> **loadAutomationListingContext**(`tx`, `channelListingId`): `Promise`\<[`AutomationListingContextRow`](#automationlistingcontextrow) \| `null`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### channelListingId
+
+`string`
+
+#### Returns
+
+`Promise`\<[`AutomationListingContextRow`](#automationlistingcontextrow) \| `null`\>
 
 ***
 
@@ -1156,6 +1338,70 @@ Compares desired local state against `actualRemoteState` returned by `ListingPor
 #### Returns
 
 `Promise`\<[`ReconcileActionResult`](#reconcileactionresult)\>
+
+***
+
+### recordAutomationMutation()
+
+> **recordAutomationMutation**(`tx`, `params`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### params
+
+###### channelListingId
+
+`string`
+
+###### jobType
+
+`"pause"` \| `"delist"` \| `"reconcile"` \| `"resume"`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### recordAutomationPublish()
+
+> **recordAutomationPublish**(`tx`, `params`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### params
+
+###### channelListingId
+
+`string`
+
+###### externalListingId
+
+`string`
+
+###### externalUrl
+
+`string` \| `null`
+
+###### priceCents
+
+`number`
+
+###### title
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
 
 ***
 

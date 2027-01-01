@@ -69,6 +69,7 @@ if (isMainModule(import.meta.url)) {
 
   let workerMetrics: WorkerMetrics | undefined;
   const mediaStorage = new LocalFilesystemMediaStorage(env.MEDIA_ROOT);
+  const automationSettings = buildAutomationSettings(env);
   const app = await createOperatorApiApp(appPool, {
     useSetLocalRole: false,
     logLevel: env.LOG_LEVEL,
@@ -82,7 +83,7 @@ if (isMainModule(import.meta.url)) {
     keyRing,
     masterKeyFile: env.MASTER_KEY_FILE,
     mediaStorage,
-    automation: buildAutomationSettings(env),
+    automation: automationSettings,
     registerMetrics: (registry) => {
       workerMetrics = createWorkerMetrics(registry);
     },
@@ -101,6 +102,9 @@ if (isMainModule(import.meta.url)) {
     metrics: workerMetrics,
     runId: env.RUN_ID,
     log: app.log,
+    automation: automationSettings
+      ? { settings: automationSettings, keyRing, photos: mediaStorage }
+      : undefined,
   });
 
   registerGracefulShutdown(async (signal) => {

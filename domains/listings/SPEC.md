@@ -32,8 +32,8 @@ Rather than forcing brittle browser scraping onto every marketplace, each channe
 | Mode | Typical Marketplaces | How `listings` Operates |
 | :--- | :--- | :--- |
 | **`api`** | **eBay**, **Reverb**, **Discogs**, **Etsy** | Calls official REST APIs via `channels/` adapter for create, update, pause/delist, and inbound order/sale sync. |
-| **`assisted`** *(Default for Tier 2)* | **Facebook Marketplace**, **OfferUp**, **Craigslist**, or any Tier 2 platform without opt-in automation | Generates a ready-to-paste **copy pack** (formatted text, fee-adjusted price, ordered photos, deep link) and fires urgent **ntfy** delist alerts when the item sells elsewhere. Zero ban risk. |
-| **`automated`** *(Opt-in)* | **Poshmark**, **Mercari**, **Depop**, **Grailed** *(+ Swappa/Vinted)* | Uses Playwright connectors strictly gated by explicit tenant consent + per-platform pacing/cooldown ledgers. |
+| **`assisted`** *(Default for Tier 2)* | **OfferUp**, **Craigslist**, or any Tier 2 platform without opt-in automation | Generates a ready-to-paste **copy pack** (formatted text, fee-adjusted price, ordered photos, deep link) and fires urgent **ntfy** delist alerts when the item sells elsewhere. Zero ban risk. |
+| **`automated`** *(Opt-in)* | **Facebook Marketplace**, **Poshmark**, **Mercari**, **Depop**, **Grailed** *(+ Swappa/Vinted)* | Uses Playwright connectors strictly gated by explicit tenant consent + per-platform pacing/cooldown ledgers. Cross-listing takes the active consented connection's mode and queues a `sync_job` instead of a manual task. |
 
 ---
 

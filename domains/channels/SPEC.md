@@ -37,7 +37,8 @@
 | **Mercari** | Tier 2 | `assisted` *(opt-in `automated`)* | Session (if automated) | Assisted / Playwright | Smart Pricing floor (assisted) | None | Manual / Assisted |
 | **Depop** | Tier 2 | `assisted` *(opt-in `automated`)* | Session (if automated) | Assisted / Playwright | None | None (`non_binding` warning) | Manual / Assisted |
 | **Grailed** | Tier 2 | `assisted` *(opt-in `automated`)* | Session (if automated) | Assisted / Playwright | None | None (`binding_instant`) | Manual / Assisted |
-| **FB Marketplace / OfferUp / Craigslist** | Tier 2 | `assisted` only | Native App | Copy-Pack + URL Bind | None | None (Level 3 local chat + `local_pickup` reservation) | Manual (`Mark Sold`) |
+| **Facebook Marketplace** | Tier 2 | `assisted` *(opt-in `automated`)* | Session (if automated) | Assisted / Playwright + guarded inbox replies | None | None (Level 3 local chat + `local_pickup` reservation) | Manual (`Mark Sold`) |
+| **OfferUp / Craigslist** | Tier 2 | `assisted` only | Native App | Copy-Pack + URL Bind | None | None (Level 3 local chat + `local_pickup` reservation) | Manual (`Mark Sold`) |
 
 ---
 
@@ -51,5 +52,5 @@
 | 04 | [04-channel-reverb.md](features/04-channel-reverb.md) | **Implemented** | Reverb HAL+JSON API, OAuth2/Token auth, webhooks, `music_gear` 1:1 mapping, and Level 1 Offers API. |
 | 05 | [05-channel-discogs.md](features/05-channel-discogs.md) | **Implemented** | Discogs REST API (60/min moving-average pacing, `User-Agent`), `music_media` Goldmine 1:1 mapping, and Level 0 `allow_offers`. |
 | 06 | [06-channel-etsy.md](features/06-channel-etsy.md) | **Implemented** | Etsy Open API v3 (OAuth 2.0 PKCE + `x-api-key`), live-draft-first safety, and assisted Make-an-Offer threshold guidance. |
-| 07 | [07-channel-tier2-fashion-and-general.md](features/07-channel-tier2-fashion-and-general.md) | **Implemented** | Poshmark, Mercari, Depop, and Grailed (+ optional Swappa/Vinted): native-first `assisted` defaults + opt-in gated sidecar-backed automation (unverified recipes). |
-| 08 | [08-channel-local-classifieds.md](features/08-channel-local-classifieds.md) | **Implemented** | Facebook Marketplace, OfferUp, and Craigslist: strictly native-first local cash copy-packs, expiry reminders, and `local_pickup` reservations. |
+| 07 | [07-channel-tier2-fashion-and-general.md](features/07-channel-tier2-fashion-and-general.md) | **Implemented** | Poshmark, Mercari, Depop, Grailed, and Facebook Marketplace (+ optional Swappa/Vinted): native-first `assisted` defaults + opt-in gated sidecar-backed automation (unverified recipes). |
+| 08 | [08-channel-local-classifieds.md](features/08-channel-local-classifieds.md) | **Implemented** | Facebook Marketplace opt-in listing and guarded inbox automation plus OfferUp and Craigslist copy-packs, expiry reminders, and `local_pickup` reservations. |

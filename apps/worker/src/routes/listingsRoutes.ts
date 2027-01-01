@@ -1,3 +1,4 @@
+import { resolveListingExecutionModes } from '#channels';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { type createServiceApp, HTTP_STATUS } from '#generic/http/http.js';
 import { type AlertSink, InMemoryAlertSink } from '#generic/ntfy.js';
@@ -79,10 +80,11 @@ function registerCrossListAndSaleRoutes(app: ServiceApp, ctx: ListingsRoutesCont
     const result = await withTenantTx(
       ctx.pool,
       tenantId,
-      (tx) =>
+      async (tx) =>
         crossListItem(tx, {
           itemId: req.params.id,
           channels: req.body.channels,
+          executionModes: await resolveListingExecutionModes(tx),
           alertSink: ctx.alertSink,
           alertLinks: tenantLinks(ctx, tenantId),
         }),

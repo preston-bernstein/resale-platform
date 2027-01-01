@@ -41,3 +41,9 @@ export interface ChannelDraft {
   photoKeys: string[];
   inventoryHash: string;
 }
+
+export interface ChannelListingRef {
+  id: string;
+  itemId: string;
+  status: string;
+}

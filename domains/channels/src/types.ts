@@ -112,3 +112,16 @@ export interface ChannelAdapter {
   readonly offerApiPort?: OfferApiPort;
   readonly orderSyncPort?: OrderSyncPort;
 }
+
+export interface InboxMessageRow {
+  id: string;
+  external_thread_id: string;
+  external_message_id: string;
+  external_listing_id: string | null;
+  buyer_handle: string;
+  body: string;
+  thread_url: string | null;
+  status: 'pending' | 'replied' | 'needs_review' | 'ignored';
+  reply_body: string | null;
+  policy_action: string | null;
+}

@@ -10,6 +10,7 @@ import {
   type RowProbes,
   rowQueryNames,
 } from '#test/rowProbe.js';
+import * as localChat from '../src/repo/localChatRepo.js';
 import * as events from '../src/repo/offerEventRepo.js';
 import * as operator from '../src/repo/operatorOfferRepo.js';
 import * as outbound from '../src/repo/outboundOfferRepo.js';
@@ -171,6 +172,7 @@ const threadProbes = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
     listOpenItemThreads: (tx) => threads.listOpenItemThreads(tx, itemId),
     lockThreadForSaga: (tx) => threads.lockThreadForSaga(tx, threadId),
     lockCompetingOpenThreads: (tx) => threads.lockCompetingOpenThreads(tx, itemId, randomUUID()),
+    findLocalChatItemRow: (tx) => localChat.findLocalChatItemRow(tx, itemId),
   };
 };
 

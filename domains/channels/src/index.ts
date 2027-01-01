@@ -10,6 +10,8 @@ export * from './adapters/etsy.js';
 export * from './adapters/httpClient.js';
 export * from './adapters/reverb.js';
 export {
+  type CapturedResponse,
+  type ChallengeSolved,
   createSidecarClient,
   type SidecarClient,
   type SidecarClientConfig,
@@ -34,6 +36,8 @@ export {
   type RecipeStep,
   type StepAction,
 } from './core/automationRecipeTypes.js';
+export * from './core/facebookInbox.js';
+export * from './core/facebookInboxConfig.js';
 export { checkProviderRateLimitHeaders } from './core/rateLimits.js';
 export {
   type ChannelAuthMethod,
@@ -61,6 +65,8 @@ export {
   type SaveExternalConnectorResult,
   saveExternalConnector,
 } from './services/externalConnectors.js';
+export * from './services/facebookInbox.js';
+export * from './services/facebookReply.js';
 export * from './services/oauthCredentialStore.js';
 export * from './services/operatorChannels.js';
 export * from './services/pacing.js';

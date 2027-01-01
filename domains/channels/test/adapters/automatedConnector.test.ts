@@ -91,6 +91,33 @@ describe('createListing', () => {
   });
 });
 
+describe('optional steps and challenge solving', () => {
+  it('skips an optional step whose selector is missing and keeps going', async () => {
+    const recipe = AUTOMATION_RECIPES.fb_marketplace;
+    const aiSelector = recipe.operations.create?.find((s) => s.optional)?.selector ?? '';
+    const { port, reports } = setup('fb_marketplace', DRY, { missingSelectors: [aiSelector] });
+    await port.createListing('', PAYLOAD);
+    const report = reports[0]!;
+    expect(report.steps.some((s) => s.outcome === 'skipped_optional')).toBe(true);
+    expect(report.steps.some((s) => s.outcome === 'failed')).toBe(false);
+  });
+
+  it('solves a challenge through the sidecar and continues when it clears', async () => {
+    const recipe = AUTOMATION_RECIPES.depop;
+    const home = recipe.operations.create?.[0]?.url ?? '';
+    const { fake, port, reports } = setup('depop', LIVE, {
+      challengeSolved: true,
+      contentAfterSolve: 'clean page',
+      pages: { [home]: { content: recipe.challengeMarkers[0] ?? 'challenge' } },
+      urlAfterClick: 'https://www.depop.com/products/new-listing/',
+    });
+    await port.createListing('', PAYLOAD);
+    expect(fake.calls.some((c) => c.path.endsWith('/solve-challenge'))).toBe(true);
+    expect(reports[0]?.steps[0]?.challenge).toBe(false);
+    expect(reports[0]?.submitted).toBe(true);
+  });
+});
+
 describe('createListing failures', () => {
   it('records a failed step in a dry run instead of throwing', async () => {
     const recipe = AUTOMATION_RECIPES.depop;

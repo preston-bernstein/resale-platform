@@ -3,7 +3,7 @@ import { newRunId } from '#generic/logging/logger.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import type { WorkerMetrics } from './workerMetrics.js';
-import { runWorkerTick, type WorkerPools } from './workerTick.js';
+import { runWorkerTick, type WorkerAutomation, type WorkerPools } from './workerTick.js';
 import { logTickOutcome } from './workerTickLog.js';
 
 interface TickLogger {
@@ -17,6 +17,7 @@ export interface ScheduledTickParams {
   linkConfig?: AlertLinkConfig;
   metrics?: WorkerMetrics | undefined;
   log: TickLogger;
+  automation?: WorkerAutomation | undefined;
   /** `RUN_ID` from the environment; each tick mints its own ID when unset. */
   runId?: string | undefined;
 }
@@ -64,7 +65,10 @@ async function executeScheduledTick(params: ScheduledTickParams): Promise<void> 
         'worker tick item failed',
       );
     };
-    const summary = await runWorkerTick(params.pools, params.alertSink, onErr, params.linkConfig);
+    const summary = await runWorkerTick(params.pools, params.alertSink, onErr, {
+      ...params.linkConfig,
+      automation: params.automation,
+    });
     const durationMs = Date.now() - startedAt;
     params.metrics?.recordTick(summary, durationMs, errorCount);
     logTickOutcome(params.log, runId, summary, { durationMs, errorCount });

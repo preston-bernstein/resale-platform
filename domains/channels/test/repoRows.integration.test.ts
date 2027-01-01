@@ -13,6 +13,7 @@ import {
 import * as credentials from '../src/repo/credentialRepo.js';
 import * as connectors from '../src/repo/externalConnectorRepo.js';
 import * as health from '../src/repo/healthRepo.js';
+import * as inbox from '../src/repo/inboxRepo.js';
 import * as operator from '../src/repo/operatorChannelRepo.js';
 import * as pacing from '../src/repo/pacingRepo.js';
 import * as auth from '../src/repo/tier1AuthRepo.js';
@@ -77,16 +78,33 @@ async function seed(tx: DbClient, tenant: string, full: boolean) {
     connection_id: connectionId,
     disclosure_version: 'v1',
   });
+  await insertRow(tx, 'channels.facebook_inbox_messages', {
+    connection_id: connectionId,
+    channel: 'fb_marketplace',
+    external_thread_id: 't-1',
+    external_message_id: `m-${full ? 'full' : 'sparse'}`,
+    body: 'Is this available?',
+    ...(full
+      ? {
+          external_listing_id: '123',
+          buyer_handle: 'Sam',
+          thread_url: 'https://www.facebook.com/messages/t/t-1/',
+          reply_body: 'Yes',
+          policy_action: 'reply',
+          offered_cents: 100,
+        }
+      : {}),
+  });
   await insertRow(tx, 'channels.pacing_events', {
     connection_id: connectionId,
     action_kind: 'api_call',
   });
   const { pathToken, stateHash } = await seedSealedRows(tx, tenant, connectionId, full);
-  return { connectionId, pathToken, stateHash };
+  return { connectionId, pathToken, stateHash, full };
 }
 
 const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
-  const { connectionId, pathToken, stateHash } = ids;
+  const { connectionId, pathToken, stateHash, full } = ids;
   const pace = { connectionId, actionKind: 'api_call' as const };
   return {
     findCredentialEnvelopeRow: (tx) => credentials.findCredentialEnvelopeRow(tx, connectionId),
@@ -112,6 +130,19 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
     consumeOAuthStateRow: (tx) => auth.consumeOAuthStateRow(tx, stateHash),
     findChannelConnectionRow: (tx) => auth.findChannelConnectionRow(tx, 'ebay'),
     findActiveWebhookEndpoint: (tx) => webhooks.findActiveWebhookEndpoint(tx, pathToken, 'ebay'),
+    insertInboxMessageRow: (tx) =>
+      inbox.insertInboxMessageRow(tx, {
+        connectionId,
+        channel: 'fb_marketplace',
+        externalThreadId: 't-2',
+        externalMessageId: `m-new-${full ? 'full' : 'sparse'}`,
+        externalListingId: '456',
+        buyerHandle: 'Pat',
+        body: 'Hello',
+        threadUrl: null,
+      }),
+    listPendingInboxRows: (tx) => inbox.listPendingInboxRows(tx, 'fb_marketplace'),
+    countRepliedThreadRows: (tx) => inbox.countRepliedThreadRows(tx, 'fb_marketplace', 't-1'),
   };
 };
 
