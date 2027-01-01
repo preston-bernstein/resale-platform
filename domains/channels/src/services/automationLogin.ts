@@ -1,22 +1,12 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
+import { NotFoundError, ValidationError } from '#generic/errors.js';
 import type { KeyRing } from '#generic/security/crypto.js';
-import { defaultSleep } from '../automation/automationOperationRunner.js';
-import { runSteps, type StepRunResult } from '../automation/automationStepRunner.js';
-import { withSidecarPage } from '../automation/sidecarPage.js';
-import { containsMarker } from '../core/automationMarkers.js';
-import { planSteps } from '../core/automationPlanner.js';
+import { type LoginParams, runAccountForm } from '../automation/accountForm.js';
 import type { AutomationReport, DryRunReason, RunMode } from '../core/automationPolicy.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationSession, encodeSession } from '../core/automationSession.js';
 import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
 import { openAutomationGate, settleLiveRun } from './automationGate.js';
-import {
-  type AutomationRuntime,
-  createRuntimeClient,
-  profileFor,
-  withProfileLock,
-} from './automationRuntime.js';
 import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 
@@ -38,11 +28,7 @@ export interface AutomationLoginResult {
   challenge: boolean;
 }
 
-export interface LoginParams {
-  runtime: AutomationRuntime;
-  tenantId: string;
-  channel: AutomatedChannel;
-}
+export type { LoginParams };
 
 /** Stores the marketplace login encrypted with the master key. It is never returned or logged. */
 export async function saveAutomationLogin(params: SaveAutomationLoginParams): Promise<void> {
@@ -59,53 +45,6 @@ export async function saveAutomationLogin(params: SaveAutomationLoginParams): Pr
     { tenantId: params.tenantId, connectionId: conn.id },
     { username: params.username, password: params.password },
   );
-}
-
-function loginReport(
-  channel: AutomatedChannel,
-  submit: boolean,
-  run: StepRunResult,
-  cleanupFailed: boolean,
-): AutomationReport {
-  return {
-    channel,
-    operation: 'login',
-    mode: submit ? 'live' : 'dry_run',
-    reason: submit ? null : 'flag',
-    steps: run.steps,
-    submitted: run.submitted,
-    cleanupFailed,
-  };
-}
-
-async function signIn(
-  params: LoginParams,
-  session: AutomationSession,
-  submit: boolean,
-): Promise<{ report: AutomationReport; loggedIn: boolean; challenge: boolean }> {
-  const { runtime, tenantId, channel } = params;
-  const client = createRuntimeClient(runtime, channel);
-  const recipe = await client.recipe();
-  const plan = unwrap(
-    planSteps(recipe, recipe.login, {
-      username: session.username,
-      password: session.password,
-    }),
-  );
-  const profile = profileFor(runtime, tenantId, channel);
-  const policy = { interact: true, submit };
-  const deps = { client, recipe, policy, photoKeys: [], sleep: runtime.sleep ?? defaultSleep };
-  const { value, cleanupFailed } = await withProfileLock(profile.namespace, () =>
-    withSidecarPage(client, profile, async (pageId) => {
-      const run = await runSteps(deps, pageId, plan);
-      return { run, content: run.submitted ? await client.content(pageId) : '' };
-    }),
-  );
-  return {
-    report: loginReport(channel, submit, value.run, cleanupFailed),
-    loggedIn: containsMarker(value.content, recipe.loggedInMarkers),
-    challenge: containsMarker(value.content, recipe.challengeMarkers),
-  };
 }
 
 /**
@@ -126,7 +65,11 @@ export async function runAutomationLogin(params: LoginParams): Promise<Automatio
     operation: 'create',
   } as const;
   try {
-    const outcome = await signIn(params, gate.session, live);
+    const { username, password } = gate.session;
+    const outcome = await runAccountForm(params, (_client, recipe) => ({
+      steps: recipe.login,
+      vars: { username, password },
+    }));
     if (outcome.loggedIn) {
       const verifiedAt = new Date().toISOString();
       const target = { tenantId, connectionId: gate.connectionId };

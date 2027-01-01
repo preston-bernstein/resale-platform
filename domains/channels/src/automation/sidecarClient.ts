@@ -6,7 +6,6 @@ import {
   clickedSchema,
   contentSchema,
   contextSchema,
-  marketplaceRecipeSchema,
   navigatedSchema,
   pageSchema,
   sidecarCodeByStatus,
@@ -19,6 +18,7 @@ import {
   ConnectorPlatformError,
   ConnectorRateLimitedError,
 } from '../core/errors.js';
+import { siteApi } from './sidecarSite.js';
 
 // WHY: the sidecar caps one operation at about 40s, so the client waits longer than that.
 const DEFAULT_SIDECAR_TIMEOUT_MS = 60_000;
@@ -53,11 +53,12 @@ export interface SidecarClient {
   click: (pageId: string, selector: string) => Promise<{ url: string }>;
   upload: (pageId: string, selector: string, files: readonly SidecarFile[]) => Promise<number>;
   recipe: () => Promise<AutomationRecipe>;
+  signupSteps: () => Promise<AutomationRecipe['login']>;
   closeContext: (contextId: string) => Promise<void>;
 }
 
 type ContextApi = Pick<SidecarClient, 'createContext' | 'createPage' | 'closeContext'>;
-type PageApi = Omit<SidecarClient, keyof ContextApi | 'recipe'>;
+type PageApi = Omit<SidecarClient, keyof ContextApi | 'recipe' | 'signupSteps'>;
 
 const contextPath = (contextId: string) => `/v1/contexts/${encodeURIComponent(contextId)}`;
 const pagePath = (pageId: string, action: string) =>
@@ -65,13 +66,7 @@ const pagePath = (pageId: string, action: string) =>
 
 export function createSidecarClient(config: SidecarClientConfig): SidecarClient {
   const transport = createTransport(config);
-  const recipe = () =>
-    transport.json(
-      'GET',
-      `/v1/marketplace/recipes/${encodeURIComponent(config.channel)}`,
-      marketplaceRecipeSchema,
-    ) as Promise<AutomationRecipe>;
-  return { ...contextApi(transport), ...pageApi(transport), recipe };
+  return { ...contextApi(transport), ...pageApi(transport), ...siteApi(config.channel, transport) };
 }
 
 /** Maps a failed sidecar response to the adapter error types. The body is never copied out. */

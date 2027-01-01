@@ -122,6 +122,18 @@ function recipeRoute(method: string, path: string): Response | null {
   return found === undefined ? errorBody(404, 'not_found') : json(200, found);
 }
 
+const SIGNUP_STEPS = [
+  { id: 'open-signup', action: 'navigate', url: 'https://poshmark.com/signup' },
+  { id: 'email', action: 'fill', selector: '#email', value: '{{email}}' },
+  { id: 'password', action: 'fill', selector: '#password', value: '{{password}}', sensitive: true },
+  { id: 'create-account', action: 'click', selector: '#create', submit: true },
+];
+
+function signupRoute(method: string, path: string): Response | null {
+  if (`${method} ${path}` !== 'GET /v1/marketplace/signup/poshmark') return null;
+  return json(200, { channel: 'poshmark', steps: SIGNUP_STEPS });
+}
+
 function route(state: FakeState, method: string, path: string, body: Body): Response {
   const key = `${method} ${path}`;
   if (key === 'POST /v1/contexts') return createContext(state);
@@ -158,7 +170,7 @@ export function createFakeSidecar(options: FakeSidecarOptions = {}): FakeSidecar
         failing.status === 429 ? 'capacity_exceeded' : 'internal_error',
       );
     }
-    const recipe = recipeRoute(req.method, path);
+    const recipe = recipeRoute(req.method, path) ?? signupRoute(req.method, path);
     if (recipe) return recipe;
     return route(state, req.method, path, body);
   };

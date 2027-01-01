@@ -1,10 +1,10 @@
 import { unwrap } from '#generic/errors.js';
+import { type AutomationRuntime, createRuntimeClient } from '../automation/automationRuntime.js';
 import { runSteps, type StepRunDeps } from '../automation/automationStepRunner.js';
 import { withSidecarPage } from '../automation/sidecarPage.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, StepOutcome } from '../core/automationPolicy.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
-import { type AutomationRuntime, createRuntimeClient } from './automationRuntime.js';
 
 /**
  * Reachability check: opens a throwaway context (no profile, no login) and visits the

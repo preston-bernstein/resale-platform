@@ -4072,6 +4072,14 @@ May run the step marked `submit`.
 
 `Promise`\<[`AutomationRecipe`](#automationrecipe)\>
 
+##### signupSteps
+
+> **signupSteps**: () => `Promise`\<readonly [`RecipeStep`](#recipestep)[]\>
+
+###### Returns
+
+`Promise`\<readonly [`RecipeStep`](#recipestep)[]\>
+
 ##### upload
 
 > **upload**: (`pageId`, `selector`, `files`) => `Promise`\<`number`\>
