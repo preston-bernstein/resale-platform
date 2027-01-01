@@ -1,5 +1,11 @@
 import { createAutomatedListingPort } from '../automation/automatedConnector.js';
 import {
+  type AutomationRuntime,
+  createRuntimeClient,
+  profileFor,
+  withProfileLock,
+} from '../automation/automationRuntime.js';
+import {
   type AutomationReport,
   type DryRunReason,
   decideRunPolicy,
@@ -15,12 +21,6 @@ import {
   type PacingParams,
   settleLiveRun,
 } from './automationGate.js';
-import {
-  type AutomationRuntime,
-  createRuntimeClient,
-  profileFor,
-  withProfileLock,
-} from './automationRuntime.js';
 
 export type AutomationRequest =
   | { kind: 'create'; payload: AdapterListingPayload }

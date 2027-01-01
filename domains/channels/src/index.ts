@@ -10,6 +10,11 @@ export {
   type AutomatedConnectorConfig,
   createAutomatedListingPort,
 } from './automation/automatedConnector.js';
+export type {
+  AutomationRuntime,
+  AutomationSettings,
+  SidecarSettings,
+} from './automation/automationRuntime.js';
 export {
   createSidecarClient,
   type SidecarClient,
@@ -46,11 +51,6 @@ export {
 export * from './services/automationLogin.js';
 export * from './services/automationOperations.js';
 export * from './services/automationProbe.js';
-export type {
-  AutomationRuntime,
-  AutomationSettings,
-  SidecarSettings,
-} from './services/automationRuntime.js';
 export * from './services/circuitBreaker.js';
 export * from './services/externalConnectorRuntime.js';
 export {

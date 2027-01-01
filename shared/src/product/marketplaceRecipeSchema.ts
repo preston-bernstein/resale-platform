@@ -51,6 +51,8 @@ export const marketplaceRecipeSchema = z.object({
   remoteState: z.object({ soldMarkers: z.array(z.string()), endedMarkers: z.array(z.string()) }),
 });
 
+export const signupSchema = z.object({ channel: z.string(), steps: z.array(stepSchema).min(1) });
+
 type CleanRecipe<T> = T extends readonly (infer Item)[]
   ? readonly CleanRecipe<Item>[]
   : T extends object

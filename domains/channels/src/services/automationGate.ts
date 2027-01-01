@@ -1,6 +1,7 @@
 import { withTenantTx } from '#generic/db.js';
 import { NotFoundError, unwrap } from '#generic/errors.js';
 import { decryptEnvelope } from '#generic/security/crypto.js';
+import type { AutomationRuntime } from '../automation/automationRuntime.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
 import { type AutomationSession, decodeSession } from '../core/automationSession.js';
@@ -10,7 +11,6 @@ import { oauthTokenSchema } from '../core/storedSecrets.js';
 import { findCredentialEnvelopeRow } from '../repo/credentialRepo.js';
 import { recordPacingEvent } from '../repo/pacingRepo.js';
 import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
-import type { AutomationRuntime } from './automationRuntime.js';
 import {
   assertConnectionAllowed,
   recordCircuitFailure,
