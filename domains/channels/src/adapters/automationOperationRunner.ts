@@ -1,3 +1,4 @@
+import { unwrap } from '#generic/errors.js';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 import { type PlanVars, planOperation } from '../core/automationPlanner.js';
 import type {
@@ -37,7 +38,7 @@ export async function runOperation(
   photoKeys: readonly string[] = [],
 ): Promise<OperationRun> {
   const recipe = AUTOMATION_RECIPES[config.channel];
-  const plan = planOperation(recipe, operation, vars);
+  const plan = unwrap(planOperation(recipe, operation, vars));
   const deps = {
     client: config.client,
     recipe,

@@ -1,3 +1,4 @@
+import { unwrap } from '#generic/errors.js';
 import { runSteps, type StepRunDeps } from '../adapters/automationStepRunner.js';
 import { withSidecarPage } from '../adapters/sidecarPage.js';
 import { planSteps } from '../core/automationPlanner.js';
@@ -44,7 +45,7 @@ export async function runAutomationProbe(params: {
 
 async function visitEachPage(deps: StepRunDeps, pageId: string): Promise<StepOutcome[]> {
   const steps: StepOutcome[] = [];
-  for (const step of planSteps(deps.recipe, deps.recipe.probe, {})) {
+  for (const step of unwrap(planSteps(deps.recipe, deps.recipe.probe, {}))) {
     steps.push(...(await runSteps(deps, pageId, [step])).steps);
   }
   return steps;

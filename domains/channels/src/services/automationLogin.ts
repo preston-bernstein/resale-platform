@@ -1,6 +1,5 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { NotFoundError, ValidationError } from '#generic/errors.js';
-import type { KeyRing } from '#generic/security/crypto.js';
+import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
 import { defaultSleep } from '../adapters/automationOperationRunner.js';
 import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
 import { withSidecarPage } from '../adapters/sidecarPage.js';
@@ -86,10 +85,12 @@ async function signIn(
 ): Promise<{ report: AutomationReport; loggedIn: boolean; challenge: boolean }> {
   const { runtime, tenantId, channel } = params;
   const recipe = AUTOMATION_RECIPES[channel];
-  const plan = planSteps(recipe, recipe.login, {
-    username: session.username,
-    password: session.password,
-  });
+  const plan = unwrap(
+    planSteps(recipe, recipe.login, {
+      username: session.username,
+      password: session.password,
+    }),
+  );
   const client = createRuntimeClient(runtime, channel);
   const profile = profileFor(runtime, tenantId, channel);
   const policy = { interact: true, submit };
