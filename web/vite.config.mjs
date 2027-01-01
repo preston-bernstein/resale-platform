@@ -49,14 +49,14 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/testSetup.ts'],
+    setupFiles: ['./src/shared/testing/setup.ts'],
     sequence: { shuffle: true },
     clearMocks: true,
     coverage: {
       enabled: true,
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/testing/**', 'src/api/openapiTypes.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/shared/testing/**', 'src/shared/api/openapiTypes.ts'],
       reporter: ['text-summary', 'json'],
       thresholds: { lines: 80, functions: 80, branches: 75, statements: 80 },
     },
