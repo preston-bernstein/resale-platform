@@ -12,8 +12,8 @@ import {
   HTTP_STATUS,
   type PrometheusMetrics,
   registerGracefulShutdown,
-} from '#generic/http.js';
-import { createLogger } from '#generic/logger.js';
+} from '#generic/http/http.js';
+import { createLogger } from '#generic/logging/logger.js';
 import { MARKETPLACE_SECRET_PATTERNS } from '#product/scrub.js';
 import { buildCachedEbayPublicKeyResolver, configuredEbayKeyResolver } from './ebayKeyCache.js';
 import {

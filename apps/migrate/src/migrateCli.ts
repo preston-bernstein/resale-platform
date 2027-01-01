@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { createPgPool } from '#generic/db.js';
 import { parseEnv } from '#generic/env.js';
-import { createLogger, newRunId } from '#generic/logger.js';
-import { discoverDomainMigrationDirs, runGooseMigrations } from '#generic/migrate.js';
+import { createLogger, newRunId } from '#generic/logging/logger.js';
+import { discoverDomainMigrationDirs, runGooseMigrations } from '#generic/migrations/migrate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(

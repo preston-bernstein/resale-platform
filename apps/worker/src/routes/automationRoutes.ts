@@ -7,7 +7,7 @@ import {
   saveAutomationLogin,
 } from '#channels';
 import { ValidationError } from '#generic/errors.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
 import {
   DRY_RUN_AUTOMATION_SCHEMA,
   PROBE_AUTOMATION_SCHEMA,

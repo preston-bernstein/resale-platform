@@ -11,7 +11,7 @@ import {
   setChannelAutomationConsent,
 } from '#channels';
 import { withTenantTx } from '#generic/db.js';
-import type { createServiceApp } from '#generic/http.js';
+import type { createServiceApp } from '#generic/http/http.js';
 import { getListingsDashboardCounts } from '#listings';
 import { getNegotiationDashboardCounts } from '#negotiation';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';

@@ -1,6 +1,6 @@
 import { type DbPool, isPgErrorCode, PG_ERROR_CODES, withTenantTx } from '#generic/db.js';
 import { ConflictError } from '#generic/errors.js';
-import { type createServiceApp, HTTP_STATUS } from '#generic/http.js';
+import { type createServiceApp, HTTP_STATUS } from '#generic/http/http.js';
 import { releaseLocalPickupReservation, startLocalPickupReservation } from '#negotiation';
 import { LOCAL_PICKUP_ROUTE_SCHEMA, RELEASE_RESERVATION_ROUTE_SCHEMA } from './operatorSchemas.js';
 

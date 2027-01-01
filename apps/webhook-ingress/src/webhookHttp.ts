@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SUPPORTED_WEBHOOK_CHANNELS, type WebhookChannel } from '#channels/webhookIngress';
 import { optionalEnv } from '#generic/env.js';
-import { HTTP_STATUS } from '#generic/http.js';
+import { HTTP_STATUS } from '#generic/http/http.js';
 
 const DEFAULT_WEBHOOK_PORT = 8082;
 const DEFAULT_METRICS_PORT = 9102;

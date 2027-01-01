@@ -1,7 +1,7 @@
 import type { AutomationSettings } from '#channels';
-import type { KeyRing } from '#generic/crypto.js';
 import type { DbPool } from '#generic/db.js';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 
 export interface ChannelsRoutesContext {
   pool: DbPool;

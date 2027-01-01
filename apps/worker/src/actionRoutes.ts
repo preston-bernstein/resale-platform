@@ -1,8 +1,8 @@
-import { type VerifiedActionToken, verifyActionToken } from '#generic/actionToken.js';
 import { type DbClient, type DbPool, withTenantTx } from '#generic/db.js';
 import { ConflictError } from '#generic/errors.js';
-import { type createServiceApp, HTTP_STATUS } from '#generic/http.js';
+import { type createServiceApp, HTTP_STATUS } from '#generic/http/http.js';
 import type { AlertSink } from '#generic/ntfy.js';
+import { type VerifiedActionToken, verifyActionToken } from '#generic/security/actionToken.js';
 import { completeAndReconcileManualTask } from '#listings';
 import { releaseLocalPickupReservation } from '#negotiation';
 import {
