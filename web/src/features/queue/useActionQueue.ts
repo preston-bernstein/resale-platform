@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api/apiClient';
-import { getDashboardQueryOptions, getOffersQueryOptions, getOpenTasksQueryOptions } from '../api/queries';
+import { api } from '@/shared/api/apiClient';
+import { getDashboardQueryOptions, getOffersQueryOptions, getOpenTasksQueryOptions } from '@/shared/api/operationsApi';
 
 export function useActionQueue() {
   const [pushStatus, setPushStatus] = useState<string | null>(null);

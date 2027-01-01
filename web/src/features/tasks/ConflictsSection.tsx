@@ -1,8 +1,8 @@
 import { ShieldAlert } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { Input } from '@/ui/input';
-import type { SaleConflict } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Input } from '@/shared/ui/input';
+import type { SaleConflict } from '@/shared/api/apiClient';
 
 interface ConflictsSectionProps {
   conflicts: SaleConflict[];

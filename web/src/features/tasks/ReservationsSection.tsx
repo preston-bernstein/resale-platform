@@ -1,8 +1,8 @@
 import { RotateCcw } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { formatCents } from '../api/format';
-import type { ReservationEntry } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { formatCents } from '@/shared/lib/format';
+import type { ReservationEntry } from '@/shared/api/apiClient';
 
 interface ReservationsSectionProps {
   reservations: ReservationEntry[];
