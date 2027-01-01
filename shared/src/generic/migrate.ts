@@ -3,8 +3,10 @@ import path from 'node:path';
 import { z } from 'zod';
 import { sha256Hex } from './crypto.js';
 import type { DbDedicatedClient, DbPool } from './db.js';
+import { execMigrationTx, execWithoutTx } from './migrationExec.js';
 
 const MIGRATION_ADVISORY_LOCK_KEY = 749_204_811;
+const NO_TRANSACTION_DIRECTIVE = '-- +goose NO TRANSACTION';
 const GOOSE_DIRECTIVES = new Set(['-- +goose StatementBegin', '-- +goose StatementEnd']);
 
 export function extractGooseUpSql(rawSql: string): string {
@@ -68,37 +70,14 @@ async function collectOrderedMigrations(
   return discovered;
 }
 
-async function execMigrationTx(
-  client: DbDedicatedClient,
-  filename: string,
-  upSql: string,
-  checksum: string,
-): Promise<void> {
-  await client.query('BEGIN');
-  try {
-    await client.exec(upSql);
-    await client.query(
-      `INSERT INTO public.schema_migrations_applied (filename, checksum) VALUES ($1, $2)`,
-      [filename, checksum],
-    );
-    await client.query('COMMIT');
-  } catch (err) {
-    try {
-      await client.query('ROLLBACK');
-    } catch {
-      // WHY: Preserve the original migration error if ROLLBACK also fails on a broken connection.
-    }
-    throw err;
-  }
-}
-
 const appliedRow = z.object({ checksum: z.string().nullable() });
 
 async function applyMigrationIfNeeded(
   client: DbDedicatedClient,
   file: { filename: string; fullPath: string },
 ): Promise<boolean> {
-  const upSql = extractGooseUpSql(await readFile(file.fullPath, 'utf8'));
+  const rawSql = await readFile(file.fullPath, 'utf8');
+  const upSql = extractGooseUpSql(rawSql);
   if (!upSql) return false;
   const checksum = sha256Hex(upSql);
 
@@ -117,13 +96,18 @@ async function applyMigrationIfNeeded(
     return false;
   }
 
-  await execMigrationTx(client, file.filename, upSql, checksum);
+  const migration = { filename: file.filename, upSql, checksum };
+  const inTransaction = !rawSql
+    .split(/\r?\n/)
+    .some((line) => line.trim() === NO_TRANSACTION_DIRECTIVE);
+  await (inTransaction ? execMigrationTx(client, migration) : execWithoutTx(client, migration));
   return true;
 }
 
 /**
  * Applies forward-only Goose-format SQL migrations across all domain directories
- * with a connection-pinned `pg_advisory_lock`, per-file transactional DDL+tracking,
+ * with a connection-pinned `pg_advisory_lock`, per-file transactional DDL+tracking
+ * (unless a file says `-- +goose NO TRANSACTION`),
  * and SHA-256 checksum drift detection.
  */
 export async function runGooseMigrations(

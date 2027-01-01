@@ -5019,7 +5019,8 @@ Zero-downtime KEK rotation: re-wraps DEK to `keyRing.currentVersion` without tou
 > **runGooseMigrations**(`pool`, `migrationsDirOrDirs`): `Promise`\<`string`[]\>
 
 Applies forward-only Goose-format SQL migrations across all domain directories
-with a connection-pinned `pg_advisory_lock`, per-file transactional DDL+tracking,
+with a connection-pinned `pg_advisory_lock`, per-file transactional DDL+tracking
+(unless a file says `-- +goose NO TRANSACTION`),
 and SHA-256 checksum drift detection.
 
 #### Parameters
