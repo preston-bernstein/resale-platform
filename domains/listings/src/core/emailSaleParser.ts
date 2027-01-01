@@ -1,4 +1,4 @@
-import { dollarsToCents } from '#generic/money.js';
+import { dollarsToCents } from '#generic/money/money.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
 export interface SaleNotificationEmailInput {

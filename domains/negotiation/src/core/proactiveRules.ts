@@ -3,7 +3,7 @@ import {
   assertNonNegativeCents,
   DEFAULT_MAX_DISCOUNT_BPS,
   MAX_BASIS_POINTS,
-} from '#generic/money.js';
+} from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 
 const DEFAULT_POSHMARK_SHIPPING_DISCOUNT_CENTS = 212;
