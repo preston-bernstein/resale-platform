@@ -4,6 +4,7 @@ import type { paths } from './openapiTypes';
 import { operationsApi } from './operationsApi';
 
 export type { ChannelSummary, ChannelTestResult } from './channelTypes';
+export type { PhotoEdit } from './inventoryTypes';
 export type { InventoryItem, ItemDetail, ItemPhoto, LocationEntry } from './inventoryTypes';
 /** @public */
 export type { AssistedDecisionCard } from './types';

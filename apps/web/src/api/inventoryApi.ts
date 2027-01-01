@@ -1,6 +1,8 @@
 import { apiRequest } from './request';
 import {
   createdItemSchema,
+  deletedPhotoSchema,
+  type PhotoEdit,
   crossListSchema,
   itemDetailSchema,
   itemsSchema,
@@ -33,6 +35,15 @@ export const inventoryApi = {
     apiRequest(`/api/items/${encodeURIComponent(itemId)}/photos`, uploadedPhotoSchema, {
       method: 'POST',
       body: JSON.stringify({ dataBase64, altTag }),
+    }),
+  editPhoto: (photoId: string, edit: PhotoEdit) =>
+    apiRequest(`/api/photos/${encodeURIComponent(photoId)}/edit`, uploadedPhotoSchema, {
+      method: 'POST',
+      body: JSON.stringify(edit),
+    }),
+  deletePhoto: (photoId: string) =>
+    apiRequest(`/api/photos/${encodeURIComponent(photoId)}`, deletedPhotoSchema, {
+      method: 'DELETE',
     }),
   listLocations: () => apiRequest('/api/locations', locationsSchema),
   lookupCatalog: (params: { isbn?: string; discogsReleaseId?: string }) => {

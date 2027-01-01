@@ -35,6 +35,12 @@ export const itemDetailSchema = z.object({ item: itemSchema, photos: z.array(pho
 export type ItemDetail = z.infer<typeof itemDetailSchema>;
 export const createdItemSchema = z.object({ item: itemSchema });
 export const uploadedPhotoSchema = z.object({ photo: photoSchema });
+export const deletedPhotoSchema = z.object({ deleted: z.boolean() });
+export interface PhotoEdit {
+  auto?: boolean;
+  rotate?: number;
+  crop?: { top: number; right: number; bottom: number; left: number };
+}
 export const locationsSchema = z.object({ locations: z.array(locationSchema) });
 export const lookupSchema = z.object({
   kind: z.string(),

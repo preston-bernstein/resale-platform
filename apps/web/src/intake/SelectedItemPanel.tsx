@@ -4,7 +4,8 @@ import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { needsDetails } from '../components/drafts';
 import { formatCents } from '../api/format';
-import type { InventoryItem, ItemDetail, ItemPhoto } from '../api/apiClient';
+import { PhotoGrid } from '../components/PhotoGrid';
+import type { InventoryItem, ItemDetail } from '../api/apiClient';
 import { ItemDetailsForm } from './ItemDetailsForm';
 
 const CROSS_LIST_CHANNELS = [
@@ -82,21 +83,6 @@ function AddPhotoButton(props: {
         />
       </label>
     </Button>
-  );
-}
-
-function PhotoGrid({ photos, fallbackAlt }: { photos: ItemPhoto[]; fallbackAlt: string }) {
-  return (
-    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-      {photos.map((p) => (
-        <img
-          key={p.id}
-          src={`/api/media/${p.id}`}
-          alt={p.alt_tag ?? fallbackAlt}
-          className="aspect-square object-cover rounded-lg border border-border"
-        />
-      ))}
-    </div>
   );
 }
 
