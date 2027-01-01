@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, type InventoryItem } from '../api/apiClient';
-import { fileToBase64 } from '../components/fileToBase64';
+import { api, type InventoryItem } from '@/shared/api/apiClient';
+import { fileToBase64 } from '@/shared/lib/fileToBase64';
 import { type IntakeFields, toCreateItemBody } from './useIntakeFields';
+import { getItemQueryOptions, getItemsQueryOptions } from '@/shared/api/inventoryApi';
+import { getDashboardQueryOptions, getTaskListsQueryKey } from '@/shared/api/operationsApi';
 
 type Notify = (message: string) => void;
 
@@ -16,7 +18,7 @@ export function useCreateItem(options: {
     onSuccess: ({ item }) => {
       options.onCreated(item);
       options.notify(`Created "${item.title}". Snap photos or cross-list below.`);
-      void qc.invalidateQueries({ queryKey: ['items'] });
+      void qc.invalidateQueries({ queryKey: getItemsQueryOptions().queryKey });
     },
     onError: (err: Error) => options.notify(`Error: ${err.message}`),
   });
@@ -33,7 +35,7 @@ export function usePhotoUpload(options: { currentId: string | undefined; notify:
     },
     onSuccess: () => {
       notify('Photo uploaded (EXIF & GPS stripped server-side).');
-      void qc.invalidateQueries({ queryKey: ['item', currentId] });
+      void qc.invalidateQueries({ queryKey: getItemQueryOptions(currentId).queryKey });
     },
     onError: (err: Error) => notify(`Upload error: ${err.message}`),
   });
@@ -51,8 +53,8 @@ export function useCrossList(options: {
       options.notify(
         `Cross-listed! ${res.queuedApiJobs} API job(s) queued, ${res.createdManualTasks.length} Tier-2 Copy Kit(s) created.`,
       );
-      void qc.invalidateQueries({ queryKey: ['tasks'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: getTaskListsQueryKey() });
+      void qc.invalidateQueries({ queryKey: getDashboardQueryOptions().queryKey });
     },
     onError: (err: Error) => options.notify(`Cross-list error: ${err.message}`),
   });

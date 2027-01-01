@@ -2,17 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  getItemQueryOptions,
-  getItemsQueryOptions,
-  getLocationsQueryOptions,
-} from '../api/queries';
-import {
   useCatalogLookup,
   useCreateItem,
   useCrossList,
   usePhotoUpload,
 } from './useIntakeMutations';
 import { useIntakeFields } from './useIntakeFields';
+import { getItemQueryOptions, getItemsQueryOptions } from '@/shared/api/inventoryApi';
+import { getLocationsQueryOptions } from './api';
 
 const DEFAULT_CHANNELS = ['ebay', 'fb_marketplace'];
 

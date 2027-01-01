@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, type ItemPhoto, type PhotoEdit } from '../api/apiClient';
+import { api, type ItemPhoto, type PhotoEdit } from '@/shared/api/apiClient';
+import { getItemDetailsQueryKey } from '@/shared/api/inventoryApi';
 
 export type Edge = 'top' | 'right' | 'bottom' | 'left';
 
@@ -25,7 +26,7 @@ function useChoices() {
 export function usePhotoEditor(photo: ItemPhoto, onDeleted: () => void) {
   const qc = useQueryClient();
   const choices = useChoices();
-  const refresh = () => void qc.invalidateQueries({ queryKey: ['item'] });
+  const refresh = () => void qc.invalidateQueries({ queryKey: getItemDetailsQueryKey() });
   const edit = useMutation({
     mutationFn: (body: PhotoEdit) => api.editPhoto(photo.id, body),
     onSuccess: refresh,

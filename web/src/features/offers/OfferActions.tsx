@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import { parseUsdToCents } from '../api/format';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { parseUsdToCents } from '@/shared/lib/format';
 import type { RespondParams } from './useOffersPage';
 import type { OfferCardProps } from './offerCardProps';
 

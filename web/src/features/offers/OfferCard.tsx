@@ -1,10 +1,10 @@
 import { AlertCircle, Copy } from 'lucide-react';
-import { Alert } from '@/ui/alert';
-import { Badge } from '@/ui/badge';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import type { OfferWithCard } from '../api/apiClient';
-import { formatCents } from '../api/format';
+import { Alert } from '@/shared/ui/alert';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import type { OfferWithCard } from '@/shared/api/apiClient';
+import { formatCents } from '@/shared/lib/format';
 import { OfferActions } from './OfferActions';
 import type { OfferCardProps } from './offerCardProps';
 
