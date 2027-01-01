@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api/apiClient';
+import { api } from '@/shared/api/apiClient';
 import type { Tier1Context } from './tier1Context';
+import { getChannelsQueryOptions } from '@/shared/api/channelApi';
 
 export interface AppCredentialFields {
   clientId: string;
@@ -33,7 +34,7 @@ export function useAppCredentials({ channel, environment, onNotice }: Tier1Conte
       setField('clientSecret', '');
       setOpen(false);
       onNotice(`${channel.displayName} BYO app credentials encrypted and saved.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`${channel.displayName} app config error: ${err.message}`),
   });

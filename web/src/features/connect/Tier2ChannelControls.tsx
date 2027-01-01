@@ -1,15 +1,15 @@
 import { ShieldCheck, Webhook } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/ui/button';
-import type { ChannelSummary } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import type { ChannelSummary } from '@/shared/api/apiClient';
 import {
   useConsentToggle,
   useDeleteConnector,
   useSaveConnector,
   useTestConnector,
-} from '../tier2/useTier2Mutations';
-import { ConnectorButtons } from '../tier2/ConnectorButtons';
-import { ConnectorForm } from '../tier2/ConnectorForm';
+} from './useTier2Mutations';
+import { ConnectorButtons } from './ConnectorButtons';
+import { ConnectorForm } from './ConnectorForm';
 
 interface Props {
   channel: ChannelSummary;

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { NativeSelect, NativeSelectOption } from '@/ui/native-select';
-import type { ChannelSummary } from '../api/apiClient';
-import { ConnectionTest } from '../tier1/ConnectionTest';
-import { OAuthControls } from '../tier1/OAuthControls';
-import { PatForm } from '../tier1/PatForm';
+import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select';
+import type { ChannelSummary } from '@/shared/api/apiClient';
+import { ConnectionTest } from './ConnectionTest';
+import { OAuthControls } from './OAuthControls';
+import { PatForm } from './PatForm';
 
 interface Props {
   channel: ChannelSummary;
