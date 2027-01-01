@@ -3066,6 +3066,12 @@ Directory on the sidecar host that holds one browser profile per tenant and chan
 
 > `optional` **marketplaceId?**: `string`
 
+##### photos?
+
+> `optional` **photos?**: [`PhotoReader`](#photoreader)
+
+Where item photos are read from. Without it, listings go up with no photos.
+
 ##### sandbox?
 
 > `optional` **sandbox?**: `boolean`
@@ -3729,6 +3735,10 @@ Text typed by a `fill` step. May hold `{{var}}` placeholders.
 ###### Returns
 
 `Promise`\<`Response`\>
+
+##### photos?
+
+> `optional` **photos?**: [`PhotoReader`](#photoreader)
 
 ##### reverbSandbox?
 
@@ -4485,6 +4495,12 @@ The env-derived part of the runtime. The host adds its pool, key ring and photo 
 ### PacingActionKind
 
 > **PacingActionKind** = `"poshmark_delist"` \| `"poshmark_share"` \| `"tier2_action"` \| `"api_call"`
+
+***
+
+### PhotoReader
+
+> **PhotoReader** = `Pick`\<[`ImageStoragePort`](../../shared/src.md#imagestorageport), `"get"`\>
 
 ***
 

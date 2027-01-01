@@ -3,6 +3,7 @@ import type { ChannelId } from '#product/coreTypes.js';
 import { createCatalogOnlyAdapter } from '../adapters/assisted.js';
 import { createDiscogsAdapter } from '../adapters/discogs.js';
 import { createEbayAdapter } from '../adapters/ebay.js';
+import type { PhotoReader } from '../adapters/ebayImages.js';
 import { createEtsyAdapter } from '../adapters/etsy.js';
 import { createReverbAdapter } from '../adapters/reverb.js';
 import type { ChannelAdapter } from '../types.js';
@@ -14,16 +15,22 @@ export interface RegistryOptions {
   etsyApiKey?: string;
   etsyShopId?: string;
   fetchImpl?: typeof fetch;
+  photos?: PhotoReader;
+}
+
+function buildEbay(options: RegistryOptions): ChannelAdapter {
+  return createEbayAdapter({
+    sandbox: options.ebaySandbox ?? true,
+    fetchImpl: options.fetchImpl,
+    photos: options.photos,
+  });
 }
 
 export function createChannelRegistry(
   options: RegistryOptions = {},
 ): ReadonlyMap<ChannelId, ChannelAdapter> {
   const map = new Map<ChannelId, ChannelAdapter>();
-  map.set(
-    'ebay',
-    createEbayAdapter({ sandbox: options.ebaySandbox ?? true, fetchImpl: options.fetchImpl }),
-  );
+  map.set('ebay', buildEbay(options));
   map.set(
     'reverb',
     createReverbAdapter({ sandbox: options.reverbSandbox ?? true, fetchImpl: options.fetchImpl }),

@@ -5,6 +5,7 @@ export {
 } from './adapters/automatedConnector.js';
 export * from './adapters/discogs.js';
 export * from './adapters/ebay.js';
+export type { PhotoReader } from './adapters/ebayImages.js';
 export * from './adapters/etsy.js';
 export * from './adapters/httpClient.js';
 export * from './adapters/reverb.js';
