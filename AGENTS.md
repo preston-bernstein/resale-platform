@@ -1,6 +1,6 @@
-# AGENTS.md — Persistent Engineering Brief (Prickles `AI2`)
+# AGENTS.md: Persistent Engineering Brief (Prickles `AI2`)
 
-last-reviewed: 2026-12-30
+last-reviewed: 2026-12-31
 
 Authoritative rules for every human developer and AI coding agent working in this repository.
 
@@ -11,14 +11,14 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
 
 - Reuse before you write. Search for an existing function or module first. Extend it instead of adding a near copy.
 - Put variants in data and in generic code, not in copies. When two things differ only in a type or a value, write one function that takes the type or the value.
-- Extract on the second real occurrence, not the first guess. Never merge code that looks alike but belongs to different domains.
+- Extract on the second real occurrence. The first guess is too early. Never merge code that looks alike but belongs to different domains.
 - No boolean flag arguments. Two behaviors are two functions.
-- Organize by domain (orders, billing, auth), not by kind (utils, helpers, managers). Dependencies point one way: edge to domain, never back.
+- Organize by domain (orders, billing, auth) and avoid kind folders (utils, helpers, managers). Dependencies point one way: edge to domain, never back.
 - A function does one thing at one level of detail. Use guard clauses to return early. Keep it under 50 lines, under 10 branches, at most 4 parameters.
 - Names say what a thing is or does. No `data`, `info`, `tmp`, `handle`, `process` as a whole name.
 - Prefer composition and plain functions to inheritance. Keep side effects at the edges.
-- Fail loudly: return or raise an error with context. Never swallow one. Comments say why, not what.
-- Delete dead code and unused options. Concise means fewer concepts, not shorter names.
+- Fail loudly: return or raise an error with context. Never swallow one. Comments say why.
+- Delete dead code and unused options. Concise means fewer concepts. Keep names full.
 - A behavior change ships with a test that fails without it. Do not edit generated files; change the generator.
 - Never edit a limit or a config to make a run pass. Fix the code. A waiver goes in `.core-allow` with a reason.
 
@@ -33,11 +33,11 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
 ## Architecture (Domain-First Modular Monolith + Functional Core / Imperative Shell)
 - Every folder under `domains/` owns its `SPEC.md` plus `features`, `migrations`, `src`, and `test` folders.
 - Every `domains/<domain>/src` folder uses strict internal layering (enforced by `dependency-cruiser` and Law 6 in `shared/test/architecture.fitness.test.ts`):
-  - `index.ts` (public barrel — ONLY cross-domain/app entry point) & `types.ts` (domain DTOs/types)
-  - `core` — **100% pure** functional core (zero DB, HTTP, fs, ntfy, repo, adapters, or services)
-  - `repo` — PostgreSQL persistence queries only (zero HTTP, ntfy, adapters, or orchestration)
-  - `adapters` — optional external HTTP/API gateways (never import `repo` or `services`)
-  - `services` — thin orchestration workflows connecting `core` + `repo` + `adapters` + alerts
+  - `index.ts` (public barrel, ONLY cross-domain/app entry point) & `types.ts` (domain DTOs/types)
+  - `core`: **100% pure** functional core (zero DB, HTTP, fs, ntfy, repo, adapters, or services)
+  - `repo`: PostgreSQL persistence queries only (zero HTTP, ntfy, adapters, or orchestration)
+  - `adapters`: optional external HTTP/API gateways (never import `repo` or `services`)
+  - `services`: thin orchestration workflows connecting `core` + `repo` + `adapters` + alerts
 - **Types:** No `any`, no `@ts-ignore` and no `@ts-nocheck`. Parse external data at the boundary (Zod) instead of casting it.
 - **Typed Domain Errors:** A domain failure is a `DomainError` subclass (`ValidationError`, `NotFoundError`, `ConflictError`, `InvalidTransitionError`, `PreconditionError`, `UpstreamError`, or `domains/channels` `Connector*Error`) so Fastify auto-maps it to `{ error, code, requestId, details? }`. Never throw raw `new Error(...)` inside `domains/*/src/**` (banned by ESLint). `core` returns the failure in a `Result` (`#generic/errors.js`); services and adapters call `unwrap` and throw there. `core` throws only `RangeError`, for a programmer bug.
 - Strict Three-Tier Hoisting & dependency DAG (enforced by type-aware ESLint, `dependency-cruiser`, and `shared/test/architecture.fitness.test.ts`):
@@ -50,13 +50,13 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
   - `domains/negotiation/` → `shared/` + `#inventory` barrel only
   - `apps/worker`, `apps/migrate`, `apps/doctor` → thin SQL-free handlers importing domain public barrels only
   - `apps/webhook-ingress` → `shared` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
-  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
-  - UI rule: use Tailwind with shadcn components, always before a custom component. Add a missing one with `npx shadcn@latest add <name>` in `apps/web`. Write no plain HTML control outside `apps/web/src/ui`; lint fails on it.
+  - `web` → the Companion Operator PWA (Vite + React, own `package.json` and tests), laid out as `src/app`, `src/features/<domain>` and `src/shared` ([ADR 0019](docs/architecture/adr/0019-react-feature-folders.md)). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
+  - UI rule: use Tailwind with shadcn components, always before a custom component. Add a missing one with `npx shadcn@latest add <name>` in `web`. Write no plain HTML control outside `web/src/shared/ui`; lint fails on it.
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
-- Never use raw binary floats for money — always use `shared/src/generic/money/money.ts` (Decimal.js, integer cents) and branded domain types from `shared/src/product/coreTypes.ts`.
-- Never roll custom HTTP servers, loggers, rate limiters, date math, EXIF parsers, or CSV/ISBN parsers — reuse the wired FOSS primitives (`fastify`, `pino`, `zod`, `ky`, Decimal.js, `date-fns`, `sharp`, `oauth4webapi`, `isbn3`, `file-type`).
+- Never use raw binary floats for money, always use `shared/src/generic/money/money.ts` (Decimal.js, integer cents) and branded domain types from `shared/src/product/coreTypes.ts`.
+- Never roll custom HTTP servers, loggers, rate limiters, date math, EXIF parsers, or CSV/ISBN parsers, reuse the wired FOSS primitives (`fastify`, `pino`, `zod`, `ky`, Decimal.js, `date-fns`, `sharp`, `oauth4webapi`, `isbn3`, `file-type`).
 - Never log secrets or use `console.log`/`console.error` (`no-console` is a hard error; use Pino).
 - **Comments & Docs Hygiene (Prickles `F5`/`TS1`/`AI2` + Thoughtworks Radar):**
   - Inline `//` comments in production `src` folders MUST explain **WHY** (`// WHY: ...`) or be removed (`prickles/why-only-comments` is a hard ESLint error).
@@ -65,19 +65,19 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
   - Keep `AGENTS.md <= 150` lines and `README.md <= 120` lines (enforced by Law 7).
 - Document irreversible architectural decisions as MADRs under `docs/architecture/adr/`.
 
-## Single Quality Gate ("One Gate" — Prickles `TA1`/`TA2` + Thoughtworks Harness)
+## Single Quality Gate ("One Gate": Prickles `TA1`/`TA2` + Thoughtworks Harness)
 Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 1. `biome check` (formatting only; ESLint is the one linter)
 2. `eslint` (type-aware `recommendedTypeChecked`, `max-lines <= 150`, `max-lines-per-function <= 35`, `sonarjs/cognitive-complexity <= 8`, `tsdoc/syntax`, `prickles/why-only-comments`, zero `!` assertions in production code, zero raw `throw new Error` in domains, domain DAG)
 3. `tsc --noEmit` (strict TypeScript)
 4. `dependency-cruiser` (zero circular deps, orphans, cross-domain bypasses, or internal layer leaks)
 5. `knip` (zero dead files, unused exports/subpaths, or ghost deps)
-6. `jscpd` (Prickles `TA2` — `0.00%` code duplication across `.ts` and `.sql`)
-7. `squawk` (`npm run lint:sql` — PostgreSQL migration DDL safety)
+6. `jscpd` (Prickles `TA2`, `0.00%` code duplication across `.ts` and `.sql`)
+7. `squawk` (`npm run lint:sql`, PostgreSQL migration DDL safety)
 8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`, `dup:docs`, Vale, Lychee)
 9. `vitest run` (real PostgreSQL via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
-11. `npm run web:check` (the `apps/web` checks)
+11. `npm run web:check` (the `web` checks)
 
 Then run the shared stack gates: `bash scripts/gates.sh run --matching`, which runs every gate whose pack matches this repo. CI runs the same through the reusable workflow, from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable. Never skip hooks with `--no-verify`.
 

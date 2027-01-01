@@ -1,6 +1,6 @@
 # NocoDB Setup & Companion PWA Workflow Guide
 
-Per [ADR-0010](../architecture/adr/0010-postgresql-force-rls-and-disposable-nocodb.md), **NocoDB** acts as a disposable bulk spreadsheet and gallery skin over PostgreSQL, while the **Companion Operator PWA** (`apps/web`, port `8083`) handles mobile camera intake, EXIF-stripped photo uploads, offer decision cards, Tier-2 Copy Kits, local pickup holds, OAuth connects, and `ntfy` deep-links.
+Per [ADR-0010](../architecture/adr/0010-postgresql-force-rls-and-disposable-nocodb.md), **NocoDB** acts as a disposable bulk spreadsheet and gallery skin over PostgreSQL, while the **Companion Operator PWA** (`web`, port `8083`) handles mobile camera intake, EXIF-stripped photo uploads, offer decision cards, Tier-2 Copy Kits, local pickup holds, OAuth connects, and `ntfy` deep-links.
 
 ## 1. Connect NocoDB to PostgreSQL (`FORCE RLS` Pinned Role)
 

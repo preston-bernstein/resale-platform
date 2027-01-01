@@ -1,12 +1,12 @@
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /app
 
-COPY apps/web/package.json apps/web/package-lock.json apps/web/.npmrc ./
+COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 
-COPY apps/web/index.html apps/web/tsconfig.json apps/web/vite.config.mjs ./
-COPY apps/web/public ./public
-COPY apps/web/src ./src
+COPY web/index.html web/tsconfig.json web/vite.config.mjs ./
+COPY web/public ./public
+COPY web/src ./src
 
 ARG VITE_NOCODB_URL=http://127.0.0.1:8080
 ENV VITE_NOCODB_URL=${VITE_NOCODB_URL}
