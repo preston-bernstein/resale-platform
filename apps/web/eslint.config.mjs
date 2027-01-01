@@ -75,6 +75,20 @@ export default [
       'no-restricted-globals': ['error', { name: 'fetch', message: API_MESSAGE }],
     },
   },
+  // Screens are built from the shadcn components in src/ui. A plain HTML control goes there or nowhere.
+  {
+    files: ['src/**/*.tsx'],
+    ignores: [...TEST_FILES, 'src/ui/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXOpeningElement[name.name=/^(button|input|select|textarea|label|option|optgroup|dialog|progress|table)$/]',
+          message: 'Use the shadcn component from @/ui. If it is missing, add it with `npx shadcn@latest add`.',
+        },
+      ],
+    },
+  },
   {
     files: SOURCE_FILES,
     ignores: TEST_FILES,

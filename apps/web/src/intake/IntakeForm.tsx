@@ -1,3 +1,4 @@
+import { NativeSelectOption } from '@/ui/native-select';
 import type { FormEvent } from 'react';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
@@ -46,9 +47,9 @@ function TitleAndCategoryFields({ fields, setField }: Pick<IntakeFormProps, 'fie
       />
       <SelectField label="Category" value={fields.category} onChange={(v) => setField('category', v)}>
         {CATEGORIES.map(([val, label]) => (
-          <option key={val} value={val}>
+          <NativeSelectOption key={val} value={val}>
             {label}
-          </option>
+          </NativeSelectOption>
         ))}
       </SelectField>
     </div>
@@ -82,11 +83,11 @@ function PriceAndLocationFields({ fields, setField, locations }: PriceFieldsProp
         placeholder="115.00"
       />
       <SelectField label="Bin Location" value={fields.locationId} onChange={(v) => setField('locationId', v)}>
-        <option value="">Unassigned</option>
+        <NativeSelectOption value="">Unassigned</NativeSelectOption>
         {locations.map((loc) => (
-          <option key={loc.id} value={loc.id}>
+          <NativeSelectOption key={loc.id} value={loc.id}>
             {loc.code} — {loc.label}
-          </option>
+          </NativeSelectOption>
         ))}
       </SelectField>
     </div>

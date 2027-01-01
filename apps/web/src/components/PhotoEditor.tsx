@@ -1,5 +1,8 @@
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { Checkbox } from '@/ui/checkbox';
+import { Label } from '@/ui/label';
+import { Slider } from '@/ui/slider';
 import type { ItemPhoto } from '../api/apiClient';
 import { type Edge, usePhotoEditor } from './usePhotoEditor';
 
@@ -19,10 +22,10 @@ export function PhotoEditor(props: { photo: ItemPhoto; src: string; onClose: () 
       <div className="space-y-2 text-sm">
       <img src={props.src} alt="Photo being edited" className="max-h-80 mx-auto" />
       <p className="text-muted-foreground">Each Apply starts from the original photo.</p>
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={editor.auto} onChange={(e) => editor.setAuto(e.target.checked)} />
+      <Label>
+        <Checkbox checked={editor.auto} onCheckedChange={(checked) => editor.setAuto(checked === true)} />
         Auto crop (plain backdrop)
-      </label>
+      </Label>
       <Button variant="outline" size="sm" onClick={editor.turn}>
         Rotate ({editor.rotate}°)
       </Button>
@@ -38,18 +41,18 @@ function CropSliders({ editor }: { editor: Editor }) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {EDGES.map(([edge, label]) => (
-        <label key={edge} className="block">
-          {label}: {editor.crop[edge]}%
-          <input
-            type="range"
+        <div key={edge} className="space-y-2">
+          <p>
+            {label}: {editor.crop[edge]}%
+          </p>
+          <Slider
+            thumbLabel={label}
             min={0}
             max={45}
-            aria-label={label}
-            value={editor.crop[edge]}
-            onChange={(e) => editor.setEdge(edge, Number(e.target.value))}
-            className="w-full"
+            value={[editor.crop[edge]]}
+            onValueChange={([value = 0]) => editor.setEdge(edge, value)}
           />
-        </label>
+        </div>
       ))}
     </div>
   );

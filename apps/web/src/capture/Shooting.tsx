@@ -1,3 +1,5 @@
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import type { ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/ui/button';
@@ -40,9 +42,9 @@ function FileButton(props: {
 }) {
   return (
     <Button asChild size="lg" className="w-full">
-      <label>
+      <Label>
       {props.label}
-      <input
+      <Input
         type="file"
         accept="image/jpeg,image/png,image/webp"
         capture={props.camera ? 'environment' : undefined}
@@ -50,7 +52,7 @@ function FileButton(props: {
         onChange={props.onChange}
         className="hidden"
       />
-      </label>
+      </Label>
     </Button>
   );
 }
