@@ -4,7 +4,7 @@
 [![CodeQL](https://img.shields.io/badge/Security-CodeQL_%2B_Trivy-blue)](.github/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node 24+](https://img.shields.io/badge/Node-%3E%3D24-339933?logo=node.js&logoColor=white)](.node-version)
-[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18_FORCE_RLS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17_FORCE_RLS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
 
 Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketplace listing sync, and negotiation engine for `<100` active **1-of-1 unique items** on an always-on homelab.
 
@@ -13,7 +13,7 @@ Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketp
 ## Why Resale Platform?
 
 - **Stop double-selling 1-of-1 items:** Atomic PostgreSQL `reservations` mutex, priority-1 delist fan-out, `sale_conflicts` guard, and anti-entropy drift reconciliation.
-- **Own your data with zero SaaS lock-in:** Canonical PostgreSQL 18 schemas with `FORCE ROW LEVEL SECURITY` and **NocoDB (AGPLv3)** mounted as a disposable UI skin ([ADR-0010](docs/architecture/adr/0010-postgresql-force-rls-and-disposable-nocodb.md)).
+- **Own your data with zero SaaS lock-in:** Canonical PostgreSQL 17 schemas with `FORCE ROW LEVEL SECURITY` and **NocoDB (AGPLv3)** mounted as a disposable UI skin ([ADR-0010](docs/architecture/adr/0010-postgresql-force-rls-and-disposable-nocodb.md)).
 - **Negotiate closest to each marketplace:** Push native auto-rules first, official offer APIs second, and **ntfy** assisted decision cards for manual platforms — never below your net floor.
 - **Non-goals:** Built for solo/small homelab resellers (`<100` active unique items), not high-SKU warehouse ERPs or multi-quantity dropshipping.
 
@@ -21,7 +21,7 @@ Multi-tenant, **FOSS-first**, **service-native** resale inventory, cross-marketp
 
 ```mermaid
 flowchart LR
-  UI["NocoDB UI (Disposable)"] -->|tenant FORCE RLS| PG[("PostgreSQL 18")]
+  UI["NocoDB UI (Disposable)"] -->|tenant FORCE RLS| PG[("PostgreSQL 17")]
   W["Worker + Operator API"] -->|SKIP LOCKED + Outbox| PG
   W -->|ACL Adapters + OAuth| MKT["11+ Marketplaces"]
   MKT -->|Signed Webhooks| WH["Isolated Webhook Ingress"]

@@ -11,6 +11,8 @@ on:
       - '.github/workflows/restore-drill.yml'
       - 'docker-compose.yml'
       - 'docker/postgres-init/**'
+      - 'docker/postgres-backup/**'
+      - 'docker/Dockerfile.backup'
       - 'scripts/restoreSmoke.sh'
 
 permissions:
@@ -32,6 +34,9 @@ jobs:
             NOCODB_TENANT_DEFAULT_PASSWORD NOCODB_JWT_SECRET OPERATOR_API_SECRET; do
             echo "${name}=$(openssl rand -hex 12)"
           done > .env
+          # The backup service writes ./backups as the runner user.
+          { echo "BACKUP_UID=$(id -u)"; echo "BACKUP_GID=$(id -g)"; } >> .env
+          mkdir -p backups
       - name: Start PostgreSQL, migrate, and start the backup service
         run: |
           docker compose up -d --wait postgres
@@ -40,6 +45,5 @@ jobs:
       - name: Take a backup
         run: |
           docker compose exec -T postgres-backup /backup.sh
-          sudo chmod -R a+rX backups
       - name: Restore the newest dump
         run: bash scripts/restoreSmoke.sh backups

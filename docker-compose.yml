@@ -10,7 +10,7 @@ x-service-defaults: &service-defaults
 
 services:
   postgres:
-    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    image: postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     restart: unless-stopped
     <<: *service-defaults
     mem_limit: 1g
@@ -38,7 +38,7 @@ services:
       NOCODB_META_PASSWORD: ${NOCODB_META_PASSWORD:?set in .env}
       NOCODB_TENANT_DEFAULT_PASSWORD: ${NOCODB_TENANT_DEFAULT_PASSWORD:?set in .env}
     volumes:
-      - pg_data:/var/lib/postgresql
+      - pg_data:/var/lib/postgresql/data
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
     ports:
       - "127.0.0.1:5432:5432"
@@ -253,14 +253,21 @@ services:
       timeout: 5s
       retries: 3
 
-  # Automated rotated PostgreSQL backups (daily/weekly/monthly).
+  # Daily, weekly and monthly pg_dump copies in ./backups (docker/postgres-backup/backup.sh).
   # Explicitly does NOT mount `master_key` so DB backups alone can never decrypt OAuth DEKs.
   postgres-backup:
-    # This image publishes no x.y.z tags, only the major and one tag per build. The digest pins the build, and the
-    # major tag lets the update bots move it.
-    image: prodrigestivill/postgres-backup-local:18@sha256:4a064624e66d19e68fb8d457ffcfa562a38b2ca4e47f67a8cb6c54e92fb90db0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backup
     restart: unless-stopped
     <<: *service-defaults
+    # The owner of ./backups. The folder must exist and belong to this user.
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
+    read_only: true
+    tmpfs:
+      - /tmp
+      # The base image declares a data volume that this container never uses.
+      - /var/lib/postgresql/data
     mem_limit: 256m
     cpus: 1
     pids_limit: 64
@@ -271,24 +278,25 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       POSTGRES_HOST: postgres
       # resale stays last: scripts/restoreSmoke.sh restores the newest dump.
       POSTGRES_DB: nocodb_meta,resale
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
-      SCHEDULE: "@daily"
       BACKUP_KEEP_DAYS: 7
       BACKUP_KEEP_WEEKS: 4
       BACKUP_KEEP_MONTHS: 6
-      HEALTHCHECK_PORT: 8080
     volumes:
-      - ./backups:/backups
-    # The same probe as the image's own healthcheck. It fails when the last backup failed.
+      - ${BACKUP_HOST_DIR:-./backups}:/backups
+    # Fails when the last backup failed or no dump is newer than a day.
     healthcheck:
-      test: ["CMD-SHELL", "curl -f \"http://localhost:$$HEALTHCHECK_PORT/\" || exit 1"]
+      test: ["CMD", "/backup.sh", "--check"]
       interval: 1m
       timeout: 5s
+      start_period: 30s
       retries: 3
 
 secrets:

@@ -142,6 +142,10 @@ main() {
     compose_args=(compose --profile local-ntfy up -d --build)
   fi
 
+  # The backup service writes ./backups as you.
+  mkdir -p "${ROOT_DIR}/backups"
+  export BACKUP_UID="${BACKUP_UID:-$(id -u)}" BACKUP_GID="${BACKUP_GID:-$(id -g)}"
+
   (
     cd "${ROOT_DIR}"
     docker "${compose_args[@]}"

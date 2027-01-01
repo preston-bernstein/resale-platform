@@ -5,7 +5,7 @@ set -euo pipefail
 # Postgres container and prints row counts for the domain tables. Exits non-zero on any failure,
 # including a dump that restores zero tables. Run it with --help for usage and exit codes.
 
-PG_IMAGE="${PG_IMAGE:-postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5}"
+PG_IMAGE="${PG_IMAGE:-postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}"
 SCHEMAS="'core','inventory','listings','negotiation','channels'"
 ROLES=(nocodb_meta_user nocodb_tenant_default nocodb_tenant_group resale_app resale_migrator resale_worker_dispatcher webhook_ingestor)
 

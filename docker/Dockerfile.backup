@@ -1,0 +1,15 @@
+# Dumps the Compose databases on a schedule. It is the PostgreSQL 17 image plus one script, so
+# pg_dump matches the server.
+FROM postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+LABEL org.opencontainers.image.title="Resale Platform Backup" \
+      org.opencontainers.image.description="Rotated pg_dump backups for the Compose stack" \
+      org.opencontainers.image.source="https://github.com/preston-bernstein/resale-platform" \
+      org.opencontainers.image.licenses="MIT"
+COPY --chmod=0555 docker/postgres-backup/backup.sh /backup.sh
+RUN mkdir -p /backups && chown 70:70 /backups
+# The postgres user of the base image. Compose sets the host user so the dumps belong to you.
+USER 70:70
+HEALTHCHECK --interval=1m --timeout=5s --start-period=30s --retries=3 \
+  CMD ["/backup.sh", "--check"]
+ENTRYPOINT ["/backup.sh"]
+CMD ["--loop"]

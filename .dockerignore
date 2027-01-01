@@ -20,6 +20,7 @@ reports
 **/*.key
 secrets
 backups
+upgrade
 *.log
 .DS_Store
 

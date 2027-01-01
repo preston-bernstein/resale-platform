@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Live end-to-end smoke test against real PostgreSQL 18 + Docker Compose stack.
+# Live end-to-end smoke test against real PostgreSQL 17 + Docker Compose stack.
 # Safe to run locally or in CI: uses an isolated project name and cleans up all temporary state.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,6 +21,7 @@ main() {
   fi
 
   PROJECT_NAME="resale-smoke-$$"
+  BACKUP_DIR=""
   ENV_FILE="$(mktemp "${TMPDIR:-/tmp}/resale-smoke-env.XXXXXX")"
   CREATED_SECRET=0
   CREATED_SECRETS_DIR=0
@@ -29,6 +30,7 @@ main() {
     local exit_code=$?
     docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" down -v --remove-orphans >/dev/null 2>&1 || true
     rm -f "$ENV_FILE"
+    rm -rf "$BACKUP_DIR"
     if [[ "$CREATED_SECRET" -eq 1 ]]; then
       rm -f "$REPO_ROOT/secrets/master_key.hex"
     fi
@@ -42,7 +44,13 @@ main() {
   gen_pw() { openssl rand -hex 12; }
   OPERATOR_SECRET="$(gen_pw)"
 
+  # The backup service writes as this user into a throwaway folder, not into ./backups.
+  BACKUP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/resale-smoke-backups.XXXXXX")"
+
   cat >"$ENV_FILE" <<EOF
+BACKUP_UID=$(id -u)
+BACKUP_GID=$(id -g)
+BACKUP_HOST_DIR=$BACKUP_DIR
 POSTGRES_SUPERUSER_PASSWORD=$(gen_pw)
 RESALE_MIGRATOR_PASSWORD=$(gen_pw)
 RESALE_APP_PASSWORD=$(gen_pw)
@@ -68,7 +76,7 @@ EOF
     CREATED_SECRET=1
   fi
 
-  echo "==> Booting PostgreSQL 18, migrations, local-ntfy, worker, web, and webhook-ingress..."
+  echo "==> Booting PostgreSQL 17, migrations, local-ntfy, worker, web, and webhook-ingress..."
   docker compose -p "$PROJECT_NAME" --profile local-ntfy --env-file "$ENV_FILE" up -d --build postgres migrate ntfy worker web webhook-ingress || {
     docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" logs --tail=50 worker >&2
     exit 1
@@ -90,11 +98,11 @@ EOF
   }
 
   wait_http "http://127.0.0.1:8081/healthz" "worker /healthz"
-  wait_http "http://127.0.0.1:8081/readyz" "worker /readyz (real Postgres 18 + resale_app)"
+  wait_http "http://127.0.0.1:8081/readyz" "worker /readyz (real Postgres 17 + resale_app)"
   wait_http "http://127.0.0.1:8081/openapi.json" "worker /openapi.json"
   wait_http "http://127.0.0.1:8081/metrics" "worker /metrics"
   wait_http "http://127.0.0.1:8082/healthz" "webhook-ingress /healthz"
-  wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 18 + webhook_ingestor)"
+  wait_http "http://127.0.0.1:8082/readyz" "webhook-ingress /readyz (real Postgres 17 + webhook_ingestor)"
   wait_http "http://127.0.0.1:8083/healthz" "web PWA /healthz"
   wait_http "http://127.0.0.1:8083/" "web PWA SPA index"
   wait_http "http://127.0.0.1:8090/v1/health" "ntfy /v1/health"
@@ -117,7 +125,7 @@ EOF
   grep -q '"sent":true' <<<"$PUSH_REPLY"
   echo "  [OK] POST /api/notifications/test delivered to live ntfy"
 
-  echo "==> Verifying PostgreSQL 18 domain schemas and FORCE RLS invariants..."
+  echo "==> Verifying PostgreSQL 17 domain schemas and FORCE RLS invariants..."
   SCHEMA_COUNT="$(docker compose -p "$PROJECT_NAME" --env-file "$ENV_FILE" exec -T postgres \
     psql -U postgres -d resale -tAc \
     "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('core','inventory','listings','negotiation','channels');")"
@@ -134,7 +142,7 @@ EOF
     exit 1
   fi
 
-  echo "==> Smoke test PASSED: all 5 schemas, FORCE RLS, migrations, worker, and webhook-ingress verified on real PostgreSQL 18!"
+  echo "==> Smoke test PASSED: all 5 schemas, FORCE RLS, migrations, worker, and webhook-ingress verified on real PostgreSQL 17!"
 }
 
 main "$@"
