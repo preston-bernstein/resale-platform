@@ -1,8 +1,8 @@
 import { type ReactNode, useId } from 'react';
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
-import { NativeSelect } from '@/ui/native-select';
-import { Textarea } from '@/ui/textarea';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+import { NativeSelect } from '@/shared/ui/native-select';
+import { Textarea } from '@/shared/ui/textarea';
 
 function FieldShell({ label, children }: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
