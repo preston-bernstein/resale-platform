@@ -1,6 +1,8 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
+import { unwrap } from '#generic/errors.js';
 import type { CanonicalItem, ItemPhoto, SatelliteDetails } from '#inventory';
+import { errorOf } from '#test/resultError.js';
 import {
   computeChannelAskPriceCents,
   DEFAULT_FEE_PROFILES,
@@ -111,24 +113,30 @@ it('maps conditions across Discogs, Reverb, eBay (including unmapped fallback), 
 });
 
 it('computes canonical_gross and net_parity ask prices and rejects null listing_price_cents', () => {
-  expect(() =>
-    computeChannelAskPriceCents(
-      { listing_price_cents: null, target_net_floor_cents: null },
-      DEFAULT_FEE_PROFILES.ebay,
-    ),
-  ).toThrow(/listing_price_cents is null/);
+  expect(
+    errorOf(
+      computeChannelAskPriceCents(
+        { listing_price_cents: null, target_net_floor_cents: null },
+        DEFAULT_FEE_PROFILES.ebay,
+      ),
+    ).message,
+  ).toMatch(/listing_price_cents is null/);
 
   expect(
-    computeChannelAskPriceCents(
-      { listing_price_cents: 5000, target_net_floor_cents: null },
-      DEFAULT_FEE_PROFILES.ebay,
+    unwrap(
+      computeChannelAskPriceCents(
+        { listing_price_cents: 5000, target_net_floor_cents: null },
+        DEFAULT_FEE_PROFILES.ebay,
+      ),
     ),
   ).toBe(5000);
 
   expect(
-    computeChannelAskPriceCents(
-      { listing_price_cents: 5000, target_net_floor_cents: null },
-      { ...DEFAULT_FEE_PROFILES.poshmark, pricingStrategy: 'net_parity' },
+    unwrap(
+      computeChannelAskPriceCents(
+        { listing_price_cents: 5000, target_net_floor_cents: null },
+        { ...DEFAULT_FEE_PROFILES.poshmark, pricingStrategy: 'net_parity' },
+      ),
     ),
   ).toBe(6300);
 });
@@ -315,12 +323,14 @@ const SORTABLE_PHOTOS: ItemPhoto[] = [
 it.each(CASES.map((c) => [c.category, c] as const))(
   'renders the %s satellite, sorts photos, and strips private notes',
   (_category, c) => {
-    const draft = translateForChannel({
-      item: makeItem({ category: c.category }),
-      details: c.details,
-      photos: SORTABLE_PHOTOS,
-      channel: c.channel,
-    });
+    const draft = unwrap(
+      translateForChannel({
+        item: makeItem({ category: c.category }),
+        details: c.details,
+        photos: SORTABLE_PHOTOS,
+        channel: c.channel,
+      }),
+    );
     expect(draft.description).toBe(`Clean copy.\n\n${c.expectedLines.join('\n')}`);
     expect(draft.description).not.toContain('SECRET_PRIVATE_NOTE');
     for (const bad of c.absentSubstrings ?? []) {
@@ -332,14 +342,16 @@ it.each(CASES.map((c) => [c.category, c] as const))(
 );
 
 it('throws for a channel that does not support the category', () => {
-  expect(() =>
-    translateForChannel({
-      item: makeItem({ category: 'clothing' }),
-      details: CASES[1]!.details,
-      photos: [],
-      channel: 'discogs',
-    }),
-  ).toThrow(/does not support category/);
+  expect(
+    errorOf(
+      translateForChannel({
+        item: makeItem({ category: 'clothing' }),
+        details: CASES[1]!.details,
+        photos: [],
+        channel: 'discogs',
+      }),
+    ).message,
+  ).toMatch(/does not support category/);
 });
 
 it('applies titleOverride, a null description, and the Depop photo cap of 8', () => {
@@ -351,13 +363,15 @@ it('applies titleOverride, a null description, and the Depop photo cap of 8', ()
     sort_order: 10 - idx,
     alt_tag: null,
   }));
-  const depopDraft = translateForChannel({
-    item: makeItem({ category: 'clothing', description: null }),
-    details: CASES[1]!.details,
-    photos: manyPhotos,
-    channel: 'depop',
-    titleOverride: 'Custom Override Title',
-  });
+  const depopDraft = unwrap(
+    translateForChannel({
+      item: makeItem({ category: 'clothing', description: null }),
+      details: CASES[1]!.details,
+      photos: manyPhotos,
+      channel: 'depop',
+      titleOverride: 'Custom Override Title',
+    }),
+  );
   expect(depopDraft.title).toBe('Custom Override Title');
   expect(depopDraft.photoKeys).toEqual([
     'k/9.jpg',
@@ -373,12 +387,14 @@ it('applies titleOverride, a null description, and the Depop photo cap of 8', ()
 });
 
 it('omits "Includes Case" when includes_case is false', () => {
-  const noCaseGear = translateForChannel({
-    item: makeItem({ category: 'music_gear' }),
-    details: { ...CASES[4]!.details, includes_case: false } as unknown as SatelliteDetails,
-    photos: [],
-    channel: 'reverb',
-  });
+  const noCaseGear = unwrap(
+    translateForChannel({
+      item: makeItem({ category: 'music_gear' }),
+      details: { ...CASES[4]!.details, includes_case: false } as unknown as SatelliteDetails,
+      photos: [],
+      channel: 'reverb',
+    }),
+  );
   expect(noCaseGear.description).not.toContain('Includes Case');
 });
 
@@ -392,41 +408,47 @@ it('rejects invalid maxLen and negative listing price, and falls back on a blank
     ),
   ).toThrow(/non-negative integer/);
 
-  const blankOverrideDraft = translateForChannel({
-    item: makeItem({ category: 'book', title: 'Fallback Title' }),
-    details: CASES[0]!.details,
-    photos: [],
-    channel: 'ebay',
-    titleOverride: '   ',
-  });
+  const blankOverrideDraft = unwrap(
+    translateForChannel({
+      item: makeItem({ category: 'book', title: 'Fallback Title' }),
+      details: CASES[0]!.details,
+      photos: [],
+      channel: 'ebay',
+      titleOverride: '   ',
+    }),
+  );
   expect(blankOverrideDraft.title).toBe('Fallback Title');
 });
 
 it('renders attributes_json deterministically regardless of key order', () => {
-  const genA = translateForChannel({
-    item: makeItem({ category: 'general' }),
-    details: {
-      condition: 'Good',
-      attributes_json: {
-        Zebra: 'Last',
-        Alpha: 'First',
-        Ignored: null,
-        Empty: '  ',
-        Nested: { a: 1 },
-      },
-    } as unknown as SatelliteDetails,
-    photos: [],
-    channel: 'ebay',
-  });
-  const genB = translateForChannel({
-    item: makeItem({ category: 'general' }),
-    details: {
-      condition: 'Good',
-      attributes_json: { Alpha: 'First', Nested: { a: 1 }, Zebra: 'Last' },
-    } as unknown as SatelliteDetails,
-    photos: [],
-    channel: 'ebay',
-  });
+  const genA = unwrap(
+    translateForChannel({
+      item: makeItem({ category: 'general' }),
+      details: {
+        condition: 'Good',
+        attributes_json: {
+          Zebra: 'Last',
+          Alpha: 'First',
+          Ignored: null,
+          Empty: '  ',
+          Nested: { a: 1 },
+        },
+      } as unknown as SatelliteDetails,
+      photos: [],
+      channel: 'ebay',
+    }),
+  );
+  const genB = unwrap(
+    translateForChannel({
+      item: makeItem({ category: 'general' }),
+      details: {
+        condition: 'Good',
+        attributes_json: { Alpha: 'First', Nested: { a: 1 }, Zebra: 'Last' },
+      } as unknown as SatelliteDetails,
+      photos: [],
+      channel: 'ebay',
+    }),
+  );
   expect(genA.inventoryHash).toBe(genB.inventoryHash);
   expect(genA.description).toContain('Nested: {"a":1}');
   expect(genA.description).not.toContain('Ignored:');

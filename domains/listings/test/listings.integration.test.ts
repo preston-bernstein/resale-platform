@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { type DbClient, withRoleTx, withTenantTx } from '#generic/db.js';
+import { unwrap } from '#generic/errors.js';
 import { computeNetAfterFeesCents } from '#generic/money/money.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
 import type { CanonicalItem, ElectronicsDetails } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';
 import { createTestDb, expectSqlReject, type TestDbContext } from '#test/pgTestDb.js';
+import { errorOf } from '#test/resultError.js';
 import {
   claimNextSyncJob,
   completeSyncJob,
@@ -65,12 +67,14 @@ const MACBOOK_DETAILS: ElectronicsDetails = {
 };
 
 it('translates for Craigslist, strips private notes, and preserves 0-values', () => {
-  const clDraft = translateForChannel({
-    item: buildBaseItem(),
-    details: MACBOOK_DETAILS,
-    photos: [],
-    channel: 'craigslist',
-  });
+  const clDraft = unwrap(
+    translateForChannel({
+      item: buildBaseItem(),
+      details: MACBOOK_DETAILS,
+      photos: [],
+      channel: 'craigslist',
+    }),
+  );
   expect(clDraft.title.length).toBeLessThanOrEqual(70);
   expect(clDraft.description).toContain('Battery Cycles: 0');
   expect(clDraft.description).not.toContain('SECRET SOURCING NOTE');
@@ -80,21 +84,24 @@ it('translates for Craigslist, strips private notes, and preserves 0-values', ()
 
 it('rejects unsupported categories on Discogs and passes music_media Goldmine grades 1:1', () => {
   const item = buildBaseItem();
-  expect(() =>
-    translateForChannel({ item, details: MACBOOK_DETAILS, photos: [], channel: 'discogs' }),
-  ).toThrow(/does not support category/);
+  expect(
+    errorOf(translateForChannel({ item, details: MACBOOK_DETAILS, photos: [], channel: 'discogs' }))
+      .message,
+  ).toMatch(/does not support category/);
 
-  const vinylDraft = translateForChannel({
-    item: { ...item, category: 'music_media', title: 'Miles Davis - Kind of Blue' },
-    details: {
-      artist: 'Miles Davis',
-      release_title: 'Kind of Blue',
-      condition: 'VG+',
-      sleeve_condition: 'VG',
-    },
-    photos: [],
-    channel: 'discogs',
-  });
+  const vinylDraft = unwrap(
+    translateForChannel({
+      item: { ...item, category: 'music_media', title: 'Miles Davis - Kind of Blue' },
+      details: {
+        artist: 'Miles Davis',
+        release_title: 'Kind of Blue',
+        condition: 'VG+',
+        sleeve_condition: 'VG',
+      },
+      photos: [],
+      channel: 'discogs',
+    }),
+  );
   expect(vinylDraft.conditionLabel).toBe('VG+');
 });
 
@@ -103,13 +110,15 @@ it('prices Poshmark by net parity: 20% fee on a $100 target net gives $125 gross
     ...DEFAULT_FEE_PROFILES.poshmark,
     pricingStrategy: 'net_parity' as const,
   };
-  const poshDraft = translateForChannel({
-    item: { ...buildBaseItem(), category: 'clothing', title: 'Patagonia Fleece' },
-    details: { brand: 'Patagonia', size_label: 'L', condition: 'EUC' },
-    photos: [],
-    channel: 'poshmark',
-    feeProfile: poshProfile,
-  });
+  const poshDraft = unwrap(
+    translateForChannel({
+      item: { ...buildBaseItem(), category: 'clothing', title: 'Patagonia Fleece' },
+      details: { brand: 'Patagonia', size_label: 'L', condition: 'EUC' },
+      photos: [],
+      channel: 'poshmark',
+      feeProfile: poshProfile,
+    }),
+  );
   expect(poshDraft.channelPriceCents).toBe(12500);
   expect(computeNetAfterFeesCents(poshDraft.channelPriceCents, poshProfile)).toBeGreaterThanOrEqual(
     10000,
