@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -101,9 +102,7 @@ describe('the hooks in .githooks', () => {
     script(fake, `echo "$*" > "${calls}"\nexit 3`);
 
     expect(runHook(hook, { LEFTHOOK_BIN: fake })).toBe(3);
-    expect(execFileSync('cat', [calls], { encoding: 'utf8' }).trim()).toBe(
-      `run --no-auto-install ${hook} arg`,
-    );
+    expect(readFileSync(calls, 'utf8').trim()).toBe(`run --no-auto-install ${hook} arg`);
   });
 
   it.each(HOOKS)('%s fails when lefthook is missing', (hook) => {
@@ -128,7 +127,7 @@ describe('scripts/installHooks.sh', () => {
     expect(hooksPath(repo)).toBe('');
     expect(hooksPath(old)).toBe('');
     commit(old);
-    expect(execFileSync('cat', [calls], { encoding: 'utf8' }).trim()).toBe('old');
+    expect(readFileSync(calls, 'utf8').trim()).toBe('old');
   });
 
   it('leaves a main checkout that already has hooks alone', () => {
