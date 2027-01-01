@@ -1,9 +1,9 @@
-# Feature Spec 05 — Assisted Negotiation & Local Pickup Reservations (Levels 2 & 3)
+# Feature Spec 05: Assisted Negotiation & Local Pickup Reservations (Levels 2 & 3)
 
 **Domain:** `negotiation`
 **Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
 **Stack:** PostgreSQL (`negotiation.threads`, `negotiation.offer_events`, `negotiation.reservations`) + NocoDB Decision View + `ntfy`
-**Goal:** Give you fast, disciplined negotiation support on marketplaces where haggling happens inside the native app or chat (Poshmark, Grailed, Depop, Mercari, Discogs, Facebook Marketplace, OfferUp, Craigslist) **without fragile chat scraping**—and protect your 1-of-1 listings using the same time-boxed **Reservation Pattern** as Level 1.
+**Goal:** Give you fast, disciplined negotiation support on marketplaces where haggling happens inside the native app or chat (Poshmark, Grailed, Depop, Mercari, Discogs, Facebook Marketplace, OfferUp, Craigslist) **without fragile chat scraping**, and protect your 1-of-1 listings using the same time-boxed **Reservation Pattern** as Level 1.
 
 ---
 
@@ -21,19 +21,19 @@ Whenever you receive an offer in a Tier 2 app or local DM (or a Level 1 offer wi
 
 ## 2. Time-Boxed Local Pickup Reservations (`kind = 'local_pickup'`)
 
-Instead of maintaining a separate `local_holds` table, local meetups for **Facebook Marketplace, OfferUp, and Craigslist** reuse **`negotiation.reservations`** (Feature Spec 03) with `kind = 'local_pickup'`—giving you the exact same 1-of-1 mutual exclusion across online APIs and local cash buyers.
+Instead of maintaining a separate `local_holds` table, local meetups for **Facebook Marketplace, OfferUp, and Craigslist** reuse **`negotiation.reservations`** (Feature Spec 03) with `kind = 'local_pickup'`, giving you the exact same 1-of-1 mutual exclusion across online APIs and local cash buyers.
 
 ### Local Pickup Saga Flow (Atomic Homelab Operator Action)
-All 1-tap reservation actions (`Start`, `Mark Sold`, `Release`) execute through the private LAN/Tailscale-only homelab operator endpoint (protected by Authentik/Tailscale, running as `resale_app` with pinned `tenant_id`) so `negotiation.reservations` and `inventory.items.status` always update inside **one atomic PostgreSQL transaction**—never requiring manual two-table edits in NocoDB:
+All 1-tap reservation actions (`Start`, `Mark Sold`, `Release`) execute through the private LAN/Tailscale-only homelab operator endpoint (protected by Authentik/Tailscale, running as `resale_app` with pinned `tenant_id`) so `negotiation.reservations` and `inventory.items.status` always update inside **one atomic PostgreSQL transaction**, never requiring manual two-table edits in NocoDB:
 
-1. **Compensatable Step — Start Pickup Reservation (1-tap action):**
+1. **Compensatable Step, Start Pickup Reservation (1-tap action):**
    - Inserts `negotiation.reservations` (`kind = 'local_pickup'`, `status = 'active'`, `expires_at = now() + interval '2 hours'` or meetup time + 30 min, `agreed_price_cents`).
    - Transitions `inventory.items.status` → `'Sale Pending'` → `listings` pauses Tier 1 channels (eBay/Reverb/Discogs/Etsy).
    - Because `idx_reservations_one_active_per_item` enforces one active reservation per item, an automated Reverb/eBay offer **cannot** sneak through while your local buyer is driving over.
-2. **Pivot Step — Buyer Pays Cash:**
+2. **Pivot Step, Buyer Pays Cash:**
    - Seller taps **"Mark Sold"** → reservation transitions to `converted_sold`, `inventory.items` transitions to `Sold` (`sale_price_cents = agreed_price_cents`, `sale_platform = channel`) → `listings` executes full delist fan-out.
-3. **Compensation — Buyer Ghosts (`now() > expires_at`):**
-   - Reservation expiry sweeper fires an **ntfy** prompt (*"Local reservation on Vintage Synth expired — did buyer show up?"*) with 1-tap **"Release & Resume Online Listings"** (or optional auto-release after grace period).
+3. **Compensation, Buyer Ghosts (`now() > expires_at`):**
+   - Reservation expiry sweeper fires an **ntfy** prompt (*"Local reservation on Vintage Synth expired, did buyer show up?"*) with 1-tap **"Release & Resume Online Listings"** (or optional auto-release after grace period).
    - Marks reservation `expired`/`released` → reverts `inventory.items.status` `'Sale Pending'` → `'Listed'` → `listings` resumes paused online channels.
 
 ---

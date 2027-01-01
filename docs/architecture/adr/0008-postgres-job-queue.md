@@ -2,7 +2,7 @@
 id: "0008"
 status: accepted
 tool: Sync queue, leases and retries on PostgreSQL
-reason: Jobs must be enqueued in the same transaction as the sale that causes them, on one host with no extra service.
+reason: The sale that causes a job enqueues it in the same transaction, on one host with no extra service.
 custom_reason: The queue, leases and saga steps share a transaction with domain tables and carry resale rules such as delist priority.
 alternative: Temporal, Restate, pg-boss, Graphile Worker
 sources:

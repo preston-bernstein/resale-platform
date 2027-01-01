@@ -58,7 +58,7 @@ All notable changes to **Resale Platform** are documented in this file. Releases
 
 * production secret, eBay webhook env, readyz master key, restore smoke ([#70](https://github.com/preston-bernstein/resale-platform/issues/70)) ([47555b3](https://github.com/preston-bernstein/resale-platform/commit/47555b331dc87d296f7c03a99c901aaa2226b9be))
 
-## [1.1.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.0.0...resale-platform-v1.1.0) (2026-12-02)
+## [1.1.0](https://github.com/preston-bernstein/resale-platform/releases/tag/resale-platform-v1.1.0) (2026-12-02)
 
 
 ### Features
