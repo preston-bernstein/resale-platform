@@ -304,6 +304,184 @@
 
 ***
 
+### LocalChatDecision
+
+#### Properties
+
+##### action
+
+> **action**: [`LocalChatAction`](#localchataction)
+
+##### counterCents?
+
+> `optional` **counterCents?**: `number`
+
+##### offerCents?
+
+> `optional` **offerCents?**: `number`
+
+##### rationale
+
+> **rationale**: `string`
+
+##### replyText?
+
+> `optional` **replyText?**: `string`
+
+***
+
+### LocalChatEvalParams
+
+#### Properties
+
+##### conditionLabel?
+
+> `optional` **conditionLabel?**: `string`
+
+##### itemId
+
+> **itemId**: `string`
+
+##### maxCounterRounds?
+
+> `optional` **maxCounterRounds?**: `number`
+
+##### message
+
+> **message**: `string`
+
+##### roundCount?
+
+> `optional` **roundCount?**: `number`
+
+***
+
+### LocalChatEvaluation
+
+#### Properties
+
+##### decision
+
+> **decision**: [`LocalChatDecision`](#localchatdecision)
+
+##### item
+
+> **item**: `object`
+
+###### auto\_accept\_price\_cents
+
+> **auto\_accept\_price\_cents**: `number` \| `null`
+
+###### floor\_price\_cents
+
+> **floor\_price\_cents**: `number` \| `null`
+
+###### id
+
+> **id**: `string`
+
+###### listing\_price\_cents
+
+> **listing\_price\_cents**: `number` \| `null`
+
+###### status
+
+> **status**: `"Unlisted"` \| `"Listed"` \| `"Sale Pending"` \| `"Sold"` \| `"Removed"` \| `"Donated"` \| `"Discarded"` = `itemStatusColumn`
+
+###### title
+
+> **title**: `string`
+
+***
+
+### LocalChatInput
+
+#### Properties
+
+##### askCents
+
+> **askCents**: `number`
+
+##### autoAcceptCents
+
+> **autoAcceptCents**: `number` \| `null`
+
+##### autoAcceptEnabled?
+
+> `optional` **autoAcceptEnabled?**: `boolean`
+
+##### autoCounterEnabled?
+
+> `optional` **autoCounterEnabled?**: `boolean`
+
+##### autoDeclineEnabled?
+
+> `optional` **autoDeclineEnabled?**: `boolean`
+
+##### conditionLabel?
+
+> `optional` **conditionLabel?**: `string`
+
+##### counterStrategy?
+
+> `optional` **counterStrategy?**: [`CounterStrategy`](#counterstrategy-2)
+
+##### floorCents
+
+> **floorCents**: `number`
+
+##### maxCounterRounds?
+
+> `optional` **maxCounterRounds?**: `number`
+
+##### message
+
+> **message**: `string`
+
+##### roundCount?
+
+> `optional` **roundCount?**: `number`
+
+***
+
+### LocalChatOutcomeParams
+
+#### Properties
+
+##### buyerHandle
+
+> **buyerHandle**: `string`
+
+##### channel
+
+> **channel**: [`ChannelId`](../../shared/src.md#channelid)
+
+##### channelListingId
+
+> **channelListingId**: `string`
+
+##### decision
+
+> **decision**: [`LocalChatDecision`](#localchatdecision)
+
+##### externalMessageId
+
+> **externalMessageId**: `string`
+
+##### externalThreadId
+
+> **externalThreadId**: `string`
+
+##### itemId
+
+> **itemId**: `string`
+
+##### message
+
+> **message**: `string`
+
+***
+
 ### NegotiationDashboardCounts
 
 #### Properties
@@ -340,7 +518,7 @@
 
 ##### counterStrategy
 
-> **counterStrategy**: [`CounterStrategy`](#counterstrategy-1)
+> **counterStrategy**: [`CounterStrategy`](#counterstrategy-2)
 
 ##### maxCounterRounds
 
@@ -742,6 +920,12 @@
 
 ***
 
+### LocalChatAction
+
+> **LocalChatAction** = `"reply"` \| `"accept"` \| `"counter"` \| `"decline"` \| `"manual_review"`
+
+***
+
 ### OfferDecision
 
 > **OfferDecision** = \{ `action`: `"accept"`; `estimatedNetCents`: `number`; `rationale`: `string`; \} \| \{ `action`: `"counter"`; `counterCents`: `number`; `estimatedNetCents`: `number`; `rationale`: `string`; \} \| \{ `action`: `"decline"`; `estimatedNetCents`: `number`; `rationale`: `string`; \} \| \{ `action`: `"manual_review"`; `estimatedNetCents`: `number`; `rationale`: `string`; `suggestedCounterCents?`: `number`; \}
@@ -925,6 +1109,44 @@ Computes the next legal Poshmark Offer-to-Likers (OTL) price (at least 10% below
 #### Returns
 
 `Promise`\<`number`\>
+
+***
+
+### evaluateLocalChatForItem()
+
+> **evaluateLocalChatForItem**(`tx`, `params`): `Promise`\<[`LocalChatEvaluation`](#localchatevaluation)\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### params
+
+[`LocalChatEvalParams`](#localchatevalparams)
+
+#### Returns
+
+`Promise`\<[`LocalChatEvaluation`](#localchatevaluation)\>
+
+***
+
+### evaluateLocalChatMessage()
+
+> **evaluateLocalChatMessage**(`input`): [`LocalChatDecision`](#localchatdecision)
+
+Deterministic reply/offer policy for free-text Facebook Marketplace chats.
+
+#### Parameters
+
+##### input
+
+[`LocalChatInput`](#localchatinput)
+
+#### Returns
+
+[`LocalChatDecision`](#localchatdecision)
 
 ***
 
@@ -1191,6 +1413,26 @@ crashed `api_accept_inflight` locks first and skipping already-alerted operator 
 #### Returns
 
 `Promise`\<`string` \| `undefined`\>
+
+***
+
+### recordLocalChatOutcome()
+
+> **recordLocalChatOutcome**(`tx`, `params`): `Promise`\<\{ `reservationId?`: `string`; `threadId?`: `string`; \}\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### params
+
+[`LocalChatOutcomeParams`](#localchatoutcomeparams)
+
+#### Returns
+
+`Promise`\<\{ `reservationId?`: `string`; `threadId?`: `string`; \}\>
 
 ***
 

@@ -5,7 +5,7 @@ import { isNullish } from '#generic/nullish.js';
 import { transitionItemStatus } from '#inventory';
 import type { AlertLinkBuilder } from '#product/actionTokens.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
-import type { ChannelId } from '#product/coreTypes.js';
+import type { ChannelId, ExecutionMode } from '#product/coreTypes.js';
 import {
   findItemListingSnapshot,
   findManualTaskRow,
@@ -64,13 +64,19 @@ async function notifyCopyKitReady(
   });
 }
 
+interface CrossListSingleOptions {
+  alertSink?: AlertSink | undefined;
+  alertLinks?: AlertLinkBuilder | undefined;
+  executionModes?: Partial<Record<ChannelId, ExecutionMode>> | undefined;
+}
+
 async function crossListSingleChannel(
   tx: DbClient,
   item: ItemListingSnapshotRow,
   channel: ChannelId,
-  notify: { alertSink?: AlertSink | undefined; alertLinks?: AlertLinkBuilder | undefined },
+  opts: CrossListSingleOptions,
 ): Promise<{ apiQueued: boolean; taskId?: string }> {
-  const mode = CHANNEL_CATALOG[channel].defaultMode;
+  const mode = opts.executionModes?.[channel] ?? CHANNEL_CATALOG[channel].defaultMode;
   const copyKit = buildPublishCopyKit(item, channel);
   const listingId = await upsertChannelListingRow(tx, {
     itemId: item.id,
@@ -87,7 +93,7 @@ async function crossListSingleChannel(
     });
     await notifyCopyKitReady(
       { channel, itemTitle: item.title, askPriceUsd: copyKit.askPriceUsd, taskId },
-      notify,
+      opts,
     );
     return { apiQueued: false, taskId };
   }
@@ -109,6 +115,7 @@ export async function crossListItem(
   params: {
     itemId: string;
     channels: readonly ChannelId[];
+    executionModes?: Partial<Record<ChannelId, ExecutionMode>> | undefined;
     alertSink?: AlertSink | undefined;
     alertLinks?: AlertLinkBuilder | undefined;
   },

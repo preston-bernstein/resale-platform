@@ -17,8 +17,8 @@ Poshmark, Mercari, Depop, and Grailed *(plus optional Swappa for electronics & V
 | :--- | :--- | :--- | :--- | :--- |
 | **Poshmark** | `clothing`, accessories | **`binding_instant`** | Native **Offer to Likers (OTL)** & **Price Drop**; tracked via `negotiation.outbound_offers` enforcing **>= 10% below 90-day lowest OTL** + shipping discount | **60-day relist cooldown** after delist; **3,500 shares / 24h** hard cap persisted in `channels.pacing_events` |
 | **Mercari** | Multi-category | **`binding_instant`** | **Level 0 Native Smart Pricing** floor (`channel_floor_cents` pushed via copy-pack/assisted hint) + native Offers to Likers | Conservative action pacing window persisted in `channels.pacing_events` if `automated` |
-| **Depop** | `clothing`, vintage | **`non_binding`** ⚠️ | Native Make Offer (14-day window) — **non-binding until checkout!** Accepted offers NEVER create a reservation or delist other channels | Explicit `NON-BINDING` warning on every Decision Card; conservative pacing window if `automated` |
-| **Grailed** | `clothing` (menswear/designer) | **`binding_instant`** | Strict **Binding Offers** (accepting charges buyer instantly → crosses Saga Pivot immediately!) + 10% price-drop visibility bumps | Conservative pacing window if `automated` |
+| **Depop** | `clothing`, vintage | **`non_binding`** ⚠️ | Native Make Offer (14-day window) — **non-binding until checkout.** Accepted offers NEVER create a reservation or delist other channels | Explicit `NON-BINDING` warning on every Decision Card; conservative pacing window if `automated` |
+| **Grailed** | `clothing` (menswear/designer) | **`binding_instant`** | Strict **Binding Offers** (accepting charges buyer instantly → crosses Saga Pivot immediately) + 10% price-drop visibility bumps | Conservative pacing window if `automated` |
 | **Swappa** *(Optional)* | `electronics` only | `binding_payment_pending` | Direct comment-based price negotiation; strict IMEI/verification photo rules | `UnsupportedCategoryError` for non-electronics |
 
 ---

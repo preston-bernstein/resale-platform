@@ -19,6 +19,7 @@ export interface PlannedStep {
   readonly waitMs?: number | undefined;
   readonly submit: boolean;
   readonly sensitive: boolean;
+  readonly optional: boolean;
 }
 
 export interface ListingVarsInput {
@@ -125,5 +126,6 @@ function planStep(
     waitMs: step.waitMs,
     submit: step.submit === true,
     sensitive: step.sensitive === true,
+    optional: step.optional === true,
   });
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createKeyRing } from '#generic/security/crypto.js';
 import { createFakeSidecar } from '#test/fakeSidecar.js';
-import { createTestDb, type TestDbContext } from '#test/pgTestDb.js';
+import { createTestDb, insertTestItem, type TestDbContext } from '#test/pgTestDb.js';
 import { createOperatorApiApp } from '../src/worker.js';
 
 const keyRing = createKeyRing(
@@ -90,6 +90,51 @@ describe('automation operator routes', () => {
     expect(res.statusCode).toBeGreaterThanOrEqual(400);
     expect(fake.calls).toHaveLength(0);
   });
+});
+
+it('runs the Facebook inbox sync route and reports no session before login', async () => {
+  const { app, fake } = await appWithSidecar();
+  await app.inject({
+    method: 'POST',
+    url: '/api/channels/fb_marketplace/consent',
+    headers: jsonHeaders(),
+    payload: { enabled: true },
+  });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/channels/fb_marketplace/automation/inbox/sync',
+    headers: headers(),
+  });
+  expect(res.statusCode).toBe(200);
+  expect(res.json()).toMatchObject({ mode: 'dry_run', reason: 'no_session', replied: 0 });
+  expect(fake.calls).toHaveLength(0);
+});
+
+it('queues an automated sync job for a consented Facebook Marketplace listing', async () => {
+  const itemId = await ctx.asTenant(ctx.tenantA, (tx) =>
+    insertTestItem(tx, { title: 'Blue Jacket', status: 'Listed', listingPriceCents: 4500 }),
+  );
+  const { app } = await appWithSidecar();
+  await app.inject({
+    method: 'POST',
+    url: '/api/channels/fb_marketplace/consent',
+    headers: jsonHeaders(),
+    payload: { enabled: true },
+  });
+  const res = await app.inject({
+    method: 'POST',
+    url: `/api/items/${itemId}/cross-list`,
+    headers: jsonHeaders(),
+    payload: { channels: ['fb_marketplace'] },
+  });
+  expect(res.statusCode).toBe(201);
+  expect(res.json()).toEqual({ queuedApiJobs: 1, createdManualTasks: [] });
+  const rows = await ctx.asTenant(ctx.tenantA, (tx) =>
+    tx.query<{ execution_mode: string; status: string }>(
+      "SELECT execution_mode, status FROM listings.channel_listings WHERE channel = 'fb_marketplace'",
+    ),
+  );
+  expect(rows.rows[0]).toEqual({ execution_mode: 'automated', status: 'queued' });
 });
 
 describe('automation operator routes: dry run and login', () => {

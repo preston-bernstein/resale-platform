@@ -188,7 +188,10 @@ it('exposes Tier 2 and local channel capability contracts through the registry',
   expect(registry.get('depop')?.capabilities.bindingMode).toBe('non_binding');
   expect(registry.get('grailed')?.capabilities.bindingMode).toBe('binding_instant');
   expect(registry.get('discogs')?.capabilities.supportsCounter).toBe(false);
-  expect(registry.get('fb_marketplace')?.capabilities.executionModes).toEqual(['assisted']);
+  expect(registry.get('fb_marketplace')?.capabilities.executionModes).toEqual([
+    'assisted',
+    'automated',
+  ]);
   expect(registry.get('offerup')?.capabilities.executionModes).toEqual(['assisted']);
   expect(registry.get('craigslist')?.capabilities.executionModes).toEqual(['assisted']);
 });

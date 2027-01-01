@@ -2,13 +2,13 @@
 
 **Domain:** `channels`
 **Status:** Implemented (Design Spec: live schema in [migrations/](../migrations/), live API in [docs/api/](../../../docs/api/README.md))
-**Tier / Mode:** Tier 2 — **Strictly `assisted` only** (zero scraping / zero ban risk)
+**Tier / Mode:** Tier 2 — `assisted` default; Facebook Marketplace also supports opt-in `automated`
 **Negotiation Level:** **Level 3** (Native Free-Text Local Chat + Time-Boxed `local_pickup` Reservations)
 
 ---
 
 ## 1. Philosophy: Stay 100% Native for Local Cash Marketplaces
-Facebook Marketplace, OfferUp, and Craigslist aggressively block automation (CAPTCHAs, phone verification, instant shadowbans) and center on informal, **0%-fee local cash** pickups. Trying to bot Messenger or Craigslist chat creates fragility for zero upside. Instead, `channels/local-classifieds` makes using their **native apps effortless and safe** for 1-of-1 cross-listed items.
+Facebook Marketplace, OfferUp, and Craigslist aggressively block automation (CAPTCHAs, phone verification, instant shadowbans) and center on informal, **0%-fee local cash** pickups. OfferUp and Craigslist stay `assisted` only. Facebook Marketplace keeps `assisted` as its default and adds opt-in `automated` listing and inbox replies behind consent, pacing and dry-run gates. Its recipe selectors and inbox GraphQL shape are unverified until a real signed-in account runs them.
 
 ---
 
@@ -33,7 +33,20 @@ Facebook Marketplace, OfferUp, and Craigslist aggressively block automation (CAP
 ---
 
 ## 4. Acceptance Criteria
-- [ ] `fb_marketplace`, `offerup`, and `craigslist` enforce `execution_mode = 'assisted'` and `binding_mode = 'non_binding'` at the adapter capability layer.
+- [x] `fb_marketplace` defaults to `assisted` with opt-in `automated`; `offerup` and `craigslist` stay `assisted` only; all three keep `binding_mode = 'non_binding'`.
 - [ ] Copy-packs apply `0%` local fee pricing, Craigslist 70-char title caps, and exclude private `items.notes`.
 - [ ] Online sales elsewhere fire urgent `ntfy` delist alerts containing the bound FB/OfferUp/Craigslist listing URLs.
 - [ ] Craigslist expiration reminders enqueue cleanly into `listings.manual_tasks` without auto-reposting.
+
+---
+
+## 5. Facebook Marketplace Opt-In Automation
+
+Facebook Marketplace adds a fifth code-recipe channel (`fb_marketplace`) alongside Poshmark, Mercari, Depop and Grailed.
+
+- **Listing CRUD:** publish, price/details edit, pause/resume and delist through the same sidecar engine. The create recipe uploads photos, optionally clicks Facebook's free **Create listing details** Meta AI button when offered, then writes the canonical resale-platform title, price and description so listings stay in sync with every other channel.
+- **Meta AI free features:** the recipe uses Marketplace's built-in AI listing draft when present. Meta's own AI auto-replies can remain on for routine availability questions; the platform's inbox sync reads the newest message per thread, so a Meta AI reply counts as answered and the deterministic responder skips it. Meta Business Agent is an optional Messenger/Instagram/WhatsApp business-page tool, not required for the recipe.
+- **Guarded inbox replies:** `POST /api/channels/fb_marketplace/automation/inbox/sync` reads Marketplace GraphQL responses through the sidecar and stores new buyer messages in `channels.facebook_inbox_messages`. Deterministic replies answer availability, pickup, condition and shipping questions, accept at the item's `auto_accept_price_cents`, counter once inside the item's floor-to-ask band, and decline below the floor. Links, phone numbers, emails, off-platform payment, shipping offers, ambiguous amounts and unmatched listings go to `needs_review` with no send.
+- **Coordinated writes:** replies and listing jobs share the channel cap (`10` actions per `24h`) and circuit breaker. Accepted offers create the same 1-of-1 `local_pickup` reservation and negotiation thread as manual accepts, so other channels pause through the existing fan-out.
+
+Run it from [the Facebook Marketplace runbook](../../../docs/runbooks/facebook-marketplace.md).

@@ -58,6 +58,52 @@ describe('createSidecarClient', () => {
   });
 });
 
+it('solves challenges and starts, reads and stops network capture', async () => {
+  const { fake, client } = make({
+    challengeSolved: true,
+    networkCapture: [
+      {
+        url: 'https://a.test/api/graphql',
+        status: 200,
+        contentType: 'application/json',
+        capturedAt: '2026-12-01T00:00:00Z',
+        body: '{"data":{}}',
+      },
+    ],
+  });
+  const ctx = await client.createContext({ userDataDir: '/p', namespace: 'n' });
+  const page = await client.createPage(ctx);
+  expect(await client.solveChallenge(page, 'none')).toEqual({
+    kind: 'captcha',
+    method: 'click',
+    elapsedS: 0,
+    attempts: 1,
+  });
+  expect(await client.startNetworkCapture(page, { urlPattern: '/api/graphql' })).toEqual({
+    maxResponses: 100,
+  });
+  expect(await client.networkCapture(page)).toEqual({
+    truncated: false,
+    responses: [
+      {
+        url: 'https://a.test/api/graphql',
+        status: 200,
+        contentType: 'application/json',
+        capturedAt: '2026-12-01T00:00:00Z',
+        body: '{"data":{}}',
+      },
+    ],
+  });
+  await client.stopNetworkCapture(page);
+  const captureStart = fake.calls.find(
+    (c) => c.path.endsWith('/network-capture') && c.method === 'POST',
+  );
+  expect(captureStart?.body).toMatchObject({
+    url_pattern: '/api/graphql',
+    match_type: 'substring',
+  });
+});
+
 describe('createSidecarClient errors', () => {
   it('sends the bearer token when one is set and maps 401 to not configured', async () => {
     const ok = make({ token: 's3cret' }, 's3cret');
@@ -84,6 +130,13 @@ describe('createSidecarClient errors', () => {
     await expect(down.client.createContext({ userDataDir: '/p', namespace: 'n' })).rejects.toThrow(
       ConnectorPlatformError,
     );
+  });
+
+  it('rejects an unsolved challenge as a sidecar rejection', async () => {
+    const { client } = make();
+    const ctx = await client.createContext({ userDataDir: '/p', namespace: 'n' });
+    const page = await client.createPage(ctx);
+    await expect(client.solveChallenge(page)).rejects.toMatchObject({ code: 'SIDECAR_REJECTED' });
   });
 
   it('reports a network failure as an unreachable sidecar', async () => {

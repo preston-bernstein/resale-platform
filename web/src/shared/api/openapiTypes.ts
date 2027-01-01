@@ -637,6 +637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/channels/fb_marketplace/automation/inbox/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reads the signed-in Facebook Marketplace inbox through the stealth sidecar, stores new buyer messages, and sends deterministic replies inside the item price limits. Needs automation consent. */
+        post: operations["syncFacebookInbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/actions": {
         parameters: {
             query?: never;
@@ -1600,7 +1617,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "poshmark" | "mercari" | "depop" | "grailed";
+                channel: "poshmark" | "mercari" | "depop" | "grailed" | "fb_marketplace";
             };
             cookie?: never;
         };
@@ -1627,7 +1644,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "poshmark" | "mercari" | "depop" | "grailed";
+                channel: "poshmark" | "mercari" | "depop" | "grailed" | "fb_marketplace";
             };
             cookie?: never;
         };
@@ -1647,7 +1664,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "poshmark" | "mercari" | "depop" | "grailed";
+                channel: "poshmark" | "mercari" | "depop" | "grailed" | "fb_marketplace";
             };
             cookie?: never;
         };
@@ -1667,7 +1684,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "poshmark" | "mercari" | "depop" | "grailed";
+                channel: "poshmark" | "mercari" | "depop" | "grailed" | "fb_marketplace";
             };
             cookie?: never;
         };
@@ -1685,6 +1702,24 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    syncFacebookInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Default Response */
             200: {

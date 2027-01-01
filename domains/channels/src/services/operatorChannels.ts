@@ -2,7 +2,7 @@ import type { DbClient } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import { createPkcePair, generateOpaqueToken } from '#generic/security/crypto.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
-import type { ChannelId } from '#product/coreTypes.js';
+import type { ChannelId, ExecutionMode } from '#product/coreTypes.js';
 import {
   type ChannelConnectionSummaryRow,
   listChannelConnectionRows,
@@ -15,6 +15,20 @@ import {
 } from '../repo/operatorChannelRepo.js';
 
 export type { ChannelConnectionSummaryRow, QueuedInboundWebhookRow };
+
+/** Execution mode for new listings: automated only on active, consented connections. */
+export async function resolveListingExecutionModes(
+  tx: DbClient,
+): Promise<Partial<Record<ChannelId, ExecutionMode>>> {
+  const rows = await listChannelConnectionRows(tx);
+  const modes: Partial<Record<ChannelId, ExecutionMode>> = {};
+  for (const row of rows) {
+    if (row.status === 'active' && row.execution_mode === 'automated' && row.has_active_consent) {
+      modes[row.channel] = 'automated';
+    }
+  }
+  return modes;
+}
 
 const DEFAULT_WEBHOOK_BATCH = 20;
 const DEFAULT_DISCLOSURE_VERSION = 'v1-operator-consent';

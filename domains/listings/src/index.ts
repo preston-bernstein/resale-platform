@@ -1,6 +1,7 @@
 export * from './core/csvExport.js';
 export * from './core/emailSaleParser.js';
 export * from './core/translator.js';
+export * from './services/automationJobs.js';
 export * from './services/csvExportService.js';
 export * from './services/delistFanout.js';
 export * from './services/emailSaleIngest.js';

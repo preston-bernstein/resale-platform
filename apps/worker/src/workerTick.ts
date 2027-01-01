@@ -1,21 +1,15 @@
 import { type DbClient, type DbPool, withRoleTx, withTenantTx } from '#generic/db.js';
-import { DomainError } from '#generic/errors.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
-import {
-  claimNextSyncJob,
-  failOrRescheduleSyncJob,
-  listUnreconciledCompletedManualTasks,
-  processClaimedSyncJob,
-  reconcileCompletedManualTask,
-} from '#listings';
+import { listUnreconciledCompletedManualTasks, reconcileCompletedManualTask } from '#listings';
 import { handleExpiredReservation, listExpiredActiveReservations } from '#negotiation';
 import { type AlertLinkConfig, pruneExpiredActionTokens } from '#product/actionTokens.js';
 import { DB_ROLES } from '#product/coreTypes.js';
+import { drainSyncJobBatch } from './syncJobBatch.js';
 import { buildExpiredReservationAlert } from './workerAlerts.js';
 import { drainInboundWebhookBatch, drainOutboxEventBatch } from './workerConsumers.js';
+import type { WorkerAutomation, WorkerPools, WorkerTickOptions } from './workerTypes.js';
 
 const TICK_BATCH_LIMIT = 20;
-const SYNC_JOB_LEASE_SECONDS = 120;
 
 export interface WorkerTickSummary {
   manualTasksReconciled: number;
@@ -25,11 +19,7 @@ export interface WorkerTickSummary {
   webhooksProcessed?: number;
 }
 
-export interface WorkerPools {
-  appPool: DbPool;
-  dispatcherPool: DbPool;
-  useSetLocalRole?: boolean;
-}
+export type { WorkerAutomation, WorkerPools, WorkerTickOptions } from './workerTypes.js';
 
 type DispatcherRunner = <T>(fn: (tx: DbClient) => Promise<T>) => Promise<T>;
 type TickErrorLogger = (err: unknown, context: string) => void;
@@ -39,34 +29,47 @@ interface TickContext {
   runAsDispatcher: DispatcherRunner;
   appRoleOpt?: { role: string } | undefined;
   linkConfig?: AlertLinkConfig | undefined;
+  automation?: WorkerAutomation | undefined;
   onError?: TickErrorLogger | undefined;
 }
 
+function makeRunDispatcher(pools: WorkerPools): DispatcherRunner {
+  return (fn) =>
+    pools.useSetLocalRole
+      ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
+      : pools.dispatcherPool.transaction(fn);
+}
+
+function buildTickContext(
+  poolOrPools: DbPool | WorkerPools,
+  onError?: TickErrorLogger,
+  options?: WorkerTickOptions,
+): TickContext {
+  const pools: WorkerPools =
+    'appPool' in poolOrPools
+      ? poolOrPools
+      : { appPool: poolOrPools, dispatcherPool: poolOrPools, useSetLocalRole: true };
+  return {
+    pools,
+    appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
+    linkConfig: options,
+    automation: options?.automation,
+    onError,
+    runAsDispatcher: makeRunDispatcher(pools),
+  };
+}
+
 /**
- * Thin maintenance tick orchestrator, with no raw SQL in `apps/`:
- * drains inbound webhooks & inventory outbox events, reconciles manual tasks,
- * sweeps expired reservations, drains `listings.sync_jobs`, and prunes expired action tokens.
+ * Thin maintenance tick orchestrator: drains webhooks and outbox events, reconciles tasks,
+ * sweeps expired reservations, drains sync jobs and prunes expired action tokens.
  */
 export async function runWorkerTick(
   poolOrPools: DbPool | WorkerPools,
   alertSink: AlertSink,
   onError?: TickErrorLogger,
-  linkConfig?: AlertLinkConfig,
+  options?: WorkerTickOptions,
 ): Promise<WorkerTickSummary> {
-  const pools: WorkerPools =
-    'appPool' in poolOrPools
-      ? poolOrPools
-      : { appPool: poolOrPools, dispatcherPool: poolOrPools, useSetLocalRole: true };
-  const ctx: TickContext = {
-    pools,
-    appRoleOpt: pools.useSetLocalRole ? { role: DB_ROLES.APP } : undefined,
-    linkConfig,
-    onError,
-    runAsDispatcher: (fn) =>
-      pools.useSetLocalRole
-        ? withRoleTx(pools.dispatcherPool, DB_ROLES.DISPATCHER, fn)
-        : pools.dispatcherPool.transaction(fn),
-  };
+  const ctx = buildTickContext(poolOrPools, onError, options);
   const consumerCtx = { ...ctx, alertSink };
   const webhooksProcessed = await drainInboundWebhookBatch(consumerCtx);
   const outboxEventsProcessed = await drainOutboxEventBatch(consumerCtx);
@@ -131,32 +134,4 @@ async function sweepExpiredReservationBatch(
     }
   }
   return alerted;
-}
-
-async function drainSyncJobBatch(ctx: TickContext): Promise<number> {
-  let processed = 0;
-  for (let i = 0; i < TICK_BATCH_LIMIT; i++) {
-    const claimed = await ctx.runAsDispatcher((tx) => claimNextSyncJob(tx, SYNC_JOB_LEASE_SECONDS));
-    if (!claimed) break;
-    try {
-      await withTenantTx(
-        ctx.pools.appPool,
-        claimed.tenant_id,
-        (tx) => processClaimedSyncJob(tx, claimed.id, claimed.channel_listing_id),
-        ctx.appRoleOpt,
-      );
-      processed++;
-    } catch (err) {
-      ctx.onError?.(err, `sync_job:${claimed.id}`);
-      const retryable = !(err instanceof DomainError) || err.retryable;
-      const msg = err instanceof Error ? err.message : String(err);
-      await withTenantTx(
-        ctx.pools.appPool,
-        claimed.tenant_id,
-        (tx) => failOrRescheduleSyncJob(tx, claimed.id, msg, { retryable }),
-        ctx.appRoleOpt,
-      ).catch((reErr: unknown) => ctx.onError?.(reErr, `sync_job_reschedule:${claimed.id}`));
-    }
-  }
-  return processed;
 }

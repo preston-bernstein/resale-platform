@@ -2,7 +2,13 @@
  * Recipes are data: one engine runs a per-marketplace list of steps. Nothing here talks to
  * a browser. Selectors are authored by hand and are NOT verified against the live site.
  */
-export const AUTOMATED_CHANNELS = ['poshmark', 'mercari', 'depop', 'grailed'] as const;
+export const AUTOMATED_CHANNELS = [
+  'poshmark',
+  'mercari',
+  'depop',
+  'grailed',
+  'fb_marketplace',
+] as const;
 export type AutomatedChannel = (typeof AUTOMATED_CHANNELS)[number];
 
 export type AutomationOperation =
@@ -24,6 +30,8 @@ export interface RecipeStep {
   readonly submit?: boolean;
   /** The value is a credential: reports show `<redacted>` instead. */
   readonly sensitive?: boolean;
+  /** A missing selector or timeout is skipped instead of failing the run. */
+  readonly optional?: boolean;
 }
 
 export interface AutomationRecipe {

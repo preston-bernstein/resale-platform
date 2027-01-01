@@ -2195,7 +2195,7 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### client
 
@@ -2253,7 +2253,7 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### loggedIn
 
@@ -2292,7 +2292,7 @@ also holds script and style names such as `recaptcha`, so never list those here.
 
 ##### channel
 
-> `readonly` **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> `readonly` **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### listingIdPattern
 
@@ -2374,7 +2374,7 @@ Public pages only: used to check the site is reachable through the VPN.
 
 ##### channel
 
-> `readonly` **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> `readonly` **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### cleanupFailed
 
@@ -2412,7 +2412,7 @@ Public pages only: used to check the site is reachable through the VPN.
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### request
 
@@ -2434,7 +2434,7 @@ Public pages only: used to check the site is reachable through the VPN.
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### mode
 
@@ -2501,6 +2501,54 @@ Directory on the sidecar host that holds one browser profile per tenant and chan
 ###### Returns
 
 `Promise`\<`void`\>
+
+***
+
+### CapturedResponse
+
+#### Properties
+
+##### body
+
+> **body**: `string` \| `null`
+
+##### capturedAt
+
+> **capturedAt**: `string`
+
+##### contentType
+
+> **contentType**: `string` \| `null`
+
+##### status
+
+> **status**: `number`
+
+##### url
+
+> **url**: `string`
+
+***
+
+### ChallengeSolved
+
+#### Properties
+
+##### attempts
+
+> **attempts**: `number`
+
+##### elapsedS
+
+> **elapsedS**: `number`
+
+##### kind
+
+> **kind**: `string` \| `null`
+
+##### method
+
+> **method**: `string`
 
 ***
 
@@ -3228,6 +3276,122 @@ Where item photos are read from. Without it, listings go up with no photos.
 
 ***
 
+### FacebookInboxMessage
+
+Normalized buyer messages read from captured Facebook Marketplace inbox responses.
+
+#### Properties
+
+##### body
+
+> **body**: `string`
+
+##### buyerHandle
+
+> **buyerHandle**: `string`
+
+##### direction
+
+> **direction**: `"inbound"` \| `"outbound"`
+
+##### externalListingId
+
+> **externalListingId**: `string` \| `null`
+
+##### externalMessageId
+
+> **externalMessageId**: `string`
+
+##### externalThreadId
+
+> **externalThreadId**: `string`
+
+##### threadUrl
+
+> **threadUrl**: `string` \| `null`
+
+***
+
+### FacebookInboxSyncResult
+
+#### Properties
+
+##### captured
+
+> **captured**: `number`
+
+##### connectionId
+
+> **connectionId**: `string`
+
+##### fetched
+
+> **fetched**: `number`
+
+##### inserted
+
+> **inserted**: `number`
+
+##### mode
+
+> **mode**: `"live"` \| `"dry_run"`
+
+##### pending
+
+> **pending**: [`InboxMessageRow`](#inboxmessagerow)[]
+
+##### reason
+
+> **reason**: `"flag"` \| `"no_session"` \| `null`
+
+***
+
+### InboxMessageRow
+
+#### Properties
+
+##### body
+
+> **body**: `string`
+
+##### buyer\_handle
+
+> **buyer\_handle**: `string`
+
+##### external\_listing\_id
+
+> **external\_listing\_id**: `string` \| `null`
+
+##### external\_message\_id
+
+> **external\_message\_id**: `string`
+
+##### external\_thread\_id
+
+> **external\_thread\_id**: `string`
+
+##### id
+
+> **id**: `string`
+
+##### policy\_action
+
+> **policy\_action**: `string` \| `null`
+
+##### reply\_body
+
+> **reply\_body**: `string` \| `null`
+
+##### status
+
+> **status**: `"pending"` \| `"replied"` \| `"needs_review"` \| `"ignored"`
+
+##### thread\_url
+
+> **thread\_url**: `string` \| `null`
+
+***
+
 ### ListingPort
 
 #### Methods
@@ -3362,7 +3526,7 @@ Where item photos are read from. Without it, listings go up with no photos.
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### runtime
 
@@ -3662,6 +3826,12 @@ ISO-8601 calendar date (`YYYY-MM-DD`).
 
 > `readonly` **id**: `string`
 
+##### optional?
+
+> `readonly` `optional` **optional?**: `boolean`
+
+A missing selector or timeout is skipped instead of failing the run.
+
 ##### selector?
 
 > `readonly` `optional` **selector?**: `string`
@@ -3858,7 +4028,7 @@ May run the step marked `submit`.
 
 ##### channel
 
-> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ##### keyRing
 
@@ -3943,6 +4113,24 @@ May run the step marked `submit`.
 ##### timeoutMs
 
 > **timeoutMs**: `number`
+
+***
+
+### SendReplyResult
+
+#### Properties
+
+##### mode
+
+> **mode**: `"live"` \| `"dry_run"`
+
+##### reason
+
+> **reason**: `"flag"` \| `"no_session"` \| `null`
+
+##### sent
+
+> **sent**: `boolean`
 
 ***
 
@@ -4063,6 +4251,80 @@ May run the step marked `submit`.
 ###### Returns
 
 `Promise`\<\{ `status`: `number`; `url`: `string`; \}\>
+
+##### networkCapture
+
+> **networkCapture**: (`pageId`) => `Promise`\<\{ `responses`: readonly [`CapturedResponse`](#capturedresponse)[]; `truncated`: `boolean`; \}\>
+
+###### Parameters
+
+###### pageId
+
+`string`
+
+###### Returns
+
+`Promise`\<\{ `responses`: readonly [`CapturedResponse`](#capturedresponse)[]; `truncated`: `boolean`; \}\>
+
+##### solveChallenge
+
+> **solveChallenge**: (`pageId`, `interaction?`) => `Promise`\<[`ChallengeSolved`](#challengesolved)\>
+
+###### Parameters
+
+###### pageId
+
+`string`
+
+###### interaction?
+
+`"none"` \| `"click"`
+
+###### Returns
+
+`Promise`\<[`ChallengeSolved`](#challengesolved)\>
+
+##### startNetworkCapture
+
+> **startNetworkCapture**: (`pageId`, `params`) => `Promise`\<\{ `maxResponses`: `number`; \}\>
+
+###### Parameters
+
+###### pageId
+
+`string`
+
+###### params
+
+###### matchType?
+
+`"substring"` \| `"regex"`
+
+###### maxResponses?
+
+`number`
+
+###### urlPattern
+
+`string`
+
+###### Returns
+
+`Promise`\<\{ `maxResponses`: `number`; \}\>
+
+##### stopNetworkCapture
+
+> **stopNetworkCapture**: (`pageId`) => `Promise`\<`void`\>
+
+###### Parameters
+
+###### pageId
+
+`string`
+
+###### Returns
+
+`Promise`\<`void`\>
 
 ##### upload
 
@@ -4534,7 +4796,7 @@ The env-derived part of the runtime. The host adds its pool, key ring and photo 
 
 ### StepOutcomeKind
 
-> **StepOutcomeKind** = `"done"` \| `"planned"` \| `"skipped_submit"` \| `"skipped_no_session"` \| `"failed"`
+> **StepOutcomeKind** = `"done"` \| `"planned"` \| `"skipped_submit"` \| `"skipped_no_session"` \| `"skipped_optional"` \| `"failed"`
 
 ***
 
@@ -4558,7 +4820,7 @@ The env-derived part of the runtime. The host adds its pool, key ring and photo 
 
 ### AUTOMATED\_CHANNELS
 
-> `const` **AUTOMATED\_CHANNELS**: readonly \[`"poshmark"`, `"mercari"`, `"depop"`, `"grailed"`\]
+> `const` **AUTOMATED\_CHANNELS**: readonly \[`"poshmark"`, `"mercari"`, `"depop"`, `"grailed"`, `"fb_marketplace"`\]
 
 Recipes are data: one engine runs a per-marketplace list of steps. Nothing here talks to
 a browser. Selectors are authored by hand and are NOT verified against the live site.
@@ -4586,6 +4848,46 @@ a browser. Selectors are authored by hand and are NOT verified against the live 
 ### depopAdapter
 
 > `const` **depopAdapter**: [`ChannelAdapter`](#channeladapter)
+
+***
+
+### FACEBOOK\_CHANNEL
+
+> `const` **FACEBOOK\_CHANNEL**: [`AutomatedChannel`](#automatedchannel) = `'fb_marketplace'`
+
+***
+
+### FACEBOOK\_INBOX\_CONFIG
+
+> `const` **FACEBOOK\_INBOX\_CONFIG**: `object`
+
+Unverified selectors for the Facebook Marketplace inbox, shared by read and reply flows.
+
+#### Type Declaration
+
+##### captureUrlPattern
+
+> `readonly` **captureUrlPattern**: `"/api/graphql"` = `'/api/graphql'`
+
+##### inboxClickSelectors
+
+> `readonly` **inboxClickSelectors**: readonly \["a\[href\*=\\"/marketplace/inbox\\"\]", "\[aria-label=\\"Inbox\\"\]", "div\[role=\\"button\\"\]:has-text(\\"Inbox\\")"\]
+
+##### landingUrl
+
+> `readonly` **landingUrl**: `"https://www.facebook.com/marketplace/"` = `'https://www.facebook.com/marketplace/'`
+
+##### messageInputSelectors
+
+> `readonly` **messageInputSelectors**: readonly \["div\[role=\\"textbox\\"\]\[contenteditable=\\"true\\"\]", "textarea\[aria-label\*=\\"message\\" i\]"\]
+
+##### sendSelectors
+
+> `readonly` **sendSelectors**: readonly \["\[aria-label=\\"Send\\"\]", "div\[role=\\"button\\"\]:has-text(\\"Send\\")"\]
+
+##### settleMs
+
+> `readonly` **settleMs**: `3000` = `3000`
 
 ***
 
@@ -4678,6 +4980,24 @@ a browser. Selectors are authored by hand and are NOT verified against the live 
 > `const` **vintedAdapter**: [`ChannelAdapter`](#channeladapter)
 
 ## Functions
+
+### actionableInboundMessages()
+
+> **actionableInboundMessages**(`messages`): [`FacebookInboxMessage`](#facebookinboxmessage)[]
+
+Keep only the newest inbound message per thread, so already-answered chats are skipped.
+
+#### Parameters
+
+##### messages
+
+readonly [`FacebookInboxMessage`](#facebookinboxmessage)[]
+
+#### Returns
+
+[`FacebookInboxMessage`](#facebookinboxmessage)[]
+
+***
 
 ### assertActionCooldown()
 
@@ -4935,6 +5255,26 @@ or Discogs `X-Discogs-Ratelimit-Remaining` headers and returns a
 #### Returns
 
 `Promise`\<[`ConnectChannelPatResult`](#connectchannelpatresult)\>
+
+***
+
+### countThreadReplies()
+
+> **countThreadReplies**(`tx`, `externalThreadId`): `Promise`\<`number`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### externalThreadId
+
+`string`
+
+#### Returns
+
+`Promise`\<`number`\>
 
 ***
 
@@ -5215,7 +5555,7 @@ Isolated public webhook ingestion handler (runs strictly under `webhook_ingestor
 
 ### isAutomatedChannel()
 
-> **isAutomatedChannel**(`channel`): channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
+> **isAutomatedChannel**(`channel`): channel is "poshmark" \| "mercari" \| "depop" \| "grailed" \| "fb\_marketplace"
 
 #### Parameters
 
@@ -5225,7 +5565,7 @@ Isolated public webhook ingestion handler (runs strictly under `webhook_ingestor
 
 #### Returns
 
-channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
+channel is "poshmark" \| "mercari" \| "depop" \| "grailed" \| "fb\_marketplace"
 
 ***
 
@@ -5403,11 +5743,81 @@ channel is "poshmark" \| "mercari" \| "depop" \| "grailed"
 
 ##### status
 
-`"processed"` \| `"ignored"` \| `"dead_letter"`
+`"ignored"` \| `"processed"` \| `"dead_letter"`
 
 #### Returns
 
 `Promise`\<`void`\>
+
+***
+
+### markInboxNeedsReview()
+
+> **markInboxNeedsReview**(`tx`, `id`, `policyAction`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### id
+
+`string`
+
+##### policyAction
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### markInboxReplied()
+
+> **markInboxReplied**(`tx`, `id`, `replyBody`, `policyAction`): `Promise`\<`void`\>
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### id
+
+`string`
+
+##### replyBody
+
+`string`
+
+##### policyAction
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### parseFacebookInboxResponses()
+
+> **parseFacebookInboxResponses**(`responses`): [`FacebookInboxMessage`](#facebookinboxmessage)[]
+
+Parse captured Facebook GraphQL/JSON responses into normalized inbox messages.
+
+#### Parameters
+
+##### responses
+
+readonly `object`[]
+
+#### Returns
+
+[`FacebookInboxMessage`](#facebookinboxmessage)[]
 
 ***
 
@@ -5526,6 +5936,24 @@ with exponential cool-off (1m → 5m → 15m).
 
 ***
 
+### resolveListingExecutionModes()
+
+> **resolveListingExecutionModes**(`tx`): `Promise`\<`Partial`\<`Record`\<[`ChannelId`](../../shared/src.md#channelid), [`ExecutionMode`](../../shared/src.md#executionmode)\>\>\>
+
+Execution mode for new listings: automated only on active, consented connections.
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+#### Returns
+
+`Promise`\<`Partial`\<`Record`\<[`ChannelId`](../../shared/src.md#channelid), [`ExecutionMode`](../../shared/src.md#executionmode)\>\>\>
+
+***
+
 ### runAutomatedOperation()
 
 > **runAutomatedOperation**(`params`): `Promise`\<[`AutomationRunResult`](#automationrunresult)\>
@@ -5596,7 +6024,7 @@ is recorded on its own, so one blocked page does not hide the next.
 
 ###### channel
 
-`"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+`"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"` \| `"fb_marketplace"`
 
 ###### runtime
 
@@ -5655,6 +6083,36 @@ Stores the marketplace login encrypted with the master key. It is never returned
 #### Returns
 
 `Promise`\<[`SaveExternalConnectorResult`](#saveexternalconnectorresult)\>
+
+***
+
+### sendFacebookReply()
+
+> **sendFacebookReply**(`params`): `Promise`\<[`SendReplyResult`](#sendreplyresult)\>
+
+#### Parameters
+
+##### params
+
+###### runtime
+
+[`AutomationRuntime`](#automationruntime)
+
+###### tenantId
+
+`string`
+
+###### text
+
+`string`
+
+###### threadUrl
+
+`string`
+
+#### Returns
+
+`Promise`\<[`SendReplyResult`](#sendreplyresult)\>
 
 ***
 
@@ -5751,6 +6209,28 @@ Stores the marketplace login encrypted with the master key. It is never returned
 #### Returns
 
 `Promise`\<[`StartPersistedOAuthResult`](#startpersistedoauthresult)\>
+
+***
+
+### syncFacebookInbox()
+
+> **syncFacebookInbox**(`params`): `Promise`\<[`FacebookInboxSyncResult`](#facebookinboxsyncresult)\>
+
+#### Parameters
+
+##### params
+
+###### runtime
+
+[`AutomationRuntime`](#automationruntime)
+
+###### tenantId
+
+`string`
+
+#### Returns
+
+`Promise`\<[`FacebookInboxSyncResult`](#facebookinboxsyncresult)\>
 
 ***
 

@@ -15,7 +15,7 @@ Whenever you receive an offer in a Tier 2 app or local DM (or a Level 1 offer wi
 - **Estimated Net Payout:** `$48.00` vs. `$60.00` compared directly against `acquisition_cost_cents` and `target_net_floor_cents`
 - **Recommended Action:** `ACCEPT` / `COUNTER $68` / `DECLINE (below floor by $7)`
 - **Binding & Pivot Warning:** Explicitly flags **`NON-BINDING (Depop / Local)`** so you never trigger premature cross-channel delisting before cash/payment clears
-- **Canned Local Replies (Level 3):** Polite deterministic reply templates (for example, *`"Thanks! Lowest I can do for local cash pickup today is $65."`*). *(Any future optional local Ollama draft helper is strictly clamped by the deterministic Policy Engine and never auto-sends.)*
+- **Canned Local Replies (Level 3):** Polite deterministic reply templates (for example, *`"Thanks! Lowest I can do for local cash pickup today is $65."`*). Facebook Marketplace inbox replies use the same deterministic rules: one counter at most, never below floor, no links or private addresses, and risky or ambiguous messages go to manual review. *(Any future optional local Ollama draft helper is strictly clamped by the deterministic Policy Engine and never auto-sends.)*
 
 ---
 

@@ -13,7 +13,12 @@ import {
 } from '../repo/syncJobRepo.js';
 import type { SyncJobType } from '../types.js';
 
-export { type ClaimedSyncJob, completeSyncJob, reapExpiredLeases };
+export {
+  type ClaimedSyncJob,
+  completeSyncJob,
+  findSyncJobExecutionContext as getSyncJobExecutionContext,
+  reapExpiredLeases,
+};
 
 const SYNC_PRIORITY_DELIST = 1;
 const SYNC_PRIORITY_RECONCILE = 5;

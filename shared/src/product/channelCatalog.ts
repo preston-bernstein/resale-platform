@@ -74,6 +74,7 @@ export const CHANNEL_CATALOG: Readonly<Record<ChannelId, ChannelCatalogEntry>> =
     titleLimit: 99,
     photoLimit: 10,
     supportsPause: true,
+    executionModes: ['assisted', 'automated'],
   }),
   offerup: localAssistedChannel('offerup', 'OfferUp', { titleLimit: 100, photoLimit: 12 }),
   craigslist: localAssistedChannel('craigslist', 'Craigslist', { titleLimit: 70, photoLimit: 24 }),
@@ -97,13 +98,14 @@ function localAssistedChannel(
     photoLimit: number;
     supportsPause?: boolean;
     roundingMode?: RoundingMode;
+    executionModes?: readonly ('assisted' | 'automated')[];
   },
 ): ChannelCatalogEntry {
   return {
     channel,
     displayName,
     tier: 2,
-    executionModes: ['assisted'],
+    executionModes: opts.executionModes ?? ['assisted'],
     defaultMode: 'assisted',
     supportedCategories: ALL_ITEM_CATEGORIES,
     negotiationLevel: 3,

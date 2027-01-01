@@ -1657,7 +1657,8 @@
                 "poshmark",
                 "mercari",
                 "depop",
-                "grailed"
+                "grailed",
+                "fb_marketplace"
               ]
             },
             "in": "path",
@@ -1685,7 +1686,8 @@
                 "poshmark",
                 "mercari",
                 "depop",
-                "grailed"
+                "grailed",
+                "fb_marketplace"
               ]
             },
             "in": "path",
@@ -1715,7 +1717,8 @@
                 "poshmark",
                 "mercari",
                 "depop",
-                "grailed"
+                "grailed",
+                "fb_marketplace"
               ]
             },
             "in": "path",
@@ -1796,7 +1799,8 @@
                 "poshmark",
                 "mercari",
                 "depop",
-                "grailed"
+                "grailed",
+                "fb_marketplace"
               ]
             },
             "in": "path",
@@ -1804,6 +1808,20 @@
             "required": true
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/channels/fb_marketplace/automation/inbox/sync": {
+      "post": {
+        "operationId": "syncFacebookInbox",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Reads the signed-in Facebook Marketplace inbox through the stealth sidecar, stores new buyer messages, and sends deterministic replies inside the item price limits. Needs automation consent.",
         "responses": {
           "200": {
             "description": "Default Response"

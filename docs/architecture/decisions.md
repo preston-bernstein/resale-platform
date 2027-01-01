@@ -23,6 +23,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 | [0017](./adr/0017-companion-pwa-and-signed-ntfy-actions.md) | Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions | Accepted |
 | [0018](./adr/0018-postgresql-17-and-own-backup-image.md) | PostgreSQL 17 Everywhere & Our Own Backup Image | Accepted |
 | [0019](./adr/0019-react-feature-folders.md) | Feature Folders in `web/` | Accepted |
+| [0020](./adr/0020-facebook-marketplace-automation-and-local-chat-guardrails.md) | Facebook Marketplace Automation and Guarded Local Chat | Accepted |
 
 ## Adding a New ADR
 

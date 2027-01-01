@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import type { DbClient } from '#generic/db.js';
-import { bigintColumn, executionModeColumn, queryRow, syncJobTypeColumn } from '#product/dbRows.js';
+import {
+  bigintColumn,
+  channelIdColumn,
+  executionModeColumn,
+  queryRow,
+  syncJobTypeColumn,
+} from '#product/dbRows.js';
 import type { SyncJobType } from '../types.js';
 
 export {
@@ -12,6 +18,7 @@ export {
 const jobIdRow = z.object({ id: bigintColumn });
 const jobOutcomeRow = z.object({ status: z.enum(['pending', 'dead_letter']) });
 const executionContextRow = z.object({
+  channel: channelIdColumn,
   execution_mode: executionModeColumn,
   job_type: syncJobTypeColumn,
 });
@@ -106,7 +113,7 @@ export async function findSyncJobExecutionContext(
   return queryRow(
     tx,
     executionContextRow,
-    `SELECT cl.execution_mode, sj.job_type
+    `SELECT cl.channel, cl.execution_mode, sj.job_type
      FROM listings.channel_listings cl
      JOIN listings.sync_jobs sj ON sj.channel_listing_id = cl.id AND sj.id = $2
      WHERE cl.id = $1`,

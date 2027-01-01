@@ -10,7 +10,17 @@ export {
   type AutomatedConnectorConfig,
   createAutomatedListingPort,
 } from './automation/automatedConnector.js';
+export * from './automation/automationProbe.js';
+export type {
+  AutomationRuntime,
+  AutomationSettings,
+  SidecarSettings,
+} from './automation/automationRuntime.js';
+export * from './automation/facebookInbox.js';
+export * from './automation/facebookInboxConfig.js';
 export {
+  type CapturedResponse,
+  type ChallengeSolved,
   createSidecarClient,
   type SidecarClient,
   type SidecarClientConfig,
@@ -45,12 +55,6 @@ export {
 } from './core/tier1AuthConfig.js';
 export * from './services/automationLogin.js';
 export * from './services/automationOperations.js';
-export * from './services/automationProbe.js';
-export type {
-  AutomationRuntime,
-  AutomationSettings,
-  SidecarSettings,
-} from './services/automationRuntime.js';
 export * from './services/circuitBreaker.js';
 export * from './services/externalConnectorRuntime.js';
 export {
@@ -61,6 +65,8 @@ export {
   type SaveExternalConnectorResult,
   saveExternalConnector,
 } from './services/externalConnectors.js';
+export * from './services/facebookInbox.js';
+export * from './services/facebookReply.js';
 export * from './services/oauthCredentialStore.js';
 export * from './services/operatorChannels.js';
 export * from './services/pacing.js';

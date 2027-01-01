@@ -60,14 +60,29 @@ export async function runSteps(
   return result;
 }
 
+async function trySolve(deps: StepRunDeps, pageId: string): Promise<boolean> {
+  try {
+    await deps.client.solveChallenge(pageId);
+    return true;
+  } catch (error) {
+    if (error instanceof ConnectorError) return false;
+    throw error;
+  }
+}
+
 async function navigate(deps: StepRunDeps, pageId: string, step: PlannedStep): Promise<Executed> {
   const nav = await deps.client.navigate(pageId, step.url ?? '');
-  const content = await deps.client.content(pageId);
+  let content = await deps.client.content(pageId);
+  let challenge = containsMarker(content, deps.recipe.challengeMarkers);
+  if (challenge && (await trySolve(deps, pageId))) {
+    content = await deps.client.content(pageId);
+    challenge = containsMarker(content, deps.recipe.challengeMarkers);
+  }
   const outcome: StepOutcome = {
     ...describeStep(step, 'done'),
     httpStatus: nav.status,
     botWall: containsMarker(content, deps.recipe.botWallMarkers),
-    challenge: containsMarker(content, deps.recipe.challengeMarkers),
+    challenge,
     url: hostAndPath(nav.url),
   };
   return { outcome, url: nav.url, blocker: blockerFor(deps, outcome) };
@@ -97,6 +112,9 @@ async function executeStep(
       : await interact(deps, pageId, step);
   } catch (error) {
     const code = error instanceof ConnectorError ? error.code : 'STEP_ERROR';
+    if (step.optional) {
+      return { outcome: { ...describeStep(step, 'skipped_optional'), error: code } };
+    }
     const outcome: StepOutcome = { ...describeStep(step, 'failed'), error: code };
     return { outcome, blocker: error instanceof Error ? error : new Error(code) };
   }

@@ -2,12 +2,8 @@ import type { DbPool } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 import type { KeyRing } from '#generic/security/crypto.js';
-import {
-  createSidecarClient,
-  type SidecarClient,
-  type SidecarProfile,
-} from '../automation/sidecarClient.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
+import { createSidecarClient, type SidecarClient, type SidecarProfile } from './sidecarClient.js';
 
 const TENANT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
