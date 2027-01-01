@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { buildChannel } from '../testing/fixtures';
-import { mockApi } from '../testing/mockApi';
-import { renderApp } from '../testing/renderApp';
+import { buildChannel } from '@/shared/testing/fixtures';
+import { mockApi } from '@/shared/testing/mockApi';
+import { renderApp } from '@/shared/testing/renderApp';
 
 afterEach(() => {
   cleanup();

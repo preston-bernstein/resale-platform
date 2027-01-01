@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { api } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { api } from '@/shared/api/apiClient';
 
 const CSV_FORMATS = [
   ['generic', 'Generic CSV'],

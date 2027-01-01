@@ -1,11 +1,10 @@
-import { Badge } from '@/ui/badge';
-import { Card } from '@/ui/card';
-import type { ChannelSummary } from '../api/apiClient';
+import { Badge } from '@/shared/ui/badge';
+import { Card } from '@/shared/ui/card';
+import type { ReactNode } from 'react';
+import type { ChannelSummary } from '@/shared/api/apiClient';
 import { isDegraded, statusLabel, statusTone } from './channelStatus';
-import { Tier1ChannelControls } from '../components/Tier1ChannelControls';
-import { Tier2ChannelControls } from '../components/Tier2ChannelControls';
 
-export function ChannelCard({ channel, onNotice }: { channel: ChannelSummary; onNotice: (msg: string) => void }) {
+export function ChannelCard({ channel, controls }: { channel: ChannelSummary; controls: ReactNode }) {
   const conn = channel.connection;
   const degraded = isDegraded(conn);
   return (
@@ -22,11 +21,7 @@ export function ChannelCard({ channel, onNotice }: { channel: ChannelSummary; on
         <ChannelBadges channel={channel} degraded={degraded} />
       </div>
       {conn?.last_error && <p className="text-xs text-destructive break-words">{conn.last_error}</p>}
-      {channel.tier === 1 ? (
-        <Tier1ChannelControls channel={channel} onNotice={onNotice} />
-      ) : (
-        <Tier2ChannelControls channel={channel} onNotice={onNotice} />
-      )}
+      {controls}
     </Card>
   );
 }

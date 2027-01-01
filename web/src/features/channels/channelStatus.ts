@@ -1,4 +1,4 @@
-import type { ChannelSummary } from '../api/apiClient';
+import type { ChannelSummary } from '@/shared/api/apiClient';
 
 type Connection = ChannelSummary['connection'];
 

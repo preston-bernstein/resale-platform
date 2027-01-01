@@ -1,6 +1,6 @@
 import { BellRing, Mail } from 'lucide-react';
-import { PageHeader } from '../ui/PageHeader';
-import { Button } from '@/ui/button';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { Button } from '@/shared/ui/button';
 
 interface ChannelsHeaderProps {
   onToggleEmailIngest: () => void;

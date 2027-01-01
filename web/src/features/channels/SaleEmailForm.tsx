@@ -1,7 +1,7 @@
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { Input } from '@/ui/input';
-import { Textarea } from '@/ui/textarea';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Input } from '@/shared/ui/input';
+import { Textarea } from '@/shared/ui/textarea';
 import type { useChannelsPage } from './useChannelsPage';
 
 type SaleEmail = ReturnType<typeof useChannelsPage>['saleEmail'];
