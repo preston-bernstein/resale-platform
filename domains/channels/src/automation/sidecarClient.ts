@@ -1,8 +1,19 @@
-import { z } from 'zod';
 import { HTTP_STATUS } from '#generic/errors.js';
 import { createJsonHttpClient, parseRetryAfterMs } from '#generic/http/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import type { SidecarTransport } from '#product/marketplaceRecipeSchema.js';
+import {
+  clickedSchema,
+  contentSchema,
+  contextSchema,
+  marketplaceRecipeSchema,
+  navigatedSchema,
+  pageSchema,
+  sidecarCodeByStatus,
+  uploadedSchema,
+} from '#product/marketplaceRecipeSchema.js';
 import { parseWireJson } from '../adapters/jsonReaders.js';
+import type { AutomationRecipe } from '../core/automationRecipeTypes.js';
 import {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
@@ -41,29 +52,12 @@ export interface SidecarClient {
   fill: (pageId: string, selector: string, value: string) => Promise<void>;
   click: (pageId: string, selector: string) => Promise<{ url: string }>;
   upload: (pageId: string, selector: string, files: readonly SidecarFile[]) => Promise<number>;
+  recipe: () => Promise<AutomationRecipe>;
   closeContext: (contextId: string) => Promise<void>;
 }
 
-const SIDECAR_CODE_BY_STATUS: Readonly<Record<number, string>> = {
-  [HTTP_STATUS.NOT_FOUND]: 'SIDECAR_NOT_FOUND',
-  [HTTP_STATUS.GATEWAY_TIMEOUT]: 'SIDECAR_TIMEOUT',
-  [HTTP_STATUS.UNPROCESSABLE_ENTITY]: 'SIDECAR_REJECTED',
-};
-
-interface Transport {
-  call: (method: string, path: string, body?: unknown) => Promise<Response>;
-  json: <T>(method: string, path: string, schema: z.ZodType<T>, body?: unknown) => Promise<T>;
-}
-
 type ContextApi = Pick<SidecarClient, 'createContext' | 'createPage' | 'closeContext'>;
-type PageApi = Omit<SidecarClient, keyof ContextApi>;
-
-const contextSchema = z.object({ context_id: z.string().min(1) });
-const pageSchema = z.object({ page_id: z.string().min(1) });
-const navigatedSchema = z.object({ status: z.number(), url: z.string() });
-const contentSchema = z.object({ content: z.string() });
-const clickedSchema = z.object({ url: z.string() });
-const uploadedSchema = z.object({ uploaded: z.number() });
+type PageApi = Omit<SidecarClient, keyof ContextApi | 'recipe'>;
 
 const contextPath = (contextId: string) => `/v1/contexts/${encodeURIComponent(contextId)}`;
 const pagePath = (pageId: string, action: string) =>
@@ -71,7 +65,13 @@ const pagePath = (pageId: string, action: string) =>
 
 export function createSidecarClient(config: SidecarClientConfig): SidecarClient {
   const transport = createTransport(config);
-  return { ...contextApi(transport), ...pageApi(transport) };
+  const recipe = () =>
+    transport.json(
+      'GET',
+      `/v1/marketplace/recipes/${encodeURIComponent(config.channel)}`,
+      marketplaceRecipeSchema,
+    ) as Promise<AutomationRecipe>;
+  return { ...contextApi(transport), ...pageApi(transport), recipe };
 }
 
 /** Maps a failed sidecar response to the adapter error types. The body is never copied out. */
@@ -83,11 +83,11 @@ function sidecarFailure(channel: ChannelId, res: Response): Error {
     const wait = parseRetryAfterMs(res.headers) ?? DEFAULT_CAPACITY_RETRY_MS;
     return new ConnectorRateLimitedError(channel, wait);
   }
-  const code = SIDECAR_CODE_BY_STATUS[res.status] ?? 'SIDECAR_ERROR';
+  const code = sidecarCodeByStatus[res.status] ?? 'SIDECAR_ERROR';
   return new ConnectorPlatformError(channel, code, `sidecar answered HTTP ${res.status}`);
 }
 
-function createTransport(config: SidecarClientConfig): Transport {
+function createTransport(config: SidecarClientConfig): SidecarTransport {
   const http = createJsonHttpClient({
     baseUrl: config.baseUrl,
     timeoutMs: config.timeoutMs ?? DEFAULT_SIDECAR_TIMEOUT_MS,
@@ -116,14 +116,12 @@ function createTransport(config: SidecarClientConfig): Transport {
     if (!res.ok) throw sidecarFailure(config.channel, res);
     return res;
   }
-  return {
-    call,
-    json: async <T>(method: string, path: string, schema: z.ZodType<T>, body?: unknown) =>
-      parseWireJson(config.channel, await call(method, path, body), schema),
-  };
+  const json: SidecarTransport['json'] = async (method, path, schema, body) =>
+    parseWireJson(config.channel, await call(method, path, body), schema);
+  return { call, json };
 }
 
-function contextApi({ call, json }: Transport): ContextApi {
+function contextApi({ call, json }: SidecarTransport): ContextApi {
   return {
     async createContext(profile) {
       const body = {
@@ -133,12 +131,9 @@ function contextApi({ call, json }: Transport): ContextApi {
       return (await json('POST', '/v1/contexts', contextSchema, body)).context_id;
     },
     async createPage(contextId) {
-      const created = await json('POST', `${contextPath(contextId)}/pages`, pageSchema);
-      return created.page_id;
+      return (await json('POST', `${contextPath(contextId)}/pages`, pageSchema)).page_id;
     },
-    async closeContext(contextId) {
-      await call('DELETE', contextPath(contextId));
-    },
+    closeContext: (contextId) => call('DELETE', contextPath(contextId)).then(() => undefined),
   };
 }
 
@@ -150,7 +145,7 @@ function toWireFile(file: SidecarFile) {
   };
 }
 
-function pageApi({ call, json }: Transport): PageApi {
+function pageApi({ call, json }: SidecarTransport): PageApi {
   return {
     navigate: (pageId, url) => json('POST', pagePath(pageId, 'navigate'), navigatedSchema, { url }),
     async content(pageId) {

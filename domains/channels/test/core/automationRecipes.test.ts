@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { unwrap } from '#generic/errors.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import { planOperation, planSteps } from '../../src/core/automationPlanner.js';
-import { AUTOMATION_RECIPES } from '../../src/core/automationRecipes.js';
+import { AUTOMATION_RECIPES, isAutomatedChannel } from '../../src/core/automationRecipes.js';
 import { AUTOMATED_CHANNELS } from '../../src/core/automationRecipeTypes.js';
 
 const VARS = {
@@ -73,4 +73,9 @@ describe.each(AUTOMATED_CHANNELS)('%s recipe flows', (channel) => {
   it('only offers pause when the catalog says the channel supports it', () => {
     expect(Boolean(recipe.operations.pause)).toBe(CHANNEL_CATALOG[channel].supportsPause);
   });
+});
+
+it('detects automated channels by key', () => {
+  expect(isAutomatedChannel('poshmark')).toBe(true);
+  expect(isAutomatedChannel('ebay')).toBe(false);
 });

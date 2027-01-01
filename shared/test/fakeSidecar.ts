@@ -1,3 +1,5 @@
+import { buildMarketplaceRecipes } from '#product/marketplaceRecipes.js';
+
 /**
  * In-memory stand-in for the stealth sidecar HTTP API (`/v1/...`), shaped like the fakes in
  * scraper-commons' own sidecar tests: it records every call, tracks open contexts and pages so
@@ -105,6 +107,21 @@ function closeContext(state: FakeState, contextId: string): Response {
   return new Response(null, { status: 204 });
 }
 
+const RECIPES: Readonly<Record<string, unknown>> = buildMarketplaceRecipes({
+  verification: {
+    status: 'unverified',
+    note: 'Selectors and URLs were written from general knowledge of the site. They have not been verified against the live site or a logged-in account.',
+  },
+  priceStep: { id: 'price', action: 'fill', selector: 'input[name="price"]', value: '{{price}}' },
+});
+
+function recipeRoute(method: string, path: string): Response | null {
+  const match = /^GET \/v1\/marketplace\/recipes\/([a-z0-9_]+)$/.exec(`${method} ${path}`);
+  if (!match) return null;
+  const found = RECIPES[match[1] ?? ''];
+  return found === undefined ? errorBody(404, 'not_found') : json(200, found);
+}
+
 function route(state: FakeState, method: string, path: string, body: Body): Response {
   const key = `${method} ${path}`;
   if (key === 'POST /v1/contexts') return createContext(state);
@@ -141,6 +158,8 @@ export function createFakeSidecar(options: FakeSidecarOptions = {}): FakeSidecar
         failing.status === 429 ? 'capacity_exceeded' : 'internal_error',
       );
     }
+    const recipe = recipeRoute(req.method, path);
+    if (recipe) return recipe;
     return route(state, req.method, path, body);
   };
   return {

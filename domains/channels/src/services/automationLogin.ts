@@ -7,7 +7,6 @@ import { withSidecarPage } from '../automation/sidecarPage.js';
 import { containsMarker } from '../core/automationMarkers.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, DryRunReason, RunMode } from '../core/automationPolicy.js';
-import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationSession, encodeSession } from '../core/automationSession.js';
 import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
@@ -85,14 +84,14 @@ async function signIn(
   submit: boolean,
 ): Promise<{ report: AutomationReport; loggedIn: boolean; challenge: boolean }> {
   const { runtime, tenantId, channel } = params;
-  const recipe = AUTOMATION_RECIPES[channel];
+  const client = createRuntimeClient(runtime, channel);
+  const recipe = await client.recipe();
   const plan = unwrap(
     planSteps(recipe, recipe.login, {
       username: session.username,
       password: session.password,
     }),
   );
-  const client = createRuntimeClient(runtime, channel);
   const profile = profileFor(runtime, tenantId, channel);
   const policy = { interact: true, submit };
   const deps = { client, recipe, policy, photoKeys: [], sleep: runtime.sleep ?? defaultSleep };
