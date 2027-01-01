@@ -1,7 +1,11 @@
 import { addSeconds } from 'date-fns';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { unwrap, ValidationError } from '#generic/errors.js';
-import { exchangeOAuth2AuthorizationCode, type OAuth2TokenResponse } from '#generic/security/oauth.js';
+import { decryptEnvelope, type KeyRing, sha256Hex } from '#generic/security/crypto.js';
+import {
+  exchangeOAuth2AuthorizationCode,
+  type OAuth2TokenResponse,
+} from '#generic/security/oauth.js';
 import {
   assertOAuthChannel,
   type ChannelEnvironment,

@@ -1,5 +1,6 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 import { defaultSleep } from '../adapters/automationOperationRunner.js';
 import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
 import { withSidecarPage } from '../adapters/sidecarPage.js';

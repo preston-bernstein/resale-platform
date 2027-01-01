@@ -1,5 +1,4 @@
 import { configure } from 'safe-stable-stringify';
-import { sha256Hex } from '#generic/security/crypto.js';
 import { err, ok, PreconditionError, type Result, ValidationError } from '#generic/errors.js';
 import { assertNonNegativeCents, computeNetParityGrossCents } from '#generic/money/money.js';
 import { isNullish, orIfEmpty } from '#generic/nullish.js';

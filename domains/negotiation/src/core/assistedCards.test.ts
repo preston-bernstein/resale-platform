@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { unwrap } from '#generic/errors.js';
 import { type AssistedCardInput, buildAssistedDecisionCard } from './assistedCards.js';
 
 const INPUT: AssistedCardInput = {
@@ -19,7 +20,7 @@ const INPUT: AssistedCardInput = {
 };
 
 it('accepts on a local channel even when auto-accept is off in the policy', () => {
-  expect(buildAssistedDecisionCard(INPUT)).toMatchObject({
+  expect(unwrap(buildAssistedDecisionCard(INPUT))).toMatchObject({
     channel: 'offerup',
     bindingMode: 'non_binding',
     nonBindingWarning: true,
@@ -34,7 +35,7 @@ it('accepts on a local channel even when auto-accept is off in the policy', () =
 });
 
 it('counters a mid-band offer even when auto-counter is off in the policy', () => {
-  const card = buildAssistedDecisionCard({ ...INPUT, offerGrossCents: 8_000 });
+  const card = unwrap(buildAssistedDecisionCard({ ...INPUT, offerGrossCents: 8_000 }));
   expect(card.recommendedAction).toBe('COUNTER');
   expect(card.suggestedCounterCents).toBe(8_800);
   expect(card.cannedLocalReply).toBe(
@@ -43,18 +44,20 @@ it('counters a mid-band offer even when auto-counter is off in the policy', () =
 });
 
 it('suggests the counter when a buyer note sends the offer to review', () => {
-  const card = buildAssistedDecisionCard({
-    ...INPUT,
-    offerGrossCents: 8_000,
-    buyerMessage: 'Is there a scratch?',
-  });
+  const card = unwrap(
+    buildAssistedDecisionCard({
+      ...INPUT,
+      offerGrossCents: 8_000,
+      buyerMessage: 'Is there a scratch?',
+    }),
+  );
   expect(card.recommendedAction).toBe('REVIEW');
   expect(card.suggestedCounterCents).toBe(8_800);
   expect(card.cannedLocalReply).toContain('$88.00');
 });
 
 it('declines below the floor and names the floor', () => {
-  const card = buildAssistedDecisionCard({ ...INPUT, offerGrossCents: 4_000 });
+  const card = unwrap(buildAssistedDecisionCard({ ...INPUT, offerGrossCents: 4_000 }));
   expect(card.recommendedAction).toBe('DECLINE');
   expect(card.suggestedCounterCents).toBeUndefined();
   expect(card.estimatedProfitCents).toBe(0);
@@ -64,7 +67,7 @@ it('declines below the floor and names the floor', () => {
 });
 
 it('charges the channel default fee and writes no local reply for eBay', () => {
-  const card = buildAssistedDecisionCard({ ...INPUT, channel: 'ebay' });
+  const card = unwrap(buildAssistedDecisionCard({ ...INPUT, channel: 'ebay' }));
   expect(card).toMatchObject({
     bindingMode: 'binding_payment_pending',
     nonBindingWarning: false,
@@ -81,11 +84,13 @@ it('uses a given fee profile instead of the channel default', () => {
     fixedFeeCents: 100,
     roundingMode: 'exact' as const,
   };
-  const card = buildAssistedDecisionCard({
-    ...INPUT,
-    channel: 'ebay',
-    feeProfile,
-  });
+  const card = unwrap(
+    buildAssistedDecisionCard({
+      ...INPUT,
+      channel: 'ebay',
+      feeProfile,
+    }),
+  );
   expect(card.channelFeeCents).toBe(1_060);
   expect(card.estimatedNetCents).toBe(8_540);
 });
