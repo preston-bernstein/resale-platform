@@ -1,13 +1,13 @@
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
 import { Camera, Send } from 'lucide-react';
 import type { ChangeEvent } from 'react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { needsDetails } from '../components/drafts';
-import { formatCents } from '../api/format';
-import { PhotoGrid } from '../components/PhotoGrid';
-import type { InventoryItem, ItemDetail } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { needsDetails } from '@/shared/lib/drafts';
+import { formatCents } from '@/shared/lib/format';
+import { PhotoGrid } from './PhotoGrid';
+import type { InventoryItem, ItemDetail } from '@/shared/api/apiClient';
 import { ItemDetailsForm } from './ItemDetailsForm';
 
 const CROSS_LIST_CHANNELS = [

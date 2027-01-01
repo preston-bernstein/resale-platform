@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@/ui/button';
-import type { ItemPhoto } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import type { ItemPhoto } from '@/shared/api/apiClient';
 import { PhotoEditor } from './PhotoEditor';
 
 /** The file size changes with every edit, so it busts the browser cache for that photo. */
