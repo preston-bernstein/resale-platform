@@ -1236,6 +1236,12 @@ Renames and re-exports [LocalFilesystemImageStorage](../../shared/src.md#localfi
 
 ***
 
+### normalizeMasterPhoto
+
+Re-exports [normalizeMasterPhoto](../../shared/src.md#normalizemasterphoto)
+
+***
+
 ### S3MediaStorage
 
 Renames and re-exports [S3ImageStorage](../../shared/src.md#s3imagestorage)

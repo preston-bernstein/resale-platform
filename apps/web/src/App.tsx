@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { ActionQueuePage } from './pages/ActionQueuePage';
+import { CapturePage } from './pages/CapturePage';
 import { ChannelsPage } from './pages/ChannelsPage';
 import { IntakePage } from './pages/IntakePage';
 import { OffersPage } from './pages/OffersPage';
@@ -13,6 +14,7 @@ export function AppRoutes() {
     <AppShell>
       <Routes>
         <Route path="/" element={<ActionQueuePage />} />
+        <Route path="/capture" element={<CapturePage />} />
         <Route path="/intake" element={<IntakePage />} />
         <Route path="/items" element={<IntakePage />} />
         <Route path="/items/:id" element={<IntakePage />} />
