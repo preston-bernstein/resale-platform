@@ -1,13 +1,9 @@
 import { dollarsToCents } from '#generic/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
-import {
-  type AdapterListingPayload,
-  type AdapterRemoteState,
-  type ChannelAdapter,
-  ConnectorPlatformError,
-  type ListingPort,
-} from '../types.js';
+import { type AdapterRemoteState, type ChannelAdapter, type ListingPort } from '../types.js';
+import type { PhotoReader } from './ebayImages.js';
+import { createEbayListing, type EbayImageSource } from './ebayListing.js';
 import {
   buildEbayOfferPort,
   buildEbayOrderSyncPort,
@@ -20,32 +16,24 @@ import {
   createChannelHttpClient,
   NOT_FOUND_REMOTE_STATE,
 } from './httpClient.js';
-import {
-  ebayOfferCreatedSchema,
-  ebayPublishSchema,
-  ebayRemoteOfferSchema,
-} from './listingSchemas.js';
+import { ebayRemoteOfferSchema } from './listingSchemas.js';
 
 export interface EbayAdapterConfig {
   sandbox?: boolean;
   marketplaceId?: string;
   fetchImpl?: typeof fetch | undefined;
-}
-
-interface CreateEbayListingParams {
-  ebay: ChannelHttpClient;
-  sandbox: boolean;
-  marketplaceId: string;
-  token: string;
-  payload: AdapterListingPayload;
-  draftOnly?: boolean | undefined;
+  /** Where item photos are read from. Without it, listings go up with no photos. */
+  photos?: PhotoReader | undefined;
 }
 
 const EBAY_API_BASE_URLS = {
   sandbox: 'https://api.sandbox.ebay.com',
   production: 'https://api.ebay.com',
 } as const;
-const EBAY_SKU_PREFIX_LEN = 12;
+const EBAY_MEDIA_BASE_URLS = {
+  sandbox: 'https://apim.sandbox.ebay.com',
+  production: 'https://apim.ebay.com',
+} as const;
 
 const offerPath = ebayOfferPath;
 
@@ -60,56 +48,23 @@ export function createEbayAdapter(config: EbayAdapterConfig = {}): ChannelAdapte
     fetchImpl: config.fetchImpl,
   });
 
+  const media = createChannelHttpClient({
+    channel: 'ebay',
+    baseUrl: sandbox ? EBAY_MEDIA_BASE_URLS.sandbox : EBAY_MEDIA_BASE_URLS.production,
+    buildAuthHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
+    fetchImpl: config.fetchImpl,
+  });
+
   return {
     capabilities: CHANNEL_CATALOG.ebay,
-    listingPort: buildEbayListingPort(ebay, sandbox, marketplaceId),
+    listingPort: buildEbayListingPort(ebay, sandbox, marketplaceId, {
+      media,
+      photos: config.photos,
+    }),
     negotiationRulesPort: buildEbayRulesPort(ebay),
     offerApiPort: buildEbayOfferPort(ebay),
     orderSyncPort: buildEbayOrderSyncPort(ebay),
   };
-}
-
-async function publishEbayOffer(
-  ebay: ChannelHttpClient,
-  token: string,
-  offerId: string,
-  sandbox: boolean,
-) {
-  const pub = await ebay.json(token, `${offerPath(offerId)}/publish`, ebayPublishSchema, {
-    method: 'POST',
-  });
-  const listingId = pub.listingId ?? offerId;
-  const host = sandbox ? 'sandbox.ebay.com' : 'www.ebay.com';
-  return { externalListingId: offerId, externalUrl: `https://${host}/itm/${listingId}` };
-}
-
-async function createEbayListing(params: CreateEbayListingParams) {
-  const { ebay, sandbox, marketplaceId, token, payload, draftOnly } = params;
-  const sku = `ITEM-${payload.itemId.slice(0, EBAY_SKU_PREFIX_LEN)}`;
-  await ebay.send(token, 'PUT', `/sell/inventory/v1/inventory_item/${encodeURIComponent(sku)}`, {
-    availability: { shipToLocationAvailability: { quantity: 1 } },
-    condition: payload.conditionLabel,
-    product: { title: payload.title, description: payload.description },
-  });
-  const { offerId } = await ebay.json(token, '/sell/inventory/v1/offer', ebayOfferCreatedSchema, {
-    method: 'POST',
-    body: {
-      sku,
-      marketplaceId,
-      format: 'FIXED_PRICE',
-      pricingSummary: { price: ebayUsdAmount(payload.priceCents) },
-    },
-  });
-  if (!offerId) {
-    throw new ConnectorPlatformError(
-      'ebay',
-      'MISSING_OFFER_ID',
-      'eBay offer response missing offerId',
-    );
-  }
-  return draftOnly
-    ? { externalListingId: offerId }
-    : publishEbayOffer(ebay, token, offerId, sandbox);
 }
 
 async function fetchEbayRemoteState(
@@ -128,6 +83,7 @@ function buildEbayListingPort(
   ebay: ChannelHttpClient,
   sandbox: boolean,
   marketplaceId: string,
+  images: EbayImageSource,
 ): ListingPort {
   return {
     createListing: (token, payload, options) =>
@@ -138,6 +94,7 @@ function buildEbayListingPort(
         token,
         payload,
         draftOnly: options?.draftOnly,
+        images,
       }),
     updateListing: (token, id, patch) =>
       ebay.mutate(token, 'PUT', offerPath(id), {
