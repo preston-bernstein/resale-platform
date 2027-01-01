@@ -1,9 +1,9 @@
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { Checkbox } from '@/ui/checkbox';
-import { Label } from '@/ui/label';
-import { Slider } from '@/ui/slider';
-import type { ItemPhoto } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { Label } from '@/shared/ui/label';
+import { Slider } from '@/shared/ui/slider';
+import type { ItemPhoto } from '@/shared/api/apiClient';
 import { type Edge, usePhotoEditor } from './usePhotoEditor';
 
 const EDGES: readonly (readonly [Edge, string])[] = [

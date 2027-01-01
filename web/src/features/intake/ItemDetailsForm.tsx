@@ -1,17 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
-import { Button } from '@/ui/button';
-import { api, type InventoryItem } from '../api/apiClient';
-import { parseUsdToCents } from '../api/format';
-import { TextField } from '../components/formFields';
+import { Button } from '@/shared/ui/button';
+import { api, type InventoryItem } from '@/shared/api/apiClient';
+import { parseUsdToCents } from '@/shared/lib/format';
+import { TextField } from '@/shared/components/formFields';
+import { getItemQueryOptions, getItemsQueryOptions } from '@/shared/api/inventoryApi';
 
 function useSaveDetails(itemId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: Record<string, unknown>) => api.updateItem(itemId, body),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['item', itemId] });
-      void qc.invalidateQueries({ queryKey: ['items'] });
+      void qc.invalidateQueries({ queryKey: getItemQueryOptions(itemId).queryKey });
+      void qc.invalidateQueries({ queryKey: getItemsQueryOptions().queryKey });
     },
   });
 }

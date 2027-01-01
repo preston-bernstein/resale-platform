@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api/apiClient';
+import { api } from '@/shared/api/apiClient';
 import type { Tier1Context } from './tier1Context';
+import { getChannelsQueryOptions } from '@/shared/api/channelApi';
 
 export function useOAuthFlow({ channel, environment, onNotice }: Tier1Context) {
   const qc = useQueryClient();
@@ -22,7 +23,7 @@ export function useOAuthFlow({ channel, environment, onNotice }: Tier1Context) {
       setPastedUrl('');
       setAwaitingCallback(false);
       onNotice(`${channel.displayName} OAuth tokens encrypted and stored.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`${channel.displayName} callback error: ${err.message}`),
   });

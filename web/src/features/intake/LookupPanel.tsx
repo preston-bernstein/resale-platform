@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { Input } from '@/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Input } from '@/shared/ui/input';
 
 interface LookupPanelProps {
   code: string;

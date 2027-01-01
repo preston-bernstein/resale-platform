@@ -1,10 +1,10 @@
-import { NativeSelectOption } from '@/ui/native-select';
+import { NativeSelectOption } from '@/shared/ui/native-select';
 import type { FormEvent } from 'react';
-import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import type { LocationEntry } from '../api/apiClient';
-import { CATEGORIES } from '../components/categories';
-import { SelectField, TextAreaField, TextField } from '../components/formFields';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import type { LocationEntry } from '@/shared/api/apiClient';
+import { CATEGORIES } from '@/shared/lib/categories';
+import { SelectField, TextAreaField, TextField } from '@/shared/components/formFields';
 import type { IntakeFields } from './useIntakeFields';
 
 interface IntakeFormProps {

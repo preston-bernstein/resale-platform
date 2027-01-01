@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api/apiClient';
+import { api } from '@/shared/api/apiClient';
 import type { Tier1Context } from './tier1Context';
+import { getChannelsQueryOptions } from '@/shared/api/channelApi';
 
 export function usePatConnection({ channel, environment, onNotice }: Tier1Context) {
   const qc = useQueryClient();
@@ -17,7 +18,7 @@ export function usePatConnection({ channel, environment, onNotice }: Tier1Contex
     onSuccess: () => {
       setToken('');
       onNotice(`${channel.displayName} Personal Access Token encrypted and saved.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`${channel.displayName} token error: ${err.message}`),
   });

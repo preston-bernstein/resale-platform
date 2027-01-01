@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, type ChannelSummary } from '../api/apiClient';
+import { api, type ChannelSummary } from '@/shared/api/apiClient';
+import { getChannelsQueryOptions } from '@/shared/api/channelApi';
 
 type Notify = (message: string) => void;
 
@@ -9,7 +10,7 @@ export function useConsentToggle(channel: ChannelSummary, onNotice: Notify) {
     mutationFn: (enabled: boolean) => api.setChannelConsent(channel.id, enabled),
     onSuccess: (_res, enabled) => {
       onNotice(`${channel.displayName} automation consent ${enabled ? 'enabled' : 'revoked'}.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`Error: ${err.message}`),
   });
@@ -33,7 +34,7 @@ export function useSaveConnector(options: {
     onSuccess: () => {
       options.onSaved();
       onNotice(`${channel.displayName} signed webhook connector saved.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`${channel.displayName} connector error: ${err.message}`),
   });
@@ -64,7 +65,7 @@ export function useDeleteConnector(options: {
     onSuccess: () => {
       options.onDeleted();
       onNotice(`${channel.displayName} webhook connector removed.`);
-      void qc.invalidateQueries({ queryKey: ['channels'] });
+      void qc.invalidateQueries({ queryKey: getChannelsQueryOptions().queryKey });
     },
     onError: (err: Error) => onNotice(`Remove error: ${err.message}`),
   });
