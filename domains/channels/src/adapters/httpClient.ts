@@ -1,4 +1,4 @@
-import { HTTP_STATUS, ValidationError } from '#generic/errors.js';
+import { HTTP_STATUS, unwrap, ValidationError } from '#generic/errors.js';
 import { createJsonHttpClient, parseRetryAfterMs } from '#generic/http/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorPlatformError, ConnectorRateLimitedError } from '../core/errors.js';
@@ -68,7 +68,7 @@ async function assertChannelResponse(
     );
   }
   if (!res.ok) {
-    checkProviderRateLimitHeaders(channel, res.headers, Date.now());
+    unwrap(checkProviderRateLimitHeaders(channel, res.headers, Date.now()));
     if (!(allowNotFound && res.status === HTTP_STATUS.NOT_FOUND)) {
       throw new ConnectorPlatformError(channel, String(res.status), await res.text());
     }

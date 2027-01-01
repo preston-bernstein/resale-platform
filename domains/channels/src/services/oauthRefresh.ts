@@ -8,6 +8,9 @@ import {
   encryptEnvelope,
   type KeyRing,
 } from '#generic/security/crypto.js';
+import { type DbPool, withTenantTx } from '#generic/db.js';
+import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
+import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import type { RefreshTokenFn } from '#generic/security/oauth.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
 import { ConnectorAuthRevokedError } from '../core/errors.js';
@@ -61,7 +64,7 @@ export async function loadDecryptedCredentialRow(
       return {
         payload: decryptEnvelope(
           keyRing,
-          buildAadScope(tenantId, connectionId),
+          unwrap(buildAadScope(tenantId, connectionId)),
           toEnvelope(row),
           oauthTokenSchema,
         ),
@@ -109,7 +112,7 @@ async function persistCasRefresh(
 ): Promise<string> {
   const envelope = encryptEnvelope(
     params.keyRing,
-    buildAadScope(params.tenantId, params.connectionId),
+    unwrap(buildAadScope(params.tenantId, params.connectionId)),
     {
       accessToken: refreshed.accessToken,
       refreshToken: refreshed.refreshToken ?? params.refreshToken,

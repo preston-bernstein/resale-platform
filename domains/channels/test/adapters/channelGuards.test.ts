@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { DbClient } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
+import { errorOf } from '#test/resultError.js';
 import { buildAadScope } from '../../src/core/rateLimits.js';
 import {
   validateWebhookRequestEnvelope,
@@ -29,7 +30,7 @@ it('guards webhook envelope edges, signature verification and AAD scope', async 
   expect(await verifyEbayEcdsaSignature(Buffer.from('{}'), '   ', () => Promise.resolve(''))).toBe(
     false,
   );
-  expect(() => buildAadScope('  ', 'conn-1')).toThrow(ValidationError);
+  expect(errorOf(buildAadScope('  ', 'conn-1'))).toBeInstanceOf(ValidationError);
 });
 
 it('rejects invalid pacing cooldowns and sliding-window caps', async () => {

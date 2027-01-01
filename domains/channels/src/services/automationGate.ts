@@ -1,6 +1,5 @@
 import { withTenantTx } from '#generic/db.js';
-import { NotFoundError } from '#generic/errors.js';
-import { decryptEnvelope } from '#generic/security/crypto.js';
+import { NotFoundError, unwrap } from '#generic/errors.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
 import { type AutomationSession, decodeSession } from '../core/automationSession.js';
@@ -52,7 +51,7 @@ export function openAutomationGate(
           ? decodeSession(
               decryptEnvelope(
                 runtime.keyRing,
-                buildAadScope(params.tenantId, conn.id),
+                unwrap(buildAadScope(params.tenantId, conn.id)),
                 toEnvelope(row),
                 oauthTokenSchema,
               ).accessToken,

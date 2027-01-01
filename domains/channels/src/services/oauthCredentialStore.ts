@@ -1,6 +1,6 @@
 import { differenceInSeconds } from 'date-fns';
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import { isNullish } from '#generic/nullish.js';
 import { encryptEnvelope, type KeyRing, rewrapEnvelopeDek } from '#generic/security/crypto.js';
@@ -51,7 +51,7 @@ export class OAuthCredentialManager {
     }
     const envelope = encryptEnvelope(
       this.keyRing,
-      buildAadScope(params.tenantId, params.connectionId),
+      unwrap(buildAadScope(params.tenantId, params.connectionId)),
       params.payload,
     );
     await withTenantTx(
@@ -76,7 +76,7 @@ export class OAuthCredentialManager {
     refreshAheadSeconds?: number;
   }): Promise<string> {
     const refreshAheadSec = resolveRefreshAheadSec(params.refreshAheadSeconds);
-    const flightKey = buildAadScope(params.tenantId, params.connectionId);
+    const flightKey = unwrap(buildAadScope(params.tenantId, params.connectionId));
     return this.singleflight.run(flightKey, async () => {
       const loaded = await loadDecryptedCredentialRow(
         this.pool,
@@ -114,7 +114,7 @@ export class OAuthCredentialManager {
         for (const r of rows) {
           const rw = rewrapEnvelopeDek(
             this.keyRing,
-            buildAadScope(tenantId, r.connection_id),
+            unwrap(buildAadScope(tenantId, r.connection_id)),
             toEnvelope(r),
           );
           const updated = await updateWrappedDekRow(tx, {
