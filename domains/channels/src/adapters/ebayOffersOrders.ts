@@ -1,4 +1,4 @@
-import { dollarsToCents, formatDollarsPlain } from '#generic/money.js';
+import { dollarsToCents, formatDollarsPlain } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import type {
   NegotiationRulesPort,

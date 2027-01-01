@@ -1,4 +1,4 @@
-import { dollarsToCents } from '#generic/money.js';
+import { dollarsToCents } from '#generic/money/money.js';
 import type { NormalizedOrder, OrderSyncPort } from '../types.js';
 import {
   assertValidSinceDate,

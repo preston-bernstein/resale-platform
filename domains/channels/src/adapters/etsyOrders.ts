@@ -1,5 +1,5 @@
 import { formatISO, fromUnixTime } from 'date-fns';
-import { fractionToCents } from '#generic/money.js';
+import { fractionToCents } from '#generic/money/money.js';
 import type { NormalizedOrder, OrderSyncPort } from '../types.js';
 import { assertValidSinceDate, type ChannelHttpClient } from './httpClient.js';
 import { etsyReceiptsSchema } from './salesSchemas.js';

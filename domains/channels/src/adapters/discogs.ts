@@ -1,4 +1,4 @@
-import { centsToDollarsNumber, dollarsToCents } from '#generic/money.js';
+import { centsToDollarsNumber, dollarsToCents } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import {

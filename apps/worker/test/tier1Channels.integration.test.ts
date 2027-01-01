@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { createKeyRing } from '#generic/crypto.js';
+import { createKeyRing } from '#generic/security/crypto.js';
 import { createTestDb, type TestDbContext } from '#test/pgTestDb.js';
 import { createOperatorApiApp } from '../src/worker.js';
 

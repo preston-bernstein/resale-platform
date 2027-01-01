@@ -1,5 +1,5 @@
 import { AsyncTask, SimpleIntervalJob, ToadScheduler } from 'toad-scheduler';
-import { newRunId } from '#generic/logger.js';
+import { newRunId } from '#generic/logging/logger.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import type { AlertLinkConfig } from '#product/actionTokens.js';
 import type { WorkerMetrics } from './workerMetrics.js';

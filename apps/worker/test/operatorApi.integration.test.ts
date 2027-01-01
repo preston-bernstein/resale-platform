@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { deriveActionTokenSecret } from '#generic/actionToken.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
+import { deriveActionTokenSecret } from '#generic/security/actionToken.js';
 import { InMemoryMediaStorage } from '#inventory';
 import { createTestDb, type TestDbContext } from '#test/pgTestDb.js';
 import { createOperatorApiApp, runWorkerTick } from '../src/worker.js';

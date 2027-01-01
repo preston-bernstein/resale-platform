@@ -1,7 +1,7 @@
 import { createPgPool } from '#generic/db.js';
 import { isMainModule, parseEnv } from '#generic/env.js';
-import { registerGracefulShutdown } from '#generic/http.js';
-import { createLogger } from '#generic/logger.js';
+import { registerGracefulShutdown } from '#generic/http/http.js';
+import { createLogger } from '#generic/logging/logger.js';
 import { type AlertSink, NtfyClient } from '#generic/ntfy.js';
 import { LocalFilesystemMediaStorage } from '#inventory';
 import type { AlertLinkConfig } from '#product/actionTokens.js';

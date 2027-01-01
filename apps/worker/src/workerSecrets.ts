@@ -1,6 +1,6 @@
 import { open } from 'node:fs/promises';
-import { deriveActionTokenSecret } from '#generic/actionToken.js';
-import { createKeyRing, type KeyRing, parseHexKey } from '#generic/crypto.js';
+import { deriveActionTokenSecret } from '#generic/security/actionToken.js';
+import { createKeyRing, type KeyRing, parseHexKey } from '#generic/security/crypto.js';
 
 /**
  * Loads the primary AEAD KeyRing (version 1) from `MASTER_KEY_FILE` for credential envelope encryption.

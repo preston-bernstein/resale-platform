@@ -1,4 +1,4 @@
-import { dollarsToCents } from '#generic/money.js';
+import { dollarsToCents } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import { type AdapterRemoteState, type ChannelAdapter, type ListingPort } from '../types.js';
