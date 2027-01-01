@@ -2,17 +2,10 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { UpstreamError, ValidationError } from '#generic/errors.js';
+import { errorOf } from '#test/resultError.js';
 import { lookupBookByIsbn, lookupDiscogsRelease } from '../adapters/catalogLookup.js';
 import { renderPairingQrSvg } from '../services/intake.js';
 import { exportInventoryCsv, normalizeIsbn, parseInventoryCsv } from './isbn.js';
-
-function valueOrError(run: () => string): unknown {
-  try {
-    return run();
-  } catch (err) {
-    return err;
-  }
-}
 
 describe('domains/inventory/core — CSV formula protection, ISBN, QR & catalog lookup guards', () => {
   it('neutralizes spreadsheet formula prefixes on CSV export and parses cleanly', () => {
@@ -25,7 +18,7 @@ describe('domains/inventory/core — CSV formula protection, ISBN, QR & catalog 
     expect(parseInventoryCsv('title,price\nBook,1000\n')).toEqual([
       { title: 'Book', price: '1000' },
     ]);
-    expect(() => normalizeIsbn('0000000001')).toThrow(ValidationError);
+    expect(errorOf(normalizeIsbn('0000000001'))).toBeInstanceOf(ValidationError);
   });
 
   it('rejects unsafe QR pairing URLs and malformed catalog lookup responses', async () => {
@@ -56,7 +49,8 @@ it('accepts every 978 ISBN-13 with a correct check digit, or rejects it as out o
         const sum = digits.reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 1 : 3), 0);
         const isbn = `${digits.join('')}${(10 - (sum % 10)) % 10}`;
         // WHY: isbn3 rejects digit groups that no agency has been assigned.
-        const outcome = valueOrError(() => normalizeIsbn(isbn));
+        const result = normalizeIsbn(isbn);
+        const outcome = result.ok ? result.value : result.error;
         expect(outcome === isbn || outcome instanceof ValidationError).toBe(true);
       },
     ),

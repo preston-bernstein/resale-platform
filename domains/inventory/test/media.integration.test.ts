@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { unwrap } from '#generic/errors.js';
 import {
   buildTestJpegWithExif,
   createTestDb,
@@ -8,6 +9,7 @@ import {
   type TestDbContext,
   withTempDir,
 } from '#test/pgTestDb.js';
+import { errorOf } from '#test/resultError.js';
 import {
   buildStorageKey,
   createPhonePairingToken,
@@ -119,8 +121,8 @@ it('looks up books by ISBN and Discogs releases, and validates ISBNs', async () 
   });
 
   // isbn3 check-digit validation + ISBN-10 -> ISBN-13 conversion
-  expect(normalizeIsbn('0-441-17271-7')).toBe('9780441172719');
-  expect(() => normalizeIsbn('9780441172710')).toThrow(/Invalid ISBN/);
+  expect(unwrap(normalizeIsbn('0-441-17271-7'))).toBe('9780441172719');
+  expect(errorOf(normalizeIsbn('9780441172710')).message).toMatch(/Invalid ISBN/);
 
   const discogs = await lookupDiscogsRelease(
     123456,
