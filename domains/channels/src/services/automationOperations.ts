@@ -1,4 +1,4 @@
-import { createAutomatedListingPort } from '../adapters/automatedConnector.js';
+import { createAutomatedListingPort } from '../automation/automatedConnector.js';
 import {
   type AutomationReport,
   type DryRunReason,

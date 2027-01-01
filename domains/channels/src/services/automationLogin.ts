@@ -1,9 +1,9 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
 import type { KeyRing } from '#generic/security/crypto.js';
-import { defaultSleep } from '../adapters/automationOperationRunner.js';
-import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { defaultSleep } from '../automation/automationOperationRunner.js';
+import { runSteps, type StepRunResult } from '../automation/automationStepRunner.js';
+import { withSidecarPage } from '../automation/sidecarPage.js';
 import { containsMarker } from '../core/automationMarkers.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, DryRunReason, RunMode } from '../core/automationPolicy.js';

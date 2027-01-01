@@ -1,6 +1,6 @@
 import { unwrap } from '#generic/errors.js';
-import { runSteps, type StepRunDeps } from '../adapters/automationStepRunner.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { runSteps, type StepRunDeps } from '../automation/automationStepRunner.js';
+import { withSidecarPage } from '../automation/sidecarPage.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, StepOutcome } from '../core/automationPolicy.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
