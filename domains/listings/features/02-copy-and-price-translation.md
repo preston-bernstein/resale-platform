@@ -7,7 +7,7 @@
 ---
 
 ## 1. Goal
-Convert one canonical `inventory` item (+ its category satellite) into channel-ready **title**, **description**, **condition grade**, **photo slice**, and **fee-adjusted asking price** without mutating `inventory` or leaking marketplace quirks back upstream.
+Convert one canonical `inventory` item (+ its category satellite) into channel-ready **title**, **description**, **condition grade**, **photo slice**, and **fee-adjusted asking price**. Do this without mutating `inventory` or leaking marketplace quirks back upstream.
 
 ---
 
@@ -33,7 +33,7 @@ translateForChannel(item, satelliteDetails, photos, channelProfile, overrides?) 
 Maps each category's canonical condition enum to the target channel's expected vocabulary (for example, Clothing `'NWT'` → eBay `NEW_WITH_TAGS`, Mercari `New`, Facebook `New`; Electronics `'For Parts'` → eBay `FOR_PARTS_OR_NOT_WORKING`, Reverb `Non Functioning`). Where a channel has its own native scale (Discogs Goldmine, Reverb scale), `music_media` and `music_gear` pass through **1:1 natively** with zero lossy translation.
 
 ### 2.3 Photo Ordering & Cap
-Preserves `inventory.item_photos.sort_order`, trims to the channel's maximum photo count (for example, Mercari 12, Poshmark 16, eBay 24, Discogs/Reverb/FB limits), and attaches the channel's target image preset hint (handled at upload time by `channels/`).
+Preserves `inventory.item_photos.sort_order`, trims to the channel's maximum photo count. Limits differ (for example, Mercari 12, Poshmark 16, eBay 24, Discogs/Reverb/FB limits). It also attaches the channel's target image preset hint (handled at upload time by `channels/`).
 
 ---
 
