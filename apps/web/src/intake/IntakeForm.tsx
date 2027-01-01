@@ -2,17 +2,9 @@ import type { FormEvent } from 'react';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import type { LocationEntry } from '../api/apiClient';
-import { SelectField, TextAreaField, TextField } from './formFields';
+import { CATEGORIES } from '../components/categories';
+import { SelectField, TextAreaField, TextField } from '../components/formFields';
 import type { IntakeFields } from './useIntakeFields';
-
-const CATEGORIES = [
-  ['music_gear', 'Music Gear'],
-  ['music_media', 'Music Media / Vinyl'],
-  ['electronics', 'Electronics'],
-  ['book', 'Books'],
-  ['clothing', 'Clothing'],
-  ['general', 'General'],
-] as const;
 
 interface IntakeFormProps {
   fields: IntakeFields;
