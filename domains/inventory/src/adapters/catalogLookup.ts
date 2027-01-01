@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UpstreamError, ValidationError } from '#generic/errors.js';
-import { HTTP_STATUS } from '#generic/http.js';
-import { createJsonHttpClient } from '#generic/httpClient.js';
+import { HTTP_STATUS } from '#generic/http/http.js';
+import { createJsonHttpClient } from '#generic/http/httpClient.js';
 import { normalizeIsbn } from '../core/isbn.js';
 
 const OPEN_LIBRARY_BOOKS_URL = 'https://openlibrary.org/api/books';

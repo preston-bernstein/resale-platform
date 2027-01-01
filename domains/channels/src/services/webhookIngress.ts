@@ -1,6 +1,6 @@
-import { sha256Hex } from '#generic/crypto.js';
 import { type DbPool, withRoleTx } from '#generic/db.js';
 import { HTTP_STATUS } from '#generic/errors.js';
+import { sha256Hex } from '#generic/security/crypto.js';
 import { type ChannelId, DB_ROLES } from '#product/coreTypes.js';
 import {
   type EbaySignatureHeader,

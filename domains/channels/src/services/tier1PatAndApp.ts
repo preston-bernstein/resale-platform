@@ -1,6 +1,6 @@
-import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.js';
 import { type DbClient, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
+import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { tier1AppConfigSchema } from '../core/storedSecrets.js';
 import {
