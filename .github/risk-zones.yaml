@@ -7,7 +7,7 @@ high:
   - "docker/**"                           # images, nginx and the Postgres init scripts (roles, row-level security)
   - "deploy/**"
   - "domains/*/migrations/**"             # applied migrations are immutable
-  - "shared/src/generic/security/crypto*.ts"# credential encryption
+  - "shared/src/generic/security/crypto*.ts"  # credential encryption
   - "shared/src/generic/security/oauth.ts"
   - "shared/src/generic/security/actionToken.ts"   # signed action links
   - "shared/src/generic/logging/scrub.ts"         # keeps secrets out of logs
