@@ -2390,7 +2390,7 @@ Public pages only: used to check the site is reachable through the VPN.
 
 ##### operation
 
-> `readonly` **operation**: `"probe"` \| [`AutomationOperation`](#automationoperation) \| `"login"`
+> `readonly` **operation**: `"probe"` \| `"login"` \| [`AutomationOperation`](#automationoperation)
 
 ##### reason
 
@@ -4064,6 +4064,14 @@ May run the step marked `submit`.
 
 `Promise`\<\{ `status`: `number`; `url`: `string`; \}\>
 
+##### recipe
+
+> **recipe**: () => `Promise`\<[`AutomationRecipe`](#automationrecipe)\>
+
+###### Returns
+
+`Promise`\<[`AutomationRecipe`](#automationrecipe)\>
+
 ##### upload
 
 > **upload**: (`pageId`, `selector`, `files`) => `Promise`\<`number`\>
@@ -4568,6 +4576,10 @@ a browser. Selectors are authored by hand and are NOT verified against the live 
 ### AUTOMATION\_RECIPES
 
 > `const` **AUTOMATION\_RECIPES**: `Readonly`\<`Record`\<[`AutomatedChannel`](#automatedchannel), [`AutomationRecipe`](#automationrecipe)\>\>
+
+Local contract fixtures for generated docs and tests. Production reads the site steps from the
+private marketplace manager. Pacing caps stay local so gates need no sidecar request inside a
+database transaction.
 
 ***
 

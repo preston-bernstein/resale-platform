@@ -3,7 +3,6 @@ import { runSteps, type StepRunDeps } from '../automation/automationStepRunner.j
 import { withSidecarPage } from '../automation/sidecarPage.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, StepOutcome } from '../core/automationPolicy.js';
-import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationRuntime, createRuntimeClient } from './automationRuntime.js';
 
@@ -17,8 +16,8 @@ export async function runAutomationProbe(params: {
   channel: AutomatedChannel;
 }): Promise<{ report: AutomationReport }> {
   const { channel } = params;
-  const recipe = AUTOMATION_RECIPES[channel];
   const client = createRuntimeClient(params.runtime, channel);
+  const recipe = await client.recipe();
   const deps = {
     client,
     recipe,

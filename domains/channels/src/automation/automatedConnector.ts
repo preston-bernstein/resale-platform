@@ -1,7 +1,6 @@
 import { unwrap, ValidationError } from '#generic/errors.js';
 import { classifyRemoteState, extractListingId } from '../core/automationMarkers.js';
 import { buildListingVars, type PlanVars, planSteps } from '../core/automationPlanner.js';
-import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomationOperation } from '../core/automationRecipeTypes.js';
 import { ConnectorPlatformError } from '../core/errors.js';
 import type {
@@ -53,14 +52,13 @@ async function create(
   config: AutomatedConnectorConfig,
   payload: AdapterListingPayload,
 ): Promise<{ externalListingId: string; externalUrl?: string }> {
-  const { run, report } = await runOperation(
+  const { run, report, recipe } = await runOperation(
     config,
     'create',
     buildListingVars(payload),
     payload.photoKeys,
   );
   if (!report.submitted) return { externalListingId: `dryrun:${payload.itemId}` };
-  const recipe = AUTOMATION_RECIPES[config.channel];
   const id = run.finalUrl ? extractListingId(recipe, run.finalUrl) : null;
   if (!id || !report.finalUrl) {
     throw new ConnectorPlatformError(
@@ -109,7 +107,7 @@ async function readRemoteState(
   config: AutomatedConnectorConfig,
   listingId: string,
 ): Promise<AdapterRemoteState> {
-  const recipe = AUTOMATION_RECIPES[config.channel];
+  const recipe = await config.client.recipe();
   const [step] = unwrap(
     planSteps(
       recipe,

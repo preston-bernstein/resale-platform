@@ -8,7 +8,12 @@ import type {
   RunPolicy,
 } from '../core/automationPolicy.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
-import type { AutomatedChannel, AutomationOperation } from '../core/automationRecipeTypes.js';
+import type {
+  AutomatedChannel,
+  AutomationOperation,
+  AutomationRecipe,
+} from '../core/automationRecipeTypes.js';
+import { ConnectorUnsupportedOperationError } from '../core/errors.js';
 import { runSteps, type StepRunResult } from './automationStepRunner.js';
 import type { SidecarClient, SidecarProfile } from './sidecarClient.js';
 import { withSidecarPage } from './sidecarPage.js';
@@ -29,6 +34,7 @@ export const defaultSleep = (ms: number): Promise<void> =>
 export interface OperationRun {
   run: StepRunResult;
   report: AutomationReport;
+  recipe: AutomationRecipe;
 }
 
 export async function runOperation(
@@ -37,7 +43,10 @@ export async function runOperation(
   vars: PlanVars,
   photoKeys: readonly string[] = [],
 ): Promise<OperationRun> {
-  const recipe = AUTOMATION_RECIPES[config.channel];
+  if (!AUTOMATION_RECIPES[config.channel].operations[operation]) {
+    throw new ConnectorUnsupportedOperationError(config.channel, operation);
+  }
+  const recipe = await config.client.recipe();
   const plan = unwrap(planOperation(recipe, operation, vars));
   const deps = {
     client: config.client,
@@ -56,7 +65,7 @@ export async function runOperation(
   config.onReport?.(report);
   // WHY: a dry run reports a blocked page and carries on; only a live run must fail loudly.
   if (run.blocker && config.policy.submit) throw run.blocker;
-  return { run, report };
+  return { run, report, recipe };
 }
 
 function describePolicy(policy: RunPolicy): { mode: RunMode; reason: DryRunReason } {
