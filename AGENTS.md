@@ -1,6 +1,6 @@
 # AGENTS.md — Persistent Engineering Brief (Prickles `AI2`)
 
-last-reviewed: 2026-12-30
+last-reviewed: 2026-12-31
 
 Authoritative rules for every human developer and AI coding agent working in this repository.
 
@@ -50,8 +50,8 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
   - `domains/negotiation/` → `shared/` + `#inventory` barrel only
   - `apps/worker`, `apps/migrate`, `apps/doctor` → thin SQL-free handlers importing domain public barrels only
   - `apps/webhook-ingress` → `shared` + `#channels/webhookIngress` ONLY (zero credential/adapter access)
-  - `apps/web` → the Companion Operator PWA (Vite + React, own `package.json` and tests). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
-  - UI rule: use Tailwind with shadcn components, always before a custom component. Add a missing one with `npx shadcn@latest add <name>` in `apps/web`. Write no plain HTML control outside `apps/web/src/ui`; lint fails on it.
+  - `web` → the Companion Operator PWA (Vite + React, own `package.json` and tests), laid out as `src/app`, `src/features/<domain>` and `src/shared` ([ADR 0019](docs/architecture/adr/0019-react-feature-folders.md)). ESLint and knip cover it; Biome and jscpd skip it. The shared core gate and `npm run web:check` (typecheck, `dependency-cruiser`, tests, build) cover it. Keep pages thin: state and requests live in hooks, markup in small components.
+  - UI rule: use Tailwind with shadcn components, always before a custom component. Add a missing one with `npx shadcn@latest add <name>` in `web`. Write no plain HTML control outside `web/src/shared/ui`; lint fails on it.
 
 ## Non-Negotiable Security & Data Invariants
 - Never weaken PostgreSQL `FORCE ROW LEVEL SECURITY`, `core.tenant_db_roles`, `WITH (security_invoker = true)` views, `ON DELETE RESTRICT`, or immutability triggers.
@@ -77,7 +77,7 @@ Run **`npm run check`** before every commit/PR. It MUST pass with zero errors:
 8. `npm run docs:check` (Mermaid arch graph freshness, TypeDoc API freshness, Spectral OpenAPI lint, `markdownlint-cli2`, `dup:docs`, Vale, Lychee)
 9. `vitest run` (real PostgreSQL via PGlite + 4-mode RLS + 7 Architecture/Docs Fitness Laws + OpenAPI contract + `fast-check`)
 10. `tsc -p tsconfig.build.json` (clean production `dist/` build)
-11. `npm run web:check` (the `apps/web` checks)
+11. `npm run web:check` (the `web` checks)
 
 Then run the shared stack gates: `bash scripts/gates.sh run --matching`, which runs every gate whose pack matches this repo. CI runs the same through the reusable workflow, from the bundle pinned in `.gates-pin`. The core gate holds every function to 50 lines, 10 branches and 4 parameters, tests included, and the repo keeps no lizard baseline. Applied SQL migrations are immutable. Never skip hooks with `--no-verify`.
 

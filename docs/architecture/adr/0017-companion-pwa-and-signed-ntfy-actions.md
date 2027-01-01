@@ -23,9 +23,9 @@ recheck: 2027-06-01
 
 ## Decision
 
-1. **Hybrid UI split (`NocoDB` + `apps/web` Companion PWA):**
+1. **Hybrid UI split (`NocoDB` + `web` Companion PWA):**
    - Keep NocoDB for bulk inventory table/gallery CRUD and ad-hoc filtering.
-   - Add a lightweight, installable React + Vite + Tailwind PWA (`apps/web`) typed directly from `docs/openapi/operator-api.json` (`openapi-typescript`) with zero backend/SQL imports, packaged in a hardened non-root read-only Nginx container (`127.0.0.1:8083`).
+   - Add a lightweight, installable React + Vite + Tailwind PWA (`web`) typed directly from `docs/openapi/operator-api.json` (`openapi-typescript`) with zero backend/SQL imports, packaged in a hardened non-root read-only Nginx container (`127.0.0.1:8083`).
    - Connect to the operator's existing external `ntfy` server by default (`NTFY_URL`/`NTFY_TOKEN`), demoting the bundled Compose `ntfy` container to an optional `local-ntfy` profile.
 2. **Zero-secret HMAC-SHA256 `ntfy` 1-tap quick-actions:**
    - Safe, idempotent quick-actions (`reservation.release`, `manual_task.complete`) use short-lived HMAC-SHA256 signed tokens (`shared/src/generic/security/actionToken.ts`) derived via HKDF-SHA256 from `master_key` (or `NTFY_ACTION_SECRET`).
@@ -47,4 +47,4 @@ recheck: 2027-06-01
 
 - `shared/src/generic/security/actionToken.test.ts` (unit + `fast-check` round-trip property tests).
 - `apps/worker/test/actionRoutes.integration.test.ts` (HMAC verification, 409 replay rejection, cross-tenant `FORCE RLS` isolation).
-- `apps/web/src/app.test.tsx` + `npm run web:check` + Docker Live Stack Smoke Test (`scripts/smokeCompose.sh`).
+- `web/src/app/app.test.tsx` + `npm run web:check` + Docker Live Stack Smoke Test (`scripts/smokeCompose.sh`).

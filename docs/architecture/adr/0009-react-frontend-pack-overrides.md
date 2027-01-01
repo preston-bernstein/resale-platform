@@ -1,13 +1,16 @@
 ---
 id: "0009"
-status: accepted
+status: superseded
+superseded_by: "0019"
 tool: React frontend layout
 reason: The react-frontend layout rules need folders deeper than the layout pack allows under apps/web.
 sources:
-  - https://github.com/preston-bernstein/resale-platform/blob/main/apps/web/eslint.config.mjs
+  - https://github.com/preston-bernstein/resale-platform/blob/main/web/eslint.config.mjs
 recheck: 2027-06-01
 ---
 # 0009: React Pack Rules Not Adopted in `apps/web`
+
+Superseded by [ADR 0019](./0019-react-feature-folders.md). The app now lives in `web/`.
 
 | Pack rule | What the app does instead | Why not now |
 |---|---|---|
