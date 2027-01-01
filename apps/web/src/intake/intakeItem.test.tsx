@@ -29,8 +29,8 @@ it('shows the selected item with its prices and photos', async () => {
   renderApp('/items/i1');
   expect(await screen.findByText('Selected Item')).toBeInTheDocument();
   expect(screen.getByText(/Status: active/)).toHaveTextContent('Ask: $150.00 · Floor: —');
-  expect(screen.getByAltText('Juno 106')).toHaveAttribute('src', '/api/media/ph1');
-  expect(screen.getByAltText('side view')).toHaveAttribute('src', '/api/media/ph2');
+  expect(screen.getByAltText('Juno 106')).toHaveAttribute('src', expect.stringContaining('/api/media/ph1'));
+  expect(screen.getByAltText('side view')).toHaveAttribute('src', expect.stringContaining('/api/media/ph2'));
 });
 
 it('cross-lists to the toggled channels', async () => {

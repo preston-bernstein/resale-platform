@@ -1,0 +1,74 @@
+import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
+import type { ItemPhoto } from '../api/apiClient';
+import { type Edge, usePhotoEditor } from './usePhotoEditor';
+
+const EDGES: readonly (readonly [Edge, string])[] = [
+  ['top', 'Cut top'],
+  ['right', 'Cut right'],
+  ['bottom', 'Cut bottom'],
+  ['left', 'Cut left'],
+];
+
+type Editor = ReturnType<typeof usePhotoEditor>;
+
+export function PhotoEditor(props: { photo: ItemPhoto; src: string; onClose: () => void }) {
+  const editor = usePhotoEditor(props.photo, props.onClose);
+  return (
+    <Card arrange="stack-xs" padding="sm">
+      <div className="space-y-2 text-sm">
+      <img src={props.src} alt="Photo being edited" className="max-h-80 mx-auto" />
+      <p className="text-muted-foreground">Each Apply starts from the original photo.</p>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={editor.auto} onChange={(e) => editor.setAuto(e.target.checked)} />
+        Auto crop (plain backdrop)
+      </label>
+      <Button variant="outline" size="sm" onClick={editor.turn}>
+        Rotate ({editor.rotate}°)
+      </Button>
+      <CropSliders editor={editor} />
+      <EditorActions editor={editor} onClose={props.onClose} />
+      {editor.error && <p className="text-destructive">{editor.error}</p>}
+      </div>
+    </Card>
+  );
+}
+
+function CropSliders({ editor }: { editor: Editor }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {EDGES.map(([edge, label]) => (
+        <label key={edge} className="block">
+          {label}: {editor.crop[edge]}%
+          <input
+            type="range"
+            min={0}
+            max={45}
+            aria-label={label}
+            value={editor.crop[edge]}
+            onChange={(e) => editor.setEdge(edge, Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function EditorActions({ editor, onClose }: { editor: Editor; onClose: () => void }) {
+  const actions = [
+    ['Apply', editor.apply],
+    ['Restore original', editor.restore],
+    ['Delete photo', editor.remove],
+    ['Close', onClose],
+  ] as const;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {actions.map(([label, run]) => (
+        <Button key={label} variant="outline" size="sm" onClick={run} disabled={editor.busy}>
+          {label}
+        </Button>
+      ))}
+    </div>
+  );
+}
