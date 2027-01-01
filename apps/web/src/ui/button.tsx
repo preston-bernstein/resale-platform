@@ -15,6 +15,7 @@ const buttonVariants = cva(
         outline: 'border-input bg-card text-foreground-soft hover:bg-background',
         'destructive-outline': 'border-destructive-border text-destructive hover:bg-destructive-soft',
         secondary: 'bg-muted text-foreground hover:bg-muted-hover',
+        ghost: 'text-foreground hover:bg-muted',
       },
       size: {
         icon: 'px-2 py-1.5 text-xs',

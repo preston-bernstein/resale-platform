@@ -9,4 +9,8 @@ function NativeSelect({ className, size, tone, ...props }: NativeSelectProps) {
   return <select className={cn(controlVariants({ size, tone }), className)} {...props} />;
 }
 
-export { NativeSelect };
+function NativeSelectOption(props: ComponentProps<'option'>) {
+  return <option data-slot="native-select-option" {...props} />;
+}
+
+export { NativeSelect, NativeSelectOption };
