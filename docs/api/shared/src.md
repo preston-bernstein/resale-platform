@@ -2637,6 +2637,24 @@ Optional gross-price threshold in cents below which `fixedFeeCents` applies inst
 
 ***
 
+### MasterPhoto
+
+#### Properties
+
+##### data
+
+> **data**: `Buffer`
+
+##### height
+
+> **height**: `number`
+
+##### width
+
+> **width**: `number`
+
+***
+
 ### NtfyAction
 
 #### Properties
@@ -4746,6 +4764,24 @@ Returns `inheritedRunId` when set; otherwise mints a sortable correlation ID
 #### Returns
 
 `string`
+
+***
+
+### normalizeMasterPhoto()
+
+> **normalizeMasterPhoto**(`buf`): `Promise`\<[`MasterPhoto`](#masterphoto)\>
+
+Builds the stored master photo: upright, metadata-free JPEG with the longest edge capped at 1600px.
+
+#### Parameters
+
+##### buf
+
+`Buffer`
+
+#### Returns
+
+`Promise`\<[`MasterPhoto`](#masterphoto)\>
 
 ***
 

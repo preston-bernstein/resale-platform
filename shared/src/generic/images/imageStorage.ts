@@ -14,6 +14,8 @@ export {
   type ImageStoragePort,
   inferImageMimeFromPath,
   MAX_IMAGE_INPUT_BYTES,
+  type MasterPhoto,
+  normalizeMasterPhoto,
   type SupportedImageMime,
   stripImageMetadata,
 } from './imageSanitizer.js';

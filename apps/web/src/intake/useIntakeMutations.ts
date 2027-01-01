@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, type InventoryItem } from '../api/apiClient';
-import { fileToBase64 } from './fileToBase64';
+import { fileToBase64 } from '../components/fileToBase64';
 import { type IntakeFields, toCreateItemBody } from './useIntakeFields';
 
 type Notify = (message: string) => void;
