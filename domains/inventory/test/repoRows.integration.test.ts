@@ -14,6 +14,7 @@ import * as queries from '../src/repo/itemQueryRepo.js';
 import * as items from '../src/repo/itemRepo.js';
 import * as writes from '../src/repo/itemWriteRepo.js';
 import * as outbox from '../src/repo/outboxRepo.js';
+import * as photos from '../src/repo/photoWriteRepo.js';
 
 const REPO_DIR = fileURLToPath(new URL('../src/repo', import.meta.url));
 
@@ -88,6 +89,8 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
         mimeType: 'image/png',
         sizeBytes: 1,
       }),
+    updateItemPhotoRow: (tx) =>
+      photos.updateItemPhotoRow(tx, photoId, { widthPx: 2, heightPx: 2, sizeBytes: 2 }),
     readOutboxEventsAfterCursor: (tx) =>
       asDispatcher(tx, () => outbox.readOutboxEventsAfterCursor(tx, 'probe', 10)),
   };

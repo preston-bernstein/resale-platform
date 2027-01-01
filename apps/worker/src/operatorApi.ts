@@ -20,6 +20,7 @@ import { registerChannelsAndDashboardRoutes } from './routes/channelsRoutes.js';
 import { registerInventoryRoutes } from './routes/inventoryRoutes.js';
 import { registerListingsRoutes } from './routes/listingsRoutes.js';
 import { registerNegotiationRoutes } from './routes/negotiationRoutes.js';
+import { registerPhotoRoutes } from './routes/photoRoutes.js';
 
 export interface OperatorApiOptions {
   useSetLocalRole?: boolean;
@@ -111,6 +112,7 @@ function registerAllOperatorRoutes(
   attachTenantHeaderGuard(app, opts.internalProxySecret);
   registerReservationRoutes(app, pool, appRoleOpt);
   registerInventoryRoutes(app, { pool, appRoleOpt, mediaStorage: opts.mediaStorage });
+  registerPhotoRoutes(app, { pool, appRoleOpt, mediaStorage: opts.mediaStorage });
   registerListingsRoutes(app, { pool, appRoleOpt, alertSink: opts.alertSink, linkConfig });
   registerNegotiationRoutes(app, { pool, appRoleOpt });
   registerChannelsAndDashboardRoutes(app, {
