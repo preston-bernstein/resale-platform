@@ -1,7 +1,8 @@
-import { Bell, Camera, CheckSquare, Inbox, Plug } from 'lucide-react';
+import { Aperture, Bell, Camera, CheckSquare, Inbox, Plug } from 'lucide-react';
 
 export const NAV_ITEMS = [
   { to: '/', label: 'Queue', icon: Bell, end: true },
+  { to: '/capture', label: 'Capture', icon: Aperture, end: false },
   { to: '/intake', label: 'Intake', icon: Camera, end: false },
   { to: '/offers', label: 'Offers', icon: Inbox, end: false },
   { to: '/tasks', label: 'Tasks', icon: CheckSquare, end: false },

@@ -1,7 +1,7 @@
 // Dependency contract for the operator PWA (core-logic pack). Run it from this folder: `npx depcruise src`.
 // Layers, outermost first: pages -> feature folders -> components -> tier1, tier2, shell -> api (the server client).
-const FEATURES = "(channels|intake|offers|queue|tasks)";
-const UI = "(App|main|pages|components|shell|tier1|tier2|channels|intake|offers|queue|tasks)";
+const FEATURES = "(capture|channels|intake|offers|queue|tasks)";
+const UI = "(App|main|pages|components|shell|tier1|tier2|capture|channels|intake|offers|queue|tasks)";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
