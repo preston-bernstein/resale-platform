@@ -19,7 +19,7 @@ function renderDependencyGraphMarkdown() {
       '--include-only',
       '^(shared|domains|apps)',
       '--exclude',
-      '(\\.test\\.ts$|^apps/web/)',
+      '\\.test\\.ts$',
       '--collapse',
       COLLAPSE_REGEX,
       '--output-type',

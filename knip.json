@@ -20,23 +20,20 @@
         "shared/test/**/*.ts",
         "domains/*/test/**/*.ts",
         "apps/*/test/**/*.ts",
-        "!**/*.test.ts!",
-        "!apps/web/**"
+        "!**/*.test.ts!"
       ]
     },
-    "apps/web": {
+    "web": {
       "entry": [
-        "src/main.tsx!",
-        ".dependency-cruiser.cjs"
+        "src/app/main.tsx!"
       ],
       "project": [
         "src/**/*.{ts,tsx}!",
         "!src/**/*.test.{ts,tsx}!",
-        "!src/testing/**!",
-        "!src/testSetup.ts!"
+        "!src/shared/testing/**!"
       ],
       "ignore": [
-        "src/api/openapiTypes.ts"
+        "src/shared/api/openapiTypes.ts"
       ],
       "ignoreDependencies": [
         "tailwindcss"

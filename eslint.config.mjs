@@ -11,7 +11,7 @@ import { boundaryConfigs } from './scripts/eslint/boundaryRules.mjs';
 import { pricklesPlugin } from './scripts/eslint/commentRules.mjs';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', 'apps/web/src/api/openapiTypes.ts'] },
+  { ignores: ['**/dist/**', '**/coverage/**', 'web/src/shared/api/openapiTypes.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -98,7 +98,7 @@ export default tseslint.config(
   },
   // WHY: production code gets tighter size, readability and constant caps than tests.
   {
-    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.{ts,tsx}'],
+    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.{ts,tsx}', 'web/src/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
@@ -155,7 +155,7 @@ export default tseslint.config(
   },
   // Enforce canonical DB_ROLES & PG_ERROR_CODES constants (ban raw role/PG-code string literals)
   {
-    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
+    files: ['shared/src/**/*.ts', 'domains/*/src/**/*.ts', 'apps/*/src/**/*.ts', 'web/src/**/*.ts'],
     ignores: ['**/*.test.ts', 'shared/src/product/coreTypes.ts', 'shared/src/generic/dbCore.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -203,14 +203,14 @@ export default tseslint.config(
   ...boundaryConfigs,
   // 7. Tool configs and scripts at the repo root sit outside every tsconfig project, so they get no type-aware rules.
   {
-    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs', 'apps/web/*.{cjs,mjs}'],
+    files: ['*.{cjs,mjs,js,ts}', 'scripts/**/*.mjs', 'web/*.{cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: { process: 'readonly' } },
   },
   // WHY: these JS config files type themselves with JSDoc `@type {import()}`, which is not TSDoc.
-  { files: ['apps/web/*.cjs'], rules: { 'tsdoc/syntax': 'off' } },
+  { files: ['web/*.cjs'], rules: { 'tsdoc/syntax': 'off' } },
   {
-    files: ['*.cjs', 'apps/web/*.cjs'],
+    files: ['*.cjs', 'web/*.cjs'],
     languageOptions: { globals: { module: 'writable' } },
   },
 );

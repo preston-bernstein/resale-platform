@@ -30,4 +30,4 @@ high:
 medium:
   - "docs/**"
   - "scripts/**"
-  - "apps/web/**"
+  - "web/**"

@@ -6,7 +6,7 @@ setup() {
 
 @test "accepts the branch names the team and the bots use" {
   for branch in feat/add-login fix/a batch/big-change story/s1 agent/x \
-    dependabot/npm_and_yarn/apps/web/web-1a2b renovate/node-26.x \
+    dependabot/npm_and_yarn/web/web-1a2b renovate/node-26.x \
     release-please--branches--main--components--resale-platform; do
     run bash "$SCRIPT" "$branch"
     [ "$status" -eq 0 ]
