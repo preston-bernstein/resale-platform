@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { AppRoutes } from '../App';
+import { AppRoutes } from '@/app/App';
 
 /** Renders the whole routed app (shell included) at `path` with a fresh, retry-free query client. */
 export function renderApp(path: string) {

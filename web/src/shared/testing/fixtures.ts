@@ -1,7 +1,7 @@
-import type { ChannelSummary } from '../api/apiClient';
-import type { InventoryItem, ItemPhoto } from '../api/apiClient';
-import type { ReservationEntry, SaleConflict } from '../api/apiClient';
-import type { AssistedDecisionCard, ManualTask, OfferWithCard } from '../api/apiClient';
+import type { ChannelSummary } from '@/shared/api/apiClient';
+import type { InventoryItem, ItemPhoto } from '@/shared/api/apiClient';
+import type { ReservationEntry, SaleConflict } from '@/shared/api/apiClient';
+import type { AssistedDecisionCard, ManualTask, OfferWithCard } from '@/shared/api/apiClient';
 
 export function buildItem(id: string, overrides: Partial<InventoryItem> = {}): InventoryItem {
   return {

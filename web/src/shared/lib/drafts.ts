@@ -1,4 +1,4 @@
-import type { InventoryItem } from '../api/apiClient';
+import type { InventoryItem } from '@/shared/api/apiClient';
 
 const DRAFT_PREFIX = 'Draft item';
 
