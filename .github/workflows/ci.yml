@@ -66,7 +66,7 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: 'npm'
-      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
+      - uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2
         with:
           tool: lychee@0.24.2
       - name: Install Vale (SHA-256 verified release)
