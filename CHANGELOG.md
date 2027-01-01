@@ -2,6 +2,24 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](.github/release-please-config.json) using Conventional Commits.
 
+## [1.4.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.3...resale-platform-v1.4.0) (2027-01-01)
+
+
+### Features
+
+* **channels:** send item photos with ebay listings ([#180](https://github.com/preston-bernstein/resale-platform/issues/180)) ([6cce0ba](https://github.com/preston-bernstein/resale-platform/commit/6cce0ba234907ec0784be873bd465fd922e43fae))
+* **docker:** run postgresql 17 and back up with our own image ([#181](https://github.com/preston-bernstein/resale-platform/issues/181)) ([2959f54](https://github.com/preston-bernstein/resale-platform/commit/2959f54fe031c38c53c35aa4ca1f0b1463fa8146))
+* **inventory:** crop, rotate, restore and delete item photos ([#178](https://github.com/preston-bernstein/resale-platform/issues/178)) ([c66709b](https://github.com/preston-bernstein/resale-platform/commit/c66709b43feeaed6858be198f9ddb8fa9a6eccd0))
+* **repo:** add a capture screen for many photos per item ([#176](https://github.com/preston-bernstein/resale-platform/issues/176)) ([6fed95a](https://github.com/preston-bernstein/resale-platform/commit/6fed95ab40260be062da293a8a795af7828da4b2))
+* **repo:** add a photo editor to the item page ([#183](https://github.com/preston-bernstein/resale-platform/issues/183)) ([46ec434](https://github.com/preston-bernstein/resale-platform/commit/46ec434d6a0697742bcbc9fb363df04b4e366456))
+* **repo:** build screens only from shadcn components ([#185](https://github.com/preston-bernstein/resale-platform/issues/185)) ([d23c072](https://github.com/preston-bernstein/resale-platform/commit/d23c072a857550bb6f3f0733747cdcb193c7efae))
+
+
+### Bug Fixes
+
+* **deps:** close two minimatch alerts and take gates 1.4.16 ([#179](https://github.com/preston-bernstein/resale-platform/issues/179)) ([8be8d64](https://github.com/preston-bernstein/resale-platform/commit/8be8d64112dd7aa883684824cbcbb5c5fe5cae10))
+* **repo:** meet the remaining stack pack rules ([#184](https://github.com/preston-bernstein/resale-platform/issues/184)) ([e598fb0](https://github.com/preston-bernstein/resale-platform/commit/e598fb06b234ccc07e6031869992d7fade2ca616))
+
 ## [1.3.3](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.2...resale-platform-v1.3.3) (2026-12-31)
 
 
