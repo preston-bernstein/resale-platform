@@ -1,7 +1,7 @@
 import type { VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 import type { ComponentProps } from 'react';
-import { controlVariants } from '@/ui/control';
+import { controlVariants } from './control';
 
 type TextareaProps = Omit<ComponentProps<'textarea'>, 'size'> & VariantProps<typeof controlVariants>;
 

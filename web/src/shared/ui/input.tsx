@@ -1,7 +1,7 @@
 import type { VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 import type { ComponentProps } from 'react';
-import { controlVariants } from '@/ui/control';
+import { controlVariants } from './control';
 
 type InputProps = Omit<ComponentProps<'input'>, 'size'> & VariantProps<typeof controlVariants>;
 
