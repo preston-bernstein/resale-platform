@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/crypto.js';
 import { type DbClient, type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
-import { parseHttpUrl } from '#generic/httpClient.js';
+import { parseHttpUrl } from '#generic/http/httpClient.js';
+import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   deleteExternalConnectorRow,

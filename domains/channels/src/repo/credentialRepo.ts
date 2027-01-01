@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { EnvelopeCiphertext } from '#generic/crypto.js';
 import type { DbClient } from '#generic/db.js';
+import type { EnvelopeCiphertext } from '#generic/security/crypto.js';
 import { byteaColumn, queryRow, queryRows, timestamptzColumn } from '#product/dbRows.js';
 
 export const credentialEnvelopeRow = z.object({

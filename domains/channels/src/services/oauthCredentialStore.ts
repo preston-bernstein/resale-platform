@@ -1,10 +1,10 @@
 import { differenceInSeconds } from 'date-fns';
-import { encryptEnvelope, type KeyRing, rewrapEnvelopeDek } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { ValidationError } from '#generic/errors.js';
 import type { AlertSink } from '#generic/ntfy.js';
 import { isNullish } from '#generic/nullish.js';
-import { createOAuth2RefreshFn, type RefreshTokenFn } from '#generic/oauth.js';
+import { encryptEnvelope, type KeyRing, rewrapEnvelopeDek } from '#generic/security/crypto.js';
+import { createOAuth2RefreshFn, type RefreshTokenFn } from '#generic/security/oauth.js';
 import { Singleflight } from '#generic/singleflight.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { buildAadScope } from '../core/rateLimits.js';

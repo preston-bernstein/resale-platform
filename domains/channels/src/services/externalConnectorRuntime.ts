@@ -1,6 +1,6 @@
-import type { KeyRing } from '#generic/crypto.js';
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError } from '#generic/errors.js';
+import type { KeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   createExternalWebhookAdapter,

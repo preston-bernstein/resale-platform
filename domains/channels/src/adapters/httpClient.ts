@@ -1,5 +1,5 @@
 import { HTTP_STATUS, ValidationError } from '#generic/errors.js';
-import { createJsonHttpClient, parseRetryAfterMs } from '#generic/httpClient.js';
+import { createJsonHttpClient, parseRetryAfterMs } from '#generic/http/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { ConnectorPlatformError, ConnectorRateLimitedError } from '../core/errors.js';
 import { checkProviderRateLimitHeaders } from '../core/rateLimits.js';

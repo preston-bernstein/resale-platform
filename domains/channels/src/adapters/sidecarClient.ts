@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { HTTP_STATUS } from '#generic/errors.js';
-import { createJsonHttpClient, parseRetryAfterMs } from '#generic/httpClient.js';
+import { createJsonHttpClient, parseRetryAfterMs } from '#generic/http/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import {
   ConnectorNotConfiguredError,
