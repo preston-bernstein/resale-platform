@@ -21,6 +21,5 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["shared/**/*.ts", "domains/**/*.ts", "apps/**/*.ts", "vitest.config.ts", "vitest.config.unit.ts"],
-  "exclude": ["apps/web"]
+  "include": ["shared/**/*.ts", "domains/**/*.ts", "apps/**/*.ts", "vitest.config.ts", "vitest.config.unit.ts"]
 }
