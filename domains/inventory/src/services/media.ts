@@ -11,6 +11,7 @@ import {
 export {
   detectSupportedImageMime,
   inferImageMimeFromPath,
+  normalizeMasterPhoto,
   stripImageMetadata,
 } from '#generic/images/imageStorage.js';
 

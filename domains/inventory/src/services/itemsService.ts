@@ -25,7 +25,12 @@ import {
   readOutboxEventsAfterCursor,
   upsertOutboxCursor,
 } from '../repo/outboxRepo.js';
-import { buildStorageKey, detectSupportedImageMime, type MediaStoragePort } from './media.js';
+import {
+  buildStorageKey,
+  detectSupportedImageMime,
+  type MediaStoragePort,
+  normalizeMasterPhoto,
+} from './media.js';
 
 export type {
   InsertItemInput,
@@ -104,18 +109,21 @@ export async function uploadItemPhoto(
   if (!(await lockItemExists(tx, params.itemId))) {
     throw new NotFoundError('Item', params.itemId);
   }
-  const mimeType = await detectSupportedImageMime(params.rawBytes);
-  if (!mimeType) {
+  if (!(await detectSupportedImageMime(params.rawBytes))) {
     throw new ValidationError('Unsupported image format (expected JPEG, PNG, or WebP)');
   }
+  const master = await normalizeMasterPhoto(params.rawBytes);
+  const mimeType = 'image/jpeg';
   const photoId = crypto.randomUUID();
   const storageKey = buildStorageKey(params.tenantId, params.itemId, photoId, mimeType);
-  const stored = await storage.put(storageKey, params.rawBytes, mimeType);
+  const stored = await storage.put(storageKey, master.data, mimeType);
   return insertItemPhotoRow(tx, {
     id: photoId,
     itemId: params.itemId,
     storageKey,
     mimeType,
+    widthPx: master.width,
+    heightPx: master.height,
     sizeBytes: stored.sizeBytes,
     altTag: params.altTag,
   });
