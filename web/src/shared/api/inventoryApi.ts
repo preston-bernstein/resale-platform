@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query';
 import { apiRequest } from './request';
 import {
   createdItemSchema,
@@ -67,3 +68,16 @@ export const inventoryApi = {
   getCsvExportUrl: (format: 'generic' | 'poshmark' | 'fb_commerce', status = 'all') =>
     `/api/listings/export.csv?format=${encodeURIComponent(format)}&status=${encodeURIComponent(status)}`,
 };
+
+export const getItemsQueryOptions = () =>
+  queryOptions({ queryKey: ['items'], queryFn: () => inventoryApi.listItems() });
+
+export const getItemQueryOptions = (id: string | undefined) =>
+  queryOptions({
+    queryKey: ['item', id],
+    queryFn: () => inventoryApi.getItem(String(id)),
+    enabled: Boolean(id),
+  });
+
+/** The key every item detail starts with, for a change that does not say which item it touched. */
+export const getItemDetailsQueryKey = () => getItemQueryOptions(undefined).queryKey.slice(0, 1);

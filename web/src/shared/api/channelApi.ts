@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query';
 import { apiRequest } from './request';
 import {
   appCredentialsSchema,
@@ -78,3 +79,6 @@ export const channelApi = {
       { method: 'POST' },
     ),
 };
+
+export const getChannelsQueryOptions = () =>
+  queryOptions({ queryKey: ['channels'], queryFn: channelApi.listChannels });

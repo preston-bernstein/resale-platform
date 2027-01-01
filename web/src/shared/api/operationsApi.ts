@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query';
 import { apiRequest } from './request';
 import {
   completedSchema,
@@ -51,3 +52,18 @@ export const operationsApi = {
   sendTestNotification: () =>
     apiRequest('/api/notifications/test', notificationSchema, { method: 'POST' }),
 };
+
+export const getDashboardQueryOptions = () =>
+  queryOptions({ queryKey: ['dashboard'], queryFn: operationsApi.getDashboard });
+
+export const getOpenTasksQueryOptions = () =>
+  queryOptions({ queryKey: ['tasks', 'open'], queryFn: () => operationsApi.listTasks('open') });
+
+export const getOffersQueryOptions = () =>
+  queryOptions({ queryKey: ['offers'], queryFn: operationsApi.listOffers });
+
+export const getReservationsQueryOptions = () =>
+  queryOptions({ queryKey: ['reservations'], queryFn: operationsApi.listReservations });
+
+/** The key every task list starts with, so one invalidation refreshes them all. */
+export const getTaskListsQueryKey = () => getOpenTasksQueryOptions().queryKey.slice(0, 1);
