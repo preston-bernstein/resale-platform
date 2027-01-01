@@ -115,7 +115,7 @@ jobs:
           NOCODB_JWT_SECRET: ci-placeholder
           OPERATOR_API_SECRET: ci-placeholder
         run: docker compose config --quiet
-      - name: Run live PostgreSQL 18 + Compose stack smoke test
+      - name: Run live PostgreSQL 17 + Compose stack smoke test
         run: bash scripts/smokeCompose.sh
 
   dependency-review:

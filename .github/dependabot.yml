@@ -64,6 +64,11 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore(docker)"
+    ignore:
+      # The backup image runs the production PostgreSQL major.
+      - dependency-name: "postgres"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: docker-compose
     directory: /
@@ -76,11 +81,8 @@ updates:
     commit-message:
       prefix: "chore(docker)"
     ignore:
-      # Major PostgreSQL upgrades require pg_upgrade/pg_dump migration and matching postgres-backup-local major version.
+      # Major PostgreSQL upgrades require pg_upgrade/pg_dump migration and the same major in docker/Dockerfile.backup.
       - dependency-name: "postgres"
-        update-types:
-          - "version-update:semver-major"
-      - dependency-name: "prodrigestivill/postgres-backup-local"
         update-types:
           - "version-update:semver-major"
 

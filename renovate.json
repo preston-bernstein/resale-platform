@@ -10,6 +10,12 @@
       "description": "PGlite 0.5 and later run a newer PostgreSQL major than production (17).",
       "matchPackageNames": ["@electric-sql/pglite"],
       "allowedVersions": "<0.5"
+    },
+    {
+      "description": "Production runs PostgreSQL 17. A new major needs a dump and restore.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "<18"
     }
   ]
 }

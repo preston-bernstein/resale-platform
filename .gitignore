@@ -6,5 +6,6 @@ reports/
 .env
 secrets/
 backups/
+upgrade/
 *.log
 .DS_Store
