@@ -21,6 +21,7 @@ Lightweight [MADR](https://adr.github.io/madr/)-formatted records capturing the 
 | [0015](./adr/0015-functional-core-layering-and-domain-errors.md) | Functional Core / Imperative Shell Layering & Typed `DomainError` Hierarchy | Accepted |
 | [0016](./adr/0016-subpath-boundaries-and-docs-as-code.md) | Native `#subpath` Boundaries & Docs-as-Code Living Artifacts | Accepted |
 | [0017](./adr/0017-companion-pwa-and-signed-ntfy-actions.md) | Companion Operator PWA & HMAC-Signed `ntfy` Quick-Actions | Accepted |
+| [0018](./adr/0018-postgresql-17-and-own-backup-image.md) | PostgreSQL 17 Everywhere & Our Own Backup Image | Accepted |
 
 ## Adding a New ADR
 
