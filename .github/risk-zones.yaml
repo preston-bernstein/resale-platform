@@ -13,6 +13,7 @@ high:
   - "shared/src/generic/logging/scrub.ts"         # keeps secrets out of logs
   - "shared/src/generic/db*.ts"           # tenant roles and row-level security
   - "domains/channels/src/adapters/**"    # marketplace credentials and webhooks
+  - "domains/channels/src/automation/**"  # browser sessions that hold marketplace logins
   - "apps/webhook-ingress/**"             # the one public entry point
   - ".gates-pin"                          # which gate scripts CI runs
   - "shared/migrations/**"                # roles and row-level security

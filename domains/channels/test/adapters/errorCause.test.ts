@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { errorOf } from '#test/resultError.js';
 import { createChannelHttpClient } from '../../src/adapters/httpClient.js';
-import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import { createSidecarClient } from '../../src/automation/sidecarClient.js';
 import { parseOAuthCallbackInput } from '../../src/core/tier1AuthConfig.js';
 
 const CAUSED = { cause: expect.any(Error) as Error };

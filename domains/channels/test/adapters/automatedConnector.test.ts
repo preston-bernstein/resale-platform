@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ImageStoragePort } from '#generic/images/imageSanitizer.js';
 import { createFakeSidecar, type FakeSidecarOptions } from '#test/fakeSidecar.js';
-import { createAutomatedListingPort } from '../../src/adapters/automatedConnector.js';
-import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import { createAutomatedListingPort } from '../../src/automation/automatedConnector.js';
+import { createSidecarClient } from '../../src/automation/sidecarClient.js';
 import type { AutomationReport, RunPolicy } from '../../src/core/automationPolicy.js';
 import { AUTOMATION_RECIPES } from '../../src/core/automationRecipes.js';
 import { AUTOMATED_CHANNELS, type AutomatedChannel } from '../../src/core/automationRecipeTypes.js';

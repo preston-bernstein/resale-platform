@@ -1,10 +1,19 @@
 import { type DbClient, withTenantTx } from '#generic/db.js';
-import { defaultSleep } from '../adapters/automationOperationRunner.js';
-import { readInboxMessages } from '../adapters/facebookInboxPage.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { defaultSleep } from '../automation/automationOperationRunner.js';
+import {
+  type AutomationRuntime,
+  createRuntimeClient,
+  profileFor,
+  withProfileLock,
+} from '../automation/automationRuntime.js';
+import {
+  actionableInboundMessages,
+  type FacebookInboxMessage,
+} from '../automation/facebookInbox.js';
+import { readInboxMessages } from '../automation/facebookInboxPage.js';
+import { withSidecarPage } from '../automation/sidecarPage.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { hasVerifiedSession } from '../core/automationSession.js';
-import { actionableInboundMessages, type FacebookInboxMessage } from '../core/facebookInbox.js';
 import {
   countRepliedThreadRows,
   insertInboxMessageRow,
@@ -13,12 +22,6 @@ import {
 } from '../repo/inboxRepo.js';
 import type { InboxMessageRow } from '../types.js';
 import { openAutomationGate } from './automationGate.js';
-import {
-  type AutomationRuntime,
-  createRuntimeClient,
-  profileFor,
-  withProfileLock,
-} from './automationRuntime.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 
 export type { InboxMessageRow } from '../types.js';

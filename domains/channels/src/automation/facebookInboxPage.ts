@@ -1,7 +1,7 @@
 import { ConnectorPlatformError } from '../core/errors.js';
-import type { FacebookInboxMessage } from '../core/facebookInbox.js';
-import { parseFacebookInboxResponses } from '../core/facebookInbox.js';
-import { FACEBOOK_INBOX_CONFIG } from '../core/facebookInboxConfig.js';
+import type { FacebookInboxMessage } from './facebookInbox.js';
+import { parseFacebookInboxResponses } from './facebookInbox.js';
+import { FACEBOOK_INBOX_CONFIG } from './facebookInboxConfig.js';
 import type { SidecarClient } from './sidecarContract.js';
 
 const CHANNEL = 'fb_marketplace' as const;

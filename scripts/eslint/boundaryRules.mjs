@@ -184,6 +184,7 @@ export const boundaryConfigs = [
                 '**/negotiation/**',
                 '**/oauthCredentialStore*',
                 '**/adapters/**',
+                '**/automation/**',
                 '#inventory',
                 '#listings',
                 '#negotiation',

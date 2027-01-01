@@ -2,12 +2,12 @@ import type { z } from 'zod';
 import { HTTP_STATUS } from '#generic/errors.js';
 import { createJsonHttpClient, parseRetryAfterMs } from '#generic/http/httpClient.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { parseWireJson } from '../adapters/jsonReaders.js';
 import {
   ConnectorNotConfiguredError,
   ConnectorPlatformError,
   ConnectorRateLimitedError,
 } from '../core/errors.js';
-import { parseWireJson } from './jsonReaders.js';
 import type { SidecarClientConfig, SidecarTransport } from './sidecarContract.js';
 
 // WHY: the sidecar caps one operation at about 40s, so the client waits longer than that.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEbayAdapter } from '../../src/adapters/ebay.js';
 import { createReverbAdapter } from '../../src/adapters/reverb.js';
-import { createSidecarClient } from '../../src/adapters/sidecarClient.js';
+import { createSidecarClient } from '../../src/automation/sidecarClient.js';
 
 const answering =
   (body: unknown): typeof fetch =>

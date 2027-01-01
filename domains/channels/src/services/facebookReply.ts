@@ -1,16 +1,16 @@
 import { withTenantTx } from '#generic/db.js';
-import { sendInboxReply } from '../adapters/facebookInboxPage.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
-import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
-import { hasVerifiedSession } from '../core/automationSession.js';
-import { ConnectorPlatformError } from '../core/errors.js';
-import { openAutomationGate } from './automationGate.js';
 import {
   type AutomationRuntime,
   createRuntimeClient,
   profileFor,
   withProfileLock,
-} from './automationRuntime.js';
+} from '../automation/automationRuntime.js';
+import { sendInboxReply } from '../automation/facebookInboxPage.js';
+import { withSidecarPage } from '../automation/sidecarPage.js';
+import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
+import { hasVerifiedSession } from '../core/automationSession.js';
+import { ConnectorPlatformError } from '../core/errors.js';
+import { openAutomationGate } from './automationGate.js';
 import { recordCircuitFailure, recordCircuitSuccess } from './circuitBreaker.js';
 import { FACEBOOK_CHANNEL } from './facebookInbox.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';

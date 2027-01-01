@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   actionableInboundMessages,
   parseFacebookInboxResponses,
-} from '../../src/core/facebookInbox.js';
+} from '../../src/automation/facebookInbox.js';
 
 const payload = {
   data: {

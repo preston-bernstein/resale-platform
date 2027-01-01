@@ -1,9 +1,15 @@
 import { type DbPool, withTenantTx } from '#generic/db.js';
 import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
 import type { KeyRing } from '#generic/security/crypto.js';
-import { defaultSleep } from '../adapters/automationOperationRunner.js';
-import { runSteps, type StepRunResult } from '../adapters/automationStepRunner.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
+import { defaultSleep } from '../automation/automationOperationRunner.js';
+import {
+  type AutomationRuntime,
+  createRuntimeClient,
+  profileFor,
+  withProfileLock,
+} from '../automation/automationRuntime.js';
+import { runSteps, type StepRunResult } from '../automation/automationStepRunner.js';
+import { withSidecarPage } from '../automation/sidecarPage.js';
 import { containsMarker } from '../core/automationMarkers.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, DryRunReason, RunMode } from '../core/automationPolicy.js';
@@ -12,12 +18,6 @@ import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationSession, encodeSession } from '../core/automationSession.js';
 import { findChannelConnectionRow } from '../repo/tier1AuthRepo.js';
 import { openAutomationGate, settleLiveRun } from './automationGate.js';
-import {
-  type AutomationRuntime,
-  createRuntimeClient,
-  profileFor,
-  withProfileLock,
-} from './automationRuntime.js';
 import { OAuthCredentialManager } from './oauthCredentialStore.js';
 import { APP_TX_OPTIONS } from './oauthRefresh.js';
 

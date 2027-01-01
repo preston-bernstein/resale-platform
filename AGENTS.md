@@ -37,6 +37,7 @@ The gate for them: `bash scripts/gates.sh run core` (file size, names, complexit
   - `core`: **100% pure** functional core (zero DB, HTTP, fs, ntfy, repo, adapters, or services)
   - `repo`: PostgreSQL persistence queries only (zero HTTP, ntfy, adapters, or orchestration)
   - `adapters`: optional external HTTP/API gateways (never import `repo` or `services`)
+  - `automation`: optional browser automation gateways, with the same import rules as `adapters`
   - `services`: thin orchestration workflows connecting `core` + `repo` + `adapters` + alerts
 - **Types:** No `any`, no `@ts-ignore` and no `@ts-nocheck`. Parse external data at the boundary (Zod) instead of casting it.
 - **Typed Domain Errors:** A domain failure is a `DomainError` subclass (`ValidationError`, `NotFoundError`, `ConflictError`, `InvalidTransitionError`, `PreconditionError`, `UpstreamError`, or `domains/channels` `Connector*Error`) so Fastify auto-maps it to `{ error, code, requestId, details? }`. Never throw raw `new Error(...)` inside `domains/*/src/**` (banned by ESLint). `core` returns the failure in a `Result` (`#generic/errors.js`); services and adapters call `unwrap` and throw there. `core` throws only `RangeError`, for a programmer bug.

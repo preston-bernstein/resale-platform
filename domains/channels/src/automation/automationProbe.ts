@@ -1,11 +1,11 @@
 import { unwrap } from '#generic/errors.js';
-import { runSteps, type StepRunDeps } from '../adapters/automationStepRunner.js';
-import { withSidecarPage } from '../adapters/sidecarPage.js';
 import { planSteps } from '../core/automationPlanner.js';
 import type { AutomationReport, StepOutcome } from '../core/automationPolicy.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
 import type { AutomatedChannel } from '../core/automationRecipeTypes.js';
 import { type AutomationRuntime, createRuntimeClient } from './automationRuntime.js';
+import { runSteps, type StepRunDeps } from './automationStepRunner.js';
+import { withSidecarPage } from './sidecarPage.js';
 
 /**
  * Reachability check: opens a throwaway context (no profile, no login) and visits the

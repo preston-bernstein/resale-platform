@@ -1,14 +1,23 @@
 export * from './adapters/assisted.js';
-export {
-  type AutomatedConnectorConfig,
-  createAutomatedListingPort,
-} from './adapters/automatedConnector.js';
 export * from './adapters/discogs.js';
 export * from './adapters/ebay.js';
 export type { PhotoReader } from './adapters/ebayImages.js';
 export * from './adapters/etsy.js';
 export * from './adapters/httpClient.js';
 export * from './adapters/reverb.js';
+export * from './adapters/webhookConnector.js';
+export {
+  type AutomatedConnectorConfig,
+  createAutomatedListingPort,
+} from './automation/automatedConnector.js';
+export * from './automation/automationProbe.js';
+export type {
+  AutomationRuntime,
+  AutomationSettings,
+  SidecarSettings,
+} from './automation/automationRuntime.js';
+export * from './automation/facebookInbox.js';
+export * from './automation/facebookInboxConfig.js';
 export {
   type CapturedResponse,
   type ChallengeSolved,
@@ -17,8 +26,7 @@ export {
   type SidecarClientConfig,
   type SidecarFile,
   type SidecarProfile,
-} from './adapters/sidecarClient.js';
-export * from './adapters/webhookConnector.js';
+} from './automation/sidecarClient.js';
 export type {
   AutomationReport,
   DryRunReason,
@@ -36,8 +44,6 @@ export {
   type RecipeStep,
   type StepAction,
 } from './core/automationRecipeTypes.js';
-export * from './core/facebookInbox.js';
-export * from './core/facebookInboxConfig.js';
 export { checkProviderRateLimitHeaders } from './core/rateLimits.js';
 export {
   type ChannelAuthMethod,
@@ -49,12 +55,6 @@ export {
 } from './core/tier1AuthConfig.js';
 export * from './services/automationLogin.js';
 export * from './services/automationOperations.js';
-export * from './services/automationProbe.js';
-export type {
-  AutomationRuntime,
-  AutomationSettings,
-  SidecarSettings,
-} from './services/automationRuntime.js';
 export * from './services/circuitBreaker.js';
 export * from './services/externalConnectorRuntime.js';
 export {
