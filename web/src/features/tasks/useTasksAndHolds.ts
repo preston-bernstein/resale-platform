@@ -1,13 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../api/apiClient';
-import {
-  getConflictsQueryOptions,
-  getOpenTasksQueryOptions,
-  getReservationsQueryOptions,
-} from '../api/queries';
-import { writeClipboard } from '../components/clipboard';
+import { api } from '@/shared/api/apiClient';
+import { writeClipboard } from '@/shared/lib/clipboard';
+import { getDashboardQueryOptions, getOpenTasksQueryOptions, getReservationsQueryOptions, getTaskListsQueryKey } from '@/shared/api/operationsApi';
+import { getConflictsQueryOptions } from './api';
 
 type Notify = (message: string) => void;
 
@@ -52,8 +49,8 @@ function useCompleteTask(setToast: Notify) {
     mutationFn: (params: { taskId: string; url?: string | undefined }) => api.completeTask(params.taskId, params.url),
     onSuccess: () => {
       setToast('Task completed and reconciled.');
-      void qc.invalidateQueries({ queryKey: ['tasks'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: getTaskListsQueryKey() });
+      void qc.invalidateQueries({ queryKey: getDashboardQueryOptions().queryKey });
     },
     onError: (err: Error) => setToast(`Error: ${err.message}`),
   });
@@ -65,8 +62,8 @@ function useReleaseReservation(setToast: Notify) {
     mutationFn: (reservationId: string) => api.releaseReservation(reservationId),
     onSuccess: () => {
       setToast('Reservation released and online listings resumed.');
-      void qc.invalidateQueries({ queryKey: ['reservations'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: getReservationsQueryOptions().queryKey });
+      void qc.invalidateQueries({ queryKey: getDashboardQueryOptions().queryKey });
     },
     onError: (err: Error) => setToast(`Error: ${err.message}`),
   });
@@ -78,8 +75,8 @@ function useResolveConflict(setToast: Notify) {
     mutationFn: (params: { id: string; note: string }) => api.resolveConflict(params.id, params.note),
     onSuccess: () => {
       setToast('Double-sale conflict marked resolved.');
-      void qc.invalidateQueries({ queryKey: ['conflicts'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: getConflictsQueryOptions().queryKey });
+      void qc.invalidateQueries({ queryKey: getDashboardQueryOptions().queryKey });
     },
     onError: (err: Error) => setToast(`Error: ${err.message}`),
   });
