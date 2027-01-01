@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { type DbClient, withTenantTx } from '#generic/db.js';
+import { unwrap } from '#generic/errors.js';
 import { InMemoryAlertSink } from '#generic/ntfy.js';
 import { createTestDb, expectSqlReject, type TestDbContext } from '#test/pgTestDb.js';
 import {
@@ -50,14 +51,16 @@ const REVERB_BOUNDS = resolveChannelBounds({
 });
 
 function decideReverb(buyerOfferCents: number, buyerMessage?: string) {
-  return evaluateOffer({
-    channel: 'reverb',
-    buyerOfferCents,
-    ...(buyerMessage ? { buyerMessage } : {}),
-    roundCount: 1,
-    bounds: REVERB_BOUNDS,
-    policy: AUTO_POLICY,
-  });
+  return unwrap(
+    evaluateOffer({
+      channel: 'reverb',
+      buyerOfferCents,
+      ...(buyerMessage ? { buyerMessage } : {}),
+      roundCount: 1,
+      bounds: REVERB_BOUNDS,
+      policy: AUTO_POLICY,
+    }),
+  );
 }
 
 it('keeps the Reverb floor above the canonical floor to guard net payout', () => {
@@ -80,13 +83,15 @@ it('auto-accepts, escalates buyer messages even above auto-accept, counters, and
 });
 
 it('maps Discogs band 2 to manual_review because Discogs does not support counter-offers', () => {
-  const discogsDecision = evaluateOffer({
-    channel: 'discogs',
-    buyerOfferCents: 4500,
-    roundCount: 1,
-    bounds: { askCents: 5000, floorCents: 4000, autoAcceptCents: 4800 },
-    policy: AUTO_POLICY,
-  });
+  const discogsDecision = unwrap(
+    evaluateOffer({
+      channel: 'discogs',
+      buyerOfferCents: 4500,
+      roundCount: 1,
+      bounds: { askCents: 5000, floorCents: 4000, autoAcceptCents: 4800 },
+      policy: AUTO_POLICY,
+    }),
+  );
   expect(discogsDecision.action).toBe('manual_review');
 });
 
@@ -346,24 +351,28 @@ async function expectEbayWatcherBlockedWhileOfferLive(tx: DbClient, listingId: s
 
 function expectDecisionCards() {
   // Depop Decision Card explicitly flags nonBindingWarning = true
-  const depopCard = buildAssistedDecisionCard({
-    channel: 'depop',
-    offerGrossCents: 12000,
-    acquisitionCostCents: 4000,
-    bounds: { askCents: 15000, floorCents: 11000, autoAcceptCents: 13500 },
-    policy: AUTO_POLICY,
-  });
+  const depopCard = unwrap(
+    buildAssistedDecisionCard({
+      channel: 'depop',
+      offerGrossCents: 12000,
+      acquisitionCostCents: 4000,
+      bounds: { askCents: 15000, floorCents: 11000, autoAcceptCents: 13500 },
+      policy: AUTO_POLICY,
+    }),
+  );
   expect(depopCard.nonBindingWarning).toBe(true);
   expect(depopCard.bindingMode).toBe('non_binding');
 
   // Local cash FB Marketplace card shows $0 fee + polite reply
-  const fbCard = buildAssistedDecisionCard({
-    channel: 'fb_marketplace',
-    offerGrossCents: 12000,
-    acquisitionCostCents: 4000,
-    bounds: { askCents: 14000, floorCents: 11000, autoAcceptCents: 12000 },
-    policy: AUTO_POLICY,
-  });
+  const fbCard = unwrap(
+    buildAssistedDecisionCard({
+      channel: 'fb_marketplace',
+      offerGrossCents: 12000,
+      acquisitionCostCents: 4000,
+      bounds: { askCents: 14000, floorCents: 11000, autoAcceptCents: 12000 },
+      policy: AUTO_POLICY,
+    }),
+  );
   expect(fbCard.channelFeeCents).toBe(0);
   expect(fbCard.estimatedProfitCents).toBe(8000);
   expect(fbCard.recommendedAction).toBe('ACCEPT');

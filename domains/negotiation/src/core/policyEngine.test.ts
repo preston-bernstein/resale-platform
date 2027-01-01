@@ -1,8 +1,10 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import { computeNetAfterFeesCents } from '#generic/money/money.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { errorOf } from '#test/resultError.js';
 import type { NegotiationPolicy } from '../types.js';
 import { type ChannelPriceBounds, evaluateOffer, resolveChannelBounds } from './policyEngine.js';
 
@@ -43,7 +45,7 @@ const offerSampleArb = fc.record({
   roundCount: fc.integer({ min: 1, max: 6 }),
 });
 
-type Decision = ReturnType<typeof evaluateOffer>;
+type Decision = ReturnType<typeof decide>;
 interface OfferContext {
   bounds: ChannelPriceBounds;
   policy: NegotiationPolicy;
@@ -77,13 +79,15 @@ function brokenOfferRules(decision: Decision, offer: OfferContext): string[] {
 it('NEVER accepts an offer below bounds.floorCents and NEVER proposes a counter outside [floorCents, askCents]', async () => {
   await fc.assert(
     fc.property(offerSampleArb, ({ channel, bounds, policy, buyerOfferCents, roundCount }) => {
-      const decision = evaluateOffer({
-        channel,
-        buyerOfferCents,
-        roundCount,
-        bounds,
-        policy,
-      });
+      const decision = unwrap(
+        evaluateOffer({
+          channel,
+          buyerOfferCents,
+          roundCount,
+          bounds,
+          policy,
+        }),
+      );
 
       expect(brokenOfferRules(decision, { bounds, policy, buyerOfferCents })).toEqual([]);
     }),
@@ -99,14 +103,16 @@ it('ALWAYS escalates to manual_review when itemHasActiveReservation is true', as
       policyArb,
       fc.integer({ min: 0, max: 600_000 }),
       (channel, bounds, policy, buyerOfferCents) => {
-        const decision = evaluateOffer({
-          channel,
-          buyerOfferCents,
-          roundCount: 1,
-          bounds,
-          policy,
-          itemHasActiveReservation: true,
-        });
+        const decision = unwrap(
+          evaluateOffer({
+            channel,
+            buyerOfferCents,
+            roundCount: 1,
+            bounds,
+            policy,
+            itemHasActiveReservation: true,
+          }),
+        );
         expect(decision.action).toBe('manual_review');
       },
     ),
@@ -120,14 +126,16 @@ it('ALWAYS escalates to manual_review when buyer attaches a non-whitespace messa
     .filter((s) => s.trim().length > 0);
   await fc.assert(
     fc.property(offerSampleArb, nonBlankMessageArb, (sample, buyerMessage) => {
-      const decision = evaluateOffer({
-        channel: sample.channel,
-        buyerOfferCents: sample.buyerOfferCents,
-        buyerMessage,
-        roundCount: 1,
-        bounds: sample.bounds,
-        policy: sample.policy,
-      });
+      const decision = unwrap(
+        evaluateOffer({
+          channel: sample.channel,
+          buyerOfferCents: sample.buyerOfferCents,
+          buyerMessage,
+          roundCount: 1,
+          bounds: sample.bounds,
+          policy: sample.policy,
+        }),
+      );
       expect(decision.action).toBe('manual_review');
     }),
     { numRuns: 200 },
@@ -143,13 +151,15 @@ it('NEVER emits action=counter on channels that do not support counter-offers (e
       policyArb,
       fc.integer({ min: 0, max: 600_000 }),
       (channel, bounds, policy, buyerOfferCents) => {
-        const decision = evaluateOffer({
-          channel,
-          buyerOfferCents,
-          roundCount: 1,
-          bounds,
-          policy,
-        });
+        const decision = unwrap(
+          evaluateOffer({
+            channel,
+            buyerOfferCents,
+            roundCount: 1,
+            bounds,
+            policy,
+          }),
+        );
         expect(decision.action).not.toBe('counter');
       },
     ),
@@ -205,14 +215,16 @@ const baseBounds: ChannelPriceBounds = {
 type OfferInput = Parameters<typeof evaluateOffer>[0];
 
 function decide(overrides: Partial<OfferInput>) {
-  return evaluateOffer({
-    channel: 'ebay',
-    buyerOfferCents: 8_000,
-    roundCount: 1,
-    bounds: baseBounds,
-    policy: basePolicy,
-    ...overrides,
-  });
+  return unwrap(
+    evaluateOffer({
+      channel: 'ebay',
+      buyerOfferCents: 8_000,
+      roundCount: 1,
+      bounds: baseBounds,
+      policy: basePolicy,
+      ...overrides,
+    }),
+  );
 }
 
 function suggestedCounter(decision: ReturnType<typeof decide>): number | undefined {
@@ -390,7 +402,17 @@ const VALID_BOUNDS_INPUT = {
 } as const;
 
 it('rejects invalid roundCount and negative cent inputs', () => {
-  expect(() => decide({ roundCount: 0 })).toThrow(/roundCount/);
+  const rejected = errorOf(
+    evaluateOffer({
+      channel: 'ebay',
+      buyerOfferCents: 8_000,
+      roundCount: 0,
+      bounds: baseBounds,
+      policy: basePolicy,
+    }),
+  );
+  expect(rejected).toBeInstanceOf(ValidationError);
+  expect(rejected.message).toMatch(/roundCount/);
   expect(() => resolveChannelBounds({ ...VALID_BOUNDS_INPUT, channelAskCents: -1 })).toThrow(
     /channelAskCents/,
   );

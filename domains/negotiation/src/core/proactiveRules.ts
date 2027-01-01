@@ -1,4 +1,4 @@
-import { ValidationError } from '#generic/errors.js';
+import { err, ok, type Result, ValidationError } from '#generic/errors.js';
 import {
   assertNonNegativeCents,
   DEFAULT_MAX_DISCOUNT_BPS,
@@ -60,15 +60,13 @@ function computeWatcherOfferCents(
   currentAskCents: number,
   channelFloorCents: number,
   targetDiscountBps?: number,
-): number {
+): Result<number, ValidationError> {
   if (
     targetDiscountBps !== undefined &&
     (!Number.isSafeInteger(targetDiscountBps) || targetDiscountBps < 0)
   ) {
-    throw new ValidationError(
-      `targetDiscountBps must be a non-negative integer, got ${targetDiscountBps}`,
-      { targetDiscountBps },
-    );
+    const message = `targetDiscountBps must be a non-negative integer, got ${targetDiscountBps}`;
+    return err(new ValidationError(message, { targetDiscountBps }));
   }
   const discountBps = Math.min(
     DEFAULT_MAX_DISCOUNT_BPS,
@@ -77,7 +75,7 @@ function computeWatcherOfferCents(
   const rawOffer = Math.floor(
     (currentAskCents * (MAX_BASIS_POINTS - discountBps)) / MAX_BASIS_POINTS,
   );
-  return Math.max(channelFloorCents, rawOffer);
+  return ok(Math.max(channelFloorCents, rawOffer));
 }
 
 interface EbayWatcherInput {
@@ -90,39 +88,38 @@ interface EbayWatcherInput {
 /**
  * Pure eBay Sell Negotiation watcher-offer calculation (min 5% discount, clamped to floor).
  */
-export function evaluateEbayWatcherOffer(params: EbayWatcherInput): ProactiveOfferCalculation {
+export function evaluateEbayWatcherOffer(
+  params: EbayWatcherInput,
+): Result<ProactiveOfferCalculation, ValidationError> {
   assertNonNegativeCents(params.currentAskCents, 'currentAskCents');
   assertNonNegativeCents(params.channelFloorCents, 'channelFloorCents');
   if (params.hasActiveOffer) {
-    return {
-      eligible: false,
-      offeredPriceCents: null,
-      shippingDiscountCents: 0,
-      reason: 'An active eBay watcher offer has not expired yet.',
-    };
+    return ok(ineligibleWatcherOffer('An active eBay watcher offer has not expired yet.'));
   }
   const clamped = computeWatcherOfferCents(
     params.currentAskCents,
     params.channelFloorCents,
     params.targetDiscountBps,
   );
+  if (!clamped.ok) return clamped;
   const maxAllowedForMin5Pct = Math.floor(
     (params.currentAskCents * EBAY_MIN_WATCHER_KEEP_PCT) / 100,
   );
-  if (clamped <= 0 || clamped > maxAllowedForMin5Pct) {
-    return {
-      eligible: false,
-      offeredPriceCents: null,
-      shippingDiscountCents: 0,
-      reason: 'Minimum 5% eBay watcher discount would breach channel floor.',
-    };
+  if (clamped.value <= 0 || clamped.value > maxAllowedForMin5Pct) {
+    return ok(
+      ineligibleWatcherOffer('Minimum 5% eBay watcher discount would breach channel floor.'),
+    );
   }
-  return {
+  return ok({
     eligible: true,
-    offeredPriceCents: clamped,
+    offeredPriceCents: clamped.value,
     shippingDiscountCents: 0,
-    reason: `Valid eBay watcher offer (${clamped}c, >= floor ${params.channelFloorCents}c).`,
-  };
+    reason: `Valid eBay watcher offer (${clamped.value}c, >= floor ${params.channelFloorCents}c).`,
+  });
+}
+
+function ineligibleWatcherOffer(reason: string): ProactiveOfferCalculation {
+  return { eligible: false, offeredPriceCents: null, shippingDiscountCents: 0, reason };
 }
 
 function resolveValidatedShippingDiscount(params: PoshmarkOtlInput): number {

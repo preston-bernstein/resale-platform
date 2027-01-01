@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { DbClient } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
+import { errorOf } from '#test/resultError.js';
 import { ingestInboundOffer } from '../services/offerEngine.js';
 import { recordOutboundOffer } from '../services/proactiveOffers.js';
 import {
@@ -54,53 +55,63 @@ it('computes Level 0 rules for reverb, disabled offers, unsupported channels, an
 });
 
 it('builds local pickup canned replies for ACCEPT, COUNTER, and DECLINE offers', () => {
-  const acceptCard = buildAssistedDecisionCard({
-    channel: 'fb_marketplace',
-    offerGrossCents: 9_600,
-    acquisitionCostCents: 4_000,
-    bounds: BOUNDS,
-    policy: POLICY,
-  });
+  const acceptCard = unwrap(
+    buildAssistedDecisionCard({
+      channel: 'fb_marketplace',
+      offerGrossCents: 9_600,
+      acquisitionCostCents: 4_000,
+      bounds: BOUNDS,
+      policy: POLICY,
+    }),
+  );
   expect(acceptCard.recommendedAction).toBe('ACCEPT');
   expect(acceptCard.cannedLocalReply).toContain('Deal at $96.00 cash!');
 
-  const counterCard = buildAssistedDecisionCard({
-    channel: 'offerup',
-    offerGrossCents: 8_000,
-    acquisitionCostCents: 4_000,
-    bounds: BOUNDS,
-    policy: POLICY,
-  });
+  const counterCard = unwrap(
+    buildAssistedDecisionCard({
+      channel: 'offerup',
+      offerGrossCents: 8_000,
+      acquisitionCostCents: 4_000,
+      bounds: BOUNDS,
+      policy: POLICY,
+    }),
+  );
   expect(counterCard.recommendedAction).toBe('COUNTER');
   expect(counterCard.cannedLocalReply).toContain('Lowest I can do for local cash pickup today');
 
-  const declineCard = buildAssistedDecisionCard({
-    channel: 'craigslist',
-    offerGrossCents: 4_000,
-    acquisitionCostCents: 4_000,
-    bounds: BOUNDS,
-    policy: POLICY,
-  });
+  const declineCard = unwrap(
+    buildAssistedDecisionCard({
+      channel: 'craigslist',
+      offerGrossCents: 4_000,
+      acquisitionCostCents: 4_000,
+      bounds: BOUNDS,
+      policy: POLICY,
+    }),
+  );
   expect(declineCard.recommendedAction).toBe('DECLINE');
   expect(declineCard.cannedLocalReply).toContain("can't go below $75.00");
 });
 
 it('guards proactive rules against invalid inputs', () => {
   expect(
-    evaluateEbayWatcherOffer({
-      hasActiveOffer: false,
-      currentAskCents: 0,
-      channelFloorCents: 0,
-    }).eligible,
+    unwrap(
+      evaluateEbayWatcherOffer({
+        hasActiveOffer: false,
+        currentAskCents: 0,
+        channelFloorCents: 0,
+      }),
+    ).eligible,
   ).toBe(false);
-  expect(() =>
-    evaluateEbayWatcherOffer({
-      hasActiveOffer: false,
-      currentAskCents: 10_000,
-      channelFloorCents: 5_000,
-      targetDiscountBps: Number.NaN,
-    }),
-  ).toThrow(ValidationError);
+  expect(
+    errorOf(
+      evaluateEbayWatcherOffer({
+        hasActiveOffer: false,
+        currentAskCents: 10_000,
+        channelFloorCents: 5_000,
+        targetDiscountBps: Number.NaN,
+      }),
+    ),
+  ).toBeInstanceOf(ValidationError);
   expect(() =>
     evaluatePoshmarkOtl({
       historicalMinOfferedCents: -1,
