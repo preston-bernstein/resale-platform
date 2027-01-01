@@ -97,7 +97,7 @@ module.exports = {
         'Functional Core: domains/*/src/core/** must remain 100% pure (zero DB, HTTP, fs, ntfy, repo, adapters, or services).',
       from: { path: '^domains/[^/]+/src/core/', pathNot: '\\.test\\.ts$' },
       to: {
-        path: '(^domains/[^/]+/src/(repo|services|adapters)/|^shared/src/generic/(db|dbCore|dbPool|http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|imageStorage|imageSanitizer|security/oauth|env|migrations/migrate)\\.ts$|^node_modules/(pg|fastify|ky|@aws-sdk)/|^node:fs)',
+        path: '(^domains/[^/]+/src/(repo|services|adapters|automation)/|^shared/src/generic/(db|dbCore|dbPool|http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|imageStorage|imageSanitizer|security/oauth|env|migrations/migrate)\\.ts$|^node_modules/(pg|fastify|ky|@aws-sdk)/|^node:fs)',
       },
     },
     {
@@ -119,14 +119,14 @@ module.exports = {
       comment: 'Repository layer: domains/*/src/repo/** may only handle PostgreSQL persistence (no services, adapters, HTTP, or ntfy).',
       from: { path: '^domains/[^/]+/src/repo/', pathNot: '\\.test\\.ts$' },
       to: {
-        path: '(^domains/[^/]+/src/(services|adapters)/|^shared/src/generic/(http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|security/oauth|env)\\.ts$)',
+        path: '(^domains/[^/]+/src/(services|adapters|automation)/|^shared/src/generic/(http/http|http/httpClient|http/httpPlugins|http/httpErrorHandler|ntfy|security/oauth|env)\\.ts$)',
       },
     },
     {
       name: 'domain-adapters-no-repo-or-services',
       severity: 'error',
       comment: 'External adapters must not depend on persistence repos or orchestration services.',
-      from: { path: '^domains/[^/]+/src/adapters/', pathNot: '\\.test\\.ts$' },
+      from: { path: '^domains/[^/]+/src/(adapters|automation)/', pathNot: '\\.test\\.ts$' },
       to: {
         path: '^domains/[^/]+/src/(repo|services)/',
       },
@@ -136,7 +136,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/webhook-ingress/' },
       to: {
-        path: '(^domains/(inventory|listings|negotiation)/|^domains/channels/src/(services/oauth|adapters/))',
+        path: '(^domains/(inventory|listings|negotiation)/|^domains/channels/src/(services/oauth|adapters/|automation/))',
       },
     },
   ],
