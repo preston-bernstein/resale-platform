@@ -31,6 +31,7 @@ FAKE
 @test "ranks files by commits times the highest complexity" {
   run bash "$SCRIPT"
   [ "$status" -eq 0 ]
+  [[ "$output" == *"busy.ts"*"quiet.ts"* ]]
   [[ "${lines[1]}" == *"10"*"2"*"5  busy.ts" ]]
   [[ "${lines[2]}" == *"2"*"1"*"2  quiet.ts" ]]
 }
@@ -39,6 +40,8 @@ FAKE
   run bash "$SCRIPT" --top 1
   [ "$status" -eq 0 ]
   [ "${#lines[@]}" -eq 2 ]
+  [[ "$output" == *"busy.ts"* ]]
+  [[ "$output" != *"quiet.ts"* ]]
 }
 
 @test "--help exits 0 and a bad value exits 2" {

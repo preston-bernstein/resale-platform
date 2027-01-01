@@ -1,6 +1,7 @@
 ---
 id: "0017"
 status: accepted
+tool: React PWA and signed ntfy actions
 reason: Phone workflows need multi-step actions that raw table edits cannot do safely.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

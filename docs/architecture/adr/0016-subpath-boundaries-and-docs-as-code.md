@@ -1,6 +1,7 @@
 ---
 id: "0016"
 status: accepted
+tool: Node subpath imports and TypeDoc
 reason: Native subpaths and generated docs stop import paths and diagrams from drifting.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

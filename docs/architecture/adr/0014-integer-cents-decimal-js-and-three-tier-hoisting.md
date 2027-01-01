@@ -1,6 +1,7 @@
 ---
 id: "0014"
 status: accepted
+tool: decimal.js
 reason: Integer cents and decimal math prevent float drift, and three tiers keep shared code clean.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md

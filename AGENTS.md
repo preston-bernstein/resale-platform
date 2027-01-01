@@ -6,6 +6,30 @@ Authoritative rules for every human developer and AI coding agent working in thi
 
 Codes marked "Prickles" (such as `AI2`, `TA1` or `F5`) are short labels for engineering practice rules. This brief states each rule in full.
 
+## Core rules (core stack pack)
+The gate for them: `bash scripts/gates.sh run core` (file size, names, complexity, function length, parameters, nesting, duplication).
+
+- Reuse before you write. Search for an existing function or module first. Extend it instead of adding a near copy.
+- Put variants in data and in generic code, not in copies. When two things differ only in a type or a value, write one function that takes the type or the value.
+- Extract on the second real occurrence, not the first guess. Never merge code that looks alike but belongs to different domains.
+- No boolean flag arguments. Two behaviors are two functions.
+- Organize by domain (orders, billing, auth), not by kind (utils, helpers, managers). Dependencies point one way: edge to domain, never back.
+- A function does one thing at one level of detail. Use guard clauses to return early. Keep it under 50 lines, under 10 branches, at most 4 parameters.
+- Names say what a thing is or does. No `data`, `info`, `tmp`, `handle`, `process` as a whole name.
+- Prefer composition and plain functions to inheritance. Keep side effects at the edges.
+- Fail loudly: return or raise an error with context. Never swallow one. Comments say why, not what.
+- Delete dead code and unused options. Concise means fewer concepts, not shorter names.
+- A behavior change ships with a test that fails without it. Do not edit generated files; change the generator.
+- Never edit a limit or a config to make a run pass. Fix the code. A waiver goes in `.core-allow` with a reason.
+
+## Stack rules
+`bash scripts/gates.sh run --matching` checks them all. The ones an agent breaks most:
+- **Docker:** every image is `name:major.minor@sha256:...`, runs as a numeric non-root user and has a healthcheck and limits.
+- **GitHub Actions:** pin every action by SHA, set `permissions: {}` by default, never put `${{ }}` in `run:`.
+- **Shell:** `set -euo pipefail`, quote variables, and a bats test that asserts `$status` and `$output`.
+- **Logging:** one Pino JSON line per event. No secrets and no personal data.
+- **PostgreSQL:** a new migration only; index every foreign key `concurrently`, one statement per `NO TRANSACTION` file.
+
 ## Architecture (Domain-First Modular Monolith + Functional Core / Imperative Shell)
 - Every folder under `domains/` owns its `SPEC.md` plus `features`, `migrations`, `src`, and `test` folders.
 - Every `domains/<domain>/src` folder uses strict internal layering (enforced by `dependency-cruiser` and Law 6 in `shared/test/architecture.fitness.test.ts`):

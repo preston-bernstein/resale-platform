@@ -1,6 +1,7 @@
 ---
 id: "0015"
 status: accepted
+tool: TypeScript functional core
 reason: Pure rules stay easy to test when queries and HTTP calls live in outer layers.
 sources:
   - https://github.com/preston-bernstein/resale-platform/blob/main/docs/ARCHITECTURE.md
