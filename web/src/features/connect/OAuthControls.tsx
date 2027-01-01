@@ -1,6 +1,6 @@
 import { ExternalLink, Settings2 } from 'lucide-react';
-import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import type { Tier1Context } from './tier1Context';
 import { useAppCredentials } from './useAppCredentials';
 import { useOAuthFlow } from './useOAuthFlow';

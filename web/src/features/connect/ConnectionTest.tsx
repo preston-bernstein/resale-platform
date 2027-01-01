@@ -1,6 +1,6 @@
 import { CheckCircle2, PlugZap, XCircle } from 'lucide-react';
-import { Button } from '@/ui/button';
-import type { ChannelTestResult } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import type { ChannelTestResult } from '@/shared/api/apiClient';
 import type { Tier1Context } from './tier1Context';
 import { useConnectionTest } from './useConnectionTest';
 

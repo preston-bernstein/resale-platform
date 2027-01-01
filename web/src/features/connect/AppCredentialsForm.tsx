@@ -1,6 +1,6 @@
-import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import type { ChannelSummary } from '../api/apiClient';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import type { ChannelSummary } from '@/shared/api/apiClient';
 import type { AppCredentialFields, useAppCredentials } from './useAppCredentials';
 
 type AppCredentials = ReturnType<typeof useAppCredentials>;

@@ -1,5 +1,5 @@
-import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 
 interface ConnectorFormProps {
   endpointUrl: string;
