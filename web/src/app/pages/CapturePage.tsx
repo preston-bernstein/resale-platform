@@ -1,4 +1,4 @@
-import { ItemPicker, Shooting, UploadTray, useCaptureSession } from '../capture';
+import { ItemPicker, Shooting, UploadTray, useCaptureSession } from '@/features/capture';
 
 export function CapturePage() {
   const session = useCaptureSession();

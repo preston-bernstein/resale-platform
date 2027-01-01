@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AppShell } from './components/AppShell';
-import { ActionQueuePage } from './pages/ActionQueuePage';
-import { CapturePage } from './pages/CapturePage';
-import { ChannelsPage } from './pages/ChannelsPage';
-import { IntakePage } from './pages/IntakePage';
-import { OffersPage } from './pages/OffersPage';
-import { TasksAndHoldsPage } from './pages/TasksAndHoldsPage';
+import { AppShell } from './AppShell';
+import { ActionQueuePage } from '@/app/pages/ActionQueuePage';
+import { CapturePage } from '@/app/pages/CapturePage';
+import { ChannelsPage } from '@/app/pages/ChannelsPage';
+import { IntakePage } from '@/app/pages/IntakePage';
+import { OffersPage } from '@/app/pages/OffersPage';
+import { TasksAndHoldsPage } from '@/app/pages/TasksAndHoldsPage';
 
 /** @public */
 export function AppRoutes() {

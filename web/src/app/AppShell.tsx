@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { getDashboardQueryOptions } from '../api/queries';
-import type { DashboardCounts } from '../api/apiClient';
-import { BottomNav, MobileHeader } from '../shell/MobileChrome';
-import { Sidebar } from '../shell/Sidebar';
+import type { DashboardCounts } from '@/shared/api/apiClient';
+import { BottomNav, MobileHeader } from '@/app/shell/MobileChrome';
+import { Sidebar } from '@/app/shell/Sidebar';
+import { getDashboardQueryOptions } from '@/shared/api/operationsApi';
 
 function countUrgent(counts: DashboardCounts | undefined): number {
   if (!counts) return 0;

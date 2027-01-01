@@ -1,6 +1,7 @@
-import { ChannelCard, ChannelsHeader, CsvExports, SaleEmailForm, useChannelsPage } from '../channels';
-import { LoadError } from '../ui/LoadError';
-import { Alert } from '@/ui/alert';
+import { ChannelCard, ChannelsHeader, CsvExports, SaleEmailForm, useChannelsPage } from '@/features/channels';
+import { LoadError } from '@/shared/components/LoadError';
+import { Alert } from '@/shared/ui/alert';
+import { ChannelControls } from '@/features/connect';
 
 export function ChannelsPage() {
   const page = useChannelsPage();
@@ -22,7 +23,11 @@ export function ChannelsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {page.channels.map((ch) => (
-            <ChannelCard key={ch.id} channel={ch} onNotice={page.setNotice} />
+            <ChannelCard
+              key={ch.id}
+              channel={ch}
+              controls={<ChannelControls channel={ch} onNotice={page.setNotice} />}
+            />
           ))}
         </div>
       )}

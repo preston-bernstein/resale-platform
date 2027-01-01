@@ -1,6 +1,6 @@
-import { ActiveOffersSection, ConflictBanner, QueueHeader, StatCards, UrgentTasksSection, useActionQueue } from '../queue';
-import { LoadError } from '../ui/LoadError';
-import { Alert } from '@/ui/alert';
+import { ActiveOffersSection, ConflictBanner, QueueHeader, StatCards, UrgentTasksSection, useActionQueue } from '@/features/queue';
+import { LoadError } from '@/shared/components/LoadError';
+import { Alert } from '@/shared/ui/alert';
 
 export function ActionQueuePage() {
   const queue = useActionQueue();
