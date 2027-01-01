@@ -184,6 +184,28 @@
 
 ***
 
+### CropInsets
+
+#### Properties
+
+##### bottom
+
+> **bottom**: `number`
+
+##### left
+
+> **left**: `number`
+
+##### right
+
+> **right**: `number`
+
+##### top
+
+> **top**: `number`
+
+***
+
 ### DiscogsLookupResult
 
 #### Properties
@@ -299,6 +321,30 @@
 ##### model\_or\_maker?
 
 > `optional` **model\_or\_maker?**: `string` \| `null`
+
+***
+
+### ImageEdit
+
+#### Properties
+
+##### auto?
+
+> `optional` **auto?**: `boolean`
+
+Trim a plain backdrop away, keeping a small margin around the item.
+
+##### crop?
+
+> `optional` **crop?**: [`CropInsets`](#cropinsets)
+
+Percent of the width or height to cut from each edge, after rotation and auto crop.
+
+##### rotate?
+
+> `optional` **rotate?**: `number`
+
+Quarter turns clockwise, in degrees.
 
 ***
 
@@ -861,6 +907,58 @@ Only the SHA-256 hash is stored in PostgreSQL; raw token is returned once for QR
 
 ***
 
+### deleteItemPhoto()
+
+> **deleteItemPhoto**(`tx`, `photoId`): `Promise`\<`string`[]\>
+
+Deletes the photo row and returns the storage keys to remove once the transaction has committed.
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### photoId
+
+`string`
+
+#### Returns
+
+`Promise`\<`string`[]\>
+
+***
+
+### editItemPhoto()
+
+> **editItemPhoto**(`tx`, `storage`, `photoId`, `edit`): `Promise`\<[`ItemPhotoRow`](#itemphotorow)\>
+
+Rewrites a photo from its untouched original, so edits never stack and an empty edit restores it.
+
+#### Parameters
+
+##### tx
+
+[`DbClient`](../../shared/src.md#dbclient)
+
+##### storage
+
+[`ImageStoragePort`](../../shared/src.md#imagestorageport)
+
+##### photoId
+
+`string`
+
+##### edit
+
+[`ImageEdit`](#imageedit)
+
+#### Returns
+
+`Promise`\<[`ItemPhotoRow`](#itemphotorow)\>
+
+***
+
 ### exportInventoryCsv()
 
 > **exportInventoryCsv**(`rows`): `string`
@@ -1036,6 +1134,24 @@ canonical 13-digit ISBN-13 without hyphens.
 #### Parameters
 
 ##### raw
+
+`string`
+
+#### Returns
+
+`string`
+
+***
+
+### originalKey()
+
+> **originalKey**(`storageKey`): `string`
+
+Where the untouched copy of an edited photo is kept.
+
+#### Parameters
+
+##### storageKey
 
 `string`
 
