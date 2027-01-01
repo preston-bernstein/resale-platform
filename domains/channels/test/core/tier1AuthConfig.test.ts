@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
+import { errorOf } from '#test/resultError.js';
 import {
   assertOAuthChannel,
   assertPatChannel,
@@ -18,13 +19,18 @@ it('names the auth method of each channel', () => {
 });
 
 it('lets only OAuth channels start OAuth and only PAT channels take a token', () => {
-  expect(['ebay', 'etsy'].map((c) => assertOAuthChannel(c as 'ebay'))).toEqual(['ebay', 'etsy']);
-  expect(['reverb', 'discogs'].map((c) => assertPatChannel(c as 'reverb'))).toEqual([
+  expect(['ebay', 'etsy'].map((c) => unwrap(assertOAuthChannel(c as 'ebay')))).toEqual([
+    'ebay',
+    'etsy',
+  ]);
+  expect(['reverb', 'discogs'].map((c) => unwrap(assertPatChannel(c as 'reverb')))).toEqual([
     'reverb',
     'discogs',
   ]);
-  expect(() => assertOAuthChannel('reverb')).toThrow('Channel reverb does not use BYO OAuth2 PKCE');
-  expect(() => assertPatChannel('ebay')).toThrow(
+  expect(errorOf(assertOAuthChannel('reverb')).message).toContain(
+    'Channel reverb does not use BYO OAuth2 PKCE',
+  );
+  expect(errorOf(assertPatChannel('ebay')).message).toContain(
     'Channel ebay does not accept Personal Access Tokens',
   );
 });
@@ -38,12 +44,15 @@ it('picks the endpoint of the environment, then production, then nothing', () =>
 
 it('reads code and state from the callback URL, and prefers explicit values', () => {
   const callbackUrl = '  https://x.test/cb?code=%20c1%20&state=s1  ';
-  expect(parseOAuthCallbackInput({ callbackUrl })).toEqual({ code: 'c1', state: 's1' });
-  expect(parseOAuthCallbackInput({ callbackUrl, code: ' c2 ', state: ' s2 ' })).toEqual({
+  expect(unwrap(parseOAuthCallbackInput({ callbackUrl }))).toEqual({ code: 'c1', state: 's1' });
+  expect(unwrap(parseOAuthCallbackInput({ callbackUrl, code: ' c2 ', state: ' s2 ' }))).toEqual({
     code: 'c2',
     state: 's2',
   });
-  expect(parseOAuthCallbackInput({ code: 'c3', state: 's3' })).toEqual({ code: 'c3', state: 's3' });
+  expect(unwrap(parseOAuthCallbackInput({ code: 'c3', state: 's3' }))).toEqual({
+    code: 'c3',
+    state: 's3',
+  });
 });
 
 it.each([
@@ -60,5 +69,6 @@ it.each([
     'Marketplace OAuth error: denied (no)',
   ],
 ])('rejects %o', (input, message) => {
-  expect(() => parseOAuthCallbackInput(input)).toThrow(new ValidationError(message));
+  expect(errorOf(parseOAuthCallbackInput(input))).toBeInstanceOf(ValidationError);
+  expect(errorOf(parseOAuthCallbackInput(input)).message).toBe(message);
 });

@@ -1,6 +1,6 @@
 import { addSeconds } from 'date-fns';
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import { decryptEnvelope, type KeyRing, sha256Hex } from '#generic/security/crypto.js';
 import {
   exchangeOAuth2AuthorizationCode,
@@ -29,8 +29,8 @@ import { loadDecryptedAppCredentials } from './tier1PatAndApp.js';
 export async function completeChannelOAuth(
   params: CompleteChannelOAuthParams,
 ): Promise<CompleteChannelOAuthResult> {
-  const channel = assertOAuthChannel(params.channel);
-  const { code, state } = parseOAuthCallbackInput(params);
+  const channel = unwrap(assertOAuthChannel(params.channel));
+  const { code, state } = unwrap(parseOAuthCallbackInput(params));
   const oauthCtx = await consumeAndLoadOAuthContext(params, channel, state);
   const tokens = await runTokenExchange(channel, oauthCtx, code, params.fetchImpl);
   const environment = oauthCtx.consumed.environment;

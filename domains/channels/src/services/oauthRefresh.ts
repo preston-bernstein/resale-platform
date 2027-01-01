@@ -1,6 +1,6 @@
 import { addSeconds } from 'date-fns';
 import { type DbPool, withTenantTx } from '#generic/db.js';
-import { NotFoundError, ValidationError } from '#generic/errors.js';
+import { NotFoundError, unwrap, ValidationError } from '#generic/errors.js';
 import { type AlertSink, trySendAlert } from '#generic/ntfy.js';
 import {
   decryptEnvelope,
@@ -61,7 +61,7 @@ export async function loadDecryptedCredentialRow(
       return {
         payload: decryptEnvelope(
           keyRing,
-          buildAadScope(tenantId, connectionId),
+          unwrap(buildAadScope(tenantId, connectionId)),
           toEnvelope(row),
           oauthTokenSchema,
         ),
@@ -109,7 +109,7 @@ async function persistCasRefresh(
 ): Promise<string> {
   const envelope = encryptEnvelope(
     params.keyRing,
-    buildAadScope(params.tenantId, params.connectionId),
+    unwrap(buildAadScope(params.tenantId, params.connectionId)),
     {
       accessToken: refreshed.accessToken,
       refreshToken: refreshed.refreshToken ?? params.refreshToken,

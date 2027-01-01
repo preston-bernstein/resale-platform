@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import type { ChannelId } from '#product/coreTypes.js';
+import { errorOf } from '#test/resultError.js';
 import {
   buildAadScope,
   checkProviderRateLimitHeaders,
@@ -10,12 +11,8 @@ import {
 const NOW_MS = Date.parse('2030-01-01T00:00:00Z');
 
 const waitFor = (channel: ChannelId, headers: Record<string, string>): number | null => {
-  try {
-    checkProviderRateLimitHeaders(channel, new Headers(headers), NOW_MS);
-    return null;
-  } catch (err) {
-    return (err as { retryAfterMs: number }).retryAfterMs;
-  }
+  const result = checkProviderRateLimitHeaders(channel, new Headers(headers), NOW_MS);
+  return result.ok ? null : result.error.retryAfterMs;
 };
 
 describe('provider rate limit headers', () => {
@@ -54,12 +51,12 @@ describe('credential scope and grant errors', () => {
     ['', 'c'],
     ['t', '  '],
   ])('refuses the empty scope part in "%s" / "%s"', (tenant, connection) => {
-    expect(() => buildAadScope(tenant, connection)).toThrow(ValidationError);
-    expect(() => buildAadScope(tenant, connection)).toThrow(/must be non-empty/);
+    expect(errorOf(buildAadScope(tenant, connection))).toBeInstanceOf(ValidationError);
+    expect(errorOf(buildAadScope(tenant, connection)).message).toMatch(/must be non-empty/);
   });
 
   it('lower-cases and joins the two parts', () => {
-    expect(buildAadScope(' AB ', 'Cd ')).toBe('ab:cd');
+    expect(unwrap(buildAadScope(' AB ', 'Cd '))).toBe('ab:cd');
   });
 
   it.each([{ error: 'invalid_grant' }, new Error('400 INVALID_GRANT'), 'invalid_grant'])(

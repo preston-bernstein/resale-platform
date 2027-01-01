@@ -3434,6 +3434,25 @@ Nominal brand wrapper preventing accidental mixing of structurally identical pri
 
 ***
 
+### Result
+
+> **Result**\<`T`, `E`\> = \{ `ok`: `true`; `value`: `T`; \} \| \{ `error`: `E`; `ok`: `false`; \}
+
+Outcome of a pure function that can fail for a domain reason. The core returns it;
+the shell calls [unwrap](#unwrap) to turn the failure into the thrown error HTTP maps.
+
+#### Type Parameters
+
+##### T
+
+`T`
+
+##### E
+
+`E`
+
+***
+
 ### RoundingMode
 
 > **RoundingMode** = `"nearest_dollar"` \| `"dot_99"` \| `"exact"`
@@ -4521,6 +4540,28 @@ Binds both ciphertext and wrapped DEK cryptographically to `aadScope` via AEAD A
 
 ***
 
+### err()
+
+> **err**\<`E`\>(`error`): [`Result`](#result)\<`never`, `E`\>
+
+#### Type Parameters
+
+##### E
+
+`E`
+
+#### Parameters
+
+##### error
+
+`E`
+
+#### Returns
+
+[`Result`](#result)\<`never`, `E`\>
+
+***
+
 ### exchangeOAuth2AuthorizationCode()
 
 > **exchangeOAuth2AuthorizationCode**(`config`): `Promise`\<[`OAuth2TokenResponse`](#oauth2tokenresponse)\>
@@ -4782,6 +4823,28 @@ Builds the stored master photo: upright, metadata-free JPEG with the longest edg
 #### Returns
 
 `Promise`\<[`MasterPhoto`](#masterphoto)\>
+
+***
+
+### ok()
+
+> **ok**\<`T`\>(`value`): [`Result`](#result)\<`T`, `never`\>
+
+#### Type Parameters
+
+##### T
+
+`T`
+
+#### Parameters
+
+##### value
+
+`T`
+
+#### Returns
+
+[`Result`](#result)\<`T`, `never`\>
 
 ***
 
@@ -5182,6 +5245,30 @@ outages never roll back an ACID DB lock or crash an offer/refresh workflow).
 #### Returns
 
 `Promise`\<`string` \| `undefined`\>
+
+***
+
+### unwrap()
+
+> **unwrap**\<`T`\>(`result`): `T`
+
+Shell only: returns the value or throws the carried error unchanged.
+
+#### Type Parameters
+
+##### T
+
+`T`
+
+#### Parameters
+
+##### result
+
+[`Result`](#result)\<`T`, `Error`\>
+
+#### Returns
+
+`T`
 
 ***
 

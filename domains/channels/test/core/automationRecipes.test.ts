@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { unwrap } from '#generic/errors.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import { planOperation, planSteps } from '../../src/core/automationPlanner.js';
 import { AUTOMATION_RECIPES } from '../../src/core/automationRecipes.js';
@@ -34,15 +35,15 @@ describe.each(AUTOMATED_CHANNELS)('%s recipe', (channel) => {
 
   it('plans every operation within its own origin', () => {
     for (const op of Object.keys(recipe.operations) as (keyof typeof recipe.operations)[]) {
-      expect(() => planOperation(recipe, op, VARS)).not.toThrow();
+      expect(planOperation(recipe, op, VARS).ok).toBe(true);
     }
-    expect(() => planSteps(recipe, recipe.login, VARS)).not.toThrow();
-    expect(() => planSteps(recipe, recipe.probe, VARS)).not.toThrow();
+    expect(planSteps(recipe, recipe.login, VARS).ok).toBe(true);
+    expect(planSteps(recipe, recipe.probe, VARS).ok).toBe(true);
   });
 
   it('commits with exactly one submit step in create, update and delist', () => {
     for (const op of ['create', 'update_price', 'update_details', 'delist'] as const) {
-      const plan = planOperation(recipe, op, VARS);
+      const plan = unwrap(planOperation(recipe, op, VARS));
       expect(plan.filter((s) => s.submit)).toHaveLength(1);
       expect(plan.at(-1)?.submit).toBe(true);
     }
@@ -54,13 +55,13 @@ describe.each(AUTOMATED_CHANNELS)('%s recipe flows', (channel) => {
 
   it('starts every operation and the probe with a navigation', () => {
     for (const op of Object.keys(recipe.operations) as (keyof typeof recipe.operations)[]) {
-      expect(planOperation(recipe, op, VARS)[0]?.action).toBe('navigate');
+      expect(unwrap(planOperation(recipe, op, VARS))[0]?.action).toBe('navigate');
     }
-    expect(planSteps(recipe, recipe.probe, VARS)[0]?.action).toBe('navigate');
+    expect(unwrap(planSteps(recipe, recipe.probe, VARS))[0]?.action).toBe('navigate');
   });
 
   it('marks the login password step sensitive', () => {
-    const pw = planSteps(recipe, recipe.login, VARS).filter((s) => s.value === 'p');
+    const pw = unwrap(planSteps(recipe, recipe.login, VARS)).filter((s) => s.value === 'p');
     expect(pw.length).toBeGreaterThan(0);
     expect(pw.every((s) => s.sensitive)).toBe(true);
   });

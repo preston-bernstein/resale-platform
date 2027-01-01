@@ -1,18 +1,19 @@
 import { parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
 import ISBN from 'isbn3';
-import { ValidationError } from '#generic/errors.js';
+import { err, ok, type Result, ValidationError } from '#generic/errors.js';
 
 /**
  * Validates ISBN-10 / ISBN-13 check digits using `isbn3` (MIT) and returns
  * canonical 13-digit ISBN-13 without hyphens.
  */
-export function normalizeIsbn(raw: string): string {
+export function normalizeIsbn(raw: string): Result<string, ValidationError> {
   const parsed = ISBN.parse(raw);
   if (!parsed?.isValid || !parsed.isbn13) {
-    throw new ValidationError(`Invalid ISBN (check digit or length failed): ${raw}`, { isbn: raw });
+    const message = `Invalid ISBN (check digit or length failed): ${raw}`;
+    return err(new ValidationError(message, { isbn: raw }));
   }
-  return parsed.isbn13;
+  return ok(parsed.isbn13);
 }
 
 /**

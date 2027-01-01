@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { errorOf } from '#test/resultError.js';
 import { ConnectorRateLimitedError } from '../../src/core/errors.js';
 import { checkProviderRateLimitHeaders } from '../../src/core/rateLimits.js';
 import { parseInboundWebhookPayload } from '../../src/core/webhookPayload.js';
@@ -7,12 +8,7 @@ const NOW_MS = Date.parse('2030-01-01T00:00:00Z');
 
 it('measures an HTTP-date Retry-After from the clock it is given', () => {
   const headers = new Headers({ 'retry-after': 'Tue, 01 Jan 2030 00:00:30 GMT' });
-  let caught: unknown;
-  try {
-    checkProviderRateLimitHeaders('ebay', headers, NOW_MS);
-  } catch (err) {
-    caught = err;
-  }
+  const caught = errorOf(checkProviderRateLimitHeaders('ebay', headers, NOW_MS));
   expect(caught).toBeInstanceOf(ConnectorRateLimitedError);
   expect(caught).toMatchObject({ retryAfterMs: 30_000 });
 });

@@ -1,5 +1,5 @@
 import type { DbClient } from '#generic/db.js';
-import { NotFoundError } from '#generic/errors.js';
+import { NotFoundError, unwrap } from '#generic/errors.js';
 import { isNullish } from '#generic/nullish.js';
 import { type AssistedDecisionCard, buildAssistedDecisionCard } from '../core/assistedCards.js';
 import {
@@ -68,15 +68,17 @@ export function getNegotiationDashboardCounts(tx: DbClient): Promise<Negotiation
 function computeDecisionCard(row: OfferThreadListRow): AssistedDecisionCard | null {
   if (isNullish(row.latest_buyer_offer_cents) || isNullish(row.listing_price_cents)) return null;
   const floorCents = row.floor_price_cents ?? row.acquisition_cost_cents;
-  return buildAssistedDecisionCard({
-    channel: row.channel,
-    offerGrossCents: row.latest_buyer_offer_cents,
-    acquisitionCostCents: row.acquisition_cost_cents,
-    bounds: {
-      askCents: row.listing_price_cents,
-      floorCents,
-      autoAcceptCents: row.auto_accept_price_cents ?? row.listing_price_cents,
-    },
-    policy: DEFAULT_CARD_POLICY,
-  });
+  return unwrap(
+    buildAssistedDecisionCard({
+      channel: row.channel,
+      offerGrossCents: row.latest_buyer_offer_cents,
+      acquisitionCostCents: row.acquisition_cost_cents,
+      bounds: {
+        askCents: row.listing_price_cents,
+        floorCents,
+        autoAcceptCents: row.auto_accept_price_cents ?? row.listing_price_cents,
+      },
+      policy: DEFAULT_CARD_POLICY,
+    }),
+  );
 }

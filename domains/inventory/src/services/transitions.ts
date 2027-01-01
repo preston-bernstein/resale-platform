@@ -1,5 +1,5 @@
 import type { DbClient } from '#generic/db.js';
-import { PreconditionError, ValidationError } from '#generic/errors.js';
+import { PreconditionError, unwrap, ValidationError } from '#generic/errors.js';
 import { ALLOWED_TRANSITIONS, assertTransitionAllowed } from '../core/transitionRules.js';
 import {
   lockItemStatus,
@@ -33,7 +33,7 @@ export async function transitionItemStatus(
   if (!current || !from.includes(current)) {
     return { updated: false, currentStatus: current };
   }
-  assertTransitionAllowed(current, to);
+  unwrap(assertTransitionAllowed(current, to));
 
   if (to === 'Sold') {
     if (!sale) {

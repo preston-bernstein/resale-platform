@@ -785,7 +785,7 @@ and transitions `inventory.items` `Listed` → `Sale Pending` in the same transa
 
 ### buildAssistedDecisionCard()
 
-> **buildAssistedDecisionCard**(`params`): [`AssistedDecisionCard`](#assisteddecisioncard)
+> **buildAssistedDecisionCard**(`params`): [`Result`](../../shared/src.md#result)\<[`AssistedDecisionCard`](#assisteddecisioncard), [`ValidationError`](../../shared/src.md#validationerror)\>
 
 Generates an instant Level 2 / Level 3 Assisted Decision Card showing exact
 net payout after channel fees vs. acquisition cost & floor, plus binding warnings.
@@ -798,7 +798,7 @@ net payout after channel fees vs. acquisition cost & floor, plus binding warning
 
 #### Returns
 
-[`AssistedDecisionCard`](#assisteddecisioncard)
+[`Result`](../../shared/src.md#result)\<[`AssistedDecisionCard`](#assisteddecisioncard), [`ValidationError`](../../shared/src.md#validationerror)\>
 
 ***
 
@@ -930,7 +930,7 @@ Computes the next legal Poshmark Offer-to-Likers (OTL) price (at least 10% below
 
 ### evaluateOffer()
 
-> **evaluateOffer**(`params`): [`OfferDecision`](#offerdecision)
+> **evaluateOffer**(`params`): [`Result`](../../shared/src.md#result)\<[`OfferDecision`](#offerdecision), [`ValidationError`](../../shared/src.md#validationerror)\>
 
 Pure deterministic 4-band offer evaluator.
 
@@ -942,7 +942,7 @@ Pure deterministic 4-band offer evaluator.
 
 #### Returns
 
-[`OfferDecision`](#offerdecision)
+[`Result`](../../shared/src.md#result)\<[`OfferDecision`](#offerdecision), [`ValidationError`](../../shared/src.md#validationerror)\>
 
 ***
 

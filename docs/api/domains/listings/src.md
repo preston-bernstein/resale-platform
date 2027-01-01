@@ -658,7 +658,7 @@ and immediately reconciles the parent `channel_listings` row in the same transac
 
 ### computeChannelAskPriceCents()
 
-> **computeChannelAskPriceCents**(`item`, `profile`): `number`
+> **computeChannelAskPriceCents**(`item`, `profile`): [`Result`](../../shared/src.md#result)\<`number`, [`PreconditionError`](../../shared/src.md#preconditionerror)\>
 
 #### Parameters
 
@@ -672,7 +672,7 @@ and immediately reconciles the parent `channel_listings` row in the same transac
 
 #### Returns
 
-`number`
+[`Result`](../../shared/src.md#result)\<`number`, [`PreconditionError`](../../shared/src.md#preconditionerror)\>
 
 ***
 
@@ -1251,7 +1251,7 @@ readonly [`ExportableInventoryItem`](#exportableinventoryitem)[]
 
 ### translateForChannel()
 
-> **translateForChannel**(`params`): [`ChannelDraft`](#channeldraft)
+> **translateForChannel**(`params`): [`Result`](../../shared/src.md#result)\<[`ChannelDraft`](#channeldraft), [`ValidationError`](../../shared/src.md#validationerror) \| [`PreconditionError`](../../shared/src.md#preconditionerror)\>
 
 Pure deterministic translation from canonical inventory item + satellite details
 into a channel-ready listing draft. Explicitly excludes private `item.notes`.
@@ -1264,7 +1264,7 @@ into a channel-ready listing draft. Explicitly excludes private `item.notes`.
 
 #### Returns
 
-[`ChannelDraft`](#channeldraft)
+[`Result`](../../shared/src.md#result)\<[`ChannelDraft`](#channeldraft), [`ValidationError`](../../shared/src.md#validationerror) \| [`PreconditionError`](../../shared/src.md#preconditionerror)\>
 
 ***
 

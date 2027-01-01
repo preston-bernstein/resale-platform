@@ -4880,11 +4880,11 @@ Generic PostgreSQL-backed sliding-window action cap guard per connection.
 
 ### checkProviderRateLimitHeaders()
 
-> **checkProviderRateLimitHeaders**(`channel`, `headers`, `nowMs`): `void`
+> **checkProviderRateLimitHeaders**(`channel`, `headers`, `nowMs`): [`Result`](../../shared/src.md#result)\<`undefined`, [`ConnectorRateLimitedError`](#connectorratelimitederror)\>
 
 Inspects standard `Retry-After` (both delta-seconds and RFC 7231 HTTP-date)
-or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
-`ConnectorRateLimitedError` before triggering upstream bans.
+or Discogs `X-Discogs-Ratelimit-Remaining` headers and returns a
+`ConnectorRateLimitedError` failure before triggering upstream bans.
 
 #### Parameters
 
@@ -4902,7 +4902,7 @@ or Discogs `X-Discogs-Ratelimit-Remaining` headers and throws
 
 #### Returns
 
-`void`
+[`Result`](../../shared/src.md#result)\<`undefined`, [`ConnectorRateLimitedError`](#connectorratelimitederror)\>
 
 ***
 

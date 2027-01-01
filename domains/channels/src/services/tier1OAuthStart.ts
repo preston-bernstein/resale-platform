@@ -1,7 +1,7 @@
 import { addSeconds } from 'date-fns';
 import { z } from 'zod';
 import { withTenantTx } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import {
   createPkcePair,
   encryptEnvelope,
@@ -41,7 +41,7 @@ export const buildOAuthStateAad = (tenantId: string, stateHash: string) =>
 export async function startPersistedOAuthConnect(
   params: StartPersistedOAuthParams,
 ): Promise<StartPersistedOAuthResult> {
-  const channel = assertOAuthChannel(params.channel);
+  const channel = unwrap(assertOAuthChannel(params.channel));
   const environment = params.environment ?? 'production';
   const saved = await withTenantTx(
     params.pool,

@@ -1,14 +1,17 @@
 import { expect, it } from 'vitest';
 import type { DbClient } from '#generic/db.js';
 import { InvalidTransitionError, PreconditionError, ValidationError } from '#generic/errors.js';
+import { errorOf } from '#test/resultError.js';
 import { assertTransitionAllowed, transitionItemStatus } from './transitions.js';
 
 it('enforces allowed 1-of-1 lifecycle transitions and blocks terminal reversals', () => {
-  expect(() => assertTransitionAllowed('Unlisted', 'Listed')).not.toThrow();
-  expect(() => assertTransitionAllowed('Listed', 'Sale Pending')).not.toThrow();
-  expect(() => assertTransitionAllowed('Sale Pending', 'Sold')).not.toThrow();
-  expect(() => assertTransitionAllowed('Sold', 'Listed')).toThrow(InvalidTransitionError);
-  expect(() => assertTransitionAllowed('Discarded', 'Unlisted')).toThrow(/not permitted/);
+  expect(assertTransitionAllowed('Unlisted', 'Listed').ok).toBe(true);
+  expect(assertTransitionAllowed('Listed', 'Sale Pending').ok).toBe(true);
+  expect(assertTransitionAllowed('Sale Pending', 'Sold').ok).toBe(true);
+  expect(errorOf(assertTransitionAllowed('Sold', 'Listed'))).toBeInstanceOf(InvalidTransitionError);
+  expect(errorOf(assertTransitionAllowed('Discarded', 'Unlisted')).message).toMatch(
+    /not permitted/,
+  );
 });
 
 /** A transaction whose status lookup answers `status`, or no row when it is null. */

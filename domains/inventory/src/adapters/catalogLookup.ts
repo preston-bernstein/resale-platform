@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UpstreamError, ValidationError } from '#generic/errors.js';
+import { UpstreamError, unwrap, ValidationError } from '#generic/errors.js';
 import { HTTP_STATUS } from '#generic/http/http.js';
 import { createJsonHttpClient } from '#generic/http/httpClient.js';
 import { normalizeIsbn } from '../core/isbn.js';
@@ -52,7 +52,7 @@ export async function lookupBookByIsbn(
   rawIsbn: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<IsbnLookupResult | null> {
-  const isbn = normalizeIsbn(rawIsbn);
+  const isbn = unwrap(normalizeIsbn(rawIsbn));
   const http = createJsonHttpClient({
     defaultHeaders: { Accept: 'application/json' },
     timeoutMs: INTAKE_HTTP_TIMEOUT_MS,

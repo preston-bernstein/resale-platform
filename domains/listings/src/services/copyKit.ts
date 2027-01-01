@@ -1,3 +1,4 @@
+import { unwrap } from '#generic/errors.js';
 import { formatUsd } from '#generic/money/money.js';
 import type { CanonicalItem } from '#inventory';
 import type { ChannelId } from '#product/coreTypes.js';
@@ -5,13 +6,15 @@ import { DEFAULT_FEE_PROFILES, translateForChannel } from '../core/translator.js
 import type { ItemListingSnapshotRow } from '../repo/operatorListingRepo.js';
 
 export function buildPublishCopyKit(item: ItemListingSnapshotRow, channel: ChannelId) {
-  const draft = translateForChannel({
-    item: toCanonicalSnapshot(item),
-    details: { condition: 'Good' },
-    photos: [],
-    channel,
-    feeProfile: DEFAULT_FEE_PROFILES[channel],
-  });
+  const draft = unwrap(
+    translateForChannel({
+      item: toCanonicalSnapshot(item),
+      details: { condition: 'Good' },
+      photos: [],
+      channel,
+      feeProfile: DEFAULT_FEE_PROFILES[channel],
+    }),
+  );
   return {
     channel,
     title: draft.title,

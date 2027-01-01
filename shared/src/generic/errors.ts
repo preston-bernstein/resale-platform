@@ -112,3 +112,24 @@ export class UpstreamError extends DomainError {
     });
   }
 }
+
+/**
+ * Outcome of a pure function that can fail for a domain reason. The core returns it;
+ * the shell calls {@link unwrap} to turn the failure into the thrown error HTTP maps.
+ */
+export type Result<T, E> =
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
+
+export function ok<T>(value: T): Result<T, never> {
+  return { ok: true, value };
+}
+
+export function err<E>(error: E): Result<never, E> {
+  return { ok: false, error };
+}
+
+/** Shell only: returns the value or throws the carried error unchanged. */
+export function unwrap<T>(result: Result<T, Error>): T {
+  if (!result.ok) throw result.error;
+  return result.value;
+}

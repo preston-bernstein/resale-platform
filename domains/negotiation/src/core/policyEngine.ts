@@ -1,4 +1,4 @@
-import { ValidationError } from '#generic/errors.js';
+import { err, ok, type Result, ValidationError } from '#generic/errors.js';
 import { computeNetAfterFeesCents, formatUsd } from '#generic/money/money.js';
 import { isNullish } from '#generic/nullish.js';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
@@ -29,13 +29,15 @@ interface BandContext {
 /**
  * Pure deterministic 4-band offer evaluator.
  */
-export function evaluateOffer(params: EvaluateOfferInput): OfferDecision {
+export function evaluateOffer(params: EvaluateOfferInput): Result<OfferDecision, ValidationError> {
+  const { roundCount } = params;
+  if (Number.isSafeInteger(roundCount) && roundCount >= 1) return ok(decideOffer(params));
+  const message = `roundCount must be a positive integer, got ${roundCount}`;
+  return err(new ValidationError(message, { roundCount }));
+}
+
+function decideOffer(params: EvaluateOfferInput): OfferDecision {
   const { channel, buyerOfferCents, buyerMessage, roundCount, bounds, policy } = params;
-  if (!Number.isSafeInteger(roundCount) || roundCount < 1) {
-    throw new ValidationError(`roundCount must be a positive integer, got ${roundCount}`, {
-      roundCount,
-    });
-  }
   const fee = params.feeProfile ?? CHANNEL_CATALOG[channel].defaultFee;
   const { supportsCounter } = CHANNEL_NEGOTIATION_PROFILES[channel];
   const estimatedNetCents = computeNetAfterFeesCents(buyerOfferCents, fee);

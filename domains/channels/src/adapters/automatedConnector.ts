@@ -1,4 +1,4 @@
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import { classifyRemoteState, extractListingId } from '../core/automationMarkers.js';
 import { buildListingVars, type PlanVars, planSteps } from '../core/automationPlanner.js';
 import { AUTOMATION_RECIPES } from '../core/automationRecipes.js';
@@ -110,10 +110,12 @@ async function readRemoteState(
   listingId: string,
 ): Promise<AdapterRemoteState> {
   const recipe = AUTOMATION_RECIPES[config.channel];
-  const [step] = planSteps(
-    recipe,
-    [{ id: 'open-listing', action: 'navigate', url: recipe.listingUrl }],
-    idVars(listingId),
+  const [step] = unwrap(
+    planSteps(
+      recipe,
+      [{ id: 'open-listing', action: 'navigate', url: recipe.listingUrl }],
+      idVars(listingId),
+    ),
   );
   const { value } = await withSidecarPage(config.client, config.profile, async (pageId) => {
     const nav = await config.client.navigate(pageId, step?.url ?? '');

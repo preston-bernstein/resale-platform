@@ -1,5 +1,5 @@
 import { configure } from 'safe-stable-stringify';
-import { PreconditionError, ValidationError } from '#generic/errors.js';
+import { err, ok, PreconditionError, type Result, ValidationError } from '#generic/errors.js';
 import { assertNonNegativeCents, computeNetParityGrossCents } from '#generic/money/money.js';
 import { isNullish, orIfEmpty } from '#generic/nullish.js';
 import { sha256Hex } from '#generic/security/crypto.js';
@@ -22,7 +22,8 @@ const WORD_BOUNDARY_MIN_RATIO = 0.5;
 
 export function truncateOnWordBoundary(text: string, maxLen: number): string {
   if (!Number.isSafeInteger(maxLen) || maxLen < 1) {
-    throw new ValidationError(`maxLen must be a positive integer, got ${maxLen}`, { maxLen });
+    // WHY: every caller passes a catalog constant, so a bad limit is a bug, not a domain failure.
+    throw new RangeError(`maxLen must be a positive integer, got ${maxLen}`);
   }
   const clean = text.trim().replaceAll(/\s+/g, ' ');
   const graphemes = Array.from(graphemeSegmenter.segment(clean), (s) => s.segment);
@@ -46,17 +47,21 @@ export function mapConditionForChannel(
 export function computeChannelAskPriceCents(
   item: Pick<CanonicalItem, 'listing_price_cents' | 'target_net_floor_cents'>,
   profile: ChannelFeeProfile,
-): number {
+): Result<number, PreconditionError> {
   if (isNullish(item.listing_price_cents)) {
-    throw new PreconditionError(
-      'Cannot translate listing price when canonical listing_price_cents is null',
-      'MISSING_LISTING_PRICE',
+    return err(
+      new PreconditionError(
+        'Cannot translate listing price when canonical listing_price_cents is null',
+        'MISSING_LISTING_PRICE',
+      ),
     );
   }
   assertNonNegativeCents(item.listing_price_cents, 'listing_price_cents');
-  return profile.pricingStrategy === 'canonical_gross'
-    ? item.listing_price_cents
-    : computeNetParityGrossCents(item.listing_price_cents, profile);
+  return ok(
+    profile.pricingStrategy === 'canonical_gross'
+      ? item.listing_price_cents
+      : computeNetParityGrossCents(item.listing_price_cents, profile),
+  );
 }
 
 function selectPhotoKeys(photos: readonly ItemPhoto[], limit: number): string[] {
@@ -79,17 +84,27 @@ export interface TranslateChannelInput {
  * Pure deterministic translation from canonical inventory item + satellite details
  * into a channel-ready listing draft. Explicitly excludes private `item.notes`.
  */
-export function translateForChannel(params: TranslateChannelInput): ChannelDraft {
-  const { item, details, photos, channel, titleOverride } = params;
+export function translateForChannel(
+  params: TranslateChannelInput,
+): Result<ChannelDraft, ValidationError | PreconditionError> {
+  const { item, channel } = params;
   if (!isCategoryEligibleForChannel(channel, item.category)) {
-    throw new ValidationError(
-      `Channel ${channel} does not support category ${item.category}`,
-      { channel, category: item.category },
-      'UNSUPPORTED_CATEGORY',
+    return err(
+      new ValidationError(
+        `Channel ${channel} does not support category ${item.category}`,
+        { channel, category: item.category },
+        'UNSUPPORTED_CATEGORY',
+      ),
     );
   }
-  const entry = CHANNEL_CATALOG[channel];
   const profile = params.feeProfile ?? DEFAULT_FEE_PROFILES[channel];
+  const price = computeChannelAskPriceCents(item, profile);
+  return price.ok ? ok(buildDraft(params, price.value)) : price;
+}
+
+function buildDraft(params: TranslateChannelInput, channelPriceCents: number): ChannelDraft {
+  const { item, details, photos, channel, titleOverride } = params;
+  const entry = CHANNEL_CATALOG[channel];
   const title = truncateOnWordBoundary(
     orIfEmpty(titleOverride?.trim(), item.title),
     entry.titleLimit,
@@ -97,7 +112,6 @@ export function translateForChannel(params: TranslateChannelInput): ChannelDraft
   const detailBlock = buildCategoryDetailsBlock(item.category, details);
   const description = [item.description?.trim(), detailBlock].filter(Boolean).join('\n\n');
   const conditionLabel = mapConditionForChannel(item.category, details.condition, channel);
-  const channelPriceCents = computeChannelAskPriceCents(item, profile);
   const photoKeys = selectPhotoKeys(photos, entry.photoLimit);
   const inventoryHash = sha256Hex(
     stableStringify({ title, description, conditionLabel, channelPriceCents, photoKeys }) as string,

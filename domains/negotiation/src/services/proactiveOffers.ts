@@ -1,6 +1,6 @@
 import { addHours } from 'date-fns';
 import type { DbClient } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import {
   assertNonNegativeCents,
   computeDiscountBps,
@@ -55,12 +55,14 @@ export async function computeEbayWatcherOffer(
   },
 ): Promise<ProactiveOfferCalculation> {
   const hasActiveOffer = await hasActiveEbayWatcherOffer(tx, params.channelListingId);
-  return evaluateEbayWatcherOffer({
-    hasActiveOffer,
-    currentAskCents: params.currentAskCents,
-    channelFloorCents: params.channelFloorCents,
-    targetDiscountBps: params.targetDiscountBps,
-  });
+  return unwrap(
+    evaluateEbayWatcherOffer({
+      hasActiveOffer,
+      currentAskCents: params.currentAskCents,
+      channelFloorCents: params.channelFloorCents,
+      targetDiscountBps: params.targetDiscountBps,
+    }),
+  );
 }
 
 export interface RecordOutboundOfferInput {

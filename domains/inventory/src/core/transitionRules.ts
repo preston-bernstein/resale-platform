@@ -1,4 +1,4 @@
-import { InvalidTransitionError } from '#generic/errors.js';
+import { err, InvalidTransitionError, ok, type Result } from '#generic/errors.js';
 import type { ItemStatus } from '../types.js';
 
 export const ALLOWED_TRANSITIONS: Readonly<Record<ItemStatus, ReadonlySet<ItemStatus>>> = {
@@ -11,8 +11,12 @@ export const ALLOWED_TRANSITIONS: Readonly<Record<ItemStatus, ReadonlySet<ItemSt
   Discarded: new Set<ItemStatus>(),
 };
 
-export function assertTransitionAllowed(from: ItemStatus, to: ItemStatus): void {
+export function assertTransitionAllowed(
+  from: ItemStatus,
+  to: ItemStatus,
+): Result<undefined, InvalidTransitionError> {
   if (!ALLOWED_TRANSITIONS[from].has(to)) {
-    throw new InvalidTransitionError(from, to);
+    return err(new InvalidTransitionError(from, to));
   }
+  return ok(undefined);
 }

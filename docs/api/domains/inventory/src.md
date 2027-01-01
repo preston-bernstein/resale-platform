@@ -812,7 +812,7 @@ ISO-8601 calendar date (`YYYY-MM-DD`).
 
 ### assertTransitionAllowed()
 
-> **assertTransitionAllowed**(`from`, `to`): `void`
+> **assertTransitionAllowed**(`from`, `to`): [`Result`](../../shared/src.md#result)\<`undefined`, [`InvalidTransitionError`](../../shared/src.md#invalidtransitionerror)\>
 
 #### Parameters
 
@@ -826,7 +826,7 @@ ISO-8601 calendar date (`YYYY-MM-DD`).
 
 #### Returns
 
-`void`
+[`Result`](../../shared/src.md#result)\<`undefined`, [`InvalidTransitionError`](../../shared/src.md#invalidtransitionerror)\>
 
 ***
 
@@ -1126,7 +1126,7 @@ Decoupled Discogs release lookup helper for fast music_media intake powered by `
 
 ### normalizeIsbn()
 
-> **normalizeIsbn**(`raw`): `string`
+> **normalizeIsbn**(`raw`): [`Result`](../../shared/src.md#result)\<`string`, [`ValidationError`](../../shared/src.md#validationerror)\>
 
 Validates ISBN-10 / ISBN-13 check digits using `isbn3` (MIT) and returns
 canonical 13-digit ISBN-13 without hyphens.
@@ -1139,7 +1139,7 @@ canonical 13-digit ISBN-13 without hyphens.
 
 #### Returns
 
-`string`
+[`Result`](../../shared/src.md#result)\<`string`, [`ValidationError`](../../shared/src.md#validationerror)\>
 
 ***
 

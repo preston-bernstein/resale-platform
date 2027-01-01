@@ -1,5 +1,5 @@
 import { type DbClient, withTenantTx } from '#generic/db.js';
-import { ValidationError } from '#generic/errors.js';
+import { unwrap, ValidationError } from '#generic/errors.js';
 import { decryptEnvelope, encryptEnvelope, type KeyRing } from '#generic/security/crypto.js';
 import type { ChannelId } from '#product/coreTypes.js';
 import { tier1AppConfigSchema } from '../core/storedSecrets.js';
@@ -58,7 +58,7 @@ export function listConfiguredAppCredentialChannels(tx: DbClient): Promise<Chann
 export async function connectChannelPat(
   params: ConnectChannelPatParams,
 ): Promise<ConnectChannelPatResult> {
-  const channel = assertPatChannel(params.channel);
+  const channel = unwrap(assertPatChannel(params.channel));
   const token = trimOptional(params.token);
   if (!token) throw new ValidationError('Personal Access Token must not be empty');
   const environment = params.environment ?? 'production';
@@ -94,7 +94,7 @@ export async function connectChannelPat(
 export async function saveChannelAppCredentials(
   params: SaveAppCredentialsParams,
 ): Promise<SaveAppCredentialsResult> {
-  const channel = assertOAuthChannel(params.channel);
+  const channel = unwrap(assertOAuthChannel(params.channel));
   const normalized = normalizeAppConfig(channel, params.config);
   const environment = params.environment ?? 'production';
   const envelope = encryptEnvelope(

@@ -1,4 +1,4 @@
-import { ValidationError } from '#generic/errors.js';
+import { err, ok, type Result, ValidationError } from '#generic/errors.js';
 import { formatDollarsPlain } from '#generic/money/money.js';
 import type {
   AutomationOperation,
@@ -36,17 +36,23 @@ export function planSteps(
   recipe: AutomationRecipe,
   steps: readonly RecipeStep[],
   vars: PlanVars,
-): PlannedStep[] {
-  return steps.map((step) => planStep(recipe, step, vars));
+): Result<PlannedStep[], ValidationError> {
+  const planned: PlannedStep[] = [];
+  for (const step of steps) {
+    const result = planStep(recipe, step, vars);
+    if (!result.ok) return result;
+    planned.push(result.value);
+  }
+  return ok(planned);
 }
 
 export function planOperation(
   recipe: AutomationRecipe,
   operation: AutomationOperation,
   vars: PlanVars,
-): PlannedStep[] {
+): Result<PlannedStep[], ValidationError | ConnectorUnsupportedOperationError> {
   const steps = recipe.operations[operation];
-  if (!steps) throw new ConnectorUnsupportedOperationError(recipe.channel, operation);
+  if (!steps) return err(new ConnectorUnsupportedOperationError(recipe.channel, operation));
   return planSteps(recipe, steps, vars);
 }
 
@@ -74,36 +80,50 @@ function renderTemplate(
   template: string,
   vars: PlanVars,
   encode: (value: string) => string,
-): string {
-  return template.replaceAll(PLACEHOLDER, (_match, name: string) => {
-    const value = vars[name];
-    if (value === undefined) {
-      throw new ValidationError(`Automation recipe needs a value for "${name}"`);
-    }
-    return encode(value);
-  });
+): Result<string, ValidationError> {
+  const missing = [...template.matchAll(PLACEHOLDER)].find(
+    ([, name = '']) => vars[name] === undefined,
+  );
+  if (missing) {
+    return err(new ValidationError(`Automation recipe needs a value for "${missing[1]}"`));
+  }
+  return ok(template.replaceAll(PLACEHOLDER, (_match, name: string) => encode(vars[name] ?? '')));
 }
 
-function assertOnOrigin(recipe: AutomationRecipe, rawUrl: string): void {
-  const url = new URL(rawUrl);
-  if (url.origin !== recipe.origin) {
-    throw new ValidationError(
-      `Automation URL for ${recipe.channel} must stay on the recipe origin`,
+function renderStepUrl(
+  recipe: AutomationRecipe,
+  template: string | undefined,
+  vars: PlanVars,
+): Result<string | undefined, ValidationError> {
+  if (!template) return ok(undefined);
+  const rendered = renderTemplate(template, vars, encodeURIComponent);
+  if (!rendered.ok) return rendered;
+  if (new URL(rendered.value).origin !== recipe.origin) {
+    return err(
+      new ValidationError(`Automation URL for ${recipe.channel} must stay on the recipe origin`),
     );
   }
+  return rendered;
 }
 
-function planStep(recipe: AutomationRecipe, step: RecipeStep, vars: PlanVars): PlannedStep {
-  const url = step.url ? renderTemplate(step.url, vars, encodeURIComponent) : undefined;
-  if (url) assertOnOrigin(recipe, url);
-  return {
+function planStep(
+  recipe: AutomationRecipe,
+  step: RecipeStep,
+  vars: PlanVars,
+): Result<PlannedStep, ValidationError> {
+  const url = renderStepUrl(recipe, step.url, vars);
+  if (!url.ok) return url;
+  const value =
+    step.value === undefined ? ok(undefined) : renderTemplate(step.value, vars, (v) => v);
+  if (!value.ok) return value;
+  return ok({
     id: step.id,
     action: step.action,
-    url,
+    url: url.value,
     selector: step.selector,
-    value: step.value === undefined ? undefined : renderTemplate(step.value, vars, (v) => v),
+    value: value.value,
     waitMs: step.waitMs,
     submit: step.submit === true,
     sensitive: step.sensitive === true,
-  };
+  });
 }
