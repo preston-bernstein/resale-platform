@@ -33,8 +33,8 @@ export interface SidecarClientConfig {
 }
 
 export interface SidecarProfile {
-  /** Browser profile directory on the sidecar host. Omit for a throwaway context. */
-  userDataDir?: string;
+  /** Name of a saved browser profile, `<tenant>/<channel>`. Omit for a throwaway context. */
+  profile?: string;
   namespace: string;
 }
 
@@ -120,7 +120,7 @@ function contextApi({ call, json }: SidecarTransport): ContextApi {
   return {
     async createContext(profile) {
       const body = {
-        ...(profile.userDataDir ? { user_data_dir: profile.userDataDir } : {}),
+        ...(profile.profile ? { profile: profile.profile } : {}),
         namespace: profile.namespace,
       };
       return (await json('POST', '/v1/contexts', contextSchema, body)).context_id;

@@ -35,7 +35,6 @@ async function start() {
     automation: {
       sidecar: { baseUrl: 'http://sidecar.test' },
       dryRun: false,
-      profileRoot: '/profiles',
     },
   });
   const headers = () => ({ 'x-tenant-id': ctx.tenantA, 'content-type': 'application/json' });

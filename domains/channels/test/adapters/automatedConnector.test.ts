@@ -38,7 +38,7 @@ function setup(channel: AutomatedChannel, policy: RunPolicy, sidecar: FakeSideca
   const port = createAutomatedListingPort({
     channel,
     client: createSidecarClient({ channel, baseUrl: 'http://sidecar.test', fetchImpl: fake.fetch }),
-    profile: { userDataDir: `/profiles/t/${channel}`, namespace: `t-${channel}` },
+    profile: { profile: `t/${channel}`, namespace: `t-${channel}` },
     policy,
     photos,
     sleep: () => Promise.resolve(),
@@ -229,7 +229,7 @@ describe.each(AUTOMATED_CHANNELS)('%s dry run end to end', (channel) => {
     await port.createListing('', PAYLOAD);
     const created = fake.calls.find((c) => c.path === '/v1/contexts');
     expect(created?.body).toEqual({
-      user_data_dir: `/profiles/t/${channel}`,
+      profile: `t/${channel}`,
       namespace: `t-${channel}`,
     });
     const navigations = fake.calls.filter((c) => c.path.endsWith('/navigate'));
