@@ -33,7 +33,7 @@ async function start(options: FakeSidecarOptions = {}, dryRun = false) {
     loggerEnabled: false,
     keyRing,
     fetchImpl: fake.fetch,
-    automation: { sidecar: { baseUrl: 'http://sidecar.test' }, dryRun, profileRoot: '/profiles' },
+    automation: { sidecar: { baseUrl: 'http://sidecar.test' }, dryRun },
   });
   const headers = () => ({ 'x-tenant-id': ctx.tenantA, 'content-type': 'application/json' });
   const post = (url: string, payload: object) =>

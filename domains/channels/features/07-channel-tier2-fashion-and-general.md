@@ -42,7 +42,7 @@ One engine, four recipes. A recipe is data: URLs, selectors, step lists, bot-wal
 2. `createAutomatedListingPort` implements `ListingPort`: `createListing`, `updateListing` (price flow and details flow), `pauseListing`/`resumeListing` (Poshmark and Mercari only, matching `supportsPause`), `delist`, and `getRemoteState` (reads the public listing page). A missing recipe step throws `ConnectorUnsupportedOperationError`.
 3. The sidecar needs a new file-upload route (`POST /v1/pages/{id}/upload`, in scraper-commons) to attach photos.
 
-Configuration comes from env only: `STEALTH_SIDECAR_URL`, optional `STEALTH_SIDECAR_TOKEN`, `STEALTH_PROFILE_ROOT` (default `/data/profiles`, a path on the sidecar host), and `AUTOMATION_DRY_RUN` (default `true`).
+Configuration comes from env only: `STEALTH_SIDECAR_URL`, optional `STEALTH_SIDECAR_TOKEN`, and `AUTOMATION_DRY_RUN` (default `true`).
 
 ### 4.2 Gates, in order
 

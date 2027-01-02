@@ -25,7 +25,6 @@ export const workerEnvSchema = z
     OPERATOR_API_SECRET: optionalEnv(z.string().trim().min(1)),
     STEALTH_SIDECAR_URL: optionalEnv(z.string().url()),
     STEALTH_SIDECAR_TOKEN: optionalEnv(z.string().trim().min(1)),
-    STEALTH_PROFILE_ROOT: z.string().trim().min(1).default('/data/profiles'),
     AUTOMATION_DRY_RUN: z
       .enum(['true', 'false'])
       .default('true')
@@ -58,6 +57,5 @@ export function buildAutomationSettings(env: WorkerEnv): AutomationSettings | un
   return {
     sidecar: { baseUrl: env.STEALTH_SIDECAR_URL, token: env.STEALTH_SIDECAR_TOKEN },
     dryRun: env.AUTOMATION_DRY_RUN,
-    profileRoot: env.STEALTH_PROFILE_ROOT,
   };
 }

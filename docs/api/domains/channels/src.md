@@ -2570,12 +2570,6 @@ Global dry-run flag. A run without a verified session is a dry run whatever this
 
 > **pool**: [`DbPool`](../../shared/src.md#dbpool)
 
-##### profileRoot
-
-> **profileRoot**: `string`
-
-Directory on the sidecar host that holds one browser profile per tenant and channel.
-
 ##### sidecar
 
 > **sidecar**: [`SidecarSettings`](#sidecarsettings)
@@ -4292,11 +4286,11 @@ readonly [`SidecarFile`](#sidecarfile)[]
 
 > **namespace**: `string`
 
-##### userDataDir?
+##### profile?
 
-> `optional` **userDataDir?**: `string`
+> `optional` **profile?**: `string`
 
-Browser profile directory on the sidecar host. Omit for a throwaway context.
+Name of a saved browser profile, `<tenant>/<channel>`. Omit for a throwaway context.
 
 ***
 
@@ -4706,7 +4700,7 @@ Typed text. Credential values show as `<redacted>`.
 
 ### AutomationSettings
 
-> **AutomationSettings** = `Pick`\<[`AutomationRuntime`](#automationruntime), `"sidecar"` \| `"dryRun"` \| `"profileRoot"`\>
+> **AutomationSettings** = `Pick`\<[`AutomationRuntime`](#automationruntime), `"sidecar"` \| `"dryRun"`\>
 
 The env-derived part of the runtime. The host adds its pool, key ring and photo storage.
 
