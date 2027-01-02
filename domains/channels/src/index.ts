@@ -22,6 +22,13 @@ export {
   type SidecarFile,
   type SidecarProfile,
 } from './automation/sidecarClient.js';
+export { ACCOUNT_ERRORS, type AccountErrorHelp } from './core/accountErrors.js';
+export {
+  type AccountEvent,
+  type AccountResult,
+  type AccountState,
+  failedResult,
+} from './core/accountFlow.js';
 export type {
   AutomationReport,
   DryRunReason,
@@ -48,6 +55,8 @@ export {
   type Tier1AppConfigPayload,
   type Tier1ChannelId,
 } from './core/tier1AuthConfig.js';
+export type { NewAccountEvent } from './repo/accountEventRepo.js';
+export * from './services/accountLifecycle.js';
 export * from './services/automationLogin.js';
 export * from './services/automationOperations.js';
 export * from './services/automationProbe.js';

@@ -1120,6 +1120,34 @@
         }
       }
     },
+    "/api/account/events": {
+      "get": {
+        "operationId": "listAccountEvents",
+        "tags": [
+          "Channels"
+        ],
+        "description": "The newest account events of every marketplace, with what to do about each problem.",
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/account/errors": {
+      "get": {
+        "operationId": "listAccountErrors",
+        "tags": [
+          "Channels"
+        ],
+        "description": "Every account problem this server can report.",
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/dashboard": {
       "get": {
         "operationId": "getOperatorDashboard",

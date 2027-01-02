@@ -10,6 +10,7 @@ import {
   type RowProbes,
   rowQueryNames,
 } from '#test/rowProbe.js';
+import * as accounts from '../src/repo/accountEventRepo.js';
 import * as credentials from '../src/repo/credentialRepo.js';
 import * as connectors from '../src/repo/externalConnectorRepo.js';
 import * as health from '../src/repo/healthRepo.js';
@@ -81,6 +82,12 @@ async function seed(tx: DbClient, tenant: string, full: boolean) {
     connection_id: connectionId,
     action_kind: 'api_call',
   });
+  await insertRow(tx, 'channels.account_events', {
+    channel: 'ebay',
+    account_action: 'test',
+    state: 'failed',
+    ...(full ? { flow_id: randomUUID(), code: 'INTERNAL', message: 'm' } : {}),
+  });
   const { pathToken, stateHash } = await seedSealedRows(tx, tenant, connectionId, full);
   return { connectionId, pathToken, stateHash };
 }
@@ -89,6 +96,7 @@ const probesFor = (ids: Awaited<ReturnType<typeof seed>>): RowProbes => {
   const { connectionId, pathToken, stateHash } = ids;
   const pace = { connectionId, actionKind: 'api_call' as const };
   return {
+    listAccountEventRows: (tx) => accounts.listAccountEventRows(tx, 10),
     findCredentialEnvelopeRow: (tx) => credentials.findCredentialEnvelopeRow(tx, connectionId),
     listStaleKeyVersionRows: (tx) => credentials.listStaleKeyVersionRows(tx, 9),
     findExternalConnectorRow: (tx) => connectors.findExternalConnectorRow(tx, 'ebay'),
