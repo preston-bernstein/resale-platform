@@ -1,6 +1,8 @@
 import { DomainError } from '#generic/errors.js';
 import { ACCOUNT_ERRORS, type AccountErrorHelp } from './accountErrors.js';
+import type { StepOutcome } from './automationPolicy.js';
 
+export type AccountFlowKind = 'sign_in' | 'sign_up';
 export type AccountState = 'running' | 'needs_user' | 'succeeded' | 'failed';
 
 export interface AccountResult {
@@ -9,10 +11,36 @@ export interface AccountResult {
   readonly message?: string | undefined;
 }
 
+export interface FlowOutcome {
+  readonly steps: readonly StepOutcome[];
+  readonly submitted: boolean;
+  readonly dryRun: boolean;
+  readonly loggedIn: boolean;
+  readonly challenge: boolean;
+}
+
 // WHY: a run takes a few sidecar calls of under a minute each. Older than this, nothing runs it.
 const STALE_AFTER_MINUTES = 10;
 const MS_PER_MINUTE = 60_000;
 const STALE_AFTER_MS = STALE_AFTER_MINUTES * MS_PER_MINUTE;
+
+const needsUser = (code: string): AccountResult => ({ state: 'needs_user', code });
+
+/** What a finished browser run means for the account. The first match wins. */
+export function flowResult(kind: AccountFlowKind, outcome: FlowOutcome): AccountResult {
+  // WHY: a challenge on an early page stops the run before any later page is read.
+  if (outcome.challenge || outcome.steps.some((step) => step.challenge)) {
+    return needsUser('CHALLENGE');
+  }
+  if (outcome.steps.some((step) => step.botWall)) return { state: 'failed', code: 'BOT_WALL' };
+  const broken = outcome.steps.find((step) => step.outcome === 'failed');
+  if (broken)
+    return { state: 'failed', code: 'STEP_FAILED', message: `Step "${broken.id}" failed` };
+  if (outcome.loggedIn) return { state: 'succeeded' };
+  if (outcome.dryRun) return needsUser('DRY_RUN');
+  if (kind === 'sign_up' && outcome.submitted) return needsUser('VERIFY_ACCOUNT');
+  return { state: 'failed', code: 'LOGIN_NOT_CONFIRMED' };
+}
 
 /** A run still marked running long after it started died with its server. */
 function settledState(

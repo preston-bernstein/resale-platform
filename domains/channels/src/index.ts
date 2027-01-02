@@ -6,6 +6,7 @@ export * from './adapters/etsy.js';
 export * from './adapters/httpClient.js';
 export * from './adapters/reverb.js';
 export * from './adapters/webhookConnector.js';
+export type { SignupProfile } from './automation/accountForm.js';
 export {
   type AutomatedConnectorConfig,
   createAutomatedListingPort,
@@ -25,6 +26,7 @@ export {
 export { ACCOUNT_ERRORS, type AccountErrorHelp } from './core/accountErrors.js';
 export {
   type AccountEvent,
+  type AccountFlowKind,
   type AccountResult,
   type AccountState,
   failedResult,

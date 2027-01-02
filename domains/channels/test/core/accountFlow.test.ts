@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '#generic/errors.js';
 import { ACCOUNT_ERRORS } from '../../src/core/accountErrors.js';
-import { failedResult, viewEvents } from '../../src/core/accountFlow.js';
+import { failedResult, flowResult, viewEvents } from '../../src/core/accountFlow.js';
 
 const running = {
   id: 1,
@@ -70,5 +70,25 @@ describe('failedResult', () => {
 
   it('hides the message of any other error', () => {
     expect(failedResult(new Error('secret'))).toEqual({ state: 'failed', code: 'INTERNAL' });
+  });
+});
+
+describe('flowResult', () => {
+  const quiet = { steps: [], submitted: true, dryRun: false, loggedIn: false, challenge: false };
+
+  it('names the step that failed', () => {
+    const steps = [{ id: 'email', action: 'fill' as const, outcome: 'failed' as const }];
+    expect(flowResult('sign_in', { ...quiet, steps })).toMatchObject({
+      code: 'STEP_FAILED',
+      message: 'Step "email" failed',
+    });
+  });
+
+  it('reports a bot wall and an unconfirmed sign-in as failures', () => {
+    const steps = [
+      { id: 'open', action: 'navigate' as const, outcome: 'done' as const, botWall: true },
+    ];
+    expect(flowResult('sign_in', { ...quiet, steps }).code).toBe('BOT_WALL');
+    expect(flowResult('sign_in', quiet).code).toBe('LOGIN_NOT_CONFIRMED');
   });
 });
