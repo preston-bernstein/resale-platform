@@ -97,7 +97,7 @@ async function runGated(
 ): Promise<{ result: unknown; reports: AutomationReport[] }> {
   const { runtime, tenantId, channel } = params;
   const reports: AutomationReport[] = [];
-  const profile = profileFor(runtime, tenantId, channel);
+  const profile = profileFor(tenantId, channel);
   const port = createAutomatedListingPort({
     channel,
     client: createRuntimeClient(runtime, channel),

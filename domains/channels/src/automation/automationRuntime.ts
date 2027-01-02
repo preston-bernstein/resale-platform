@@ -21,14 +21,12 @@ export interface AutomationRuntime {
   sidecar: SidecarSettings;
   /** Global dry-run flag. A run without a verified session is a dry run whatever this says. */
   dryRun: boolean;
-  /** Directory on the sidecar host that holds one browser profile per tenant and channel. */
-  profileRoot: string;
   photos?: ImageStoragePort | undefined;
   sleep?: (ms: number) => Promise<void>;
 }
 
 /** The env-derived part of the runtime. The host adds its pool, key ring and photo storage. */
-export type AutomationSettings = Pick<AutomationRuntime, 'sidecar' | 'dryRun' | 'profileRoot'>;
+export type AutomationSettings = Pick<AutomationRuntime, 'sidecar' | 'dryRun'>;
 
 export function createRuntimeClient(
   runtime: AutomationRuntime,
@@ -39,19 +37,15 @@ export function createRuntimeClient(
 
 /**
  * One persistent browser profile per tenant and marketplace, so a signed-in session survives
- * between runs. The tenant id is checked as a UUID so it cannot climb out of the profile root.
+ * between runs. The sidecar chooses the directory. The tenant id is checked as a UUID so the
+ * name has the shape the sidecar accepts.
  */
-export function profileFor(
-  runtime: AutomationRuntime,
-  tenantId: string,
-  channel: AutomatedChannel,
-): SidecarProfile {
+export function profileFor(tenantId: string, channel: AutomatedChannel): SidecarProfile {
   if (!TENANT_ID_PATTERN.test(tenantId)) {
     throw new ValidationError('tenantId must be a UUID to name a browser profile');
   }
-  const root = runtime.profileRoot.replace(/\/+$/, '');
   return {
-    userDataDir: `${root}/${tenantId.toLowerCase()}/${channel}`,
+    profile: `${tenantId.toLowerCase()}/${channel}`,
     namespace: `${channel}-${tenantId.toLowerCase()}`,
   };
 }

@@ -45,7 +45,6 @@ describe('worker env: sidecar automation', () => {
     expect(buildAutomationSettings(env)).toEqual({
       sidecar: { baseUrl: 'http://sidecar.test:8100', token: undefined },
       dryRun: true,
-      profileRoot: '/data/profiles',
     });
   });
 
