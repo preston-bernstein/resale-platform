@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CHANNEL_CATALOG } from '#product/channelCatalog.js';
 import type { ChannelId } from '#product/coreTypes.js';
 
-const channelIdSchema = z
+export const channelIdSchema = z
   .string()
   .refine((c): c is ChannelId => Object.hasOwn(CHANNEL_CATALOG, c), 'Unknown channel');
 

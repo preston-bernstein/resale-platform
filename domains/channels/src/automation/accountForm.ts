@@ -80,3 +80,19 @@ export async function runAccountForm(
     challenge: containsMarker(value.content, recipe.challengeMarkers),
   };
 }
+
+export interface SignupProfile {
+  email: string;
+  password: string;
+  username?: string | undefined;
+  firstName?: string | undefined;
+  lastName?: string | undefined;
+}
+
+/** Fills the marketplace's sign-up form. A field its steps need and the profile lacks fails loudly. */
+export function runAccountSignup(params: LoginParams, profile: SignupProfile): Promise<FormRun> {
+  const vars = Object.fromEntries(
+    Object.entries(profile).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  );
+  return runAccountForm(params, async (client) => ({ steps: await client.signupSteps(), vars }));
+}
