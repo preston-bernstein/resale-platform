@@ -4336,6 +4336,118 @@ Browser profile directory on the sidecar host. Omit for a throwaway context.
 
 ***
 
+### SignupProfile
+
+#### Extended by
+
+- [`StartAccountFlowParams`](#startaccountflowparams)
+
+#### Properties
+
+##### email
+
+> **email**: `string`
+
+##### firstName?
+
+> `optional` **firstName?**: `string`
+
+##### lastName?
+
+> `optional` **lastName?**: `string`
+
+##### password
+
+> **password**: `string`
+
+##### username?
+
+> `optional` **username?**: `string`
+
+***
+
+### StartAccountFlowParams
+
+#### Extends
+
+- [`SignupProfile`](#signupprofile)
+
+#### Properties
+
+##### channel
+
+> **channel**: `"poshmark"` \| `"mercari"` \| `"depop"` \| `"grailed"`
+
+##### email
+
+> **email**: `string`
+
+###### Inherited from
+
+[`SignupProfile`](#signupprofile).[`email`](#email)
+
+##### firstName?
+
+> `optional` **firstName?**: `string`
+
+###### Inherited from
+
+[`SignupProfile`](#signupprofile).[`firstName`](#firstname)
+
+##### kind
+
+> **kind**: [`AccountFlowKind`](#accountflowkind)
+
+##### lastName?
+
+> `optional` **lastName?**: `string`
+
+###### Inherited from
+
+[`SignupProfile`](#signupprofile).[`lastName`](#lastname)
+
+##### password
+
+> **password**: `string`
+
+###### Inherited from
+
+[`SignupProfile`](#signupprofile).[`password`](#password-1)
+
+##### runtime
+
+> **runtime**: [`AutomationRuntime`](#automationruntime)
+
+##### tenantId
+
+> **tenantId**: `string`
+
+##### username?
+
+> `optional` **username?**: `string`
+
+###### Inherited from
+
+[`SignupProfile`](#signupprofile).[`username`](#username-1)
+
+***
+
+### StartedAccountFlow
+
+#### Properties
+
+##### done
+
+> **done**: `Promise`\<`void`\>
+
+Settles when the background run has recorded its last event.
+
+##### flowId
+
+> **flowId**: `string`
+
+***
+
 ### StartPersistedOAuthParams
 
 #### Properties
@@ -4555,6 +4667,12 @@ Typed text. Credential values show as `<redacted>`.
 > `optional` **reason?**: `string`
 
 ## Type Aliases
+
+### AccountFlowKind
+
+> **AccountFlowKind** = `"sign_in"` \| `"sign_up"`
+
+***
 
 ### AccountState
 
@@ -5925,6 +6043,24 @@ Stores the marketplace login encrypted with the master key. It is never returned
 #### Returns
 
 `string`
+
+***
+
+### startAccountFlow()
+
+> **startAccountFlow**(`params`): `Promise`\<[`StartedAccountFlow`](#startedaccountflow)\>
+
+Records the start, then runs the browser in the background and records how it ended.
+
+#### Parameters
+
+##### params
+
+[`StartAccountFlowParams`](#startaccountflowparams)
+
+#### Returns
+
+`Promise`\<[`StartedAccountFlow`](#startedaccountflow)\>
 
 ***
 

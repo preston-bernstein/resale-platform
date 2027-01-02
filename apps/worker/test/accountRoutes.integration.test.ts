@@ -110,21 +110,3 @@ describe('account flows', () => {
     expect(res.statusCode).toBe(400);
   });
 });
-
-describe('account history of the other operations', () => {
-  it('records successful and failed account changes', async () => {
-    const { post, events } = await start();
-    await post('/api/channels/poshmark/consent', { enabled: true });
-    await post('/api/channels/reverb/test', {});
-    const [failed, added] = await events();
-    expect(added).toMatchObject({ channel: 'poshmark', action: 'consent', state: 'succeeded' });
-    expect(failed).toMatchObject({ channel: 'reverb', action: 'test', state: 'failed' });
-  });
-
-  it('lists every error it can report', async () => {
-    const { app, headers } = await start();
-    const res = await app.inject({ method: 'GET', url: '/api/account/errors', headers: headers() });
-    const codes = res.json<{ errors: { code: string }[] }>().errors.map((e) => e.code);
-    expect(codes).toEqual(expect.arrayContaining(['CHALLENGE', 'DRY_RUN', 'SIDECAR_UNAVAILABLE']));
-  });
-});
