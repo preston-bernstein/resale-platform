@@ -35,7 +35,7 @@ async function appWithSidecar(configured = true) {
     keyRing,
     fetchImpl: fake.fetch,
     automation: configured
-      ? { sidecar: { baseUrl: 'http://sidecar.test' }, dryRun: true, profileRoot: '/profiles' }
+      ? { sidecar: { baseUrl: 'http://sidecar.test' }, dryRun: true }
       : undefined,
   });
   return { app, fake };

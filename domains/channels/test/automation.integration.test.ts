@@ -52,7 +52,6 @@ function runtime(sidecar: FakeSidecarOptions = {}, overrides: Partial<Automation
     keyRing,
     sidecar: { baseUrl: 'http://sidecar.test', fetchImpl: fake.fetch },
     dryRun: true,
-    profileRoot: '/profiles',
     sleep: () => Promise.resolve(),
     photos: {
       put: () => Promise.resolve({ sizeBytes: 0 }),

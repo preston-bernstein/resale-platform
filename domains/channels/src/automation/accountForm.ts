@@ -65,7 +65,7 @@ export async function runAccountForm(
   const recipe = await client.recipe();
   const form = await source(client, recipe);
   const plan = unwrap(planSteps(recipe, form.steps, form.vars));
-  const profile = profileFor(runtime, tenantId, channel);
+  const profile = profileFor(tenantId, channel);
   const policy = { interact: true, submit };
   const deps = { client, recipe, policy, photoKeys: [], sleep: runtime.sleep ?? defaultSleep };
   const { value, cleanupFailed } = await withProfileLock(profile.namespace, () =>

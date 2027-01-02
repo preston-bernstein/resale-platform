@@ -24,16 +24,16 @@ function make(options: Parameters<typeof createFakeSidecar>[0] = {}, token?: str
 describe('createSidecarClient', () => {
   it('sends the profile options when it opens a context', async () => {
     const { fake, client } = make();
-    const id = await client.createContext({ userDataDir: '/p/t/poshmark', namespace: 'ns' });
+    const id = await client.createContext({ profile: 't/poshmark', namespace: 'ns' });
     expect(id).toBe('ctx-1');
-    expect(fake.calls[0]?.body).toEqual({ user_data_dir: '/p/t/poshmark', namespace: 'ns' });
+    expect(fake.calls[0]?.body).toEqual({ profile: 't/poshmark', namespace: 'ns' });
   });
 
   it('navigates, reads content and reports status', async () => {
     const { client } = make({
       pages: { 'https://a.test/': { status: 403, content: 'Access Denied' } },
     });
-    const ctx = await client.createContext({ userDataDir: '/p', namespace: 'n' });
+    const ctx = await client.createContext({ profile: 'p', namespace: 'n' });
     const page = await client.createPage(ctx);
     expect(await client.navigate(page, 'https://a.test/')).toEqual({
       status: 403,
@@ -44,7 +44,7 @@ describe('createSidecarClient', () => {
 
   it('fills, clicks and uploads', async () => {
     const { fake, client } = make({ urlAfterClick: 'https://a.test/listing/xyz' });
-    const ctx = await client.createContext({ userDataDir: '/p', namespace: 'n' });
+    const ctx = await client.createContext({ profile: 'p', namespace: 'n' });
     const page = await client.createPage(ctx);
     await client.fill(page, '#t', 'hello');
     expect(await client.click(page, '#go')).toEqual({ url: 'https://a.test/listing/xyz' });
@@ -61,27 +61,27 @@ describe('createSidecarClient', () => {
 describe('createSidecarClient errors', () => {
   it('sends the bearer token when one is set and maps 401 to not configured', async () => {
     const ok = make({ token: 's3cret' }, 's3cret');
-    await ok.client.createContext({ userDataDir: '/p', namespace: 'n' });
+    await ok.client.createContext({ profile: 'p', namespace: 'n' });
     expect(ok.fake.calls[0]?.authorization).toBe('Bearer s3cret');
     const bad = make({ token: 's3cret' });
-    await expect(bad.client.createContext({ userDataDir: '/p', namespace: 'n' })).rejects.toThrow(
+    await expect(bad.client.createContext({ profile: 'p', namespace: 'n' })).rejects.toThrow(
       ConnectorNotConfiguredError,
     );
   });
 
   it('maps capacity, timeout and server failures to adapter errors', async () => {
     const capacity = make({ failRoute: { match: 'POST /v1/contexts', status: 429 } });
-    await expect(
-      capacity.client.createContext({ userDataDir: '/p', namespace: 'n' }),
-    ).rejects.toThrow(ConnectorRateLimitedError);
+    await expect(capacity.client.createContext({ profile: 'p', namespace: 'n' })).rejects.toThrow(
+      ConnectorRateLimitedError,
+    );
     const timeout = make({ missingSelectors: ['#gone'] });
-    const ctx = await timeout.client.createContext({ userDataDir: '/p', namespace: 'n' });
+    const ctx = await timeout.client.createContext({ profile: 'p', namespace: 'n' });
     const page = await timeout.client.createPage(ctx);
     await expect(timeout.client.fill(page, '#gone', 'x')).rejects.toMatchObject({
       code: 'SIDECAR_TIMEOUT',
     });
     const down = make({ failRoute: { match: 'POST /v1/contexts', status: 500 } });
-    await expect(down.client.createContext({ userDataDir: '/p', namespace: 'n' })).rejects.toThrow(
+    await expect(down.client.createContext({ profile: 'p', namespace: 'n' })).rejects.toThrow(
       ConnectorPlatformError,
     );
   });
@@ -95,7 +95,7 @@ describe('createSidecarClient errors', () => {
       },
     });
     const err = await client
-      .createContext({ userDataDir: '/p', namespace: 'n' })
+      .createContext({ profile: 'p', namespace: 'n' })
       .catch((e: unknown) => e);
     expect(err).toMatchObject({ code: 'SIDECAR_UNAVAILABLE' });
     expect(String((err as Error).message)).not.toContain('abc.def');
@@ -105,7 +105,7 @@ describe('createSidecarClient errors', () => {
 describe('withSidecarPage', () => {
   it('closes the context after success', async () => {
     const { fake, client } = make();
-    const result = await withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () =>
+    const result = await withSidecarPage(client, { profile: 'p', namespace: 'n' }, () =>
       Promise.resolve(42),
     );
     expect(result).toEqual({ value: 42, cleanupFailed: false });
@@ -115,7 +115,7 @@ describe('withSidecarPage', () => {
   it('closes the context when the work throws, and rethrows', async () => {
     const { fake, client } = make();
     await expect(
-      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () => {
+      withSidecarPage(client, { profile: 'p', namespace: 'n' }, () => {
         return Promise.reject(new Error('boom'));
       }),
     ).rejects.toThrow('boom');
@@ -127,14 +127,14 @@ describe('withSidecarPage', () => {
       failRoute: { match: 'POST /v1/contexts/ctx-1/pages', status: 500 },
     });
     await expect(
-      withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () => Promise.resolve(1)),
+      withSidecarPage(client, { profile: 'p', namespace: 'n' }, () => Promise.resolve(1)),
     ).rejects.toThrow(ConnectorPlatformError);
     expect(fake.openContexts.size).toBe(0);
   });
 
   it('flags a failed cleanup without hiding the result', async () => {
     const { client } = make({ failRoute: { match: 'DELETE /v1/contexts', status: 500 } });
-    const result = await withSidecarPage(client, { userDataDir: '/p', namespace: 'n' }, () =>
+    const result = await withSidecarPage(client, { profile: 'p', namespace: 'n' }, () =>
       Promise.resolve('done'),
     );
     expect(result).toEqual({ value: 'done', cleanupFailed: true });
