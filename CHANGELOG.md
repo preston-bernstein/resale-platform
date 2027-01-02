@@ -2,6 +2,21 @@
 
 All notable changes to **Resale Platform** are documented in this file. Releases are managed via [release-please](.github/release-please-config.json) using Conventional Commits.
 
+## [1.5.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.4.0...resale-platform-v1.5.0) (2027-01-02)
+
+
+### Features
+
+* **channels:** keep a history of every account action ([#201](https://github.com/preston-bernstein/resale-platform/issues/201)) ([c5a1b83](https://github.com/preston-bernstein/resale-platform/commit/c5a1b83988252ed35ae62501c5413b5b0bd0e8c2))
+* **channels:** run account sign-in and sign-up in the background ([#202](https://github.com/preston-bernstein/resale-platform/issues/202)) ([b50aa85](https://github.com/preston-bernstein/resale-platform/commit/b50aa85e957eda71fd49a55fe9eec3945aa30e0b))
+* **repo:** add the account api, state icons and dialog pieces ([#197](https://github.com/preston-bernstein/resale-platform/issues/197)) ([b741a7a](https://github.com/preston-bernstein/resale-platform/commit/b741a7a5e9c0e6d4a4e9e570dddae9eab7ef95f1))
+
+
+### Bug Fixes
+
+* **channels:** send a profile name to the browser service ([#204](https://github.com/preston-bernstein/resale-platform/issues/204)) ([86226cb](https://github.com/preston-bernstein/resale-platform/commit/86226cbd60e95c90e2e698045816a85983ba7f1c))
+* **deps:** close the glob and minimatch alerts ([#200](https://github.com/preston-bernstein/resale-platform/issues/200)) ([288c40a](https://github.com/preston-bernstein/resale-platform/commit/288c40acdd74f6bbde57a1912bfe3ec2fea0ba6d))
+
 ## [1.4.0](https://github.com/preston-bernstein/resale-platform/compare/resale-platform-v1.3.3...resale-platform-v1.4.0) (2027-01-01)
 
 
